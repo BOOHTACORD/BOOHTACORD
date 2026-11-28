@@ -43,11 +43,12 @@ export function bindWorkspaceLogout(
   leaveVoice: () => Promise<void>,
   realtime: { disconnect(): void },
   showGuest: () => void,
+  accountId: string,
 ) {
   return useWorkspaceLogout({
     stopMedia: async () => { await voice.stopScreen(); await leaveVoice() },
     mediaActive: () => Boolean(voice.active),
-    revoke: async () => { try { await logout() } finally { await useServerNotifications().clearDevice() } },
+    revoke: async () => { try { await logout(undefined, accountId) } finally { await useServerNotifications().clearDevice() } },
     disconnectRealtime: () => realtime.disconnect(),
     clearState: clearAuthenticatedState,
     showGuest,

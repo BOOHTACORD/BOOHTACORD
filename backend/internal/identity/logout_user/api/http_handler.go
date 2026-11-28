@@ -11,10 +11,13 @@ type Logouter interface {
 	Logout(context.Context, string) error
 }
 
-func NewHandler(logouter Logouter) http.Handler {
+func NewHandler(logouter Logouter, authenticators ...SessionAuthenticator) http.Handler {
 	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
 		if request.Method != http.MethodPost {
 			writer.WriteHeader(http.StatusMethodNotAllowed)
+			return
+		}
+		if !allowAccountLogout(writer, request, authenticators) {
 			return
 		}
 
@@ -26,7 +29,12 @@ func NewHandler(logouter Logouter) http.Handler {
 			}
 		}
 
-		session.ClearCookie(writer)
+		// A delayed guarded response must not clear a newer login's cookie.
+		// Revocation is authoritative; legacy callers retain cookie clearing.
+		if request.Header.Get("X-Account-ID") == "" {
+			session.ClearCookie(writer)
+		}
+		writer.Header().Set("Cache-Control", "no-store")
 		writer.WriteHeader(http.StatusNoContent)
 	})
 }

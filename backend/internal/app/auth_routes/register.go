@@ -59,7 +59,7 @@ func Register(mux *http.ServeMux, database, sessionDatabase *pgxpool.Pool, confi
 	mux.Handle("POST /api/v1/auth/register", maintenanceadmission.Middleware(maintenanceService)(configuration.RegistrationLimiter.Middleware(registerapi.NewHandler(registerService))))
 	loginHandler := loginapi.NewHandlerWithAdmissionAndFailures(loginService, configuration.LoginAdmission, configuration.LoginFailures)
 	mux.Handle("POST /api/v1/auth/login", maintenanceadmission.Middleware(maintenanceService)(loginLimits(configuration, loginHandler)))
-	mux.Handle("POST /api/v1/auth/logout", logoutapi.NewHandler(logoutService))
+	mux.Handle("POST /api/v1/auth/logout", logoutapi.NewHandler(logoutService, sessionService))
 	mux.Handle("GET /api/v1/auth/session", sessionapi.Optional(sessionService)(sessionapi.CurrentHandler()))
 	mux.Handle("POST /api/v1/auth/password-reset/complete", configuration.PasswordResetLimiter.Middleware(completeresetapi.NewHandler(passwordResetService)))
 	mux.Handle("POST /api/v1/admin/password-reset-links", sessionapi.Require(sessionService)(sessionapi.RequireAdministrator(configuration.PasswordResetLimiter.Middleware(createresetapi.NewHandler(passwordResetCreator, configuration.PublicOrigin)))))

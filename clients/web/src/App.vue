@@ -15,6 +15,7 @@ import UpdateBanner from './updates/UpdateBanner.vue'
 import RequiredUpdateGate from './updates/RequiredUpdateGate.vue'
 import { useUpdateStore } from './updates/update_store'
 import WorkspaceApp from './workspace/WorkspaceApp.vue'
+import { observeSessionCookieChanges } from './identity/session_cookie/sync'
 
 type AppState = 'loading' | 'guest' | 'authenticated' | 'error'
 
@@ -34,6 +35,7 @@ if (typeof window !== 'undefined') {
   resetToken = reset.token
 }
 let sessionRevision = 0
+let stopCookieChanges = () => {}
 const updates = useUpdateStore()
 watch(guildProfile.name, name => { if (typeof document !== 'undefined') document.title = name }, { immediate: true })
 
@@ -90,12 +92,14 @@ function returnToLogin(): void {
 }
 
 onMounted(() => {
+  stopCookieChanges = observeSessionCookieChanges(() => { if (!resetRoute.value) void refreshSession() })
   void guildProfile.refresh()
   if (!resetRoute.value) void refreshSession('startup')
   updates.start()
 })
 
 onUnmounted(() => {
+  stopCookieChanges()
   readiness.value?.finish('cancelled','disposed')
   updates.dispose()
 })

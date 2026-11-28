@@ -38,6 +38,8 @@ test('history edit diagnostic two simultaneous editors preserve both unsaved val
   await expect(secondInput.locator('..').getByRole('button', { name: /^Убрать упоминание / })).toHaveCount(1)
   expect(await firstInput.evaluate((element) => [(element as HTMLTextAreaElement).selectionStart, (element as HTMLTextAreaElement).selectionEnd])).toEqual([2, 7])
   await older(page); for (let i = 0; i < 3; i++) await newer(page)
+  // Paging preserves the viewport anchor; bring parked editors back into view.
+  await scrollToRow(page, 999)
   await expect(firstInput).toHaveValue('First unsaved fixture')
   await expect(secondInput).toHaveValue('Second unsaved fixture')
   expect(await secondInput.evaluate((element) => element === (window as any).originalSecondEditor)).toBe(true)

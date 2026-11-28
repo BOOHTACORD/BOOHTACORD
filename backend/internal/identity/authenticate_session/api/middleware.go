@@ -22,6 +22,7 @@ type principalKey struct{}
 func Require(authenticator Authenticator) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+			writer.Header().Set("Cache-Control", "no-store")
 			cookie, err := request.Cookie(session.CookieName)
 			if err != nil {
 				writeUnauthenticated(writer, request)
@@ -46,7 +47,8 @@ func Require(authenticator Authenticator) func(http.Handler) http.Handler {
 				writer.WriteHeader(http.StatusInternalServerError)
 				return
 			}
-			session.SetCookie(writer, cookie.Value, principal.ExpiresAt)
+			// Ordinary replies can arrive after another tab has switched accounts.
+			// Persistent cookies are issued at login and explicit session restore.
 			next.ServeHTTP(writer, request.WithContext(authenticatedContext(writer, request, principal)))
 		})
 	}
@@ -55,6 +57,7 @@ func Require(authenticator Authenticator) func(http.Handler) http.Handler {
 func Optional(authenticator Authenticator) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+			writer.Header().Set("Cache-Control", "no-store")
 			cookie, err := request.Cookie(session.CookieName)
 			if err != nil {
 				next.ServeHTTP(writer, request)

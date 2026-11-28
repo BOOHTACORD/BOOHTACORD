@@ -1,6 +1,7 @@
 import { apiBaseUrl } from '../../config/runtime'
 import { tracedFetch } from '../../telemetry/client_tracing'
 import type { ProfileRequest } from '../profile_client'
+import { sessionCookieOperation } from '../session_cookie/operation'
 export interface OwnSession { id: string; label: string; createdAt: string; lastActiveAt: string; current: boolean }
 export interface OwnSessionPage { accountId: string; sessions: OwnSession[]; nextCursor: string | null }
 export class SessionRequestError extends Error {
@@ -41,8 +42,12 @@ export async function loadOwnSessions(cursor?: string, request: ProfileRequest =
   return { accountId: handle(body.account_id), sessions, nextCursor: body.next_cursor == null ? null : handle(body.next_cursor) }
 }
 export async function revokeOwnSession(accountId: string, id: string, request: ProfileRequest = tracedFetch): Promise<void> {
-  await call(`/${handle(id)}`, { method: 'DELETE', headers: { 'X-Account-ID': handle(accountId) } }, request)
+  await sessionCookieOperation(async signal => {
+    await call(`/${handle(id)}`, { method: 'DELETE', signal, headers: { 'X-Account-ID': handle(accountId) } }, request)
+  })
 }
 export async function revokeOtherSessions(accountId: string, request: ProfileRequest = tracedFetch): Promise<void> {
-  await call('/revoke-others', { method: 'POST', headers: { 'X-Account-ID': handle(accountId) } }, request)
+  await sessionCookieOperation(async signal => {
+    await call('/revoke-others', { method: 'POST', signal, headers: { 'X-Account-ID': handle(accountId) } }, request)
+  })
 }
