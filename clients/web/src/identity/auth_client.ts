@@ -2,6 +2,8 @@ import { tracedFetch } from '../telemetry/client_tracing'
 import { apiBaseUrl } from '../config/runtime'
 import { validCodePointLength } from '../validation/unicode_limits/unicode_limits'
 import { capacityError, rateLimitError } from './authentication_flow/retry_after'
+import { sessionCookieOperation } from './session_cookie/operation'
+import { sessionCookieChanged } from './session_cookie/sync'
 
 export interface AuthenticationInput {
   login: string
@@ -27,16 +29,20 @@ async function errorMessage(response: Response): Promise<string> {
 }
 
 async function send(path: string, input: AuthenticationInput, request: AuthenticationRequest): Promise<void> {
+ return sessionCookieOperation(async signal => {
   const response = await request(`${apiBaseUrl}${path}`, {
     method: 'POST',
     credentials: 'same-origin',
     headers: { accept: 'application/json', 'content-type': 'application/json' },
     body: JSON.stringify(input),
+    signal,
   })
   if (response.status === 429) throw rateLimitError(response)
   const busy = await capacityError(response)
   if (busy) throw busy
   if (!response.ok) throw new Error(await errorMessage(response))
+  if (path === '/auth/login') sessionCookieChanged()
+ })
 }
 
 export function login(input: AuthenticationInput, request: AuthenticationRequest = tracedFetch): Promise<void> {

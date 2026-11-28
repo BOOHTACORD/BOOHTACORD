@@ -4,6 +4,9 @@
     {"id":"cmp.web.attachment_upload_queue","paths":["clients/web/src/conversation/TextMessageAttachmentPicker.vue","clients/web/src/conversation/upload_queue/failure.ts","clients/web/src/conversation/upload_queue/text_layout.css","clients/web/src/conversation/upload_queue/queue.ts","clients/web/src/conversation/upload_queue/runner.ts","clients/web/src/conversation/upload_queue/types.ts","clients/web/src/conversation/upload_queue/transport.ts","clients/web/src/conversation/upload_queue/drop.ts","clients/web/src/conversation/upload_queue/QueueList.vue"]},
     {"id":"cmp.web.protected_image_viewer","paths":["clients/web/src/conversation/ProtectedImageViewer.vue","clients/web/src/conversation/protected_image_preview/use_protected_image_preview.ts","clients/web/src/conversation/protected_image_preview/viewer.css","clients/web/src/conversation/protected_image_viewer/component.vue","clients/web/src/conversation/protected_image_viewer/dialog.ts","clients/web/src/conversation/protected_image_viewer/preview.ts","clients/web/src/conversation/protected_image_viewer/viewer.css"]},
     {"id":"cmp.web.workspace","source":{"parity_id":"auth.session","platform":"web"}},
+    {"id":"cmp.web.session_cookie","paths":["clients/web/src/identity/session_cookie/operation.ts","clients/web/src/identity/session_cookie/sync.ts"]},
+    {"id":"cmp.backend.logout_account_guard","paths":["backend/internal/identity/logout_user/api/http_handler.go","backend/internal/identity/logout_user/api/account_guard.go"]},
+    {"id":"cmp.backend.session_cookie_policy","paths":["backend/internal/identity/authenticate_session/api/middleware.go","backend/internal/identity/authenticate_session/api/cache_control.go"]},
     {"id":"cmp.web.history_measurements","paths":["clients/web/src/conversation/history_window/use.ts","clients/web/src/conversation/history_window/measurement_delivery/frame.ts"]},
     {"id":"cmp.flutter.session","source":{"parity_id":"auth.session","platform":"android"}},
     {"id":"cmp.flutter.conversation","source":{"parity_id":"chat.text-dm","platform":"android"}},
@@ -19,7 +22,7 @@
     {
       "id":"auth.session", "title":"Вход и сессии", "domain":"auth", "target_revision":null,
       "behavior_revisions":[], "parity_ids":["auth.session"],
-      "components":["cmp.web.workspace","cmp.flutter.session"],
+      "components":["cmp.web.workspace","cmp.web.session_cookie","cmp.backend.logout_account_guard","cmp.backend.session_cookie_policy","cmp.flutter.session"],
       "platforms": {
         "web":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null},
         "windows":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null},

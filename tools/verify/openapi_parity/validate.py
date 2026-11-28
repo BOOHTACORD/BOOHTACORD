@@ -54,6 +54,8 @@ def validate(document, native):
                         ("header", "X-Screen-Preview-Revision"), ("header", "X-Client-Platform"), ("header", "X-Voice-Sound-Account")} or
                         identity == ("header", "Origin") and origin_required(route) or
                         route["path"] == "/api/v1/client-updates")
+            if identity == ("header", "X-Account-ID") and route["path"] == "/api/v1/auth/logout":
+                required = False  # Legacy logout is valid without the optional account fence.
             require(parameter.get("required", False) == required, name + ": required parameter " + str(identity))
             require("schema" in parameter and "type" in resolve(document, parameter["schema"]), name + ": parameter schema")
         for status, response in operation["responses"].items():

@@ -5006,18 +5006,42 @@
         "operationId": "logout",
         "responses": {
           "204": {
-            "description": "Current session is revoked when present and the session cookie is cleared",
+            "description": "Cookie session revoked/idempotently inactive. Legacy callers clear the cookie; guarded X-Account-ID callers emit no Set-Cookie.",
             "headers": {
               "Set-Cookie": {
-                "$ref": "#/components/headers/SessionCookie" },
-              "X-Request-ID": {"$ref": "#/components/headers/RequestID"}
+                "$ref": "#/components/headers/SessionCookie"
+              },
+              "X-Request-ID": {
+                "$ref": "#/components/headers/RequestID"
+              }
             }
           },
-          "500": { "description": "Session revocation failure. Middleware failure may emit an empty body.",
-            "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}},
-            "x-empty-body-possible": true },
+          "500": {
+            "description": "Session revocation failure. Middleware failure may emit an empty body.",
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/RequestID"
+              }
+            },
+            "x-empty-body-possible": true
+          },
           "403": {
             "description": "Origin rejected before dispatch",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/RequestID"
+              }
+            }
+          },
+          "409": {
+            "description": "Guarded logout account differs from the verified current cookie account; neither session nor cookie is changed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5041,10 +5065,20 @@
             },
             "required": true,
             "description": "Exact configured PUBLIC_ORIGIN (scheme, host and port; no path or trailing slash). Required on every public mutation, including login, registration, reset and logout. This is the server CSRF boundary; no CSRF token header is accepted."
+          },
+          {
+            "name": "X-Account-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Optional displayed-account fence. The server authenticates the cookie; this header never grants access. A mismatch returns 409 and never clears the current cookie. Omit only for the preserved legacy logout contract."
           }
         ],
         "security": [],
-        "description": "Idempotent logout. No active session or cookie is required. Exact deployment Origin is required. Revoke cookie session when present; always clear cookie on 204. Persistence failure is an empty 500."
+        "description": "Idempotent logout with exact deployment Origin. Legacy callers without X-Account-ID revoke the cookie session and clear its cookie on 204. Guarded callers supply the account displayed by their UI; a different verified cookie account returns SESSION_ACCOUNT_CHANGED (409), without revocation or Set-Cookie. A successful guarded logout revokes only the exact request cookie and does not rewrite it, so an older reply cannot clear a newer login. Missing/inactive cookies are idempotent. Persistence/authentication failure is an empty 500."
       }
     },
     "/api/v1/auth/session": {
