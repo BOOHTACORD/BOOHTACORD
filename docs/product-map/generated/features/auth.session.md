@@ -19,7 +19,7 @@ ID: `auth.session`
 ## Компоненты
 
 - cmp.backend.logout\_account\_guard: [backend/internal/identity/logout\_user/api/http\_handler.go](../../../../backend/internal/identity/logout_user/api/http_handler.go), [backend/internal/identity/logout\_user/api/account\_guard.go](../../../../backend/internal/identity/logout_user/api/account_guard.go)
-- cmp.backend.session\_cookie\_policy: [backend/internal/identity/authenticate\_session/api/middleware.go](../../../../backend/internal/identity/authenticate_session/api/middleware.go)
+- cmp.backend.session\_cookie\_policy: [backend/internal/identity/authenticate\_session/api/middleware.go](../../../../backend/internal/identity/authenticate_session/api/middleware.go), [backend/internal/identity/authenticate\_session/api/cache\_control.go](../../../../backend/internal/identity/authenticate_session/api/cache_control.go)
 - cmp.flutter.session: [clients/flutter/lib/src/features/session/lifecycle/controller.dart](../../../../clients/flutter/lib/src/features/session/lifecycle/controller.dart)
 - cmp.web.session\_cookie: [clients/web/src/identity/session\_cookie/operation.ts](../../../../clients/web/src/identity/session_cookie/operation.ts), [clients/web/src/identity/session\_cookie/sync.ts](../../../../clients/web/src/identity/session_cookie/sync.ts)
 - cmp.web.workspace: [clients/web/src/workspace/WorkspaceApp.vue](../../../../clients/web/src/workspace/WorkspaceApp.vue)

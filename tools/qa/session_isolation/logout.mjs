@@ -22,13 +22,18 @@ export async function logoutMatrix(browser,input,cases) {
     const response=await request(a.page,'/auth/logout','POST',undefined,{'X-Account-ID':owner})
     assert.equal(response.status,204)
     await replayDenied(browser,input,cookies)
+    const deniedMedia=await a.context.request.get('https://localhost:4810/api/v1/voice/leases/11111111-1111-4111-8111-111111111111/screen-viewers')
+    assert.equal(deniedMedia.status(),401)
+    assert.equal(deniedMedia.headers()['cache-control'],'private, no-store, max-age=0')
+    assert.equal(deniedMedia.headers()['vary'],'Cookie')
+    assert.equal(deniedMedia.headers()['x-content-type-options'],'nosniff')
     await closed(a.page)
     assert.equal((await request(sibling.page,'/auth/session')).body.account_id,owner)
     assert.equal((await request(b.page,'/auth/session')).body.account_id,other)
     assert.equal((await request(a.page,'/auth/logout','POST',undefined,{'X-Account-ID':owner})).status,204)
     Object.assign(cases,{secure_cookie:true,logout_http_denied:true,logout_ws_denied:true,
       logout_socket_closed:true,logout_siblings_preserved:true,guarded_logout_idempotent:true,
-      origin_guard_preserved:true,private_responses_not_cacheable:true})
+      origin_guard_preserved:true,private_responses_not_cacheable:true,private_media_cache_policy_preserved:true})
   } finally {await Promise.all([a.context.close(),sibling.context.close(),b.context.close()])}
 }
 

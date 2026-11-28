@@ -7,6 +7,7 @@ CASES=(
     'foreign_revoke_denied','stale_account_revoke_denied','restore_login_serialized',
     'cross_tab_account_refresh','old_profile_reply_cannot_enter_new_account',
     'inpage_account_switch_clears_private_ui','delayed_guarded_logout_preserves_new_login',
+    'private_media_cache_policy_preserved',
 )
 
 def validate_browser(value):

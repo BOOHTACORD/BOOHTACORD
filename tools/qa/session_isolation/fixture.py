@@ -16,6 +16,7 @@ SOURCES=(
     'backend/internal/identity/logout_user/api/http_handler.go',
     'backend/internal/identity/logout_user/api/account_guard.go',
     'backend/internal/identity/authenticate_session/api/middleware.go',
+    'backend/internal/identity/authenticate_session/api/cache_control.go',
 )
 
 def sources(root):

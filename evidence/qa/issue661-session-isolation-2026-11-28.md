@@ -36,7 +36,7 @@ is unchanged; mixed old binaries and cross-tab fallback are not proven here.
 
 ## Verification status
 
-- Final frozen actual matrix: PASS 22/22 at 1440 and 22/22 at 393; source stability PASS and owned cleanup true in both reports.
+- Initial fd8214aaf frozen actual matrix: PASS 22/22 at 1440 and 22/22 at 393; source stability PASS and owned cleanup true in both reports.
 - Registered ten-feature run completed all 36 stages: two fixture profiles FAIL, all other stages PASS, including both actual API/SFU widths and source stability. Scoped source-resolution screenshot review PASS; wider gallery visual_review stays NOT_RUN. Corrected complete profiles PASS: accessibility 163/163, chat 89/89. The old aggregate FAIL is retained; this is a scoped rerun of the two repaired profiles, not a rewritten aggregate.
 - Full Web unit suite on Windows: PASS 2132 tests / 614 files. Production build PASS with the required isolated VITE_PUBLIC_ORIGIN; an earlier missing-origin invocation failed configuration and is retained. Focused Go packages PASS. Native Contracts rerun PASS after its first run exposed the missing optional-logout-header companion in the OpenAPI parity rule. Eighteen focused parity/mutation tests now PASS, including RED then GREEN for mandatory-vs-optional logout and preserved mandatory resource guards.
 - Exact-head hosted CI and expected-head merge are required after this local snapshot; their outcome is tracked on issue #661 and its linked PR. No advance CI/merge PASS is claimed here.
@@ -88,9 +88,22 @@ Source-resolution review of all four final PNGs: B account and member role visib
 
 The initial registered invocation rejected an incomplete feature selection (chat/voice omitted); the corrected run selects all ten affected features. Windows invocation of Linux CI routing tests hit unavailable fcntl; the Linux native suite remains authoritative. These setup failures are retained rather than relabeled PASS. The final contract companion changes no product/runtime matrix source; explicit bound runtime hashes remain the same.
 
-## Final source binding
+## Initial source binding (fd8214aaf)
 
 - 1440: 28 runtime/harness source files unchanged; manifest `5fc44cb919eba854496666a78162c0d151a2fe51ebf49dd1199fbf1d70dfcb52`; report `5fecb48f77ee3ead2051a5117856491f9bef426cd71806a998f0543a2ac2c2e3`.
 - 393: 28 runtime/harness source files unchanged; manifest `5fc44cb919eba854496666a78162c0d151a2fe51ebf49dd1199fbf1d70dfcb52`; report `28e0107bc4e64ad8fac85305e37180ef2ad28ce6d910435a302617ffbe4147d5`.
 
 The corrected DM fixture screenshot was inspected at source resolution: narrow conversation and composer stay in the viewport; expected mock-ID reaction errors remain visible. It is not general DM/reaction visual acceptance. Capture SHA-256 `30a6409f642d172802a83ac44b45fb25b20dfc15b22fac5a6a5813d3c0bf99cf`. No baseline or assertion was relaxed.
+
+## CI cache-policy correction
+
+Initial PR #864 CI run 46192732248, head fd8214aaf: backend database profile reported 2111 PASS, zero skipped and five FAIL. All five unchanged media API tests exposed a real compatibility regression: generic auth no-store overwrote the outer private, no-store, max-age=0 policy. Local reproduction retained `.out/media-cookie-red.log`. The original five assertions remain unchanged.
+
+A new middleware table regression failed before repair. The auth helper now preserves an existing exact no-store directive (including the route privacy policy), and replaces absent or cacheable policies with no-store. Require and Optional both keep authentication semantics. Focused auth plus all three affected media API packages PASS. A 23rd real runtime case now checks the revoked-cookie media response remains401 with the existing private cache, Vary:Cookie and nosniff policy. Final 23-case matrix: PASS at both widths, source stability PASS and owned cleanup true. Refreshed focused Go and full Native Contracts PASS. The five original media tests were not changed.
+
+## Final cache-policy source binding
+
+- 1440: 23/23; 29 unchanged bound files; manifest `9750ca7b52d1aee7708fed5b05916a1c9d13b45257276ab3121ccf0330ef7e0a`; report `bc8c6dda6906db1281a97e97909f739ad095121f2dfcb2e2e4bd8a8d59ab751e`; captures account-switched.png `4afa7d8c29e1d2ca2a528d6443438e15b7ff06ed14f4db04312919162090e6a6`, inpage-switched.png `3be7f694b65458909f0485bc39253f302c239b0972621867425c9e0866a13d9d`.
+- 393: 23/23; 29 unchanged bound files; manifest `9750ca7b52d1aee7708fed5b05916a1c9d13b45257276ab3121ccf0330ef7e0a`; report `fb73e3a4ff1d064a684a6401d73611d42ef70ac77942ce2d9f0f287a6e1db7ca`; captures account-switched.png `31e1e9ecc644b344ba5fc55c66e313792fd1cba4610e4fa7399c4f97903bd013`, inpage-switched.png `21caca0065392d5bb79cb0137aec9cc5b8c729428784622e31435bb19f8915a3`.
+- All four new PNGs inspected at source resolution: B/member footer and desktop B profile remain correct; responsive drawer covers the profile. Pending maintenance/roster UI remains outside this identity-only visual claim.
+- Initial CI load/faults failed its existing fanout criterion with one503 among694 deliveries (p95 4.868477ms). The failure is retained, not attributed to the cache fix. Exact unchanged local faults profile,2 synthetic accounts/40s: PASS, 725 fanout deliveries, zero errors, p95 3.731602ms, owned cleanup true. Original one-error cause NOT_ESTABLISHED; thresholds and driver unchanged. No NAT20/capacity or full outage acceptance claim.

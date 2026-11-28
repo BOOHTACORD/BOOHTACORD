@@ -42,3 +42,29 @@ func TestExplicitSessionRestoreRemainsPersistentButCannotBeCached(t *testing.T) 
 		t.Fatalf("status=%d cache=%q cookie_count=%d", response.Code, response.Header().Get("Cache-Control"), len(response.Result().Cookies()))
 	}
 }
+
+func TestSessionMiddlewarePreservesPrivateNoStoreRoutePolicy(t *testing.T) {
+	for _, middleware := range []func(Authenticator) func(http.Handler) http.Handler{Require, Optional} {
+		for _, policy := range []struct{ before, after string }{
+			{"", "no-store"},
+			{"private, no-store, max-age=0", "private, no-store, max-age=0"},
+			{"private, No-Store", "private, No-Store"},
+			{"public, max-age=3600", "no-store"},
+			{"x-no-store", "no-store"},
+		} {
+			auth := authenticatorFunc(func(context.Context, string) (authenticatesession.Principal, error) {
+				return authenticatesession.Principal{AccountID: "owner", ExpiresAt: time.Now().Add(time.Hour)}, nil
+			})
+			request := httptest.NewRequest(http.MethodGet, "/private", nil)
+			request.AddCookie(&http.Cookie{Name: session.CookieName, Value: "exact-session"})
+			response := httptest.NewRecorder()
+			response.Header().Set("Cache-Control", policy.before)
+			middleware(auth)(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+				w.WriteHeader(http.StatusNoContent)
+			})).ServeHTTP(response, request)
+			if response.Code != 204 || response.Header().Get("Cache-Control") != policy.after {
+				t.Errorf("policy %q: status=%d cache=%q", policy.before, response.Code, response.Header().Get("Cache-Control"))
+			}
+		}
+	}
+}

@@ -20,6 +20,8 @@ API также обновляет persistent cookie при успешном чт
 сохраняет миграцию старых browser session-cookie и серверный 30/180-day контракт.
 Authenticated middleware и `/auth/session` задают `Cache-Control: no-store`;
 Web также запрашивает восстановление с `cache: no-store`, исключая старый HTTP-кеш.
+Уже выставленная маршрутом приватная политика с директивой `no-store` сохраняется
+целиком; auth-middleware не заменяет её и не ослабляет остальные privacy-заголовки.
 
 Текущий Web сериализует cookie-changing auth/session/revoke/reset операции одним
 origin Web Lock и abort-бюджетом 20 s. В неподдерживающей среде fallback ограничен
