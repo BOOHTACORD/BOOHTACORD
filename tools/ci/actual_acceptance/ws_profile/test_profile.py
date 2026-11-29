@@ -63,7 +63,9 @@ class WSProfileTests(unittest.TestCase):
             extra=root/'.out/dependency-outage/report.json';extra.parent.mkdir(parents=True)
             from tools.qa.dependency_outage.test_receipt import fixture as fault_cases
             from tools.qa.dependency_outage.receipt import validate as fault_validate
-            extra.write_text(json.dumps(dict(status='PASS',source_revision='a'*40,owned_resources_removed=True,mocks=False,cases=fault_validate(fault_cases()))),encoding='utf-8')
+            from tools.qa.dependency_outage.repeat import public_report
+            load=public_report(dict(driver=dict(Routes=dict(session=dict(Count=1,Errors=0)))), 'd'*64)
+            extra.write_text(json.dumps(dict(loads=[load],status='PASS',source_revision='a'*40,owned_resources_removed=True,mocks=False,cases=fault_validate(fault_cases()))),encoding='utf-8')
             result = collect(root, 'ws-session', 'a'*40, root/'public')
             self.assertEqual(len(result['reports']), 2)
             self.assertEqual(result['captures'], [])

@@ -5,7 +5,7 @@ PY=sys.executable
 OPERATIONS={
     'uploads-access':[[PY,'-m','unittest','tools.qa.uploads_access.test_client','tools.qa.uploads_access.test_receipt','tools.ci.actual_acceptance.uploads_profile.test_profile','tools.ci.actual_acceptance.uploads_profile.test_history','tools.ci.actual_acceptance.ws_profile.test_history'],
                       [PY,'-m','tools.qa.uploads_access.run']],
-    'ws-session':[[PY,'-m','unittest','tools.qa.ws_session.test_receipt','tools.ci.actual_acceptance.ws_profile.test_profile','tools.ci.actual_acceptance.ws_profile.test_history','tools.qa.dependency_outage.test_receipt','tools.qa.dependency_outage.test_privacy'],
+    'ws-session':[[PY,'-m','unittest','tools.qa.ws_session.test_receipt','tools.ci.actual_acceptance.ws_profile.test_profile','tools.ci.actual_acceptance.ws_profile.test_history','tools.qa.dependency_outage.test_receipt','tools.qa.dependency_outage.test_privacy','tools.qa.dependency_outage.test_publication'],
                   [PY,'-m','tools.qa.ws_session.native'],[PY,'-m','tools.qa.ws_session.run'],[PY,'-m','tools.qa.dependency_outage.run']],
     'lifecycle':[
         [PY,'-m','unittest','tools.ci.actual_acceptance.test_failure_location','tools.ci.actual_acceptance.test_roster_stage','tools.qa.client_lifecycle.test_services','tools.qa.client_lifecycle.test_telemetry','tools.qa.critical_client_acceptance.test_stack','tools.qa.refresh_baseline.test_archive','tools.qa.upload_reservations.test_measure','tools.qa.upload_reservations.test_scenario','tools.qa.upload_reservations.test_client'],
