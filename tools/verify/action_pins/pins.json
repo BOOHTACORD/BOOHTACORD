@@ -29,14 +29,14 @@
     {
       "action": "actions/setup-go",
       "reviewed_ref": "v7",
-      "commit": "b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
-      "source": "https://github.com/actions/setup-go/commit/b7ad1dad31e06c5925ef5d2fc7ad053ef454303e"
+      "commit": "d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
+      "source": "https://github.com/actions/setup-go/commit/d8cbb8045d7f43706b9177cceb36c1f91a6644d5"
     },
     {
       "action": "actions/setup-java",
       "reviewed_ref": "v6",
-      "commit": "77dd5b2ce225ea11469928ac317850245a74ae78",
-      "source": "https://github.com/actions/setup-java/commit/77dd5b2ce225ea11469928ac317850245a74ae78"
+      "commit": "d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+      "source": "https://github.com/actions/setup-java/commit/d1374f8ac74474200d16ef8ecee22c7ae7a51880"
     },
     {
       "action": "actions/setup-node",
