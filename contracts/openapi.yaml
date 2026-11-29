@@ -4913,7 +4913,7 @@
     "/api/v1/auth/login": {
       "post": {
         "operationId": "login",
-        "description": "Invalid credentials return the same 401 contract whether the login is absent or an account is blocked. A blocked-account response is disclosed only after the submitted password verifies; no session is issued. Rate limits include a broad source budget, failed attempts keyed by normalized login and a bounded global Argon2id verification concurrency.",
+        "description": "Unknown login, wrong password and blocked account (including the correct password) return the identical 401 UNAUTHENTICATED contract without Set-Cookie. Every admitted negative attempt performs one real or dummy Argon2id verification; internal blocked accounting remains private. Login-handler responses use Cache-Control: no-store. Origin rejection remains 403. Admission limits and manual Retry-After do not disclose a credential verdict.",
         "requestBody": {
           "required": true,
           "content": {
@@ -4933,15 +4933,15 @@
           },
           "400": { "description": "Malformed request", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } },
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}} },
-          "401": { "description": "Invalid credentials", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } },
+          "401": { "description": "Uniform unknown-login, wrong-password or blocked-account rejection; no cookie is issued", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } },
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}} },
-          "403": { "description": "Blocked account", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } },
+          "403": { "description": "Origin rejected; not a credential or account-status verdict", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } },
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}} },
           "500": { "description": "Internal error. Middleware failure may emit an empty body.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } },
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}},
             "x-empty-body-possible": true },
           "429": {
-            "description": "RATE_LIMITED before account lookup or password verification. Source limit remains 10 / 5 minutes / IP. Atomic normalized-login admission permits 8 attempts / 30 seconds per process (including success); denials do not extend the window. Bounded account-budget storage fails closed without evicting active entries. No session or credential verdict on denial. Retry manually after Retry-After; retain the editable form and current session. No automatic password retry.",
+            "description": "RATE_LIMITED before account lookup or password verification. Source limit is 32 / 5 minutes / IP; deployment admission is 200 / 5 minutes / process. Atomic normalized-login admission permits 8 attempts / 30 seconds per process (including success); denials do not extend the window. Bounded account-budget storage fails closed without evicting active entries. No session or credential verdict on denial. Retry manually after Retry-After; retain the editable form and current session. No automatic password retry.",
             "content": {
               "application/json": {
                 "schema": {

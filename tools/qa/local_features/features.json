@@ -27,6 +27,7 @@
       "backend/internal/identity/admit_login/**",
       "backend/internal/identity/complete_password_reset/**",
       "tools/qa/session_isolation/**",
+      "tools/qa/login_privacy/**",
       "backend/internal/identity/logout_user/**"
     ],
     "web": [
@@ -47,6 +48,11 @@
       "test/session_lifecycle/startup_retry_test.dart"
     ],
     "acceptance": {
+      "uniform_login_rejection": {
+        "focused": ["backend/internal/identity/login_user/api/privacy_test.go", "backend/internal/identity/password/login_privacy_test.go"],
+        "runtime": "python -m tools.qa.login_privacy.run",
+        "scope": "Owned real API/PostgreSQL/TLS: uniform unknown/wrong/blocked 401, no-store and no cookie/session, one real KDF, production eight-attempt window, denial without KDF and non-extending manual Retry-After. Physical client and broader auth faults remain separate."
+      },
       "issue689_banner_viewport": {
         "browser": "clients/web/tests/accessibility/composer_text_scale.browser.spec.ts",
         "scope": "The maintenance unknown banner leaves the authenticated composer inside the viewport at enlarged text; real backend failure acceptance remains separate."
@@ -179,6 +185,7 @@
       }
     ],
     "parity_review": {
+      "issue661_uniform_login_rejection": "2026-11-29 #661: shared API maps blocked credentials to the same noncacheable 401 as absent/wrong credentials. Web and shared Flutter already handle generic 401; legacy ACCOUNT_BLOCKED consumer branches remain for older servers. No client production code, Origin/ACL, media, session expiry or budget changes. Owned API/TLS acceptance and registered Web regressions are recorded separately; no physical/native acceptance is inferred.",
       "issue790_wip": "Issue #790 WIP changes shared Web/Flutter realtime and workspace paths for system activity. Feature-specific behavior is preserved; existing regressions remain required. Android/iOS native acceptance and macOS system detection remain NOT_RUN; no full platform parity is claimed.",
       "idle_afk_follow_up": "PR #783 adds idle status to roster; auth/session restore/reset behavior is unchanged. Auth regressions remain required; no new auth-specific runtime claim is made.",
       "issue689_follow_up": "Issue 689 bounds Web and shared Flutter socket opening, session checks and new-event envelopes for guest and authenticated connections. Prior Android heartbeat loopback passed; current-source full authentication real-stack and iOS runtime acceptance remain open.",

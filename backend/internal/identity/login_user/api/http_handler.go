@@ -31,6 +31,7 @@ func NewHandlerWithAdmission(loginer Loginer, budget *admitlogin.Budget) http.Ha
 
 func NewHandlerWithAdmissionAndFailures(loginer Loginer, budget *admitlogin.Budget, failureBudget *failures.Budget) http.Handler {
 	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+		writer.Header().Set("Cache-Control", "no-store")
 		if request.Method != http.MethodPost {
 			writer.WriteHeader(http.StatusMethodNotAllowed)
 			return
@@ -60,12 +61,8 @@ func NewHandlerWithAdmissionAndFailures(loginer Loginer, budget *admitlogin.Budg
 		if passwordapi.WriteBusy(writer, request, err) {
 			return
 		}
-		if errors.Is(err, loginuser.ErrInvalidCredentials) {
+		if errors.Is(err, loginuser.ErrInvalidCredentials) || errors.Is(err, loginuser.ErrBlocked) {
 			writeError(writer, request, http.StatusUnauthorized, "UNAUTHENTICATED", "Неверный логин или пароль")
-			return
-		}
-		if errors.Is(err, loginuser.ErrBlocked) {
-			writeError(writer, request, http.StatusForbidden, "ACCOUNT_BLOCKED", "Аккаунт заблокирован")
 			return
 		}
 		if err != nil {
