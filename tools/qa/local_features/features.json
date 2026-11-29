@@ -28,6 +28,7 @@
       "backend/internal/identity/complete_password_reset/**",
       "tools/qa/session_isolation/**",
       "tools/qa/login_privacy/**",
+      "tools/qa/auth_faults/**",
       "backend/internal/identity/logout_user/**"
     ],
     "web": [
@@ -48,6 +49,11 @@
       "test/session_lifecycle/startup_retry_test.dart"
     ],
     "acceptance": {
+      "auth_fault_deadline": {
+        "focused": ["backend/internal/identity/login_user/api/timeout_test.go", "backend/internal/identity/login_user/api/dependency_test.go", "backend/internal/app/auth_routes/login_boundary_test.go", "clients/web/tests/password_generation/dependency.browser.spec.ts"],
+        "runtime": "python -m tools.qa.auth_faults.run",
+        "scope": "Owned real KDF saturation, paused PostgreSQL, maintenance/read/write locks, client cancellation and stalled/malformed/foreign-Origin bodies on native HTTP1 keepalive. Shared five-second login budget, cookieless noncacheable503 with manual retry, bounded early400/403, no late session in held-lock scenarios, released work and preserved credential budgets. Web form regression is separate from real backend proof; physical clients and broad outage remain separate."
+      },
       "uniform_login_rejection": {
         "focused": ["backend/internal/identity/login_user/api/privacy_test.go", "backend/internal/identity/password/login_privacy_test.go"],
         "runtime": "python -m tools.qa.login_privacy.run",
@@ -186,6 +192,7 @@
     ],
     "parity_review": {
       "issue661_uniform_login_rejection": "2026-11-29 #661: shared API maps blocked credentials to the same noncacheable 401 as absent/wrong credentials. Web and shared Flutter already handle generic 401; legacy ACCOUNT_BLOCKED consumer branches remain for older servers. No client production code, Origin/ACL, media, session expiry or budget changes. Owned API/TLS acceptance and registered Web regressions are recorded separately; no physical/native acceptance is inferred.",
+      "issue661_auth_fault_deadline": "2026-11-29 #661: shared login API has a five-second request/DB budget and safe AUTH_UNAVAILABLE503, while AUTH_BUSY and maintenance errors retain manual retry. Web/shared Flutter production code is unchanged; generic503 handling preserves the editable form and session. Registered Web deadline-message regression and owned API fault matrix are required; no advance physical/native or general outage acceptance.",
       "issue790_wip": "Issue #790 WIP changes shared Web/Flutter realtime and workspace paths for system activity. Feature-specific behavior is preserved; existing regressions remain required. Android/iOS native acceptance and macOS system detection remain NOT_RUN; no full platform parity is claimed.",
       "idle_afk_follow_up": "PR #783 adds idle status to roster; auth/session restore/reset behavior is unchanged. Auth regressions remain required; no new auth-specific runtime claim is made.",
       "issue689_follow_up": "Issue 689 bounds Web and shared Flutter socket opening, session checks and new-event envelopes for guest and authenticated connections. Prior Android heartbeat loopback passed; current-source full authentication real-stack and iOS runtime acceptance remain open.",

@@ -54,6 +54,9 @@ func admittedLogin(ctx context.Context, input loginuser.Input, loginer Loginer, 
 		return loginuser.Result{}, 0, err
 	}
 	result, err := loginer.Login(ctx, input)
+	if err == nil {
+		err = ctx.Err()
+	}
 	switch {
 	case err == nil && result.Token != "" && result.ExpiresAt.After(time.Now()):
 		outcome = admitlogin.Success
@@ -65,8 +68,11 @@ func admittedLogin(ctx context.Context, input loginuser.Input, loginer Loginer, 
 		outcome = admitlogin.Invalid
 	case errors.Is(err, loginuser.ErrBlocked):
 		outcome = admitlogin.Blocked
+	case errors.Is(err, loginuser.ErrUnavailable):
+		chargeFailure = false
 	case errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded):
 		outcome = admitlogin.Cancelled
+		chargeFailure = false
 	}
 	return result, 0, err
 }

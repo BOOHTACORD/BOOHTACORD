@@ -4913,7 +4913,7 @@
     "/api/v1/auth/login": {
       "post": {
         "operationId": "login",
-        "description": "Unknown login, wrong password and blocked account (including the correct password) return the identical 401 UNAUTHENTICATED contract without Set-Cookie. Every admitted negative attempt performs one real or dummy Argon2id verification; internal blocked accounting remains private. Login-handler responses use Cache-Control: no-store. Origin rejection remains 403. Admission limits and manual Retry-After do not disclose a credential verdict.",
+        "description": "Unknown login, wrong password and blocked account (including the correct password) return the identical 401 UNAUTHENTICATED contract without Set-Cookie. Every admitted negative attempt performs one real or dummy Argon2id verification; internal blocked accounting remains private. Login-handler responses use Cache-Control: no-store. Origin rejection remains 403. Admission limits and manual Retry-After do not disclose a credential verdict. One five-second context covers Origin/maintenance admission, body reading, account lookup, verification and session persistence; an earlier caller deadline wins. Work stays synchronous and a cancelled result issues no cookie.",
         "requestBody": {
           "required": true,
           "content": {
@@ -4963,7 +4963,7 @@
             }
           },
           "503": {
-            "description": "MAINTENANCE or MAINTENANCE_UNAVAILABLE; new admission blocked or admission state unavailable; AUTH_BUSY when all four process-local Argon2 slots are reserved. Zero waiting queue; no credential verdict or mutation. Retry manually after Retry-After; never log out or automatically repeat password mutations.",
+            "description": "MAINTENANCE or MAINTENANCE_UNAVAILABLE before admission; AUTH_BUSY when all four synchronous Argon2 slots are reserved; AUTH_UNAVAILABLE on login dependency failure, request timeout or cancellation. No credential verdict, cookie or automatic retry. Cache-Control: no-store and Retry-After: 1; retain the editable form and existing session. Infrastructure outcomes do not charge the separate invalid-password budget; started general/source/deployment attempts remain limited.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4973,7 +4973,7 @@
             },
             "headers": {
               "Retry-After": {
-                "description": "Present for AUTH_BUSY; retry delay in whole seconds.",
+                "description": "Controlled login503 responses offer a manual retry delay in whole seconds. No automatic password retry.",
                 "schema": {
                   "type": "integer",
                   "enum": [

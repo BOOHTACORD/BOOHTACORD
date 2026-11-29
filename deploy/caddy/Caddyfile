@@ -22,6 +22,18 @@
 		}
 
 		@api path /api /api/*
+		@login_http1 {
+			method POST
+			path /api/v1/auth/login
+			expression `{http.request.proto}.startsWith("HTTP/1.")`
+		}
+		reverse_proxy @login_http1 api:8080 {
+			@login_failure status 4xx 5xx
+			handle_response @login_failure {
+				header Connection close
+				copy_response
+			}
+		}
 		reverse_proxy @api api:8080
 
 		@rtc path /rtc /rtc/*

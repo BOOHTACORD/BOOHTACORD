@@ -94,7 +94,7 @@ func TestStrictParsingAndCancellationNeverReachAccountWork(t *testing.T) {
 		request := httptest.NewRequest("POST", "/api/v1/auth/login", strings.NewReader(`{"login":"synthetic-member","password":"wrong"}`)).WithContext(ctx)
 		response := httptest.NewRecorder()
 		handler.ServeHTTP(response, request)
-		if response.Code != 500 || len(response.Result().Cookies()) != 0 {
+		if response.Code != 503 || response.Header().Get("Retry-After") != "1" || len(response.Result().Cookies()) != 0 {
 			t.Fatal("cancelled request issued auth response")
 		}
 	}
