@@ -34,6 +34,9 @@ func Require(authenticator Authenticator) func(http.Handler) http.Handler {
 				return
 			}
 			if err != nil {
+				if writeRealtimeUnavailable(writer, request) {
+					return
+				}
 				if errors.Is(err, context.DeadlineExceeded) && request.URL.Path == "/api/v1/voice/participants" {
 					writer.Header().Set("Cache-Control", "no-store")
 					writer.Header().Set("Retry-After", "1")

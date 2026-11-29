@@ -1823,6 +1823,11 @@
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}} },
           "429": { "description": "Connection quota reached before upgrade", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } },
             "headers": {"Retry-After": {"description": "Retry delay in whole seconds.", "schema": {"type": "integer", "minimum": 1}}, "X-Request-ID": {"$ref": "#/components/headers/RequestID"}} },
+          "503": {
+            "description": "Session database unavailable before WebSocket upgrade (REALTIME_UNAVAILABLE). Lookup is bounded by five seconds or the earlier caller deadline; no cookie or upgrade. Manual retry after one second; healthy upgraded streams retain their original lifetime.",
+            "headers": {"Retry-After": {"schema": {"type": "string", "enum": ["1"]}}, "Cache-Control": {"schema": {"type": "string", "enum": ["no-store"]}}, "X-Request-ID": {"$ref": "#/components/headers/RequestID"}},
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
+          },
           "500": {
             "description": "Handler failure; see documented status semantics. Middleware failure may emit an empty body.",
             "x-empty-body-possible": true,

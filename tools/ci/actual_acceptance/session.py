@@ -9,7 +9,7 @@ import re
 import secrets
 import subprocess
 import time
-from .plan import require
+from .plan import require,PROFILES
 
 LABEL='boohtacord.qa.owner'
 
@@ -20,7 +20,7 @@ def hosted():
 
 
 def identity(source,profile,env):
-    require(re.fullmatch('[0-9a-f]{40}',source) and profile in ('lifecycle','next','sfu'))
+    require(re.fullmatch('[0-9a-f]{40}',source) and profile in PROFILES)
     run,attempt,job=(env.get(key,'') for key in ('GITHUB_RUN_ID','GITHUB_RUN_ATTEMPT','GITHUB_JOB'))
     require(re.fullmatch('[1-9][0-9]*',run) and re.fullmatch('[1-9][0-9]*',attempt) and re.fullmatch('[A-Za-z0-9_-]{1,100}',job))
     namespace=hashlib.sha256((source+profile+run+attempt+job+secrets.token_hex(16)).encode()).hexdigest()[:16]

@@ -83,3 +83,14 @@ New hosted profiles, simultaneous-PR exercise, cancellation drill, PR critical
 path before/after, repeated flake sample and physical/release acceptance are
 **NOT_RUN** in this implementation change, per the owner's implementation-first
 instruction. #398 stays open until that acceptance is recorded.
+
+## WS/session protocol profile
+
+The `ws-session` disposable VM independently accepts default500/5/2 quotas,
+pre-upgrade503/Retry-After, DB1013/recovery, session1008/revoke and truthful
+LiveKit roster outage/recovery. Its900s budget leaves existing lifecycle1500s,
+next1200s and SFU900s limits unchanged. It is selected for backend/session,
+realtime/contract/delivery risk and its own harness; unknown scope selects all
+profiles. The source/run/attempt/owner/report/cleanup guards are unchanged.
+The protocol receipt needs no UI capture; lifecycle and next still require
+their original real captures. See tools/qa/ws_session/README.md for scope.

@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 from tools.ci.select_changes.selection import valid_path
 
-PROFILES=('lifecycle','next','sfu')
+PROFILES=('lifecycle','next','sfu','ws-session')
 PATH=Path(__file__).with_name('plan-v1.json')
 
 
