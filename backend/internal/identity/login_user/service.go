@@ -18,6 +18,7 @@ var (
 	ErrAccountNotFound    = errors.New("account not found")
 	ErrInvalidCredentials = errors.New("invalid credentials")
 	ErrBlocked            = errors.New("account is blocked")
+	ErrUnavailable        = errors.New("login dependency unavailable")
 )
 
 type Input struct {
@@ -71,7 +72,7 @@ func (service Service) Login(context context.Context, input Input) (result Resul
 		return Result{}, ErrInvalidCredentials
 	}
 	if err != nil {
-		return Result{}, fmt.Errorf("find account: %w", err)
+		return Result{}, fmt.Errorf("find account: %w", errors.Join(ErrUnavailable, err))
 	}
 	valid, err := password.Verify(context, input.Password, account.PasswordHash)
 	if err != nil {
@@ -89,7 +90,7 @@ func (service Service) Login(context context.Context, input Input) (result Resul
 	}
 	expiresAt := time.Now().Add(session.AbsoluteLifetime)
 	if err := service.sessions.Create(context, account.ID, issued.Digest, expiresAt); err != nil {
-		return Result{}, fmt.Errorf("persist session: %w", err)
+		return Result{}, fmt.Errorf("persist session: %w", errors.Join(ErrUnavailable, err))
 	}
 	span.SetAttributes(correlatesession.Attributes(account.ID, issued.Digest)...)
 	flowstage.Mark(context, "commit", "success")

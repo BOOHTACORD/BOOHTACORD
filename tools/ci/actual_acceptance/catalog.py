@@ -24,7 +24,9 @@ OPERATIONS={
         [PY,'-m','tools.qa.session_isolation.run','--width','1440'],
         [PY,'-m','tools.qa.session_isolation.run','--width','393'],
         [PY,'-m','unittest','tools.qa.login_privacy.test_receipt'],
-        [PY,'-m','tools.qa.login_privacy.run']],
+        [PY,'-m','tools.qa.login_privacy.run'],
+        [PY,'-m','unittest','tools.qa.auth_faults.test_receipt'],
+        [PY,'-m','tools.qa.auth_faults.run']],
     'next':[
         [PY,'-m','unittest','tools.qa.next_client_acceptance.test_window_manager'],
         ['node','--test','tools/qa/next_client_acceptance/input_files.test.mjs','tools/qa/next_client_acceptance/failure.test.mjs','tools/qa/next_client_acceptance/navigation_fixture.test.mjs','tools/qa/next_client_acceptance/fresh_browser.test.mjs','tools/qa/next_client_acceptance/mutation_session.test.mjs','tools/qa/next_client_acceptance/revocation_sql.test.mjs'],
@@ -37,10 +39,10 @@ REPORTS={
     'lifecycle':['.out/refresh-baseline/report.json','.out/client-lifecycle/1440/report.json',
                  '.out/client-lifecycle/1024/report.json','.out/upload-reservations/report.json',
                  '.out/session-isolation/1440/report.json','.out/session-isolation/393/report.json',
-                 '.out/login-privacy/report.json'],
+                 '.out/login-privacy/report.json','.out/auth-faults/report.json'],
     'next':['.out/next-client-acceptance/report.json','.out/next-client-acceptance/limited.json','.out/next-client-acceptance/unlimited.json'],
     'sfu':['.out/sfu-snapshot-measure/report.json'],
 }
-ROOTS={'lifecycle':['.out/refresh-baseline','.out/client-lifecycle','.out/upload-reservations','.out/session-isolation','.out/login-privacy'],
+ROOTS={'lifecycle':['.out/refresh-baseline','.out/client-lifecycle','.out/upload-reservations','.out/session-isolation','.out/login-privacy','.out/auth-faults'],
        'next':['.out/next-client-acceptance'],'sfu':['.out/sfu-snapshot-measure']}
 LIMITS={'lifecycle':1500,'next':1200,'sfu':900}

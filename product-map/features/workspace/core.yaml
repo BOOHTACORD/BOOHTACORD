@@ -7,6 +7,7 @@
     {"id":"cmp.web.session_cookie","paths":["clients/web/src/identity/session_cookie/operation.ts","clients/web/src/identity/session_cookie/sync.ts"]},
     {"id":"cmp.backend.logout_account_guard","paths":["backend/internal/identity/logout_user/api/http_handler.go","backend/internal/identity/logout_user/api/account_guard.go"]},
     {"id":"cmp.backend.session_cookie_policy","paths":["backend/internal/identity/authenticate_session/api/middleware.go","backend/internal/identity/authenticate_session/api/cache_control.go"]},
+    {"id":"cmp.backend.login_boundary","paths":["backend/internal/app/auth_routes/login_boundary.go","backend/internal/identity/login_user/api/boundary.go","backend/internal/identity/login_user/api/unavailable.go"]},
     {"id":"cmp.web.history_measurements","paths":["clients/web/src/conversation/history_window/use.ts","clients/web/src/conversation/history_window/measurement_delivery/frame.ts"]},
     {"id":"cmp.flutter.session","source":{"parity_id":"auth.session","platform":"android"}},
     {"id":"cmp.flutter.conversation","source":{"parity_id":"chat.text-dm","platform":"android"}},
@@ -22,7 +23,7 @@
     {
       "id":"auth.session", "title":"Вход и сессии", "domain":"auth", "target_revision":null,
       "behavior_revisions":[], "parity_ids":["auth.session"],
-      "components":["cmp.web.workspace","cmp.web.session_cookie","cmp.backend.logout_account_guard","cmp.backend.session_cookie_policy","cmp.flutter.session"],
+      "components":["cmp.web.workspace","cmp.web.session_cookie","cmp.backend.logout_account_guard","cmp.backend.session_cookie_policy","cmp.backend.login_boundary","cmp.flutter.session"],
       "platforms": {
         "web":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null},
         "windows":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null},

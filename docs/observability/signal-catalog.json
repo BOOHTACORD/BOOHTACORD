@@ -10294,8 +10294,8 @@
       "producer": [
         {
           "path": "backend/internal/identity/login_user/service.go",
-          "line": 58,
-          "sha256": "4e75b8f552a8033f9c6296849e53e67ebf0a5dde2bb48732053cc02d06f4dffd"
+          "line": 59,
+          "sha256": "2d2492f7c2d5f5b945312887b78523a3d72a3921ba937d75433c92897567df63"
         }
       ],
       "source_name": "auth.login.server",
