@@ -6,6 +6,7 @@ import (
 	"errors"
 	"net/http"
 	"time"
+	messageoperation "voice-platform/backend/internal/chat/message_operation"
 
 	createtextmessage "voice-platform/backend/internal/chat/create_text_message"
 	sessionapi "voice-platform/backend/internal/identity/authenticate_session/api"
@@ -43,6 +44,9 @@ func NewHandler(creator Creator) http.Handler {
 		}
 		if errors.Is(err, createtextmessage.ErrChannelUnavailable) {
 			writeError(writer, request, http.StatusNotFound, "NOT_FOUND", "Текстовый канал или исходное сообщение недоступны")
+			return
+		}
+		if messageoperation.WriteUnavailable(writer, request, err) {
 			return
 		}
 		if err != nil {
