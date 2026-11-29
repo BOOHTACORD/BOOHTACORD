@@ -7,8 +7,8 @@
   },
   "paths": {
     "/api/v1/me/join-sound": {"get": {"operationId": "getOwnJoinSound", "security": [{"SessionCookie": []}], "parameters": [{"name": "X-Voice-Sound-Account", "in": "header", "required": true, "schema": {"type": "string", "format": "uuid"}}], "responses": {"200": {"description": "Account-owned join sound", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}, "content": {"application/json": {"schema": {"type": "object", "additionalProperties": false, "required": ["id", "revision", "enabled"], "properties": {"id": {"type": "string", "format": "uuid"}, "revision": {"type": "integer", "minimum": 1}, "enabled": {"type": "boolean"}}}}}}, "400": {"description": "Request rejected", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "401": {"description": "Request rejected", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "403": {"description": "Request rejected", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "404": {"description": "Request rejected", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "409": {"description": "Request rejected", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "413": {"description": "Request rejected", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "429": {"description": "Request rejected", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "500": {"description": "Request rejected", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "503": {"description": "Request rejected", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}}}, "post": {"operationId": "uploadOwnJoinSound", "security": [{"SessionCookie": []}], "parameters": [{"name": "X-Voice-Sound-Account", "in": "header", "required": true, "schema": {"type": "string", "format": "uuid"}}, {"name": "Origin", "in": "header", "required": true, "schema": {"type": "string"}}], "responses": {"201": {"description": "Account-owned join sound", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}, "content": {"application/json": {"schema": {"type": "object", "additionalProperties": false, "required": ["id", "revision", "enabled"], "properties": {"id": {"type": "string", "format": "uuid"}, "revision": {"type": "integer", "minimum": 1}, "enabled": {"type": "boolean"}}}}}}, "400": {"description": "Request rejected", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "401": {"description": "Request rejected", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "403": {"description": "Request rejected", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "404": {"description": "Request rejected", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "409": {"description": "Request rejected", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "413": {"description": "Request rejected", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "429": {"description": "Request rejected", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "500": {"description": "Request rejected", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "503": {"description": "Request rejected", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}}, "requestBody": {"required": true, "content": {"application/octet-stream": {"schema": {"type": "string", "format": "binary", "maxLength": 2097152}}}}}, "patch": {"operationId": "enableOwnJoinSound", "security": [{"SessionCookie": []}], "parameters": [{"name": "X-Voice-Sound-Account", "in": "header", "required": true, "schema": {"type": "string", "format": "uuid"}}, {"name": "Origin", "in": "header", "required": true, "schema": {"type": "string"}}], "responses": {"200": {"description": "Account-owned join sound", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}, "content": {"application/json": {"schema": {"type": "object", "additionalProperties": false, "required": ["id", "revision", "enabled"], "properties": {"id": {"type": "string", "format": "uuid"}, "revision": {"type": "integer", "minimum": 1}, "enabled": {"type": "boolean"}}}}}}, "400": {"description": "Request rejected", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "401": {"description": "Request rejected", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "403": {"description": "Request rejected", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "404": {"description": "Request rejected", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "409": {"description": "Request rejected", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "413": {"description": "Request rejected", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "429": {"description": "Request rejected", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "500": {"description": "Request rejected", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "503": {"description": "Request rejected", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}}, "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "additionalProperties": false, "required": ["enabled"], "properties": {"enabled": {"type": "boolean"}}}}}}}, "delete": {"operationId": "deleteOwnJoinSound", "security": [{"SessionCookie": []}], "parameters": [{"name": "X-Voice-Sound-Account", "in": "header", "required": true, "schema": {"type": "string", "format": "uuid"}}, {"name": "Origin", "in": "header", "required": true, "schema": {"type": "string"}}], "responses": {"204": {"description": "Account-owned join sound", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "400": {"description": "Request rejected", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "401": {"description": "Request rejected", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "403": {"description": "Request rejected", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "404": {"description": "Request rejected", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "409": {"description": "Request rejected", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "413": {"description": "Request rejected", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "429": {"description": "Request rejected", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "500": {"description": "Request rejected", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "503": {"description": "Request rejected", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}}}},
-    "/api/v1/voice/join-sounds/{id}": {"get": {"operationId": "downloadPrivateJoinSound", "security": [{"SessionCookie": []}], "parameters": [{"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}], "responses": {"200": {"description": "Private normalized MP3", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}, "content": {"audio/mpeg": {"schema": {"type": "string", "format": "binary", "maxLength": 262144}}}}, "401": {"description": "Request rejected", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "404": {"description": "Request rejected", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "500": {"description": "Request rejected", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}}}},
-    "/api/v1/me/voice-sound-preferences": {"get": {"security": [{"SessionCookie": []}], "parameters": [{"name": "X-Voice-Sound-Account", "in": "header", "required": true, "schema": {"type": "string", "format": "uuid"}}], "operationId": "getVoiceSoundPreferences", "responses": {"200": {"description": "Current account preferences", "content": {"application/json": {"schema": {"type": "object", "additionalProperties": false, "required": ["revision", "settings"], "properties": {"revision": {"type": "integer", "minimum": 0}, "settings": {"type": "object", "additionalProperties": false, "required": ["enabled", "joined", "left", "started", "stopped", "allow_custom", "volume"], "properties": {"enabled": {"type": "boolean"}, "joined": {"type": "boolean"}, "left": {"type": "boolean"}, "started": {"type": "boolean"}, "stopped": {"type": "boolean"}, "allow_custom": {"type": "boolean"}, "volume": {"type": "integer", "minimum": 0, "maximum": 100}}}}}}}, "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "401": {"description": "Request rejected or storage unavailable", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "409": {"description": "Request rejected or storage unavailable", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "500": {"description": "Request rejected or storage unavailable", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}}}, "patch": {"security": [{"SessionCookie": []}], "parameters": [{"name": "X-Voice-Sound-Account", "in": "header", "required": true, "schema": {"type": "string", "format": "uuid"}}, {"name": "Origin", "in": "header", "required": true, "schema": {"type": "string"}}], "operationId": "patchVoiceSoundPreferences", "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "additionalProperties": false, "required": ["expected_revision"], "minProperties": 2, "properties": {"expected_revision": {"type": "integer", "minimum": 0}, "enabled": {"type": "boolean"}, "joined": {"type": "boolean"}, "left": {"type": "boolean"}, "started": {"type": "boolean"}, "stopped": {"type": "boolean"}, "allow_custom": {"type": "boolean"}, "volume": {"type": "integer", "minimum": 0, "maximum": 100}}}}}}, "responses": {"200": {"description": "Current account preferences", "content": {"application/json": {"schema": {"type": "object", "additionalProperties": false, "required": ["revision", "settings"], "properties": {"revision": {"type": "integer", "minimum": 0}, "settings": {"type": "object", "additionalProperties": false, "required": ["enabled", "joined", "left", "started", "stopped", "allow_custom", "volume"], "properties": {"enabled": {"type": "boolean"}, "joined": {"type": "boolean"}, "left": {"type": "boolean"}, "started": {"type": "boolean"}, "stopped": {"type": "boolean"}, "allow_custom": {"type": "boolean"}, "volume": {"type": "integer", "minimum": 0, "maximum": 100}}}}}}}, "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "400": {"description": "Request rejected or storage unavailable", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "401": {"description": "Request rejected or storage unavailable", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "403": {"description": "Request rejected or storage unavailable", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "409": {"description": "Request rejected or storage unavailable", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "500": {"description": "Request rejected or storage unavailable", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}}}},
+    "/api/v1/voice/join-sounds/{id}": {"get": {"operationId": "downloadPrivateJoinSound", "security": [{"SessionCookie": []}], "parameters": [{"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}], "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"}, "200": {"description": "Private normalized MP3", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}, "content": {"audio/mpeg": {"schema": {"type": "string", "format": "binary", "maxLength": 262144}}}}, "401": {"description": "Request rejected", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "404": {"description": "Request rejected", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "500": {"description": "Request rejected", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}}}},
+    "/api/v1/me/voice-sound-preferences": {"get": {"security": [{"SessionCookie": []}], "parameters": [{"name": "X-Voice-Sound-Account", "in": "header", "required": true, "schema": {"type": "string", "format": "uuid"}}], "operationId": "getVoiceSoundPreferences", "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"}, "200": {"description": "Current account preferences", "content": {"application/json": {"schema": {"type": "object", "additionalProperties": false, "required": ["revision", "settings"], "properties": {"revision": {"type": "integer", "minimum": 0}, "settings": {"type": "object", "additionalProperties": false, "required": ["enabled", "joined", "left", "started", "stopped", "allow_custom", "volume"], "properties": {"enabled": {"type": "boolean"}, "joined": {"type": "boolean"}, "left": {"type": "boolean"}, "started": {"type": "boolean"}, "stopped": {"type": "boolean"}, "allow_custom": {"type": "boolean"}, "volume": {"type": "integer", "minimum": 0, "maximum": 100}}}}}}}, "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "401": {"description": "Request rejected or storage unavailable", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "409": {"description": "Request rejected or storage unavailable", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "500": {"description": "Request rejected or storage unavailable", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}}}, "patch": {"security": [{"SessionCookie": []}], "parameters": [{"name": "X-Voice-Sound-Account", "in": "header", "required": true, "schema": {"type": "string", "format": "uuid"}}, {"name": "Origin", "in": "header", "required": true, "schema": {"type": "string"}}], "operationId": "patchVoiceSoundPreferences", "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "additionalProperties": false, "required": ["expected_revision"], "minProperties": 2, "properties": {"expected_revision": {"type": "integer", "minimum": 0}, "enabled": {"type": "boolean"}, "joined": {"type": "boolean"}, "left": {"type": "boolean"}, "started": {"type": "boolean"}, "stopped": {"type": "boolean"}, "allow_custom": {"type": "boolean"}, "volume": {"type": "integer", "minimum": 0, "maximum": 100}}}}}}, "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"}, "200": {"description": "Current account preferences", "content": {"application/json": {"schema": {"type": "object", "additionalProperties": false, "required": ["revision", "settings"], "properties": {"revision": {"type": "integer", "minimum": 0}, "settings": {"type": "object", "additionalProperties": false, "required": ["enabled", "joined", "left", "started", "stopped", "allow_custom", "volume"], "properties": {"enabled": {"type": "boolean"}, "joined": {"type": "boolean"}, "left": {"type": "boolean"}, "started": {"type": "boolean"}, "stopped": {"type": "boolean"}, "allow_custom": {"type": "boolean"}, "volume": {"type": "integer", "minimum": 0, "maximum": 100}}}}}}}, "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "400": {"description": "Request rejected or storage unavailable", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "401": {"description": "Request rejected or storage unavailable", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "403": {"description": "Request rejected or storage unavailable", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "409": {"description": "Request rejected or storage unavailable", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "500": {"description": "Request rejected or storage unavailable", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}}}},
     "/api/v1/support/consent": {
       "post": {
         "operationId": "acceptProductSupportPublication",
@@ -16,7 +16,7 @@
         "description": "Authenticated same-origin explicit agreement to the current product support notice. Only the caller's consent is recorded. A public repository makes future support text/files public. No ordinary or historical DM is exported. Returns 409 if the notice or product contact changed.",
         "security": [{"SessionCookie": []}],
         "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "additionalProperties": false, "required": ["notice_version"], "properties": {"notice_version": {"type": "integer", "minimum": 1, "maximum": 1000000}}}}}},
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "204": {"description": "Current notice explicitly accepted; empty body.","headers":{"X-Request-ID":{"$ref":"#/components/headers/RequestID"}}},
           "400": {"description": "Missing, invalid or unknown fields; empty body.","headers":{"X-Request-ID":{"$ref":"#/components/headers/RequestID"}}},
           "401": {"description": "Authentication required.","headers":{"X-Request-ID":{"$ref":"#/components/headers/RequestID"}}, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}},
@@ -55,7 +55,7 @@
             "description": "Comma-separated1..100 UUIDs. Missing/empty/duplicate query key returns400. No reactor identities are returned."
           }
         ],
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "400": {
             "description": "Invalid IDs, emoji, cursor, bounds or forbidden mutation body.",
             "headers": {
@@ -209,7 +209,7 @@
             "description": "Exact configured same-origin CSRF boundary."
           }
         ],
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "400": {
             "description": "Invalid IDs, emoji, cursor, bounds or forbidden mutation body.",
             "headers": {
@@ -354,7 +354,7 @@
             "description": "Exact configured same-origin CSRF boundary."
           }
         ],
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "400": {
             "description": "Invalid IDs, emoji, cursor, bounds or forbidden mutation body.",
             "headers": {
@@ -476,7 +476,7 @@
             "description": "Comma-separated1..100 UUIDs. Missing/empty/duplicate query key returns400. No reactor identities are returned."
           }
         ],
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "400": {
             "description": "Invalid IDs, emoji, cursor, bounds or forbidden mutation body.",
             "headers": {
@@ -630,7 +630,7 @@
             "description": "Exact configured same-origin CSRF boundary."
           }
         ],
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "400": {
             "description": "Invalid IDs, emoji, cursor, bounds or forbidden mutation body.",
             "headers": {
@@ -775,7 +775,7 @@
             "description": "Exact configured same-origin CSRF boundary."
           }
         ],
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "400": {
             "description": "Invalid IDs, emoji, cursor, bounds or forbidden mutation body.",
             "headers": {
@@ -908,7 +908,7 @@
             "description": "Bounded page size."
           }
         ],
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "400": {
             "description": "Invalid IDs, emoji, cursor, bounds or forbidden mutation body.",
             "headers": {
@@ -1046,7 +1046,7 @@
             "description": "Exact configured same-origin CSRF boundary."
           }
         ],
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "400": {
             "description": "Invalid IDs, emoji, cursor, bounds or forbidden mutation body.",
             "headers": {
@@ -1175,7 +1175,7 @@
             "description": "Exact configured same-origin CSRF boundary."
           }
         ],
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "400": {
             "description": "Invalid IDs, emoji, cursor, bounds or forbidden mutation body.",
             "headers": {
@@ -1268,7 +1268,7 @@
         }
       }
     },
-    "/api/v1/channels/{channelID}/message-delivery/{clientMessageID}": {"get": {"operationId": "lookupTextMessageDelivery", "description": "Caller-author receipt for one conversation and exact client_message_id. Deleted committed messages remain delivered. null means absent at read time; retry only the exact original UUID and payload. Response account_id guards changed cookie owner. No bodies, no cache.", "parameters": [{"name": "channelID", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}, {"name": "clientMessageID", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}], "responses": {"400": {"description": "Invalid public UUID", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}},
+    "/api/v1/channels/{channelID}/message-delivery/{clientMessageID}": {"get": {"operationId": "lookupTextMessageDelivery", "description": "Caller-author receipt for one conversation and exact client_message_id. Deleted committed messages remain delivered. null means absent at read time; retry only the exact original UUID and payload. Response account_id guards changed cookie owner. No bodies, no cache.", "parameters": [{"name": "channelID", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}, {"name": "clientMessageID", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}], "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"}, "400": {"description": "Invalid public UUID", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}},
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "401": {"description": "No active caller session", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}},
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "404": {"description": "Unavailable conversation or nonparticipant; administrator cannot read foreign DM", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}},
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "500": {"description": "Persistence unavailable. Middleware failure may emit an empty body.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}},
@@ -1276,7 +1276,7 @@
             "x-empty-body-possible": true}, "200": {"description": "Caller-only delivery receipt", "headers": {"Cache-Control": {"schema": {"const": "no-store"}},
               "X-Request-ID": {"$ref": "#/components/headers/RequestID"}}, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/OwnMessageDelivery"}}}}},
         "security": [{"SessionCookie": []}]}},
-    "/api/v1/direct-messages/{directMessageID}/message-delivery/{clientMessageID}": {"get": {"operationId": "lookupDirectMessageDelivery", "description": "Caller-author receipt for one conversation and exact client_message_id. Deleted committed messages remain delivered. null means absent at read time; retry only the exact original UUID and payload. Response account_id guards changed cookie owner. No bodies, no cache.", "parameters": [{"name": "directMessageID", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}, {"name": "clientMessageID", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}], "responses": {"400": {"description": "Invalid public UUID", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}},
+    "/api/v1/direct-messages/{directMessageID}/message-delivery/{clientMessageID}": {"get": {"operationId": "lookupDirectMessageDelivery", "description": "Caller-author receipt for one conversation and exact client_message_id. Deleted committed messages remain delivered. null means absent at read time; retry only the exact original UUID and payload. Response account_id guards changed cookie owner. No bodies, no cache.", "parameters": [{"name": "directMessageID", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}, {"name": "clientMessageID", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}], "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"}, "400": {"description": "Invalid public UUID", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}},
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "401": {"description": "No active caller session", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}},
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "404": {"description": "Unavailable conversation or nonparticipant; administrator cannot read foreign DM", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}},
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "500": {"description": "Persistence unavailable. Middleware failure may emit an empty body.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}},
@@ -1284,7 +1284,7 @@
             "x-empty-body-possible": true}, "200": {"description": "Caller-only delivery receipt", "headers": {"Cache-Control": {"schema": {"const": "no-store"}},
               "X-Request-ID": {"$ref": "#/components/headers/RequestID"}}, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/OwnMessageDelivery"}}}}},
         "security": [{"SessionCookie": []}]}},
-    "/api/v1/me/sessions": {"get": {"operationId": "listOwnSessions", "description": "Caller-only active sessions ordered by created_at and public ID descending; at most 100, seek cursor, no-store. Response account_id binds the viewed owner. Generic labels contain no fingerprint or IP.", "parameters": [{"name": "cursor", "in": "query", "schema": {"type": "string", "format": "uuid"}}], "responses": {"401": {"description": "No active caller session", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}},
+    "/api/v1/me/sessions": {"get": {"operationId": "listOwnSessions", "description": "Caller-only active sessions ordered by created_at and public ID descending; at most 100, seek cursor, no-store. Response account_id binds the viewed owner. Generic labels contain no fingerprint or IP.", "parameters": [{"name": "cursor", "in": "query", "schema": {"type": "string", "format": "uuid"}}], "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"}, "401": {"description": "No active caller session", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}},
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "500": {"description": "Persistence failed. Middleware failure may emit an empty body.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}},
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}},
             "x-empty-body-possible": true}, "400": {"description": "Invalid cursor", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}},
@@ -1320,7 +1320,7 @@
             "required": true,
             "description": "Exact configured PUBLIC_ORIGIN (scheme, host and port; no path or trailing slash). Required on every public mutation, including login, registration, reset and logout. This is the server CSRF boundary; no CSRF token header is accepted."
           }
-        ], "responses": {"401": {"description": "No active caller session", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}},
+        ], "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"}, "401": {"description": "No active caller session", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}},
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "500": {"description": "Persistence failed. Middleware failure may emit an empty body.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}},
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}},
             "x-empty-body-possible": true}, "204": {"description": "Own sessions revoked; current cookie cleared only when selected",
@@ -1350,7 +1350,7 @@
             "required": true,
             "description": "Exact configured PUBLIC_ORIGIN (scheme, host and port; no path or trailing slash). Required on every public mutation, including login, registration, reset and logout. This is the server CSRF boundary; no CSRF token header is accepted."
           }
-        ], "responses": {"401": {"description": "No active caller session", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}},
+        ], "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"}, "401": {"description": "No active caller session", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}},
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "500": {"description": "Persistence failed. Middleware failure may emit an empty body.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}},
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}},
             "x-empty-body-possible": true}, "204": {"description": "Own sessions revoked; current cookie cleared only when selected",
@@ -1405,7 +1405,7 @@
           "SessionCookie": []
         }
       ],
-      "responses": {
+      "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
         "200": {
           "description": "Installation telemetry state; no secrets",
           "headers": {
@@ -1594,13 +1594,13 @@
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}},
             "x-empty-body-possible": true}},
         "security": []}},
-    "/api/v1/admin/guild-settings": {"get": {"operationId": "getGuildSettings", "description": "Administrator session required.", "responses": {"200": {"description": "Private guild settings", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/GuildSettings"}}},
+    "/api/v1/admin/guild-settings": {"get": {"operationId": "getGuildSettings", "description": "Administrator session required.", "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"}, "200": {"description": "Private guild settings", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/GuildSettings"}}},
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "401": {"description": "No active session", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}},
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "403": {"description": "Administrator or valid Origin required", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}},
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "500": {"description": "Settings persistence failed. Middleware failure may emit an empty body.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}},
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}},
             "x-empty-body-possible": true}},
-        "security": [{"SessionCookie": []}]}, "patch": {"operationId": "updateGuildSettings", "description": "Administrator session and trusted Origin required. Atomically update requested fields, revision and metadata-only audit. A realtime hint failure after commit does not change HTTP success.", "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/GuildSettingsUpdateRequest"}}}}, "responses": {"200": {"description": "Committed settings", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/GuildSettings"}}},
+        "security": [{"SessionCookie": []}]}, "patch": {"operationId": "updateGuildSettings", "description": "Administrator session and trusted Origin required. Atomically update requested fields, revision and metadata-only audit. A realtime hint failure after commit does not change HTTP success.", "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/GuildSettingsUpdateRequest"}}}}, "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"}, "200": {"description": "Committed settings", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/GuildSettings"}}},
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "400": {"description": "Invalid request or unavailable welcome channel", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}},
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "401": {"description": "No active session", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}},
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}}, "403": {"description": "Administrator or valid Origin required", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}},
@@ -2039,7 +2039,7 @@
           "required": true,
           "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DirectMessageOpenRequest" } } }
         },
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "201": { "description": "New or existing canonical pair", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DirectMessage" } } },
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}} },
           "400": { "description": "Malformed or self participant", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } },
@@ -2083,7 +2083,7 @@
       "get": {
         "operationId": "listDirectMessages",
         "description": "Authenticated caller only. Returns canonical DM pairs containing caller, paired account display name, caller-local unread_count, mention_count and optional first_unread_message_id derived from the monotonic cursor and current live messages; administrator role grants no exception. A pre-existing pair remains visible to reach retained history after a block.",
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "200": { "description": "Caller direct-message navigation list", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DirectMessageList" } } },
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}} },
           "401": { "description": "No active server-side session", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } },
@@ -2134,7 +2134,7 @@
             }
           }
         ],
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "200": { "description": "Caller-scoped direct-message candidate page", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DirectMessageCandidateList" } } },
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}} },
           "400": { "description": "Malformed cursor or limit", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } },
@@ -2176,7 +2176,7 @@
           "required": true,
           "content": { "multipart/form-data": { "schema": { "type": "object", "additionalProperties": false, "required": ["file"], "properties": { "file": { "type": "string", "format": "binary" } } } } }
         },
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "201": { "description": "Private unattached attachment metadata", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AttachmentUpload" } } },
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}} },
           "400": { "description": "Malformed multipart body", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } },
@@ -2256,7 +2256,7 @@
           { "name": "directMessageID", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } },
           { "name": "attachmentID", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
         ],
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "200": {
             "description": "Private bytes with forced attachment disposition and nosniff",
             "headers": {
@@ -2288,7 +2288,7 @@
           { "name": "directMessageID", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } },
           { "name": "attachmentID", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
         ],
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "200": {
             "description": "Private server-normalized PNG preview",
             "headers": {
@@ -2340,7 +2340,7 @@
           "required": true,
           "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DirectMessageMessageCreateRequest" } } }
         },
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "409": {"description":"Product support requires a publication-aware client; SUPPORT_CLIENT_UPDATE_REQUIRED.","headers":{"X-Request-ID":{"$ref":"#/components/headers/RequestID"}},"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}}},
           "201": { "description": "Message created or idempotently returned", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DirectMessageMessage" } } },
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}} },
@@ -2419,7 +2419,7 @@
             }
           }
         ],
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "200": { "description": "Newest-first direct-message history page", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DirectMessageMessagePage" } } },
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}} },
           "400": { "description": "Malformed cursor or limit", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } },
@@ -2477,7 +2477,7 @@
             }
           }
         ],
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "200": { "description": "Newest-first matching message page", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DirectMessageSearchPage" } } },
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}} },
           "400": { "description": "Malformed query or page", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } },
@@ -2530,7 +2530,7 @@
           "required": true,
           "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DirectMessageMessageEditRequest" } } }
         },
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "200": { "description": "Author message revised", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DirectMessageMessageEdited" } } },
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}} },
           "400": { "description": "Malformed revision or body", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } },
@@ -2607,7 +2607,7 @@
             "description": "Exact configured PUBLIC_ORIGIN (scheme, host and port; no path or trailing slash). Required on every public mutation, including login, registration, reset and logout. This is the server CSRF boundary; no CSRF token header is accepted."
           }
         ],
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "204": { "description": "Author message replaced with a deletion marker",
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}} },
           "400": { "description": "Malformed path identifier", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } },
@@ -2666,7 +2666,7 @@
           "required": true,
           "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DirectMessageReadCursorRequest" } } }
         },
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "200": { "description": "Effective monotonic cursor for this participant", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DirectMessageReadCursor" } } },
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}} },
           "400": { "description": "Malformed path or body", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } },
@@ -2767,7 +2767,7 @@
             "required": true,
             "description": "Exact configured PUBLIC_ORIGIN (scheme, host and port; no path or trailing slash). Required on every public mutation, including login, registration, reset and logout. This is the server CSRF boundary; no CSRF token header is accepted."
           }
-        ],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/RolePolicyUpdateRequest"}}}},"responses":{"200":{"description":"Command completed","content":{"application/json":{"schema":{"$ref":"#/components/schemas/RolePolicyUpdateResult"}}},
+        ],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/RolePolicyUpdateRequest"}}}},"responses":{"503": {"$ref": "#/components/responses/DependencyUnavailable"}, "200":{"description":"Command completed","content":{"application/json":{"schema":{"$ref":"#/components/schemas/RolePolicyUpdateResult"}}},
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}},"400":{"description":"Invalid command","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}},"401":{"description":"No active session","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}},"403":{"description":"Permission denied","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
@@ -3022,7 +3022,7 @@
             }
           }},
         "security": [{"SessionCookie": []}]}},
-    "/api/v1/topology-commands/{clientRequestID}": {"get":{"operationId":"getTopologyCommand","description":"Returns only the current actor own command receipt.","parameters":[{"name":"clientRequestID","in":"path","required":true,"schema":{"type":"string","format":"uuid"}}],"responses":{"200":{"description":"Command completed","content":{"application/json":{"schema":{"$ref":"#/components/schemas/TopologyCommandResponse"}}},
+    "/api/v1/topology-commands/{clientRequestID}": {"get":{"operationId":"getTopologyCommand","description":"Returns only the current actor own command receipt.","parameters":[{"name":"clientRequestID","in":"path","required":true,"schema":{"type":"string","format":"uuid"}}],"responses":{"503": {"$ref": "#/components/responses/DependencyUnavailable"}, "200":{"description":"Command completed","content":{"application/json":{"schema":{"$ref":"#/components/schemas/TopologyCommandResponse"}}},
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}},"400":{"description":"Invalid command","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}},"401":{"description":"No active session","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}},"403":{"description":"Permission denied","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},
@@ -3050,7 +3050,7 @@
       "get": {
         "operationId": "getChannelTopology",
         "description": "Authenticated member only. Returns ordered categories and non-archived channels, with an optional server-authored description of at most 200 characters. Each TEXT channel includes caller-local unread_count, mention_count and optional first_unread_message_id from current live messages after that caller's monotonic cursor, excluding their own messages. VOICE channels omit these fields; a VOICE channel with closed admission remains visible with admission_closed:true until confirmed finalization.",
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "200": { "description": "Current readable channel topology", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ChannelTopology" } } },
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}} },
           "401": { "description": "No valid active session", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } },
@@ -3090,7 +3090,7 @@
           "required": true,
           "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ChannelReadCursorRequest" } } }
         },
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "200": { "description": "Effective monotonic cursor for this caller and channel", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ChannelReadCursor" } } },
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}} },
           "400": { "description": "Malformed path or body", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } },
@@ -3170,7 +3170,7 @@
             }
           }
         ],
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "200": { "description": "Cursor page", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/TextMessagePage" } } },
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}} },
           "400": { "description": "Malformed page", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } },
@@ -3212,7 +3212,7 @@
           "required": true,
           "content": { "application/json": { "schema": { "$ref": "#/components/schemas/TextMessageCreateRequest" } } }
         },
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "201": { "description": "Message created or idempotently returned", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/TextMessage" } } },
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}} },
           "400": { "description": "Malformed or oversized message", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } },
@@ -3285,7 +3285,7 @@
             }
           }
         ],
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "200": { "description": "Newest-first matching message page", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/TextMessageSearchPage" } } },
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}} },
           "400": { "description": "Malformed query or page", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } },
@@ -3389,7 +3389,7 @@
             }
           }
         ],
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "200": { "description": "Newest-first mixed conversation page", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MessageSearchPage" } } },
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}} },
           "400": { "description": "Malformed query, filter or cursor", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } },
@@ -3413,7 +3413,7 @@
           {"name": "before", "in": "query", "schema": {"type": "string", "maxLength": 512}, "description": "Opaque cursor from the previous page."},
           {"name": "limit", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 100, "default": 50}}
         ],
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "200": {"description": "Newest-first caller mention metadata page; personal metadata is not cached", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/MentionInboxPage"}}}, "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}, "Cache-Control": {"schema": {"type": "string"}, "description": "private, no-store"}}},
           "400": {"description": "Malformed cursor or limit", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}, "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}},
           "401": {"description": "No active server-side session", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}, "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}}},
@@ -3450,7 +3450,7 @@
           "required": true,
           "content": { "multipart/form-data": { "schema": { "type": "object", "additionalProperties": false, "required": ["file"], "properties": { "file": { "type": "string", "format": "binary" } } } } }
         },
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "201": { "description": "Private unattached attachment metadata", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AttachmentUpload" } } },
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}} },
           "400": { "description": "Malformed multipart body", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } },
@@ -3543,7 +3543,7 @@
           { "name": "channelID", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } },
           { "name": "attachmentID", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
         ],
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "200": {
             "description": "Private attachment bytes served with attachment disposition and nosniff",
             "headers": {
@@ -3575,7 +3575,7 @@
           { "name": "channelID", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } },
           { "name": "attachmentID", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
         ],
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "200": {
             "description": "Private server-normalized PNG preview",
             "headers": {
@@ -3635,7 +3635,7 @@
           "required": true,
           "content": { "application/json": { "schema": { "$ref": "#/components/schemas/TextMessageEditRequest" } } }
         },
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "200": { "description": "Updated message", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/TextMessageEdited" } } },
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}} },
           "400": { "description": "Malformed or oversized message", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } },
@@ -3697,7 +3697,7 @@
             "description": "Exact configured PUBLIC_ORIGIN (scheme, host and port; no path or trailing slash). Required on every public mutation, including login, registration, reset and logout. This is the server CSRF boundary; no CSRF token header is accepted."
           }
         ],
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "204": { "description": "Message body replaced by a deleted marker",
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}} },
           "400": { "description": "Malformed identifier or role", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } },
@@ -3787,7 +3787,7 @@
         "operationId": "reportClientScreenMetrics",
         "description": "Authenticated client report. Strict 2 KiB body with fixed platform/direction/state enums and bounded numeric measurements; no user, room, track, address, SDP or content fields. Optional voice_lease_id is only a server-issued public handle: server revalidates it against the current account, cookie session and active VOICE room before attaching a derived media-session ID. The handle grants no access and is not stored in public metrics. Client-reported values are diagnostic, not capability evidence. Mutation requires the deployment Origin.",
         "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ClientScreenReport" } } } },
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "204": { "description": "Authenticated diagnostic report accepted; no body.",
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}} },
           "400": { "description": "Malformed or out-of-range report; empty response body.",
@@ -3919,7 +3919,7 @@
             "description": "Exact configured PUBLIC_ORIGIN (scheme, host and port; no path or trailing slash). Required on every public mutation, including login, registration, reset and logout. This is the server CSRF boundary; no CSRF token header is accepted."
           }
         ],
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "204": { "description": "Matching logical lease released, or no matching active lease exists",
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}} },
           "400": { "description": "Malformed lease identifier", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } },
@@ -3987,7 +3987,7 @@
             "description": "Exact configured PUBLIC_ORIGIN (scheme, host and port; no path or trailing slash). Required on every public mutation, including login, registration, reset and logout. This is the server CSRF boundary; no CSRF token header is accepted."
           }
         ],
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "200": { "description": "Short-lived credential for the lease room", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/LiveKitCredential" } } },
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}} },
           "400": { "description": "Malformed lease ID", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } },
@@ -4227,7 +4227,7 @@
             "description": "Exact configured PUBLIC_ORIGIN (scheme, host and port; no path or trailing slash). Required on every public mutation, including login, registration, reset and logout. This is the server CSRF boundary; no CSRF token header is accepted."
           }
         ],
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "401": { "description": "No active session", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }, "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}} },
           "403": { "description": "Origin rejected before dispatch", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }, "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}} },
           "410": { "description": "Client image uploads are disabled; the server captures snapshots from LiveKit Egress.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }, "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}} },
@@ -4424,7 +4424,7 @@
             "description": "Exact configured PUBLIC_ORIGIN (scheme, host and port; no path or trailing slash). Required on every public mutation, including login, registration, reset and logout. This is the server CSRF boundary; no CSRF token header is accepted."
           }
         ],
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "200": { "description": "Logical leases revoked", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/VoiceKick" } } },
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}} },
           "400": { "description": "Malformed account ID", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } },
@@ -4464,7 +4464,7 @@
             "description": "Exact configured PUBLIC_ORIGIN (scheme, host and port; no path or trailing slash). Required on every public mutation, including login, registration, reset and logout. This is the server CSRF boundary; no CSRF token header is accepted."
           }
         ],
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "400": {
             "description": "Malformed account ID",
             "content": {
@@ -4596,7 +4596,7 @@
             "description": "Exact configured PUBLIC_ORIGIN (scheme, host and port; no path or trailing slash). Required on every public mutation, including login, registration, reset and logout. This is the server CSRF boundary; no CSRF token header is accepted."
           }
         ],
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "400": {
             "description": "Malformed account ID",
             "content": {
@@ -4711,7 +4711,7 @@
             }
           }
         ],
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "400": {
             "description": "Malformed account ID",
             "content": {
@@ -5131,7 +5131,7 @@
       "get": {
         "operationId": "getMe",
         "description": "Authenticated caller only. Returns the caller's own stable login, display name and fixed role; never accepts another account identifier.",
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "200": { "description": "Current account profile", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OwnProfile" } } },
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}} },
           "401": { "description": "No valid active session", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } },
@@ -5151,7 +5151,7 @@
           "required": true,
           "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OwnProfileUpdateRequest" } } }
         },
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "200": { "description": "Updated current account profile", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OwnProfile" } } },
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}} },
           "400": { "description": "Malformed request or display name outside 1 to 64 Unicode characters", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } },
@@ -5285,7 +5285,7 @@
         "operationId": "uploadAvatar",
         "description": "Authenticated caller only. Uploads a PNG or JPEG image up to 2 MiB; backend normalizes it to PNG and stores it privately.",
         "requestBody": { "required": true, "content": { "image/png": { "schema": { "type": "string", "format": "binary" } }, "image/jpeg": { "schema": { "type": "string", "format": "binary" } } } },
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "204": { "description": "Avatar replaced",
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}} },
           "400": { "description": "Invalid image, media type, dimensions or upload size", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } },
@@ -5342,7 +5342,7 @@
       "delete": {
         "operationId": "deleteAvatar",
         "description": "Authenticated caller only. Removes only the caller's profile avatar.",
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "204": { "description": "Avatar removed; repeated removal is safe",
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}} },
           "401": { "description": "No valid active session", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } },
@@ -5406,7 +5406,7 @@
             }
           }
         ],
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "200": { "description": "Bounded guild member page", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MemberList" } } },
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}} },
           "400": { "description": "Invalid cursor or page size", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } },
@@ -5424,7 +5424,7 @@
       "get": {
         "operationId": "getMember",
         "parameters": [{ "name": "userID", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }],
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "200": { "description": "Safe member profile", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Member" } } },
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}} },
           "401": { "description": "No valid active session", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } },
@@ -5471,7 +5471,7 @@
         "operationId": "getMemberAvatar",
         "description": "Authenticated guild members only; serves normalized PNG bytes from private storage.",
         "parameters": [{ "name": "userID", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }],
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "200": { "description": "Private PNG avatar", "content": { "image/png": { "schema": { "type": "string", "format": "binary" } } },
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}} },
           "401": { "description": "No valid active session", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } },
@@ -5522,7 +5522,7 @@
             }
           }
         ],
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "200": { "description": "Bounded administrator account page", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AdminAccountList" } } },
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}} },
           "400": { "description": "Invalid cursor or page size", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } },
@@ -5562,7 +5562,7 @@
             }
           }
         ],
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "200": { "description": "Newest-first audit summary page", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AuditEventList" } } },
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}} },
           "400": { "description": "Invalid cursor or page size", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } },
@@ -5582,7 +5582,7 @@
       "get": {
         "operationId": "listClientScreenMetrics",
         "description": "Administrator-only latest client-reported screen metrics by fixed platform/direction pair. Samples expire after 60 seconds. No account, room, track or network identifiers are returned.",
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "200": { "description": "Fresh anonymous samples", "headers": { "Cache-Control": { "schema": { "type": "string", "enum": ["no-store"] } },
               "X-Request-ID": {"$ref": "#/components/headers/RequestID"} }, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ClientScreenSnapshot" } } } },
           "401": { "description": "No active server-side session", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } },
@@ -5700,7 +5700,7 @@
             }
           }
         },
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "201": { "description": "One-use reset URL returned once", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PasswordResetLink" } } },
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}} },
           "400": { "description": "Malformed request", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } },
@@ -5772,7 +5772,7 @@
             }
           }
         },
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "200": { "description": "Account role and block state changed", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AdminAccountState" } } },
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}} },
           "400": { "description": "Malformed request", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } },
@@ -5802,7 +5802,7 @@
             }
           }
         },
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "201": { "description": "Category created", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Category" } } },
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}} },
           "400": { "description": "Malformed category name", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } },
@@ -5876,7 +5876,7 @@
             }
           }
         },
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "201": { "description": "Channel created", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Channel" } } },
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}} },
           "400": { "description": "Malformed name or kind", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } },
@@ -5921,7 +5921,7 @@
             }
           }
         },
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "200": { "description": "Order changed", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/TopologyRevision" } } },
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}} },
           "400": { "description": "Malformed or duplicate order entries", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } },
@@ -5982,7 +5982,7 @@
             }
           }
         },
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "200": { "description": "Category renamed", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CategoryRenameResult" } } },
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}} },
           "400": { "description": "Malformed category name", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } },
@@ -6031,7 +6031,7 @@
             "description": "Exact configured PUBLIC_ORIGIN (scheme, host and port; no path or trailing slash). Required on every public mutation, including login, registration, reset and logout. This is the server CSRF boundary; no CSRF token header is accepted."
           }
         ],
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "200": { "description": "Empty category deleted", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/TopologyRevision" } } },
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}} },
           "400": { "description": "Malformed category ID or topology revision", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } },
@@ -6079,7 +6079,7 @@
             "application/json": { "schema": { "$ref": "#/components/schemas/ChannelMoveRequest" } }
           }
         },
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "200": { "description": "Channel moved to the end of target category", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ChannelMoveResult" } } },
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}} },
           "400": { "description": "Malformed move request", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } },
@@ -6125,7 +6125,7 @@
           "required": true,
           "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ChannelReorderRequest" } } }
         },
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "200": { "description": "Channel order changed", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/TopologyRevision" } } },
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}} },
           "400": { "description": "Malformed or duplicate order entries", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } },
@@ -6168,7 +6168,7 @@
           }
         ],
         "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ChannelDescriptionRequest" } } } },
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "200": { "description": "Description updated", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ChannelDescriptionResult" } } },
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}} },
           "400": { "description": "Malformed description or revision", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } },
@@ -6214,7 +6214,7 @@
           "required": true,
           "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ChannelRenameRequest" } } }
         },
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "200": { "description": "Channel renamed", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ChannelRenameResult" } } },
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}} },
           "400": { "description": "Malformed channel name or revision", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } },
@@ -6273,7 +6273,7 @@
           "required": true,
           "content": { "application/json": { "schema": { "$ref": "#/components/schemas/TextChannelArchiveRequest" } } }
         },
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "200": { "description": "Text channel moved to archive state", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ArchivedChannel" } } },
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}} },
           "400": { "description": "Explicit archive confirmation absent", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } },
@@ -6319,7 +6319,7 @@
           "required": true,
           "content": { "application/json": { "schema": { "$ref": "#/components/schemas/TopologyRevisionRequest" } } }
         },
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "200": { "description": "Voice admission closed and active logical leases revoked", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/VoiceAdmissionClosed" } } },
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}} },
           "400": { "description": "Malformed revision", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } },
@@ -6762,7 +6762,7 @@
             "SessionCookie": []
           }
         ],
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "200": {
             "description": "Authorized result",
             "headers": {
@@ -6945,7 +6945,7 @@
             "SessionCookie": []
           }
         ],
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "200": {
             "description": "Cursor page",
             "content": {
@@ -7141,7 +7141,7 @@
             "SessionCookie": []
           }
         ],
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "200": {
             "description": "Authorized result",
             "headers": {
@@ -7264,7 +7264,7 @@
             "SessionCookie": []
           }
         ],
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "200": {
             "description": "Private attachment bytes served with attachment disposition and nosniff",
             "headers": {
@@ -7409,7 +7409,7 @@
             "SessionCookie": []
           }
         ],
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "200": {
             "description": "Authorized result",
             "headers": {
@@ -7570,7 +7570,7 @@
             "SessionCookie": []
           }
         ],
-        "responses": {
+        "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
           "200": {
             "description": "Authorized result",
             "headers": {
@@ -9727,7 +9727,7 @@
         }
       }
   },
-  "components": {
+  "components": {"responses": {"DependencyUnavailable": {"description": "Temporary session-store failure (SESSION_UNAVAILABLE), or a five-second message persistence deadline (MESSAGE_UNAVAILABLE). Retry uses the same client_message_id; no new cookie. ACL and validation failures retain their own status.", "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}, "Retry-After": {"schema": {"type": "integer", "const": 1}}, "Cache-Control": {"schema": {"type": "string", "const": "no-store"}}}, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}}},
     "schemas": {
       "MessageReaction": {
         "type": "object",

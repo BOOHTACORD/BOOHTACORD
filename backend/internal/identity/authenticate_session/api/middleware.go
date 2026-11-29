@@ -47,6 +47,9 @@ func Require(authenticator Authenticator) func(http.Handler) http.Handler {
 					}})
 					return
 				}
+				if writeSessionUnavailable(writer, request, err) {
+					return
+				}
 				writer.WriteHeader(http.StatusInternalServerError)
 				return
 			}

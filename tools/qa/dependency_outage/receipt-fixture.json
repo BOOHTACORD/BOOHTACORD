@@ -1,0 +1,22 @@
+[
+ {"case": "database-concurrent", "denied": 6, "cookie": false},
+ {"case": "database-cycle-0", "status": 503, "seconds": 5.003, "close_code": 1013, "recovered": 200, "resources": {"rss_bytes": 79011840, "fds": 35, "goroutines": 44, "db_connections": 18}},
+ {"case": "database-cycle-1", "status": 503, "seconds": 5.004, "close_code": 1013, "recovered": 200, "resources": {"rss_bytes": 79372288, "fds": 26, "goroutines": 44, "db_connections": 9}},
+ {"case": "database-cycle-2", "status": 503, "seconds": 5.005, "close_code": 1013, "recovered": 200, "resources": {"rss_bytes": 79372288, "fds": 29, "goroutines": 44, "db_connections": 12}},
+ {"case": "database-connections-reset", "recovered": 200, "cookie": false, "attempts": 3},
+ {"case": "text-locked-write", "status": 503, "seconds": 5.005, "late_commits": 0, "retry": 201, "duplicates": 0},
+ {"case": "dm-locked-write", "status": 503, "seconds": 5.006, "late_commits": 0, "retry": 201, "duplicates": 0},
+ {"case": "database-baseline", "active": 0.0, "resources": {"rss_bytes": 79372288, "fds": 27, "goroutines": 44, "db_connections": 10}},
+ {"case": "media-connected", "participants": 1},
+ {"case": "redis-pause", "status": 503, "seconds": 3.006, "false_empty": 0, "http_independent": 201, "recovered": 200, "resources": {"rss_bytes": 79372288, "fds": 29, "goroutines": 49, "db_connections": 10}},
+ {"case": "sfu-pause", "status": 503, "seconds": 3.005, "false_empty": 0, "http_independent": 201, "recovered": 200, "resources": {"rss_bytes": 79372288, "fds": 29, "goroutines": 49, "db_connections": 10}},
+ {"case": "redis-process-restart", "stopped": 503, "rejoined": 200, "participants": 1, "attempts": 1, "seconds": 1},
+ {"case": "sfu-process-restart", "stopped": 503, "rejoined": 200, "participants": 1, "attempts": 1, "seconds": 1},
+ {"case": "media-baseline", "active": 0, "resources": {"rss_bytes": 79536128, "fds": 28, "goroutines": 45, "db_connections": 10}},
+ {"case": "api-process-restart", "authenticated": 200, "replayed": 201, "preserved": true},
+ {"case": "metrics-privacy", "series": 10},
+ {"case": "fanout-fault-repeat-0", "deliveries": 500, "errors": 0, "p95_ms": 5, "cleanup": true},
+ {"case": "fanout-fault-repeat-1", "deliveries": 500, "errors": 0, "p95_ms": 5, "cleanup": true},
+ {"case": "fanout-fault-repeat-2", "deliveries": 500, "errors": 0, "p95_ms": 5, "cleanup": true},
+ {"case": "final-baseline", "active": 0}
+]

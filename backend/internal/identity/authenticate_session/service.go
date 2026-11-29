@@ -11,6 +11,7 @@ import (
 )
 
 var (
+	ErrUnavailable     = errors.New("session store unavailable")
 	ErrUnauthenticated = errors.New("unauthenticated")
 	ErrSessionNotFound = errors.New("active session not found")
 )
@@ -51,7 +52,7 @@ func (service Service) Authenticate(ctx context.Context, token string) (Principa
 		return Principal{}, ErrUnauthenticated
 	}
 	if err != nil {
-		return Principal{}, fmt.Errorf("find active session: %w", err)
+		return Principal{}, fmt.Errorf("find active session: %w: %w", ErrUnavailable, err)
 	}
 	principal.SessionDigest = digest
 	return principal, nil
