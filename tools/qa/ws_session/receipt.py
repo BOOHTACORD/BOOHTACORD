@@ -1,6 +1,8 @@
 """One complete, ordered protocol matrix; failures cannot become empty success."""
 from .measure import require
 
+POLICY = dict(deployment=500, account=5, per_session=2, lookup_seconds=5, revoke_budget_seconds=10)
+
 ORDER = ['session-race', 'session-release-reconnect', 'account-race', 'account-abort-reconnect',
          'failed-upgrades-clean', 'ramp-1', 'ramp-10', 'ramp-100', 'global-race',
          'global-release-reconnect', 'quota-baseline', 'healthy-beyond-lookup', 'locked-preupgrade',

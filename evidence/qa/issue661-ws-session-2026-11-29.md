@@ -26,8 +26,8 @@ No Redis, egress, fake sessions service, clocks or mocked transport.
 560own private session rows/140synthetic identities; cookie/token bytes stay
 in process memory/stdin, never reports, labels or committed artifacts.
 
-Final result:22/22 PASS in84.918s.108runtime/config/controller source hashes
-match candidate files; source stability and owned cleanup PASS.
+Initial complete checkpoint:22/22 PASS in84.918s.108runtime/config/controller
+source hashes matched that checkpoint; source stability and owned cleanup PASS.
 Report SHA256:34f4ddca2844d383b4264d4e8bf7b32ec5ea2f58ab49bb4129a24b84fdd59248.
 
 - 20same-session requests admit2/reject18; account race admits5/reject7,
@@ -52,7 +52,7 @@ Report SHA256:34f4ddca2844d383b4264d4e8bf7b32ec5ea2f58ab49bb4129a24b84fdd59248.
 Focused native auth/session/admission:84PASS/13DB-dependent skips/0FAIL;
 these skips cannot substitute the mandatory full real-DB hosted backend.
 Native driver parser/privacy:2/2race PASS,0skips under pinned Linux toolchain.
-Receipt mutation and profile-gate regressions:7PASS. Native Contracts1915
+Receipt mutation and profile-gate regressions:8PASS after the public-report fix. Native Contracts1915
 Python tests/28existing guarded skips and all remaining native checks PASS.
 Contract verifier:
 29tests/schema/native138public-route parity PASS.
@@ -72,6 +72,24 @@ roster checkpoint and full unchanged22-case assertions then PASS. No retry,
 removed assertion, extended budget, production media or network-policy fix.
 Initial native Contracts exposed stale source-only routing hashes; a new
 source-only companion records the intentional map change, old records kept.
+
+## Hosted publication and final-source gate
+
+The first CI run2328 executed all3WS operations successfully, then the strict
+artifact privacy collector rejected numeric policy.session=2 as a sensitive
+field. The signed/digested failure receipt was inspected (owned cleanup PASS).
+Renamed this quota metadata to per_session without relaxing safe_json.
+A new direct collector regression first reproduced the real privacy failure,
+then published the complete22-case fixture and still rejected a secret cookie.
+The later local real-roster checkpoint passed with explicit127.0.0.1 signaling
+and the Docker SFU interface. This removes localhost/IPv6 ambiguity; the exact
+cause of one intermediate signal-connection failure was not established.
+One subsequent local repeat stopped on a4812bind collision with another QA
+checkout; its resources were left untouched. The owned failed-start container
+was independently removed with the original label/namespace guard. This FAIL
+is not an accepted runtime report. Final-source full acceptance is required
+in the isolated CI VM, separate from concurrent local checkouts. The earlier
+108hash checkpoint must not be presented as the later final harness revision.
 
 ## Limits and merge gate
 

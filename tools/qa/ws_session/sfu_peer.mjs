@@ -6,7 +6,7 @@ const require=createRequire(root+'clients/web/package.json');
 const {chromium}=require('@playwright/test');
 const browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
 const page=await browser.newPage();
-await page.goto('http://localhost:4880');
+await page.goto('http://127.0.0.1:4880');
 await page.addScriptTag({path:root+'clients/web/node_modules/livekit-client/dist/livekit-client.umd.js'});
 const lines=createInterface({input:process.stdin,crlfDelay:Infinity});
 try{
@@ -16,7 +16,7 @@ try{
     try{
       if(command.op==='connect'){
         const url=new URL(command.url);
-        if(url.protocol!=='ws:'||url.hostname!=='localhost'||url.port!=='4880')throw new Error('target');
+        if(url.protocol!=='ws:'||url.hostname!=='127.0.0.1'||url.port!=='4880')throw new Error('target');
         await page.evaluate(async({url,token})=>{
           if(window.qaRoom)await window.qaRoom.disconnect();
           window.qaRoom=new LivekitClient.Room({adaptiveStream:false,dynacast:false});

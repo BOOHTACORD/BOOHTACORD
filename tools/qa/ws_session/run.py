@@ -10,7 +10,7 @@ from tools.qa.local_features.source_identity import source_identity
 from .client import Driver
 from .fixture import Stack
 from .measure import active, finite
-from .receipt import validate
+from .receipt import POLICY, validate
 from . import quota, faults, roster
 
 
@@ -46,7 +46,7 @@ def main():
                   source_revision=subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip(),
                   source_identity=before,source_files=bound,owned_resources_removed=False,
                   physical_acceptance='NOT_RUN',media_capacity_claim=False,
-                  policy=dict(deployment=500,account=5,session=2,lookup_seconds=5,revoke_budget_seconds=10))
+                  policy=POLICY)
     with tempfile.TemporaryDirectory(prefix='qa-ws-session-',dir=root/'.out') as temporary:
         stack,driver = Stack(root,Path(temporary)),None
         try:

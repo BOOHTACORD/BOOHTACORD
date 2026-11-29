@@ -44,3 +44,25 @@ class WSProfileTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 validate_result(row, 'ws-session', 'a'*40, '123', '2')
             row[key] = original
+
+    def test_actual_report_policy_survives_the_unchanged_privacy_collector(self):
+        import json
+        import tempfile
+        from pathlib import Path
+        from tools.qa.ws_session.receipt import POLICY, validate
+        from tools.qa.ws_session.test_receipt import fixture as cases
+        from ..evidence import collect
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary); folder = root/'.out/ws-session'
+            folder.mkdir(parents=True)
+            report = dict(status='PASS', source_revision='a'*40, owned_resources_removed=True,
+                          mocks=False, policy=POLICY, cases=validate(cases()))
+            path = folder/'report.json'
+            path.write_text(json.dumps(report), encoding='utf-8')
+            result = collect(root, 'ws-session', 'a'*40, root/'public')
+            self.assertEqual(len(result['reports']), 1)
+            self.assertEqual(result['captures'], [])
+            report['cookie'] = 'synthetic-secret-must-not-publish'
+            path.write_text(json.dumps(report), encoding='utf-8')
+            with self.assertRaises(ValueError):
+                collect(root, 'ws-session', 'a'*40, root/'rejected')

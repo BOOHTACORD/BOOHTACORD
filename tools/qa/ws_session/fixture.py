@@ -12,6 +12,7 @@ from tools.qa.client_lifecycle.stack import ready
 class Stack(Base):
     def start(self):
         ports_available((4880, 4881))
+        self.environment['LIVEKIT_PUBLIC_WS_URL'] = 'ws://127.0.0.1:4880'
         self.environment['LIVEKIT_PRIVATE_HTTP_URL'] = f'http://{self.owner}-sfu:4880'
         config = self.work/'sfu-config'
         config.mkdir()
