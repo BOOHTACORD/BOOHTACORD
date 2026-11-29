@@ -91,3 +91,14 @@ regressions passed, and the actual32-case matrix was repeated on final source.
 Final mobile/desktop PNGs were inspected at source resolution: text fits, the
 password stays masked and action/link remain inside the card. No baseline was
 approved or rewritten. Broader gallery and physical acceptance are not inferred.
+
+## Initial hosted gate correction
+
+CI2325 rejected three new production paths without explicit component ownership.
+They are now linked through `cmp.backend.login_boundary` to existing auth.session;
+native ownership/26catalogue tests and regeneration checks passed. Existing
+UNKNOWN platform states remain unchanged. No handler, threshold or test changed
+for this correction. The missing upload artifact was secondary to the earlier
+job failure; the exact pinned native Caddy upload suite separately passed all12
+events locally with zero failures/skips and verified extraction-container cleanup.
+The updated commit still requires a fresh complete hosted CI, not a blind retry.
