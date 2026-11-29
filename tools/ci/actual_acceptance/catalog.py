@@ -3,7 +3,7 @@ import sys
 
 PY=sys.executable
 OPERATIONS={
-    'ws-session':[[PY,'-m','unittest','tools.qa.ws_session.test_receipt','tools.ci.actual_acceptance.ws_profile.test_profile'],
+    'ws-session':[[PY,'-m','unittest','tools.qa.ws_session.test_receipt','tools.ci.actual_acceptance.ws_profile.test_profile','tools.ci.actual_acceptance.ws_profile.test_history'],
                   [PY,'-m','tools.qa.ws_session.native'],[PY,'-m','tools.qa.ws_session.run']],
     'lifecycle':[
         [PY,'-m','unittest','tools.ci.actual_acceptance.test_failure_location','tools.ci.actual_acceptance.test_roster_stage','tools.qa.client_lifecycle.test_services','tools.qa.client_lifecycle.test_telemetry','tools.qa.critical_client_acceptance.test_stack','tools.qa.refresh_baseline.test_archive','tools.qa.upload_reservations.test_measure','tools.qa.upload_reservations.test_scenario','tools.qa.upload_reservations.test_client'],

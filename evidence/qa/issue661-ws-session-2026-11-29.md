@@ -91,6 +91,17 @@ is not an accepted runtime report. Final-source full acceptance is required
 in the isolated CI VM, separate from concurrent local checkouts. The earlier
 108hash checkpoint must not be presented as the later final harness revision.
 
+The next CI2329 accepted22WS observations/108source hashes, source stability
+and cleanup (206.294/900s), full backend2144/0skips and Contracts1916tests.
+Its aggregate then exposed a second explicit three-profile archive-name list
+missing ws-session. New multi-archive RED/GREEN regressions cover every
+registered profile, real downloaded-layout verification and original attempts;
+foreign source/run, unknown profile, future attempts, missing peers, tamper and
+failed runtime stay rejected. Added only the new explicit enum, no broad slug.
+The first faults load attempt had one fanout error/653observations; p95=6.19ms,
+recovery PASS. Cause is not established; preserve failure and retry unchanged.
+Final-source full green CI and independently checked artifact remain required.
+
 ## Limits and merge gate
 
 This is synthetic backend security acceptance, not physical Web/Windows/
