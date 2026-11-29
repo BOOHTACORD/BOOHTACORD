@@ -32,7 +32,7 @@ func TestSecurity20261022UnknownVersusKnownWork(t *testing.T) {
 		{name: "unknown", candidate: "synthetic wrong password", unknown: true, status: 401, code: "UNAUTHENTICATED", work: 1},
 		{name: "unknown dummy secret", candidate: "unmatchable-dummy-password", unknown: true, status: 401, code: "UNAUTHENTICATED", work: 1},
 		{name: "blocked wrong", candidate: "synthetic wrong password", blocked: true, status: 401, code: "UNAUTHENTICATED", work: 1},
-		{name: "blocked correct", candidate: "synthetic correct password", blocked: true, status: 403, code: "ACCOUNT_BLOCKED", work: 1},
+		{name: "blocked correct", candidate: "synthetic correct password", blocked: true, status: 401, code: "UNAUTHENTICATED", work: 1},
 		{name: "known correct", candidate: "synthetic correct password", status: 204, sessions: 1, work: 1},
 		{name: "corrupt user hash", candidate: "synthetic correct password", corrupt: true, status: 500, code: "INTERNAL"},
 	} {

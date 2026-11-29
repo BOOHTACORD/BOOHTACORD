@@ -48,7 +48,7 @@ func TestHandlerDoesNotIssueCookieForInvalidCredentials(t *testing.T) {
 	}
 }
 
-func TestHandlerHidesBlockedAccountUntilPasswordIsVerified(t *testing.T) {
+func TestHandlerHidesBlockedAccountEvenAfterPasswordIsVerified(t *testing.T) {
 	for _, candidate := range []struct {
 		name, password string
 		failure        error
@@ -56,7 +56,7 @@ func TestHandlerHidesBlockedAccountUntilPasswordIsVerified(t *testing.T) {
 		code           string
 	}{
 		{"invalid", "wrong", loginuser.ErrInvalidCredentials, http.StatusUnauthorized, "UNAUTHENTICATED"},
-		{"blocked after verified password", "correct", loginuser.ErrBlocked, http.StatusForbidden, "ACCOUNT_BLOCKED"},
+		{"blocked after verified password", "correct", loginuser.ErrBlocked, http.StatusUnauthorized, "UNAUTHENTICATED"},
 	} {
 		t.Run(candidate.name, func(t *testing.T) {
 			handler := NewHandler(loginerFunc(func(_ context.Context, input loginuser.Input) (loginuser.Result, error) {
