@@ -24,5 +24,5 @@ def validate_result(row,profile,source,run,attempt):
     reports=row.get('reports');captures=row.get('captures')
     require(isinstance(reports,list) and [r.get('path') for r in reports]==REPORTS[profile])
     require(all(re.fullmatch('[0-9a-f]{64}',r.get('sha256','')) for r in reports))
-    require(isinstance(captures,list) and (profile in ('sfu','ws-session') or bool(captures)))
+    require(isinstance(captures,list) and (profile in ('sfu','ws-session','uploads-access') or bool(captures)))
     return row

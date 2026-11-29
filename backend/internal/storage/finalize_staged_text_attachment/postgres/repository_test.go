@@ -5,6 +5,8 @@ import (
 	"errors"
 	"strings"
 	"testing"
+	auth "voice-platform/backend/internal/identity/authenticate_session"
+	authapi "voice-platform/backend/internal/identity/authenticate_session/api"
 
 	"github.com/jackc/pgx/v5"
 	finalize "voice-platform/backend/internal/storage/finalize_staged_text_attachment"
@@ -12,8 +14,8 @@ import (
 
 func TestRepositoryRechecksActiveTextTargetWhileCreatingMetadata(t *testing.T) {
 	database := &fakeDatabase{row: fakeRow{values: []any{"attachment-1", "user-1", "channel-1", "name", "key-1", int64(5)}}}
-	result, err := New(database).Create(context.Background(), finalize.Request{ID: "attachment-1", ActorID: "user-1", ChannelID: "channel-1", OriginalName: "name", StorageKey: "key-1", SizeBytes: 5})
-	if err != nil || result.ID != "attachment-1" || len(database.arguments) != 6 || database.arguments[5] != int64(5) {
+	result, err := New(database).Create(authapi.WithPrincipal(context.Background(), auth.Principal{AccountID: "user-1", SessionDigest: [32]byte{1}}), finalize.Request{ID: "attachment-1", ActorID: "user-1", ChannelID: "channel-1", OriginalName: "name", StorageKey: "key-1", SizeBytes: 5})
+	if err != nil || result.ID != "attachment-1" || len(database.arguments) != 8 || database.arguments[5] != int64(5) {
 		t.Fatalf("result = %#v, arguments = %#v, error = %v", result, database.arguments, err)
 	}
 	for _, fragment := range []string{"users.blocked_at IS NULL", "channels.kind = 'TEXT'", "channels.archived_at IS NULL", "INSERT INTO attachments", "FROM target", "'UNATTACHED'"} {

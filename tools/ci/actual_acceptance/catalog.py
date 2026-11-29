@@ -3,6 +3,8 @@ import sys
 
 PY=sys.executable
 OPERATIONS={
+    'uploads-access':[[PY,'-m','unittest','tools.qa.uploads_access.test_client','tools.qa.uploads_access.test_receipt','tools.ci.actual_acceptance.uploads_profile.test_profile','tools.ci.actual_acceptance.uploads_profile.test_history','tools.ci.actual_acceptance.ws_profile.test_history'],
+                      [PY,'-m','tools.qa.uploads_access.run']],
     'ws-session':[[PY,'-m','unittest','tools.qa.ws_session.test_receipt','tools.ci.actual_acceptance.ws_profile.test_profile','tools.ci.actual_acceptance.ws_profile.test_history'],
                   [PY,'-m','tools.qa.ws_session.native'],[PY,'-m','tools.qa.ws_session.run']],
     'lifecycle':[
@@ -40,6 +42,7 @@ OPERATIONS={
            [PY,'-m','tools.qa.sfu_snapshot_measure.run','--expect-reduction']],
 }
 REPORTS={
+    'uploads-access':['.out/uploads-access/report.json'],
     'ws-session':['.out/ws-session/report.json'],
     'lifecycle':['.out/refresh-baseline/report.json','.out/client-lifecycle/1440/report.json',
                  '.out/client-lifecycle/1024/report.json','.out/upload-reservations/report.json',
@@ -48,6 +51,6 @@ REPORTS={
     'next':['.out/next-client-acceptance/report.json','.out/next-client-acceptance/limited.json','.out/next-client-acceptance/unlimited.json'],
     'sfu':['.out/sfu-snapshot-measure/report.json'],
 }
-ROOTS={'ws-session':['.out/ws-session'],'lifecycle':['.out/refresh-baseline','.out/client-lifecycle','.out/upload-reservations','.out/session-isolation','.out/login-privacy','.out/auth-faults','.out/nat20-admission'],
+ROOTS={'uploads-access':['.out/uploads-access'],'ws-session':['.out/ws-session'],'lifecycle':['.out/refresh-baseline','.out/client-lifecycle','.out/upload-reservations','.out/session-isolation','.out/login-privacy','.out/auth-faults','.out/nat20-admission'],
        'next':['.out/next-client-acceptance'],'sfu':['.out/sfu-snapshot-measure']}
-LIMITS={'lifecycle':1500,'next':1200,'sfu':900,'ws-session':900}
+LIMITS={'uploads-access':1800,'lifecycle':1500,'next':1200,'sfu':900,'ws-session':900}

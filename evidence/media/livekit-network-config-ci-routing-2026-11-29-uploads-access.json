@@ -1,0 +1,12 @@
+{
+  "kind": "source-only-livekit-network-revalidation",
+  "observed_at": "2026-11-29",
+  "scope": "Source-only routing digest refresh for bounded uploads/access acceptance. No runtime network configuration or capacity claim changes.",
+  "runtime_or_media_verification": "No deployment, media, physical or production network acceptance. Scoped isolated uploads/access proof is recorded separately.",
+  "repository_artifacts": {
+    "tools/ci/select_changes/dependencies.json": "sha256:bdc4616e270fa200dac3a942dd5b526900dee39f5e05ce00c799adb912a0af0e",
+    "tools/ci/select_changes/test_routing.py": "sha256:fdf682f92030939793dcf1aeb1fc40ebcdad19d430539043bb18ae95fc5b2b53",
+    "tools/ci/actual_acceptance/plan-v1.json": "sha256:2c3552def816b8d8ff704e726678e94a503276f40aadbec5cb982f3ecf092fdb",
+    "tools/ci/actual_acceptance/test_plan.py": "sha256:19bc5350beccdf5bde8aea9c744a8f8f69eba222427cad233076729784ea2745"
+  }
+}
