@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 	"unicode/utf8"
+	messageoperation "voice-platform/backend/internal/chat/message_operation"
 
 	validatementions "voice-platform/backend/internal/chat/validate_mentions"
 	flowstage "voice-platform/backend/internal/observability/flow_stage"
@@ -54,7 +55,9 @@ func (service Service) Send(context context.Context, input Input) (result Result
 	if err != nil {
 		return Result{}, fmt.Errorf("create direct message message identifier: %w", err)
 	}
-	result, err = service.store.Send(context, Request{ID: id, Input: input})
+	writeContext, cancel := messageoperation.Start(context)
+	defer cancel()
+	result, err = service.store.Send(writeContext, Request{ID: id, Input: input})
 	if errors.Is(err, ErrDirectMessageUnavailable) {
 		return Result{}, ErrDirectMessageUnavailable
 	}

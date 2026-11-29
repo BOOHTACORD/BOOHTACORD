@@ -6,6 +6,7 @@ import (
 	"errors"
 	"net/http"
 	"time"
+	messageoperation "voice-platform/backend/internal/chat/message_operation"
 
 	senddirectmessage "voice-platform/backend/internal/chat/send_direct_message"
 	sessionapi "voice-platform/backend/internal/identity/authenticate_session/api"
@@ -58,6 +59,9 @@ func NewHandler(sender Sender, guards ...PublicationGuard) http.Handler {
 		}
 		if errors.Is(err, senddirectmessage.ErrDirectMessageUnavailable) {
 			writeError(writer, request, http.StatusNotFound, "NOT_FOUND", "Личный диалог недоступен")
+			return
+		}
+		if messageoperation.WriteUnavailable(writer, request, err) {
 			return
 		}
 		if err != nil {

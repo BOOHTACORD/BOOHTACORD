@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 	"unicode/utf8"
+	messageoperation "voice-platform/backend/internal/chat/message_operation"
 	flowstage "voice-platform/backend/internal/observability/flow_stage"
 
 	validatementions "voice-platform/backend/internal/chat/validate_mentions"
@@ -53,7 +54,9 @@ func (service Service) Create(context context.Context, input Input) (result Resu
 	if err != nil {
 		return Result{}, fmt.Errorf("create message identifier: %w", err)
 	}
-	result, err = service.store.Create(context, Request{ID: id, Input: input})
+	writeContext, cancel := messageoperation.Start(context)
+	defer cancel()
+	result, err = service.store.Create(writeContext, Request{ID: id, Input: input})
 	if errors.Is(err, ErrChannelUnavailable) {
 		return Result{}, ErrChannelUnavailable
 	}

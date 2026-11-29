@@ -13,7 +13,7 @@ func (r *Runner) exercise(ctx, workCtx context.Context, name string, iteration, 
 	} else {
 		err = a.Read(workCtx)
 		if err == nil {
-			err = a.Message(workCtx, r.actors, nil)
+			err = a.MessageObserved(workCtx, ctx, r.actors, nil)
 		}
 	}
 	if err == nil && iteration == 0 {

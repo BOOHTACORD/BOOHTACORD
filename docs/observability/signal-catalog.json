@@ -10642,8 +10642,8 @@
       "producer": [
         {
           "path": "backend/internal/chat/create_text_message/service.go",
-          "line": 45,
-          "sha256": "5680a117e6e90562fc5e7a68074d950f4dc68af137c44420016281c81ed22f1a"
+          "line": 46,
+          "sha256": "344822082eb1e3518507c796ca6d5ee11c1ab4c7e2fb8c3cfa66efaf119f8b88"
         }
       ],
       "source_name": "message.send.server",
@@ -10670,8 +10670,8 @@
       "producer": [
         {
           "path": "backend/internal/chat/send_direct_message/service.go",
-          "line": 46,
-          "sha256": "f01769d96c471579f06dfaabe2f7bdc2d96c9b86569670a24fdbd16c87484d8a"
+          "line": 47,
+          "sha256": "95817192fa85c2c170cb8f276f50dddea26e3952ed336d80b0e7e4805f2f5bc4"
         }
       ],
       "source_name": "message.send.server",
