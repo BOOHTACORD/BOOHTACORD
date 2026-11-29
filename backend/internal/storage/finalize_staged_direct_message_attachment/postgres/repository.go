@@ -6,12 +6,14 @@ import (
 	"fmt"
 
 	"github.com/jackc/pgx/v5"
+	commit "voice-platform/backend/internal/storage/authorize_upload_commit"
 	finalize "voice-platform/backend/internal/storage/finalize_staged_direct_message_attachment"
 )
 
 const insertAttachment = `
-WITH target AS (
+WITH ` + commit.SessionCTEs + `, target AS (
     SELECT dm.id FROM direct_messages dm
+    JOIN active_upload_session session_guard ON session_guard.user_id = $2
     JOIN users one ON one.id = dm.participant_one_id
     JOIN users two ON two.id = dm.participant_two_id
     WHERE dm.id = $3
@@ -34,8 +36,12 @@ type Repository struct{ database Database }
 func New(database Database) Repository { return Repository{database: database} }
 
 func (repository Repository) Create(ctx context.Context, request finalize.Request) (finalize.Result, error) {
+	digest, ok := commit.Digest(ctx, request.ActorID)
+	if !ok {
+		return finalize.Result{}, finalize.ErrTargetUnavailable
+	}
 	var result finalize.Result
-	err := repository.database.QueryRow(ctx, insertAttachment, request.ID, request.ActorID, request.DirectMessageID, request.OriginalName, request.StorageKey, request.SizeBytes).Scan(&result.ID, &result.OwnerID, &result.DirectMessageID, &result.OriginalName, &result.StorageKey, &result.SizeBytes)
+	err := repository.database.QueryRow(ctx, insertAttachment, request.ID, request.ActorID, request.DirectMessageID, request.OriginalName, request.StorageKey, request.SizeBytes, digest[:], commit.IdleSeconds).Scan(&result.ID, &result.OwnerID, &result.DirectMessageID, &result.OriginalName, &result.StorageKey, &result.SizeBytes)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return finalize.Result{}, finalize.ErrTargetUnavailable
 	}

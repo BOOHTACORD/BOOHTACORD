@@ -19,7 +19,7 @@ def archive_pattern(kind, source, run, namespace='flutter'):
         return re.compile('flutter-part-' + re.escape(namespace) + '-' + context
                           + r'(?P<attempt>[1-9][0-9]*)-(?P<profile>dart|android|android-kotlin|macos)')
     if kind == 'actual':
-        return re.compile(r'actual-(?P<profile>lifecycle|next|sfu|ws-session)-' + context + r'(?P<attempt>[1-9][0-9]*)')
+        return re.compile(r'actual-(?P<profile>lifecycle|next|sfu|ws-session|uploads-access)-' + context + r'(?P<attempt>[1-9][0-9]*)')
     if kind == 'backend':
         return re.compile('backend-part-' + context + r'(?P<attempt>[1-9][0-9]*)-(?P<profile>static|database|load)')
     if kind == 'web' and re.fullmatch('[a-z][a-z0-9-]{0,39}', namespace):
