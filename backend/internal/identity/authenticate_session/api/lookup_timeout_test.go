@@ -60,7 +60,7 @@ func TestLookupDeadlineResponseScopePreservesOtherAuthenticationFailures(t *test
 		r := httptest.NewRecorder()
 		Require(auth)(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { t.Error("failed lookup reached handler") })).ServeHTTP(r, req)
 		expected := http.StatusServiceUnavailable
-		if path != "/api/v1/voice/participants" {
+		if path != "/api/v1/voice/participants" && path != "/api/v1/realtime" {
 			expected = http.StatusInternalServerError
 		}
 		if r.Code != expected {

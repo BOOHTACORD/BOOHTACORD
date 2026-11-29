@@ -1,0 +1,12 @@
+{
+  "kind": "source-only-livekit-network-revalidation",
+  "observed_at": "2026-11-29",
+  "scope": "Refresh source-only CI routing digests after adding the independently bounded WS/session acceptance profile. Existing risk selection, original UI capture gates, release and physical requirements are preserved. Historical source-only evidence is unchanged.",
+  "runtime_or_media_verification": "No deployment, media quality, physical or production network acceptance claimed. Isolated WS/session and one data-only SFU peer are recorded separately in evidence/qa/issue661-ws-session-2026-11-29.md.",
+  "repository_artifacts": {
+    "tools/ci/select_changes/dependencies.json": "sha256:bdc4616e270fa200dac3a942dd5b526900dee39f5e05ce00c799adb912a0af0e",
+    "tools/ci/select_changes/test_routing.py": "sha256:fdf682f92030939793dcf1aeb1fc40ebcdad19d430539043bb18ae95fc5b2b53",
+    "tools/ci/actual_acceptance/plan-v1.json": "sha256:0624d6f7e109cf5b64b9da151c480b162220226e44f17998dfeb6ed8ed9480c2",
+    "tools/ci/actual_acceptance/test_plan.py": "sha256:19bc5350beccdf5bde8aea9c744a8f8f69eba222427cad233076729784ea2745"
+  }
+}

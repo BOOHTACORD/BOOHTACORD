@@ -1,0 +1,46 @@
+"""New WS coverage adds a bounded VM profile without relaxing existing gates."""
+import unittest
+from .. import catalog, plan, session
+from ..test_validation import fixture
+from ..validation import validate_result
+
+
+class WSProfileTests(unittest.TestCase):
+    def test_ws_changes_select_separate_profile_and_old_coverage(self):
+        self.assertIn('ws-session', plan.PROFILES)
+        for path in ('backend/internal/realtime/connect_session/http_handler.go',
+                     'backend/internal/identity/authenticate_session/api/middleware.go'):
+            self.assertEqual(plan.select([path])['profiles'], list(plan.PROFILES))
+        self.assertEqual(plan.select(['tools/qa/ws_session/faults.py'])['profiles'], ['ws-session'])
+        self.assertEqual(plan.select(['new-unowned/runtime'])['profiles'], list(plan.PROFILES))
+
+    def test_new_report_and_budget_are_mandatory(self):
+        self.assertEqual(catalog.REPORTS['ws-session'], ['.out/ws-session/report.json'])
+        self.assertEqual(catalog.ROOTS['ws-session'], ['.out/ws-session'])
+        self.assertEqual(catalog.LIMITS['ws-session'], 900)
+        self.assertEqual(catalog.LIMITS['lifecycle'], 1500)
+        self.assertEqual(catalog.LIMITS['next'], 1200)
+        self.assertEqual(catalog.LIMITS['sfu'], 900)
+
+    def test_headless_protocol_receipt_does_not_relax_ui_capture_gates(self):
+        row = fixture()
+        row.update(profile='ws-session', reports=[dict(path='.out/ws-session/report.json', sha256='c'*64)])
+        validate_result(row, 'ws-session', 'a'*40, '123', '2')
+        for profile in ('lifecycle', 'next'):
+            row.update(profile=profile, reports=[dict(path=p, sha256='c'*64) for p in catalog.REPORTS[profile]])
+            with self.assertRaises(ValueError):
+                validate_result(row, profile, 'a'*40, '123', '2')
+
+    def test_namespace_and_failure_identity_stay_strict(self):
+        env = dict(GITHUB_RUN_ID='123', GITHUB_RUN_ATTEMPT='2', GITHUB_JOB='runtime', RUNNER_ENVIRONMENT='github-hosted')
+        row = session.identity('a'*40, 'ws-session', env)
+        self.assertEqual(row['profile'], 'ws-session')
+        self.assertTrue(row['owner'].startswith('qa-client-'))
+        row = fixture()
+        row.update(profile='ws-session', reports=[dict(path='.out/ws-session/report.json', sha256='c'*64)])
+        for key, value in [('owned_resources_removed', False), ('source_revision', 'd'*40),
+                           ('reports', []), ('physical_acceptance', 'PASS')]:
+            original = row[key];row[key] = value
+            with self.assertRaises(ValueError):
+                validate_result(row, 'ws-session', 'a'*40, '123', '2')
+            row[key] = original
