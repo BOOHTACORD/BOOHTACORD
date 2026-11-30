@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "cases": [
+    { "id": "listener-ready", "pause": "connect", "boundary": "none", "listen": true, "microphoneAllowed": true, "outcome": "ready", "rooms": 1 },
+    { "id": "restricted-microphone-ready", "pause": "connect", "boundary": "none", "listen": false, "microphoneAllowed": false, "outcome": "ready", "rooms": 1 },
+    { "id": "leave-before-credential", "pause": "credential", "boundary": "leave", "listen": true, "microphoneAllowed": true, "outcome": "cancelled", "rooms": 0 },
+    { "id": "logout-before-credential", "pause": "credential", "boundary": "logout", "listen": true, "microphoneAllowed": true, "outcome": "cancelled", "rooms": 0 },
+    { "id": "leave-during-connect", "pause": "connect", "boundary": "leave", "listen": true, "microphoneAllowed": true, "outcome": "cancelled", "rooms": 1 },
+    { "id": "logout-during-connect", "pause": "connect", "boundary": "logout", "listen": true, "microphoneAllowed": true, "outcome": "cancelled", "rooms": 1 },
+    { "id": "repeated-leave-during-connect", "pause": "connect", "boundary": "leave-twice", "listen": true, "microphoneAllowed": true, "outcome": "cancelled", "rooms": 1 },
+    { "id": "kick-during-connect", "pause": "connect", "boundary": "kick", "listen": false, "microphoneAllowed": true, "outcome": "revoked", "rooms": 1 }
+  ]
+}

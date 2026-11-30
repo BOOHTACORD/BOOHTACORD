@@ -1,6 +1,7 @@
 {
   "components": [
     {"id":"cmp.web.voice_controls","source":{"parity_id":"voice.controls","platform":"web"}},
+    {"id":"cmp.web.voice_attempt_owner","source":{"parity_id":"voice.attempt_ownership","platform":"web"}},
     {"id":"cmp.flutter.voice_controller","source":{"parity_id":"voice.controls","platform":"android"}},
     {"id":"cmp.flutter.voice_background_playback","paths":["clients/flutter/lib/src/features/voice/background_playback/policy.dart","clients/flutter/lib/src/features/voice/background_playback/session.dart","clients/flutter/lib/src/features/voice/background_playback/status.dart","clients/flutter/lib/src/features/voice/background_playback/sync.dart"]},
     {"id":"cmp.flutter.native_auto_research","paths":["clients/flutter/lib/src/services/native_noise_auto_research.dart","clients/flutter/lib/src/services/native_noise_research_debug.dart"]},
@@ -49,6 +50,51 @@
     {"id":"cmp.web.voice_deafen_publisher","paths":["clients/web/src/voice/voice_deafen_publisher.ts"]}
   ],
   "features": [
+    {
+      "id": "voice.attempt_ownership",
+      "title": "Ownership of voice admission and cancellation",
+      "domain": "voice",
+      "target_revision": null,
+      "behavior_revisions": [],
+      "parity_ids": [
+        "voice.attempt_ownership"
+      ],
+      "components": [
+        "cmp.web.voice_attempt_owner",
+        "cmp.flutter.voice_controller"
+      ],
+      "depends_on": [
+        "voice.controls",
+        "voice.long_recovery"
+      ],
+      "platforms": {
+        "web": {
+          "applicability": "PLANNED",
+          "state": "NOT_STARTED",
+          "revision": null
+        },
+        "windows": {
+          "applicability": "PLANNED",
+          "state": "NOT_STARTED",
+          "revision": null
+        },
+        "macos": {
+          "applicability": "PLANNED",
+          "state": "NOT_STARTED",
+          "revision": null
+        },
+        "android": {
+          "applicability": "PLANNED",
+          "state": "NOT_STARTED",
+          "revision": null
+        },
+        "ios": {
+          "applicability": "PLANNED",
+          "state": "NOT_STARTED",
+          "revision": null
+        }
+      }
+    },
     {
       "id":"voice.controls", "title":"Управление голосом", "domain":"voice", "target_revision":null,
       "behavior_revisions":[], "parity_ids":["voice.controls"],
