@@ -2,12 +2,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ref } from 'vue'
 
 const voice = vi.hoisted(() => ({
-  active: { listenerOnly: false } as { listenerOnly: boolean } | null,
+  active: { listenerOnly: false } as { listenerOnly: boolean; pushToTalk?: boolean } | null,
   microphoneMuted: false,
   microphonePermissionDenied: false,
   deafened: false,
   state: 'CONNECTED',
   setMicrophoneMuted: vi.fn(),
+  setPushToTalkSession: vi.fn(),
 }))
 
 vi.mock('../connection_store', () => ({ useVoiceConnectionStore: () => voice }))
@@ -20,6 +21,11 @@ describe('touch push-to-talk activation', () => {
     voice.microphonePermissionDenied = false
     voice.deafened = false
     voice.state = 'CONNECTED'
+    voice.setPushToTalkSession.mockReset().mockImplementation((target, enabled) => {
+      if (!voice.active || target !== voice.active) return false
+      voice.active.pushToTalk = enabled
+      return true
+    })
     voice.setMicrophoneMuted.mockReset().mockImplementation(async (muted: boolean) => {
       voice.microphoneMuted = muted
       if (!muted && voice.active) voice.active.listenerOnly = false

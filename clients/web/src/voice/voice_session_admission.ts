@@ -103,6 +103,12 @@ export class VoiceSessionAdmission {
     if (!current || current.room !== room || this.disconnectingRooms.has(room)) return
     this.disconnectingRooms.add(room)
     try { await room.stopScreenPreview?.() } catch { /* Lease release follows settled local cleanup. */ }
+    if (this.state.current() !== current) {
+      // A newer attempt owns the shared controls, observer and media context.
+      // The late callback may release only its captured old lease.
+      await this.state.admission.release(current.leaseId).catch(() => undefined)
+      return
+    }
     this.state.screen.cancel()
     this.state.stopInputSelection()?.()
     this.state.setStopInputSelection(undefined)

@@ -23,16 +23,17 @@ vi.mock('../../identity/current_session', () => ({
   loadCurrentSession: async () => ({ accountId: 'corpus-account' }),
 }))
 
+interface Interleaving { id: string; pause: 'credential' | 'connect'; invariants: { successorRoomRetained: boolean; successorLeaseReleased: boolean; successorDisconnects: number; oldLeaseReleased: boolean; microphonePublished: boolean } }
 interface Sequence {
   id: string
   pause: 'credential' | 'connect'
-  boundary: 'none' | 'leave' | 'logout' | 'leave-twice' | 'kick'
+  boundary: 'none' | 'leave' | 'logout' | 'leave-twice' | 'kick' | 'account-switch'
   listen: boolean
   microphoneAllowed: boolean
   outcome: 'ready' | 'cancelled' | 'revoked'
   rooms: number
 }
-const corpus = JSON.parse(readFileSync(new URL('../../../../../tools/qa/voice_attempt/corpus.json', import.meta.url), 'utf8')) as { version: number; cases: Sequence[] }
+const corpus = JSON.parse(readFileSync(new URL('../../../../../tools/qa/voice_attempt/corpus.json', import.meta.url), 'utf8')) as { version: number; cases: Sequence[]; interleavings: Interleaving[]; recovery_cancellations: { id: string; boundary: string; newAdmissions: number; recovering: boolean }[] }
 function deferred<T>() {
   let resolve!: (value: T) => void
   const promise = new Promise<T>(done => { resolve = done })
@@ -75,6 +76,9 @@ it.each(corpus.cases)('$id preserves the shared attempt contract', async sequenc
     if (sequence.pause === 'connect') { supplyCredential(); await started.promise }
     const cancellation: Promise<unknown>[] = []
     if (sequence.boundary === 'kick') cancellation.push(store.revokeLease('corpus-lease', 'KICK'))
+    else if (sequence.boundary === 'account-switch') {
+      cancellation.push(Promise.resolve(store.bindControllerAccount('successor-account')))
+    }
     else if (sequence.boundary !== 'none') {
       cancellation.push(store.leave())
       if (sequence.boundary === 'logout') store.bindControllerAccount('')
@@ -90,10 +94,190 @@ it.each(corpus.cases)('$id preserves the shared attempt contract', async sequenc
     if (sequence.outcome === 'ready') {
       expect(store.active?.leaseId).toBe('corpus-lease')
       expect(store.state).toBe('LISTENER')
+      expect(store.setPushToTalkSession(store.active!, true)).toBe(true)
+      expect(store.active?.pushToTalk).toBe(true)
+      // UI consumers must not be able to install a phase or replace a lease.
+      const warning = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      Reflect.set(store, 'state', 'IDLE')
+      expect(store.state).toBe('LISTENER')
+      Reflect.set(store, 'transferRequired', true)
+      expect(store.transferRequired).toBe(false)
+      const snapshot = store.active
+      Reflect.set(store, 'active', null)
+      expect(store.active).toBe(snapshot)
+      Reflect.set(store.active!, 'leaseId', 'foreign-lease')
+      expect(store.active?.leaseId).toBe('corpus-lease')
+      expect(store.active?.room).toBe(room)
+      warning.mockRestore()
     } else {
       expect(store.state).toBe(sequence.outcome === 'revoked' ? 'ERROR' : 'IDLE')
       expect(store.disconnectNotice?.reason ?? null).toBe(sequence.outcome === 'revoked' ? 'KICK' : null)
       if (sequence.rooms) expect(disconnect).toHaveBeenCalled()
     }
   } finally { await store.leave(); store.$dispose() }
+})
+
+
+function ownerPorts(lease: string, connect = Promise.resolve()) {
+  const started = deferred<void>()
+  const disconnect = vi.fn(async () => {})
+  const microphone = vi.fn(async (_enabled: boolean) => null)
+  const handlers = new Map<string, ((reason?: number) => void)[]>()
+  const room = {
+    connect: async () => { started.resolve(); await connect },
+    disconnect, on: (event: string, handler: (reason?: number) => void) => {
+      handlers.set(event, [...handlers.get(event) ?? [], handler]); return room
+    },
+    switchActiveDevice: async () => true,
+    localParticipant: { setMicrophoneEnabled: microphone },
+  } as unknown as VoiceRoom
+  const api: VoiceAdmission = {
+    acquire: vi.fn(async () => ({ id: lease, channelId: 'voice', transferred: false })),
+    credential: vi.fn(async () => ({ url: 'wss://corpus.invalid', token: 'synthetic-only', expiresAt: '2026-11-30T00:00:00Z' })),
+    release: vi.fn(async () => {}),
+  }
+  fixture.api = api
+  fixture.makeRoom = () => room
+  return { room, api, started, disconnect, microphone, emitDisconnected: () => handlers.get('disconnected')?.forEach(handler => handler()) }
+}
+
+it('disposal closes the admitted resources and rejects later joins', async () => {
+  const ports = ownerPorts('disposed-lease')
+  const { useVoiceConnectionStore } = await import('../connection_store')
+  const owner = useVoiceConnectionStore()
+  await owner.join('voice', false, 'listener')
+  const session = fixture.session
+  owner.$dispose()
+  await vi.waitFor(() => expect(session.active).toBeNull())
+  expect(ports.disconnect).toHaveBeenCalledTimes(1)
+  expect(ports.api.release).toHaveBeenCalledExactlyOnceWith('disposed-lease')
+  await owner.join('another', false, 'listener')
+  expect(ports.api.acquire).toHaveBeenCalledTimes(1)
+})
+
+it.each(corpus.interleavings)('$id cleans its candidate without closing a successor owner', async sequence => {
+  const blocked = deferred<void>()
+  const old = ownerPorts('old-lease', sequence.pause === 'connect' ? blocked.promise : Promise.resolve())
+  const requested = deferred<void>()
+  const credential = old.api.credential
+  if (sequence.pause === 'credential') old.api.credential = vi.fn(async lease => { requested.resolve(); await blocked.promise; return credential(lease) })
+  const { useVoiceConnectionStore } = await import('../connection_store')
+  const first = useVoiceConnectionStore()
+  const joining = first.join('voice', false, 'listener')
+  await (sequence.pause === 'connect' ? old.started.promise : requested.promise)
+  const oldSession = fixture.session
+  first.$dispose()
+  setActivePinia(createPinia())
+  const next = ownerPorts('next-lease')
+  const successor = useVoiceConnectionStore()
+  try {
+    await successor.join('voice', false, 'listener')
+    const nextSession = fixture.session
+    const snapshot = successor.active!
+    expect(snapshot.leaseId).toBe('next-lease')
+    blocked.resolve()
+    await joining
+    expect(oldSession.active).toBeNull()
+    expect(old.disconnect).toHaveBeenCalledTimes(sequence.pause === 'connect' ? 1 : 0)
+    expect(old.api.release).toHaveBeenCalledExactlyOnceWith('old-lease')
+    expect(vi.mocked(old.api.release).mock.calls.some(call => call[0] === 'old-lease')).toBe(sequence.invariants.oldLeaseReleased)
+    expect(successor.active === snapshot).toBe(sequence.invariants.successorRoomRetained)
+    expect(nextSession.active?.room).toBe(next.room)
+    expect(next.disconnect).toHaveBeenCalledTimes(sequence.invariants.successorDisconnects)
+    expect(vi.mocked(next.api.release).mock.calls.some(call => call[0] === 'next-lease')).toBe(sequence.invariants.successorLeaseReleased)
+    expect(next.microphone.mock.calls.some(call => call[0] === true)).toBe(sequence.invariants.microphonePublished)
+    expect(successor.setPushToTalkSession(snapshot, true)).toBe(true)
+    await successor.leave()
+    await successor.join('voice', false, 'listener')
+    expect(successor.setPushToTalkSession(snapshot, false)).toBe(false)
+    expect(successor.active?.pushToTalk).toBeUndefined()
+  } finally { blocked.resolve(); await joining; await successor.leave(); successor.$dispose() }
+})
+
+
+it.each(corpus.recovery_cancellations)('$id keeps late release completion cancelled', async sequence => {
+  vi.useFakeTimers()
+  const ports = ownerPorts('recovery-lease')
+  const { defaultAdmission } = await import('../room_admission/defaults')
+  const gate = deferred<void>()
+  const releaseStarted = deferred<void>()
+  const release = vi.spyOn(defaultAdmission, 'release').mockImplementation(async () => { releaseStarted.resolve(); await gate.promise })
+  const { useVoiceConnectionStore } = await import('../connection_store')
+  const owner = useVoiceConnectionStore()
+  owner.bindControllerAccount('corpus-account')
+  try {
+    await owner.join('voice', false, 'listener')
+    const before = vi.mocked(ports.api.acquire).mock.calls.length
+    ports.emitDisconnected()
+    for (let turn = 0; turn < 16 && !owner.recovering; turn++) await Promise.resolve()
+    expect(owner.recovering).toBe(true)
+    await vi.advanceTimersByTimeAsync(1000)
+    await releaseStarted.promise
+    if (sequence.boundary === 'account-switch') await owner.bindControllerAccount('successor-account')
+    else await owner.leave()
+    gate.resolve()
+    await vi.advanceTimersByTimeAsync(300000)
+    expect(vi.mocked(ports.api.acquire).mock.calls.length - before).toBe(sequence.newAdmissions)
+    expect(owner.recovering).toBe(sequence.recovering)
+    expect(owner.active).toBeNull()
+    expect(fixture.session.active).toBeNull()
+    expect(owner.state).toBe('IDLE')
+    expect(owner.screenState).toBe('IDLE')
+    expect(release).toHaveBeenCalledExactlyOnceWith('recovery-lease')
+  } finally { gate.resolve(); await owner.leave(); owner.$dispose(); vi.useRealTimers() }
+})
+
+
+it('old SDK disconnect completion cannot clear a newer Room after Leave', async () => {
+  const old = ownerPorts('old-lease')
+  const observedStop = deferred<void>()
+  const leaveStop = deferred<void>()
+  let stops = 0
+  old.room.stopScreenPreview = vi.fn(() => ++stops === 1 ? observedStop.promise : leaveStop.promise)
+  vi.mocked(old.api.acquire).mockResolvedValueOnce({ id: 'old-lease', channelId: 'voice', transferred: false })
+    .mockResolvedValue({ id: 'next-lease', channelId: 'next', transferred: false })
+  const { useVoiceConnectionStore } = await import('../connection_store')
+  const owner = useVoiceConnectionStore()
+  await owner.join('voice', false, 'listener')
+  old.emitDisconnected()
+  const leaving = owner.leave()
+  expect(stops).toBe(2)
+  leaveStop.resolve()
+  await leaving
+  const next = ownerPorts('next-lease')
+  try {
+    await owner.join('next', false, 'listener')
+    expect(owner.active?.leaseId).toBe('next-lease')
+    expect(owner.active?.room).toBe(next.room)
+    observedStop.resolve()
+    for (let turn = 0; turn < 16; turn++) await Promise.resolve()
+    expect(fixture.session.active?.room).toBe(next.room)
+    expect(owner.active?.room).toBe(next.room)
+    expect(owner.state).toBe('LISTENER')
+    expect(owner.recovering).toBe(false)
+    expect(next.disconnect).not.toHaveBeenCalled()
+  } finally { observedStop.resolve(); leaveStop.resolve(); await leaving; await owner.leave(); owner.$dispose() }
+})
+
+it('Leave remains single-flight while an earlier SDK disconnect settles', async () => {
+  const old = ownerPorts('old-lease')
+  const observedStop = deferred<void>()
+  const leaveStop = deferred<void>()
+  let stops = 0
+  old.room.stopScreenPreview = vi.fn(() => ++stops === 1 ? observedStop.promise : leaveStop.promise)
+  const { useVoiceConnectionStore } = await import('../connection_store')
+  const owner = useVoiceConnectionStore()
+  await owner.join('voice', false, 'listener')
+  old.emitDisconnected()
+  const leaving = owner.leave()
+  observedStop.resolve()
+  try {
+    for (let turn = 0; turn < 16; turn++) await Promise.resolve()
+    expect(owner.state).toBe('LEAVING')
+    await owner.join('next', false, 'listener')
+    expect(old.api.acquire).toHaveBeenCalledTimes(1)
+    leaveStop.resolve()
+    await leaving
+    expect(owner.state).toBe('IDLE')
+  } finally { observedStop.resolve(); leaveStop.resolve(); await leaving; await owner.leave(); owner.$dispose() }
 })

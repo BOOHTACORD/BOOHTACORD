@@ -1,13 +1,133 @@
 {
   "version": 1,
   "cases": [
-    { "id": "listener-ready", "pause": "connect", "boundary": "none", "listen": true, "microphoneAllowed": true, "outcome": "ready", "rooms": 1 },
-    { "id": "restricted-microphone-ready", "pause": "connect", "boundary": "none", "listen": false, "microphoneAllowed": false, "outcome": "ready", "rooms": 1 },
-    { "id": "leave-before-credential", "pause": "credential", "boundary": "leave", "listen": true, "microphoneAllowed": true, "outcome": "cancelled", "rooms": 0 },
-    { "id": "logout-before-credential", "pause": "credential", "boundary": "logout", "listen": true, "microphoneAllowed": true, "outcome": "cancelled", "rooms": 0 },
-    { "id": "leave-during-connect", "pause": "connect", "boundary": "leave", "listen": true, "microphoneAllowed": true, "outcome": "cancelled", "rooms": 1 },
-    { "id": "logout-during-connect", "pause": "connect", "boundary": "logout", "listen": true, "microphoneAllowed": true, "outcome": "cancelled", "rooms": 1 },
-    { "id": "repeated-leave-during-connect", "pause": "connect", "boundary": "leave-twice", "listen": true, "microphoneAllowed": true, "outcome": "cancelled", "rooms": 1 },
-    { "id": "kick-during-connect", "pause": "connect", "boundary": "kick", "listen": false, "microphoneAllowed": true, "outcome": "revoked", "rooms": 1 }
+    {
+      "id": "listener-ready",
+      "pause": "connect",
+      "boundary": "none",
+      "listen": true,
+      "microphoneAllowed": true,
+      "outcome": "ready",
+      "rooms": 1
+    },
+    {
+      "id": "restricted-microphone-ready",
+      "pause": "connect",
+      "boundary": "none",
+      "listen": false,
+      "microphoneAllowed": false,
+      "outcome": "ready",
+      "rooms": 1
+    },
+    {
+      "id": "leave-before-credential",
+      "pause": "credential",
+      "boundary": "leave",
+      "listen": true,
+      "microphoneAllowed": true,
+      "outcome": "cancelled",
+      "rooms": 0
+    },
+    {
+      "id": "logout-before-credential",
+      "pause": "credential",
+      "boundary": "logout",
+      "listen": true,
+      "microphoneAllowed": true,
+      "outcome": "cancelled",
+      "rooms": 0
+    },
+    {
+      "id": "leave-during-connect",
+      "pause": "connect",
+      "boundary": "leave",
+      "listen": true,
+      "microphoneAllowed": true,
+      "outcome": "cancelled",
+      "rooms": 1
+    },
+    {
+      "id": "logout-during-connect",
+      "pause": "connect",
+      "boundary": "logout",
+      "listen": true,
+      "microphoneAllowed": true,
+      "outcome": "cancelled",
+      "rooms": 1
+    },
+    {
+      "id": "repeated-leave-during-connect",
+      "pause": "connect",
+      "boundary": "leave-twice",
+      "listen": true,
+      "microphoneAllowed": true,
+      "outcome": "cancelled",
+      "rooms": 1
+    },
+    {
+      "id": "kick-during-connect",
+      "pause": "connect",
+      "boundary": "kick",
+      "listen": false,
+      "microphoneAllowed": true,
+      "outcome": "revoked",
+      "rooms": 1
+    },
+    {
+      "id": "account-switch-during-credential",
+      "pause": "credential",
+      "boundary": "account-switch",
+      "listen": true,
+      "microphoneAllowed": true,
+      "outcome": "cancelled",
+      "rooms": 0
+    },
+    {
+      "id": "account-switch-during-connect",
+      "pause": "connect",
+      "boundary": "account-switch",
+      "listen": true,
+      "microphoneAllowed": true,
+      "outcome": "cancelled",
+      "rooms": 1
+    }
+  ],
+  "interleavings": [
+    {
+      "id": "late-credential-after-successor",
+      "pause": "credential",
+      "invariants": {
+        "successorRoomRetained": true,
+        "successorLeaseReleased": false,
+        "successorDisconnects": 0,
+        "oldLeaseReleased": true,
+        "microphonePublished": false
+      }
+    },
+    {
+      "id": "late-connect-after-successor",
+      "pause": "connect",
+      "invariants": {
+        "successorRoomRetained": true,
+        "successorLeaseReleased": false,
+        "successorDisconnects": 0,
+        "oldLeaseReleased": true,
+        "microphonePublished": false
+      }
+    }
+  ],
+  "recovery_cancellations": [
+    {
+      "id": "cancel-inflight-recovery-by-leave",
+      "boundary": "leave",
+      "newAdmissions": 0,
+      "recovering": false
+    },
+    {
+      "id": "cancel-inflight-recovery-by-account-switch",
+      "boundary": "account-switch",
+      "newAdmissions": 0,
+      "recovering": false
+    }
   ]
 }

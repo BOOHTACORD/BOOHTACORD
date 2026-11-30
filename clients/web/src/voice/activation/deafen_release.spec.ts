@@ -16,7 +16,7 @@ async function setup() {
   const session = new VoiceSession(admission, async () => ({ room:room as never, microphone:'PUBLISHED' }))
   await session.join('room')
   const deafened=ref(false), muted=ref(false), denied=ref(false), error=ref<string|null>(null)
-  const mic=createMicrophoneControls(session,shallowRef(session.active),ref('CONNECTED'),deafened,muted,denied,error)
+  const mic=createMicrophoneControls(session,shallowRef(session.active),ref('CONNECTED'),deafened,muted,denied,error, () => { throw new Error('Unexpected listener promotion') })
   const deafen=createDeafenControls(session,deafened,muted,denied,error)
   return { session, mic, deafen, muted, publish, room, enabled:()=>enabled }
 }

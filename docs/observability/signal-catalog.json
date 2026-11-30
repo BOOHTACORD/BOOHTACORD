@@ -11653,7 +11653,7 @@
         {
           "path": "clients/web/src/voice/voice_session_admission.ts",
           "line": 1,
-          "sha256": "160537536400931a4d0e9e801191f141cb66fb9c5d7594f55955efd8cda1c54a"
+          "sha256": "b0114ef2dda26cedc557ba50d3047d92a51326af44ab4f0be8729eb22c853091"
         }
       ],
       "source_name": "voice.join",
