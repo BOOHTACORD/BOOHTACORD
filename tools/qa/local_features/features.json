@@ -853,7 +853,9 @@
       "evidence/qa/issue785-android-permission-revoke-cold-start-avd-2026-11-22-master-run7.json",
       "tools/qa/client_lifecycle/background_fault/**",
       "tools/qa/client_lifecycle/web_rejoin/**",
-      "tools/qa/client_lifecycle/test_web_rejoin.py"
+      "tools/qa/client_lifecycle/test_web_rejoin.py",
+      "clients/flutter/test/voice_scope/attempt_corpus_test.dart",
+      "tools/qa/voice_attempt/corpus.json"
     ],
     "web": [
       "tests/accessibility/playwright.config.ts",
@@ -907,7 +909,8 @@
       "test/voice_release_deadline_test.dart",
       "test/voice_recovery_release_blackhole_test.dart",
       "test/voice_credential_cleanup_test.dart",
-      "test/voice_recovery_credential_cleanup_test.dart"
+      "test/voice_recovery_credential_cleanup_test.dart",
+      "test/voice_scope/attempt_corpus_test.dart"
     ],
     "acceptance": {
       "issue786_deafen_screen_audio": {
@@ -1532,6 +1535,42 @@
             "conditions": "Shared Flutter WebSocket and roster; verify long outage, real authorized nonempty snapshot, manual retry and logout/session revocation on android."
           }
         }
+      },
+      {
+        "id": "voice.attempt_ownership",
+        "expected": "One voice-attempt owner per client; cancellation and stale completions cannot publish or close a successor Room, leak its lease or bypass server ACL.",
+        "issue": 876,
+        "status": "PLANNED",
+        "source": "Baseline d6ef0044b; shared corpus in tools/qa/voice_attempt/corpus.json",
+        "shipped": "Baseline tests only; runtime ownership and release acceptance pending.",
+        "reason": "Preservation corpus precedes the structural migration; this does not assert completion.",
+        "tracking_issue": 876,
+        "platforms": {
+          "web": {
+            "entrypoint": "clients/web/src/voice/connection_state/store.ts",
+            "tests": [
+              "clients/web/src/voice/attempt_owner/corpus.spec.ts"
+            ],
+            "runtime": "NOT_RUN",
+            "conditions": "Deferred synthetic API/Room corpus; Windows-host shared Dart proof does not establish Android/iOS device, physical media or installed-release acceptance."
+          },
+          "ios": {
+            "entrypoint": "clients/flutter/lib/src/features/voice/lifecycle/controller.dart",
+            "tests": [
+              "clients/flutter/test/voice_scope/attempt_corpus_test.dart"
+            ],
+            "runtime": "NOT_RUN",
+            "conditions": "Deferred synthetic API/Room corpus; Windows-host shared Dart proof does not establish Android/iOS device, physical media or installed-release acceptance."
+          },
+          "android": {
+            "entrypoint": "clients/flutter/lib/src/features/voice/lifecycle/controller.dart",
+            "tests": [
+              "clients/flutter/test/voice_scope/attempt_corpus_test.dart"
+            ],
+            "runtime": "NOT_RUN",
+            "conditions": "Deferred synthetic API/Room corpus; Windows-host shared Dart proof does not establish Android/iOS device, physical media or installed-release acceptance."
+          }
+        }
       }
     ],
     "parity_review": {
@@ -1579,7 +1618,8 @@
       "issue785_microphone_start_generation": "2026-11-27 Android microphone foreground-session starts share one pending native request. Native service loss and explicit stop invalidate pending completion; a superseded failure cannot stop a newer explicit session. Desktop and iOS still make no microphone FGS calls. No background restart, permission bypass, new Room or mute-intent change is introduced. Deferred-response regressions are separate from paired emulator, physical audibility and release acceptance.",
       "issue785_playback_start_generation": "Android mediaPlayback service promotion shares a pending request and rejects obsolete completion/cleanup. No microphone permission/capture, background auto-start, Room replacement or change to explicit deafen/leave intent is introduced. Web/iOS/desktop behavior is unchanged; native and physical acceptance remains separately recorded. Existing screen, AFK and voice regressions remain required. Playback coverage UI updates are also fenced by request revision and Room identity, preserving newer deafen/re-enable results and current failure notices.",
       "issue785_web_signal_rejoin": "2026-11-28 issue #785: Web-only early signaling recovery replaces one failed Room after a 2s delay, inside the original 20s connection budget, without acquiring/transferring another lease. The exact lease credential/ACL is revalidated; logout/leave/revocation cancel retry; a new microphone restriction stays muted. Flutter Windows/Android/iOS implementation is unchanged. Registered real API/SFU acceptance injects an owned discovery gap during in-page logout/login and verifies HTTP 500, one lease, two credential checks and recovered video. Runtime, physical background audio and release acceptance are recorded separately; no advance PASS is claimed.",
-      "issue648_recovery_20261130": "Issue #648 bounds voice admission and cleanup requests, reconciles a lost recovery response using a session-scoped intent and keeps cancellation visible during recovery. Existing non-voice behavior is preserved. Focused/isolated checks are separate from installed/physical or Apple media acceptance; missing runtime targets remain NOT_RUN. Available 2026-11-30 acceptance: Web real-duration outage matrix, Windows native listener pair and dedicated Android emulator listener pair passed; both native rooms and the fresh two-participant roster remained stable for ten seconds. Physical microphone/audibility, Apple clients and production smoke/rollback remain NOT_RUN. See evidence/voice/issue648-recovery-2026-11-30.md."
+      "issue648_recovery_20261130": "Issue #648 bounds voice admission and cleanup requests, reconciles a lost recovery response using a session-scoped intent and keeps cancellation visible during recovery. Existing non-voice behavior is preserved. Focused/isolated checks are separate from installed/physical or Apple media acceptance; missing runtime targets remain NOT_RUN. Available 2026-11-30 acceptance: Web real-duration outage matrix, Windows native listener pair and dedicated Android emulator listener pair passed; both native rooms and the fresh two-participant roster remained stable for ten seconds. Physical microphone/audibility, Apple clients and production smoke/rollback remain NOT_RUN. See evidence/voice/issue648-recovery-2026-11-30.md.",
+      "issue876_attempt_corpus_baseline": "Shared deferred-API/Room corpus executes actual Web connection and Flutter admission controllers on unchanged master d6ef0044b. Eight cases pass on Linux Web and Windows Flutter: listener and server microphone restriction, Leave/logout at credential/connect, repeated Leave and exact KICK. This packet changes tests only; owner migration, successor/recovery corpus and real-stack/native/physical acceptance remain pending. Existing policy and all original regressions remain binding."
     }
   },
   "screen": {
@@ -4111,7 +4151,8 @@
       "issue785_playback_start_generation": "Android mediaPlayback service promotion shares a pending request and rejects obsolete completion/cleanup. No microphone permission/capture, background auto-start, Room replacement or change to explicit deafen/leave intent is introduced. Web/iOS/desktop behavior is unchanged; native and physical acceptance remains separately recorded. Existing screen, AFK and voice regressions remain required. Playback coverage UI updates are also fenced by request revision and Room identity, preserving newer deafen/re-enable results and current failure notices.",
       "issue785_web_signal_rejoin": "2026-11-28 issue #785: Web-only early signaling recovery replaces one failed Room after a 2s delay, inside the original 20s connection budget, without acquiring/transferring another lease. The exact lease credential/ACL is revalidated; logout/leave/revocation cancel retry; a new microphone restriction stays muted. Flutter Windows/Android/iOS implementation is unchanged. Registered real API/SFU acceptance injects an owned discovery gap during in-page logout/login and verifies HTTP 500, one lease, two credential checks and recovered video. Runtime, physical background audio and release acceptance are recorded separately; no advance PASS is claimed.",
       "issue661_session_cookie_isolation": "2026-11-28 #661: Web displayed-account logout fence and serialized cookie-writing auth operations; fixed finite cross-tab cookie-change signal, generation-owned UI refresh and 20s abort budget. Ordinary protected API responses no longer reissue a token; login and explicit /auth/session retain persistent cookies. Guarded logout emits no cookie; legacy clients retain the original unguarded contract. Server-side cookie authentication, Origin, ACL and revocation ordering remain authoritative. Flutter production sources, media behavior, notification payloads and telemetry schema are unchanged. Existing platform regressions remain required. New owned API/WS/browser matrix runs at 1440/393 in actual lifecycle CI; source-bound runtime results, unsupported-browser fallback and physical/native limits are recorded separately, with no advance PASS.",
-      "issue648_recovery_20261130": "Issue #648 bounds voice admission and cleanup requests, reconciles a lost recovery response using a session-scoped intent and keeps cancellation visible during recovery. Existing non-voice behavior is preserved. Focused/isolated checks are separate from installed/physical or Apple media acceptance; missing runtime targets remain NOT_RUN."
+      "issue648_recovery_20261130": "Issue #648 bounds voice admission and cleanup requests, reconciles a lost recovery response using a session-scoped intent and keeps cancellation visible during recovery. Existing non-voice behavior is preserved. Focused/isolated checks are separate from installed/physical or Apple media acceptance; missing runtime targets remain NOT_RUN.",
+      "issue876_attempt_corpus_baseline": "The existing broad voice test path also selects idle_afk. This packet adds deferred-controller preservation tests only; AFK/idle runtime and policies are unchanged on Web/Flutter. No physical or runtime acceptance is claimed by this baseline."
     },
     "parity": [
       {
