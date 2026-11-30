@@ -23,7 +23,7 @@ ANCHORS = (
     ("backend/internal/observability/start_tracing/provider.go", "sdktrace.WithMaxQueueSize(128)", "trace queue 128"),
     ("backend/internal/observability/start_tracing/provider.go", "sdktrace.WithExportTimeout(3*time.Second)", "trace export 3 s"),
     ("backend/internal/observability/start_metrics/provider.go", "sdkmetric.WithInterval(15*time.Second)", "Metric interval 15 s"),
-    ("backend/internal/observability/ingest_client_traces/handler.go", "Timeout: 3 * time.Second", "Relay 3 s"),
+    ("backend/internal/observability/ingest_client_traces/collector_destination/config.go", "Timeout: 3 * time.Second", "Relay 3 s"),
     ("docker/observability/collector.yaml", "max_elapsed_time: 30s", "collector retry 30 s"),
     ("docker/observability/collector.yaml", "queue_size: 128", "collector queue 128"),
     ("backend/internal/storage/write_upload/service.go", "MaxBytes int64 = 25_000_000", "25,000,000 bytes"),

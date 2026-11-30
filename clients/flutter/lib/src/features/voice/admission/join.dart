@@ -2,31 +2,19 @@ import 'package:livekit_client/livekit_client.dart';
 
 import '../../../models.dart';
 import '../lifecycle/controller.dart';
+import '../leases/credential_failure.dart';
 import 'audio.dart';
 import 'connect_options.dart';
 import 'prepare.dart';
 import 'finalize.dart';
-import 'enable.dart';
-import 'failure.dart';
+import 'setup_room.dart';
+import 'record_failure.dart';
 import '../../telemetry/action_scope/action.dart';
-import 'observe.dart';
+import 'ready.dart';
+import 'settle_intent.dart';
+export 'join_user.dart';
 
 extension VoiceAdmissionJoin on VoiceController {
-  Future<void> joinVoice(
-    GuildChannel channel, {
-    bool listenerOnly = false,
-  }) async {
-    final recovering = voiceRecoveryActive;
-    cancelVoiceRecovery();
-    if (recovering && voiceAdmissionPending) await leaveVoice();
-    await observeVoiceAdmission(
-      this,
-      channel,
-      listenerOnly,
-      () => admitVoice(channel, listenerOnly: listenerOnly),
-    );
-  }
-
   Future<void> admitVoice(
     GuildChannel channel, {
     bool listenerOnly = false,
@@ -35,6 +23,7 @@ extension VoiceAdmissionJoin on VoiceController {
     lastVoiceAdmissionFailure = null;
     final ticket = scope.capture();
     final admitted = operationRevision;
+    final recoveryIntent = voiceRecoveryActive ? voiceRecoveryIntentId : null;
     await closing;
     final setup = prepareVoiceAdmission(channel, ticket, admitted);
     if (setup == null) return;
@@ -45,8 +34,13 @@ extension VoiceAdmissionJoin on VoiceController {
     String? admittedLease;
     var connected = false;
     try {
-      final result = await api.voiceCredential(channel.id, transfer: transfer);
+      final result = await api.voiceCredential(
+        channel.id,
+        transfer: transfer,
+        intentId: recoveryIntent,
+      );
       admittedLease = result.$1;
+      settleRecoveryIntent(recoveryIntent);
       microphoneAllowed = result.$2.microphoneAllowed;
       if (!active(ticket, revision) ||
           disconnect.generation != disconnectGeneration) {
@@ -87,41 +81,31 @@ extension VoiceAdmissionJoin on VoiceController {
       );
       await applyVoiceOutputSelection(candidate);
       check();
-      room = candidate;
-      voiceChannel = channel;
-      await syncRemoteVoiceSubscriptions(candidate);
-      await applySavedVoiceVolumes(candidate);
-      check();
-      if (!listenerOnly) ActionScope.current?.step('microphone');
-      await enableVoiceMicrophone(
+      await setupAdmittedVoiceRoom(
         candidate,
-        listenerOnly || !microphoneAllowed,
+        channel,
+        listenerOnly,
         ticket,
         revision,
+        check,
       );
-      check();
-      await syncVoicePlaybackForeground();
-      check();
-      voiceParticipantSoundTracker.seed(
-        candidate.remoteParticipants.values.map(
-          (participant) => participant.identity,
-        ),
-      );
-      startVoiceConnectionStatsPolling(candidate);
-      observeVoiceStreamStarts(candidate);
+      markVoiceAdmissionReady(candidate);
       connected = true;
       soundObserver?.seed();
       lastVoiceAdmissionFailure = null;
       ActionScope.current?.step('ready');
-    } catch (cause) {
-      lastVoiceAdmissionFailure = cause;
-      if (active(ticket, revision)) {
-        await failVoiceAdmission(
-          cause,
-          admittedLease,
-          presentCause: disconnect.generation == disconnectGeneration,
-        );
+    } catch (failure) {
+      if (failure is VoiceCredentialFailure) {
+        admittedLease = failure.leaseId;
+        settleRecoveryIntent(recoveryIntent);
       }
+      await recordVoiceAdmissionFailure(
+        failure,
+        admittedLease,
+        ticket,
+        revision,
+        disconnectGeneration,
+      );
     } finally {
       await finalizeVoiceAdmission(
         candidate: candidate,

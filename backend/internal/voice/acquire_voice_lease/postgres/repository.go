@@ -54,6 +54,9 @@ func (repository Repository) Acquire(context context.Context, request acquirevoi
 	if err := verifyVoiceChannel(transaction, context, request.ChannelID); err != nil {
 		return acquirevoicelease.Result{}, err
 	}
+	if existing, found, err := existingIntent(context, transaction, request); found || err != nil {
+		return existing, err
+	}
 	var active acquirevoicelease.Result
 	err = transaction.QueryRow(context, selectActiveLease, request.ActorID).Scan(&active.ID, &active.ExistingChannelID)
 	if err == nil && !request.Transfer {
@@ -75,6 +78,9 @@ func (repository Repository) Acquire(context context.Context, request acquirevoi
 		return acquirevoicelease.Result{}, fmt.Errorf("insert voice lease: %w", err)
 	}
 	result.Transferred = transferred
+	if err := registerIntent(context, transaction, request, result.ID); err != nil {
+		return acquirevoicelease.Result{}, err
+	}
 	if err := transaction.Commit(context); err != nil {
 		return acquirevoicelease.Result{}, fmt.Errorf("commit voice lease: %w", err)
 	}

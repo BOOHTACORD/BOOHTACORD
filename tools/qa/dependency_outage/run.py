@@ -11,6 +11,7 @@ from .fixture import Stack
 from .observe import prepare,resources
 from .receipt import validate
 from . import database,media,privacy,repeat
+from .failure import location
 
 def sources(root):
  value=ws_sources(root)
@@ -47,7 +48,9 @@ def main():
    report['stage']='fanout';report['loads']=repeat.run(root,report['cases']);print('stage=outage-fanout-passed',flush=True)
    report['cases'].append(dict(case='final-baseline',active=0))
    validate(report['cases']);report.update(status='PASS',stage='complete')
-  except BaseException as e:report['failure_type']=type(e).__name__
+  except BaseException as e:
+   report['failure_type']=type(e).__name__
+   report['failure_frame']=location(e,root)
   finally:
    for close in ([driver.close] if driver else [])+[stack.close,lambda:cleanup(stack.owner)]:
     try:close()

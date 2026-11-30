@@ -189,6 +189,23 @@
       "minLength": 1,
       "maxLength": 18
     },
+    "app.voice.recovery.event": {
+      "type": "enum", "values": ["start", "retry", "success", "cancel", "terminal"],
+      "owner": "client", "required": false, "minLength": 1, "maxLength": 8
+    },
+    "app.voice.recovery.reason": {
+      "type": "enum", "values": ["none", "network", "access", "conflict", "channel", "user", "other"],
+      "owner": "client", "required": false, "minLength": 1, "maxLength": 8
+    },
+    "app.voice.recovery.attempt": {
+      "type": "integer", "min": 0, "max": 10000, "owner": "client", "required": false
+    },
+    "app.voice.recovery.duration_ms": {
+      "type": "integer", "min": 0, "max": 604800000, "owner": "client", "required": false
+    },
+    "app.voice.recovery.delay_ms": {
+      "type": "integer", "min": 0, "max": 36000, "owner": "client", "required": false
+    },
     "app.flow.attempt": {
       "type": "integer",
       "min": 1,

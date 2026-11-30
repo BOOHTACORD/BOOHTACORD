@@ -5,11 +5,13 @@ import (
 	"context"
 	"io"
 	"net/http"
-	"net/url"
 	"strings"
 	"time"
 	centralexport "voice-platform/backend/internal/observability/central_export"
 	flow "voice-platform/backend/internal/observability/flow_contract"
+	collectordestination "voice-platform/backend/internal/observability/ingest_client_traces/collector_destination"
+	enrichcentral "voice-platform/backend/internal/observability/ingest_client_traces/enrich_central"
+	voicerecovery "voice-platform/backend/internal/observability/ingest_client_traces/voice_recovery"
 	incident "voice-platform/backend/internal/observability/observe_incidents"
 
 	collectortrace "go.opentelemetry.io/proto/otlp/collector/trace/v1"
@@ -31,20 +33,7 @@ func NewHandler(endpoint, authorization string, client *http.Client, options ...
 		central = options[0].Central
 		proofKey = options[0].CausalKey
 	}
-	if central != nil {
-		client = central.Transport()
-		if endpoint == "" {
-			endpoint = "http://boohtacord-local-export.invalid/v1/traces"
-		}
-	}
-	if client == nil {
-		client = &http.Client{Timeout: 3 * time.Second}
-	}
-	destination, err := url.Parse(endpoint)
-	configured := err == nil && destination != nil && (destination.Scheme == "https" || destination.Scheme == "http") && destination.Host != "" && destination.User == nil && authorization != ""
-	if central != nil {
-		configured = true
-	}
+	endpoint, client, configured := collectordestination.Configure(endpoint, authorization, client, central)
 	incident.Default.SetEnabled("relay_export", configured)
 	return withRelayHealth(http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
 		if central != nil {
@@ -85,13 +74,7 @@ func NewHandler(endpoint, authorization string, client *http.Client, options ...
 		}
 		verifiedLinks(&input, clean, proofKey, accountID)
 		if central != nil {
-			for _, resource := range clean.ResourceSpans {
-				for _, attr := range central.Attributes() {
-					if string(attr.Key) != "service.instance.id" {
-						resource.Resource.Attributes = append(resource.Resource.Attributes, flowAttrValue(string(attr.Key), attr.Value.AsString()))
-					}
-				}
-			}
+			enrichcentral.Apply(clean, central)
 		}
 		encoded, err := proto.Marshal(clean)
 		if err != nil {
@@ -111,6 +94,9 @@ func NewHandler(endpoint, authorization string, client *http.Client, options ...
 		if err != nil {
 			writer.WriteHeader(http.StatusServiceUnavailable)
 			return
+		}
+		if rejected == 0 {
+			voicerecovery.ObserveBatch(request.Context(), clean, requestPlatform(request))
 		}
 		result.Accepted -= rejected
 		// Keep producer validation and Collector rejection distinct even when

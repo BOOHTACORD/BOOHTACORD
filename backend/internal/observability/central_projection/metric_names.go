@@ -2,6 +2,10 @@
 package centralprojection
 
 var MetricNames = map[string]bool{
+	"boohtacord.voice.recovery.events":                              true,
+	"boohtacord.voice.recovery.duration":                            true,
+	"boohtacord.voice.recovery.attempts":                            true,
+	"boohtacord.voice.recovery.backoff":                             true,
 	"voice_platform_realtime_capability_connections_active":         true,
 	"voice_platform_realtime_capability_connections_total":          true,
 	"voice_platform_voice_roster_ws_subscribers":                    true,

@@ -24,12 +24,18 @@ extension VoiceAdmissionFinalize on VoiceController {
         if (voiceRecoveryActive) {
           voiceRecoveryReleasedLeases.add(lease);
           if (voiceRecoveryReleasedLeases.length > 16) {
-            voiceRecoveryReleasedLeases.remove(voiceRecoveryReleasedLeases.first);
+            voiceRecoveryReleasedLeases.remove(
+              voiceRecoveryReleasedLeases.first,
+            );
           }
         }
         try {
           await api.releaseVoice(lease);
-        } catch (_) {}
+        } catch (_) {
+          if (voiceRecoveryActive && active(ticket, revision)) {
+            voiceRecoveryUnreleasedLease = lease;
+          }
+        }
       }
     }
     if (identical(pendingRoom, candidate)) pendingRoom = null;

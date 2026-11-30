@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:livekit_client/livekit_client.dart' show Room, RoomOptions;
 import 'package:boohtacord_desktop/src/app.dart';
 import 'package:boohtacord_desktop/src/app_state.dart';
 import 'package:boohtacord_desktop/src/features/session/lifecycle/controller.dart';
@@ -30,8 +31,9 @@ class R1Tls extends HttpOverrides {
 }
 
 class R1Harness {
-  R1Harness(this.tester, this.binding, {this.beforeAuthenticate});
+  R1Harness(this.tester, this.binding, {this.beforeAuthenticate, this.voiceRoomFactory});
   final Future<void> Function()? beforeAuthenticate;
+  final Room Function(RoomOptions)? voiceRoomFactory;
   final WidgetTester tester;
   final IntegrationTestWidgetsFlutterBinding binding;
   late NativeR1Api api, peerApi;
@@ -75,8 +77,8 @@ class R1Harness {
     FlutterSecureStorage.setMockInitialValues(R1Cookies());
     api = NativeR1Api();
     peerApi = NativeR1Api();
-    app = AppState(api);
-    peer = AppState(peerApi);
+    app = AppState(api, voiceRoomFactory: voiceRoomFactory);
+    peer = AppState(peerApi, voiceRoomFactory: voiceRoomFactory);
     await tester.pumpWidget(
       RepaintBoundary(
         key: boundary,

@@ -5,6 +5,8 @@ import (
 	"crypto/sha256"
 	"errors"
 	"fmt"
+
+	"github.com/google/uuid"
 	flowstage "voice-platform/backend/internal/observability/flow_stage"
 )
 
@@ -13,13 +15,14 @@ var (
 	ErrVoiceChannelUnavailable = errors.New("voice channel unavailable")
 	ErrSessionUnavailable      = errors.New("voice session unavailable")
 	ErrActiveLease             = errors.New("active voice lease exists")
+	ErrIntentCancelled         = errors.New("voice recovery intent was cancelled")
 	ErrVoiceTimeout            = errors.New("voice temporarily restricted")
 )
 
 type Input struct {
-	ActorID, ChannelID string
-	SessionDigest      [sha256.Size]byte
-	Transfer           bool
+	ActorID, ChannelID, IntentID string
+	SessionDigest                [sha256.Size]byte
+	Transfer                     bool
 }
 type Request struct {
 	ID string
@@ -47,11 +50,20 @@ func (service Service) Acquire(context context.Context, input Input) (result Res
 	if input.ActorID == "" || input.ChannelID == "" || input.SessionDigest == [sha256.Size]byte{} {
 		return Result{}, ErrInvalidInput
 	}
+	if input.IntentID != "" {
+		parsed, parseErr := uuid.Parse(input.IntentID)
+		if parseErr != nil || parsed.Version() != 4 || parsed.String() != input.IntentID || input.Transfer {
+			return Result{}, ErrInvalidInput
+		}
+	}
 	id, err := service.newID()
 	if err != nil {
 		return Result{}, fmt.Errorf("create voice lease identifier: %w", err)
 	}
 	result, err = service.store.Acquire(context, Request{ID: id, Input: input})
+	if errors.Is(err, ErrIntentCancelled) {
+		return Result{}, ErrIntentCancelled
+	}
 	if errors.Is(err, ErrActiveLease) {
 		return result, ErrActiveLease
 	}

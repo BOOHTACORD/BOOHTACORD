@@ -22,8 +22,20 @@ export async function sessions(a, b, member, report, directory, redactions, medi
   redactions.push(...oldCookies.map(cookie => cookie.value))
   assert.ok(oldCookies.some(cookie => cookie.name === 'vp_session' && cookie.path === '/'
     && cookie.httpOnly && cookie.secure && cookie.sameSite === 'Lax'))
-  await security(a)
-  await expect(a.getByTestId('session-revoke')).toHaveCount(2)
+  const sessionReads = []
+  const recordRead = response => {
+    if (new URL(response.url()).pathname === '/api/v1/me/sessions')
+      sessionReads.push(response.status())
+  }
+  a.on('response', recordRead)
+  try {
+    await security(a)
+    await expect(a.getByTestId('session-revoke')).toHaveCount(2)
+  } catch (error) {
+    await a.screenshot({ path: directory+'/own-sessions-failure.png' })
+    console.error('own-sessions-read-statuses='+JSON.stringify(sessionReads))
+    throw error
+  } finally { a.off('response', recordRead) }
   assert.equal(await a.getByTestId('session-revoke').filter({ visible: true }).count(), 2)
   await a.locator('[data-testid="session-revoke"]:not([disabled])').click()
   await a.getByRole('dialog', { name: 'Завершить сеанс?' })

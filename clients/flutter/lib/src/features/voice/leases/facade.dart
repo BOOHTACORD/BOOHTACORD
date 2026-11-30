@@ -8,9 +8,20 @@ mixin VoiceLeasesFacade on ApiFacadeBase {
   Future<(String, VoiceCredential)> voiceCredential(
     String channelId, {
     bool transfer = false,
+    String? intentId,
   }) => transport.run(
-    () => _voiceLeases.voiceCredential(channelId, transfer: transfer),
+    () => _voiceLeases.voiceCredential(
+      channelId,
+      transfer: transfer,
+      intentId: intentId,
+    ),
   );
+
+  Future<void> cancelVoiceRecoveryIntent(String id, String channel) =>
+      transport.run(
+        () => _voiceLeases.cancelRecoveryIntent(id, channel),
+        allowClosed: true,
+      );
 
   Future<void> releaseVoice(String leaseId) => transport.run(
     () => _voiceLeases.releaseVoice(leaseId),

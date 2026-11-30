@@ -88,8 +88,11 @@ export async function acquireVoiceLease(
   channelId: string,
   transfer: boolean,
   request: VoiceRequest = tracedFetch,
+  intentId?: string,
 ): Promise<VoiceLease> {
-  const response = await request(`${apiBaseUrl}/voice/channels/${encodeURIComponent(channelId)}/leases`, mutation('POST', { transfer }))
+  const init = mutation('POST', { transfer })
+  if (intentId) init.headers = { ...init.headers, 'X-Voice-Recovery-Intent': intentId }
+  const response = await request(`${apiBaseUrl}/voice/channels/${encodeURIComponent(channelId)}/leases`, init)
   return lease(await checked(response))
 }
 
@@ -98,7 +101,19 @@ export async function issueLiveKitCredential(leaseId: string, request: VoiceRequ
   return credential(await checked(response))
 }
 
-export async function releaseVoiceLease(leaseId: string, request: VoiceRequest = tracedFetch): Promise<void> {
-  const response = await request(`${apiBaseUrl}/voice/leases/${encodeURIComponent(leaseId)}`, mutation('DELETE'))
+export async function releaseVoiceLease(leaseId: string, request: VoiceRequest = tracedFetch, intentChannel?: string): Promise<void> {
+  const init = mutation('DELETE')
+  if (intentChannel) init.headers = { ...init.headers, 'X-Voice-Recovery-Channel': intentChannel }
+  const response = await request(`${apiBaseUrl}/voice/leases/${encodeURIComponent(leaseId)}`, init)
   await checked(response)
+}
+
+export class RecoveryIntentUnsupported extends Error {}
+
+export async function cancelVoiceRecoveryIntent(id: string, channel: string, request: VoiceRequest = tracedFetch): Promise<void> {
+  const init = mutation('DELETE')
+  init.headers = { ...init.headers, 'X-Voice-Recovery-Channel': channel }
+  const response = await request(`${apiBaseUrl}/voice/leases/${encodeURIComponent(id)}`, init)
+  await checked(response)
+  if (response.headers.get('X-Voice-Recovery-Cancelled') !== '1') throw new RecoveryIntentUnsupported()
 }
