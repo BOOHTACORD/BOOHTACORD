@@ -15,8 +15,10 @@ Start with [current requirements](docs/requirements/current.md): the repository-
 
 ## Engineering workflow
 
-1. Select one leaf task in `backlog/tasks.yaml`, read its dependencies and tests, and preserve existing behavior.
-2. Write or update focused tests before the implementation. Keep files responsibility-focused and do not place executable behavior under an aggregate directory.
+The accepted [module-boundary policy #874](docs/development/module-boundaries.md) replaces earlier numeric sharding, leaf-only diagnostic search and blanket aggregate-directory restrictions for this repository. Split by responsibility, state ownership, contract and lifecycle; file/line counts are review context only. Composition roots may own orchestration and cleanup. Native dependency/AST, security and CI/evidence boundaries remain binding.
+
+1. Select a dependency-ready task in `backlog/tasks.yaml`, trace its causal chain and reverse consumers, then bound the implementation diff to the affected owners and contracts.
+2. Before behavior changes, add a focused failing regression. Before structural changes, preserve the existing GREEN baseline and negative controls, add missing public-contract tests, and keep algorithms and original regressions unchanged. Use native formatting; do not compress operations to satisfy a counter.
 3. Run the nearest native test plus `tools/verify/spec_traceability/verify-spec-traceability.ps1` when requirements or backlog change, and `tools/verify/contracts/verify-contracts.ps1` when contracts change.
 4. Add an evidence record for POC, integration, load and release-gate work. `NOT_RUN` and `BLOCKED` are valid outcomes, but cannot close a gate.
 5. Before staging, inspect `git status --short` and the changed file sizes. Never stage generated media, secrets, `.env`, database volumes or the entire root blindly.
