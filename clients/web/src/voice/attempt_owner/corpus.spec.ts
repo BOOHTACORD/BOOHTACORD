@@ -8,9 +8,11 @@ const fixture = vi.hoisted(() => ({
   api: null as unknown as VoiceAdmission,
   makeRoom: null as unknown as () => VoiceRoom,
   session: null as unknown as VoiceSession,
+  telemetry: null as unknown as import('../../telemetry/action_scope/session').TelemetrySession,
 }))
 vi.mock('../voice_session', async importOriginal => {
   const original = await importOriginal<typeof import('../voice_session')>()
+  fixture.telemetry = (await import('../../telemetry/action_scope/session')).telemetrySession
   return { ...original, VoiceSession: class extends original.VoiceSession {
     constructor() {
       super(fixture.api, (credential, processing, mode, device, options) =>
@@ -175,6 +177,9 @@ it.each(corpus.interleavings)('$id cleans its candidate without closing a succes
     const nextSession = fixture.session
     const snapshot = successor.active!
     expect(snapshot.leaseId).toBe('next-lease')
+    const telemetrySession = fixture.telemetry
+    const successorMedia = telemetrySession.snapshot().media
+    expect(successorMedia).not.toBeNull()
     blocked.resolve()
     await joining
     expect(oldSession.active).toBeNull()
@@ -183,6 +188,7 @@ it.each(corpus.interleavings)('$id cleans its candidate without closing a succes
     expect(vi.mocked(old.api.release).mock.calls.some(call => call[0] === 'old-lease')).toBe(sequence.invariants.oldLeaseReleased)
     expect(successor.active === snapshot).toBe(sequence.invariants.successorRoomRetained)
     expect(nextSession.active?.room).toBe(next.room)
+    expect(telemetrySession.snapshot().media).toBe(successorMedia)
     expect(next.disconnect).toHaveBeenCalledTimes(sequence.invariants.successorDisconnects)
     expect(vi.mocked(next.api.release).mock.calls.some(call => call[0] === 'next-lease')).toBe(sequence.invariants.successorLeaseReleased)
     expect(next.microphone.mock.calls.some(call => call[0] === true)).toBe(sequence.invariants.microphonePublished)
@@ -280,4 +286,53 @@ it('Leave remains single-flight while an earlier SDK disconnect settles', async 
     await leaving
     expect(owner.state).toBe('IDLE')
   } finally { observedStop.resolve(); leaveStop.resolve(); await leaving; await owner.leave(); owner.$dispose() }
+})
+
+
+it('old session shutdown preserves a successor diagnostic media context', async () => {
+  const blocked = deferred<void>()
+  const old = ownerPorts('old-lease')
+  old.room.stopScreenPreview = vi.fn(() => blocked.promise)
+  const { VoiceSession } = await import('../voice_session')
+  const first = new VoiceSession()
+  await first.join('voice', false, 'listener')
+  const leaving = first.leave()
+  const next = ownerPorts('next-lease')
+  const successor = new VoiceSession()
+  try {
+    await successor.join('next', false, 'listener')
+    const telemetrySession = fixture.telemetry
+    const media = telemetrySession.snapshot().media
+    expect(successor.active?.room).toBe(next.room)
+    expect(media).not.toBeNull()
+    blocked.resolve()
+    await leaving
+    expect(telemetrySession.snapshot().media).toBe(media)
+    expect(successor.active?.room).toBe(next.room)
+    expect(next.disconnect).not.toHaveBeenCalled()
+    expect(old.api.release).toHaveBeenCalledExactlyOnceWith('old-lease')
+    await successor.leave()
+    expect(telemetrySession.snapshot().media).toBeNull()
+  } finally { blocked.resolve(); await leaving; await successor.leave() }
+})
+
+
+it('initial response binding retains the current diagnostic lease and cleanup', async () => {
+  const lease = '22222222-2222-4222-8222-222222222222'
+  const ports = ownerPorts(lease)
+  const { VoiceSession } = await import('../voice_session')
+  const session = new VoiceSession()
+  fixture.telemetry.reset()
+  vi.mocked(ports.api.acquire).mockImplementation(async () => {
+    fixture.telemetry.bindInstallation('11111111-1111-4111-8111-111111111111')
+    fixture.telemetry.bind('a'.repeat(32), '1')
+    return { id: lease, channelId: 'voice', transferred: false }
+  })
+  try {
+    await session.join('voice', false, 'listener')
+    expect(fixture.telemetry.snapshot().leaseId).toBe(lease)
+    expect(fixture.telemetry.snapshot().media).toBe(lease.replaceAll('-', ''))
+    await session.leave()
+    expect(fixture.telemetry.snapshot().media).toBeNull()
+  } finally { await session.leave() }
 })

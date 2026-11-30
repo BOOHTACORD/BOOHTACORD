@@ -3,7 +3,7 @@ import type { VoiceReconnectMonitor } from './voice_reconnect_monitor'
 import type { VoiceDeafen } from './voice_deafen'
 import type { VoiceScreenSession } from './voice_screen_session'
 import { tracedOperation } from '../telemetry/client_tracing'
-import { telemetrySession } from '../telemetry/action_scope/session'
+import { endVoiceMedia } from './attempt_owner/media_context'
 
 interface VoiceSessionShutdownState {
   current(): ActiveVoiceSession | null
@@ -30,7 +30,7 @@ export class VoiceSessionShutdown {
         this.state.stopInputSelection()?.()
         this.state.setStopInputSelection(undefined)
         this.state.setCurrent(null)
-        telemetrySession.endMedia()
+        endVoiceMedia(current)
         this.state.deafen.reset()
         await within(() => this.state.admission.release(current.leaseId))
       })
@@ -47,7 +47,7 @@ export class VoiceSessionShutdown {
       this.state.stopInputSelection()?.()
       this.state.setStopInputSelection(undefined)
       this.state.setCurrent(null)
-      telemetrySession.endMedia()
+      endVoiceMedia(current)
       this.state.deafen.reset()
     })
     return true

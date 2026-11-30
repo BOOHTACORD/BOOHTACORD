@@ -100,3 +100,18 @@ phase writes during LEAVING. This preserves admission single-flight. Both cases
 failed before the guards and pass afterward; full Web tests/typecheck/build pass.
 The original recovery cancellation sequences also pass on the preserved b85
 implementation, without a new retry or transfer policy.
+
+## Diagnostic context follows the same captured attempt
+
+`attempt_owner/media_context.ts` retains a private ending capability per exact
+admitted ActiveVoiceSession. Pending API and settled SDK paths recheck captured
+account/generation, media, lease and flow before binding/ending diagnostic
+correlation. A delayed old failure or shutdown cannot erase the successor's
+context. This preserves existing trace fields/outcomes and changes no SDK media
+operations. Three controlled actual-controller cases were RED before this guard;
+current corpus/full Web/build pass. Earlier runtime receipts keep their source
+identity; exact-current hosted runtime/CI remains the delivery gate.
+
+The diagnostic ending capability also has an opaque per-attempt identity: reuse of
+lease/flow correlation identifiers cannot let an old completion end a successor.
+Initially unknown verified session binding/installation may still be adopted.

@@ -72,7 +72,33 @@ fixtures, and the separate melody JSON error in the idle-settings component
 fixture. Their baseline behavior was preserved; this owner packet does not
 certify/fix that broader layout/melody scope. Templates/CSS are unchanged.
 
-All ten changed production sources match both the final tested checkout and the
-normalized hashes in the source-only review. Local runtime preceded the commit;
+At the registered-runtime checkpoint, all ten then-changed production sources
+matched that tested checkout and the then-current normalized source review. Local runtime preceded the commit;
 exact-source hosted CI and checked merge tree remain mandatory delivery gates.
 No physical audibility, installed-release or Apple runtime result is inferred.
+
+## Diagnostic media-context follow-up
+
+Final review extended the existing successor cases to diagnostic ownership. Three
+controlled actual-controller regressions were RED: delayed credential/connect
+failure and an old VoiceSession shutdown cleared the successor's diagnostic
+media context. The tests capture the same telemetry module instance as their
+mocked VoiceSession constructor; an earlier reset-module oracle mismatch is
+retained separately and is not claimed as product-failure proof.
+
+The attempt now captures an opaque identity plus its account generation/binding, media ID, lease and flow. An additional helper regression was RED when a successor reused the same lease and flow identifiers; the private attempt token fences that case. A positive actual-session case preserves adoption of initially unknown verified response binding/installation.
+API/SDK completion can bind or end correlation only while those identities match;
+a private weak association attaches the ending capability to the exact admitted
+ActiveVoiceSession. No new fields, signals, outcomes, retry/deadline/ACL or SDK
+media operations are added. Normal current Leave still ends its own context.
+All original assertions remain; all controlled regressions (20 focused cases) and full current suite
+pass: **2183 tests / 628 files, zero skips**, typecheck/build PASS.
+
+Validation scope: this follow-up changes diagnostic correlation only. The prior
+29/29 registered receipt above remains bound to its original source; it is not
+relabeled as a current follow-up runtime run. No template/control/Room transition
+or Flutter production source changed. Controlled completion-order assertions,
+current full suite/build, final native Contracts and exact-head hosted actual
+runtime profiles are the follow-up gates. The source-only review now pins all
+12 changed production files, separately from that older runtime receipt. CI and
+merge are still pending for this amended Web head.
