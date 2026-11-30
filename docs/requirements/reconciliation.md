@@ -16,16 +16,17 @@
 | GitVerse/local-source build описывались как текущий delivery | ADR-010 заменён ADR-011; source-build части ADR-011 заменены signed-bundle ADR-012 | [ADR-012](../adr/012-prebuilt-signed-server-releases.md#implementation-result--2026-10-02) содержит конкретный production receipt; он не подтверждает текущий master или новый rollout |
 | Original v1.0 исключал reactions/archive UI и поздние opt-in интеграции | Действуют адресные owner-confirmed ADR, перечисленные в amendments | ACL/DM/no-backup/one-guild не расширены; ни сам source, ни карта продукта не утверждают scope |
 | Original REQ-ADMIN-01 запрещал MEMBER создавать/удалять каналы | Заменена только согласованная владельцем модель шести role permissions | [Основание и границы согласования](../features/role-permissions-and-channel-management-v1.md), RP-001…012 в backlog, текущий README; две роли, отсутствие creator ownership и admin-only остальные действия сохраняются |
+| ADR карты продукта всё ещё был помечен предложением | Действует для реализации по явному запросу владельца #688; статус исправлен по запросу, а не по существованию кода | [Owner scope #688](https://github.com/BOOHTACORD/BOOHTACORD/issues/688), [ADR карты](../adr/ADR-032-product-map-authority.md); это не подтверждает какой-либо отдельный артефакт/runtime |
 
 ## Неизвестное и незакрытые gates
 
 - Исходный `source/project-development.md` и пять раундов опроса отдельно не
   восстановлены. Доступно само ТЗ с совпадающим ранее сохранённым SHA-256.
   Не приписываем отсутствующим исходникам новые сведения.
-- ADR-017 остаётся conditional proposal, ADR-032 product-map — proposal;
-  формальное продвижение этих решений не выводится из реализации. При работе
-  в этих областях нужно установить применимое принятое решение; #873 не
-  утверждает новый сетевой профиль или завершение всех AC карты продукта.
+- ADR-017 остаётся conditional proposal; его продвижение не выводится из
+  реализации. При работе с новым сетевым профилем нужно установить применимое
+  принятое решение. Принятый дизайн карты не подтверждает конкретный runtime
+  или происхождение исторического артефакта без отдельной записи evidence.
 - Scope разработки iOS определён запросом владельца и #873; публичный
   release/support matrix и реальные device gates не выводятся из runner.
 - #648, #689, #785, #835 сохраняют свои незавершённые критерии; Windows/Linux

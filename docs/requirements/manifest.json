@@ -44,6 +44,7 @@
     "docs/adr/ADR-030-addressed-background-notifications.md",
     "docs/adr/ADR-031-application-realtime-websocket.md",
     "docs/adr/ADR-032-idle-presence-and-afk-voice.md",
+    "docs/adr/ADR-032-product-map-authority.md",
     "docs/adr/ADR-033-repository-requirements-authority.md"
   ],
   "decisions": [
@@ -289,7 +290,7 @@
     },
     {
       "path": "docs/adr/ADR-032-product-map-authority.md",
-      "status": "proposed",
+      "status": "accepted",
       "supersedes": [],
       "superseded_by": []
     },

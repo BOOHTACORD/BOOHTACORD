@@ -25,9 +25,13 @@
 Остальные принятые ADR уточняют исходные security/auth, revocation, search,
 post-commit invalidation и native factory semantics, не расширяя продуктовый scope.
 Их полный перечень и статусы находятся в [manifest](manifest.json).
-Предложенный [TURN profile](../adr/ADR-017-restricted-network-turn-tls.md) и
-[ADR product-map](../adr/ADR-032-product-map-authority.md) не становятся
-принятыми только из-за наличия кода; их собственные условия сохраняются.
+[Карта продукта](../adr/ADR-032-product-map-authority.md) принята для реализации
+явным запросом владельца [#688](https://github.com/BOOHTACORD/BOOHTACORD/issues/688):
+это проекция существующих REQ/CAP, parity, release и evidence, не второй backlog
+или источник новых требований. Она сохраняет раздельные source/release/runtime
+состояния и UNKNOWN при отсутствии доказательства. Предложенный
+[TURN profile](../adr/ADR-017-restricted-network-turn-tls.md) не становится
+принятым из-за наличия кода; его собственные условия сохраняются.
 
 Новые исходники, сборки и публикации не являются неявными amendments.
 Для нового решения указывайте owner source/принятый ADR и затронутые REQ;
