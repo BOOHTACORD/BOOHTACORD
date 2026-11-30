@@ -31,7 +31,7 @@
       "target_revision": null,
       "behavior_revisions": [],
       "parity_ids": ["telemetry.privacy"],
-      "components": ["cmp.web.telemetry_client", "cmp.flutter.telemetry_api"],
+      "components": ["cmp.web.telemetry_client", "cmp.flutter.telemetry_api", "cmp.backend.trace_collector_destination", "cmp.backend.trace_central_enrichment"],
       "platforms": {
         "web": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
         "windows": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
@@ -47,7 +47,7 @@
       "target_revision": null,
       "behavior_revisions": [],
       "parity_ids": ["telemetry.action.outcomes"],
-      "components": ["cmp.web.tracing", "cmp.flutter.tracing"],
+      "components": ["cmp.web.tracing", "cmp.flutter.tracing", "cmp.backend.trace_collector_destination", "cmp.backend.trace_central_enrichment"],
       "platforms": {
         "web": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
         "windows": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},

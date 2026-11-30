@@ -6,8 +6,14 @@ from .validation import validate_catalog
 
 
 def load_voice_slice(root, registry):
-    path = root / 'product-map/features/voice/core.yaml'
-    curated = json.loads(path.read_text(encoding='utf-8'))
+    directory = root / 'product-map/features/voice'
+    curated = {'features': [], 'components': []}
+    for path in sorted(directory.glob('*.yaml')):
+        if not path.resolve().is_relative_to(directory.resolve()):
+            raise ValueError('voice catalog path leaves slice')
+        document = json.loads(path.read_text(encoding='utf-8'))
+        for key in curated:
+            curated[key].extend(document[key])
     actual = resolve_catalog(curated, registry)
     all_ids = {row['id'] for group in registry.values() for row in group['parity']}
     covered = {ref for feature in actual['features'] for ref in feature['parity_ids']}

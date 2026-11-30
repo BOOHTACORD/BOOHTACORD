@@ -64,7 +64,7 @@
     {
       "id":"voice.long_recovery", "title":"Восстановление голосового канала", "domain":"voice", "target_revision":null,
       "behavior_revisions":[], "parity_ids":["voice.long_recovery"],
-      "components":["cmp.web.voice_recovery","cmp.web.voice_admission_cleanup","cmp.web.voice_signal_rejoin","cmp.web.voice_rejoin_fixtures","cmp.web.browser_resume_lifecycle","cmp.flutter.voice_recovery"],
+      "components":["cmp.web.voice_recovery","cmp.web.voice_admission_cleanup","cmp.web.voice_signal_rejoin","cmp.web.voice_rejoin_fixtures","cmp.web.browser_resume_lifecycle","cmp.flutter.voice_recovery","cmp.backend.voice_recovery_intents","cmp.web.voice_recovery_http","cmp.web.voice_recovery_attempt","cmp.web.voice_recovery_telemetry","cmp.flutter.voice_recovery_admission","cmp.flutter.voice_recovery_close","cmp.flutter.voice_recovery_leases","cmp.flutter.voice_recovery_state","cmp.flutter.voice_recovery_telemetry","cmp.backend.voice_recovery_telemetry","cmp.observability.voice_recovery_dashboard"],
       "platforms": {
         "web":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null},
         "windows":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null},

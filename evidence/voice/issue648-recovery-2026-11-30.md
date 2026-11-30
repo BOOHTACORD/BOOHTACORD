@@ -144,3 +144,11 @@ Physical Android, physical microphone/audibility, macOS/iOS, actual production
 restart/smoke and deployed telemetry/dashboard validation: NOT_RUN. Emulator
 acceptance is explicitly separate. The entire issue cannot be closed from this
 record or a green PR alone. CI results and PR delivery must be added to #648.
+
+CI correction: the first PR run rejected 35 newly unmapped runtime paths.
+Explicit recovery/admission/telemetry component paths and feature dependencies
+were added without classifying the pre-existing unmapped baseline. The voice
+pilot loader now reads all voice catalog slices; its existing real-catalog test
+failed before this loader fix and passed afterward. Generated views are rebuilt
+with the owning generator. The upload-proxy artifact error was secondary to the
+earlier Contracts stop; no upload condition or gate was weakened.
