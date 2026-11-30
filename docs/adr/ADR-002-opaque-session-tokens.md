@@ -1,5 +1,6 @@
 # ADR-002: непрозрачные server-side session tokens
 
+Requirements-Status: accepted
 Статус: принято.
 
 Сервер выдаёт cryptographically random 32-byte opaque token, закодированный как base64url. Сохраняется только SHA-256 digest token; raw value отправляется один раз в secure, HTTP-only, same-site cookie и никогда не логируется и не хранится в browser storage.

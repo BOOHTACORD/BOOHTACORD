@@ -1,8 +1,8 @@
 # Bootstrap packet
 
-Work on the next dependency-ready leaf from `backlog/tasks.yaml`; avoid parallel edits to a shared leaf. Start with a failing targeted test, then make the smallest implementation that fulfills the contract. The source product brief is `C:\Users\egkur\Downloads\TZ_Voice_Platform_v1.0.md`.
+Work on the next dependency-ready leaf from `backlog/tasks.yaml`; avoid parallel edits to a shared leaf. Start with a failing targeted test, then make the smallest implementation that fulfills the contract. Start with [current requirements](docs/requirements/current.md), then the selected leaf, applicable accepted ADR and native contract. The unchanged original and accepted amendments are in the repository; no personal file is required. Do not read the entire evidence archive as bootstrap. Scope, implementation, build, release and runtime acceptance are distinct.
 
-The release sequence is mandatory:
+The release gates remain mandatory; this documentation migration does not mark them passed:
 
 1. POC-01 proves real game capture and audio with simultaneous voice on physical Windows and macOS machines.
 2. POC-02 fixes supported browser/OS and video-profile claims from measurements.

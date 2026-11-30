@@ -1,5 +1,6 @@
 # ADR-027: policy-selected, publisher-signed desktop updates
 
+Requirements-Status: accepted
 Date: 2026-10-14. Status: accepted for implementation; release acceptance pending #337.
 
 The existing UpdateController remains the only compatibility checker. Its target

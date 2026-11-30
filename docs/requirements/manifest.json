@@ -1,0 +1,308 @@
+{
+  "schema_version": 1,
+  "revision": "2026-11-30.1",
+  "current": "docs/requirements/current.md",
+  "baseline": "docs/requirements/legacy/TZ_Voice_Platform_v1.0.md",
+  "documents": [
+    "docs/requirements/current.md",
+    "docs/requirements/amendments.md",
+    "docs/requirements/reconciliation.md",
+    "docs/requirements/legacy/README.md"
+  ],
+  "capabilities": "docs/specs/spec-voice-platform/SPEC.md",
+  "active_decisions": [
+    "docs/adr/012-prebuilt-signed-server-releases.md",
+    "docs/adr/ADR-001-password-hashing.md",
+    "docs/adr/ADR-002-opaque-session-tokens.md",
+    "docs/adr/ADR-003-auth-rate-limits.md",
+    "docs/adr/ADR-004-administrator-bootstrap-and-recovery.md",
+    "docs/adr/ADR-005-self-hosted-livekit-revocation.md",
+    "docs/adr/ADR-006-android-client.md",
+    "docs/adr/ADR-007-voice-first-screen-degradation.md",
+    "docs/adr/ADR-008-voice-stage-layout.md",
+    "docs/adr/ADR-009-png-shell-geometry.md",
+    "docs/adr/ADR-011-github-delivery.md",
+    "docs/adr/ADR-011-opt-in-screen-mini-player.md",
+    "docs/adr/ADR-012-mobile-voice-direct-entry.md",
+    "docs/adr/ADR-013-room-scoped-screen-thumbnail-preview.md",
+    "docs/adr/ADR-014-client-rnnoise.md",
+    "docs/adr/ADR-015-microphone-vad-input-gain.md",
+    "docs/adr/ADR-016-client-update-awareness.md",
+    "docs/adr/ADR-016-versioned-voice-audio-profile.md",
+    "docs/adr/ADR-018-user-flow-tracing.md",
+    "docs/adr/ADR-018-versioned-screen-share-profile-contract.md",
+    "docs/adr/ADR-019-search-date-boundaries.md",
+    "docs/adr/ADR-021-readonly-text-archives.md",
+    "docs/adr/ADR-022-post-commit-invalidation-hints.md",
+    "docs/adr/ADR-023-temporary-voice-timeout.md",
+    "docs/adr/ADR-024-bounded-reactions-and-text-pins.md",
+    "docs/adr/ADR-025-macos-local-factory-bootstrap.md",
+    "docs/adr/ADR-026-native-screen-codec-policy.md",
+    "docs/adr/ADR-027-desktop-in-app-updates.md",
+    "docs/adr/ADR-028-installation-telemetry.md",
+    "docs/adr/ADR-029-product-support-github-bridge.md",
+    "docs/adr/ADR-030-addressed-background-notifications.md",
+    "docs/adr/ADR-031-application-realtime-websocket.md",
+    "docs/adr/ADR-032-idle-presence-and-afk-voice.md",
+    "docs/adr/ADR-032-product-map-authority.md",
+    "docs/adr/ADR-033-repository-requirements-authority.md"
+  ],
+  "decisions": [
+    {
+      "path": "docs/adr/012-prebuilt-signed-server-releases.md",
+      "status": "accepted",
+      "supersedes": [
+        "docs/adr/ADR-011-github-delivery.md"
+      ],
+      "superseded_by": []
+    },
+    {
+      "path": "docs/adr/ADR-001-password-hashing.md",
+      "status": "accepted",
+      "supersedes": [],
+      "superseded_by": []
+    },
+    {
+      "path": "docs/adr/ADR-002-opaque-session-tokens.md",
+      "status": "accepted",
+      "supersedes": [],
+      "superseded_by": []
+    },
+    {
+      "path": "docs/adr/ADR-003-auth-rate-limits.md",
+      "status": "accepted",
+      "supersedes": [],
+      "superseded_by": []
+    },
+    {
+      "path": "docs/adr/ADR-004-administrator-bootstrap-and-recovery.md",
+      "status": "accepted",
+      "supersedes": [],
+      "superseded_by": []
+    },
+    {
+      "path": "docs/adr/ADR-005-self-hosted-livekit-revocation.md",
+      "status": "accepted",
+      "supersedes": [],
+      "superseded_by": []
+    },
+    {
+      "path": "docs/adr/ADR-006-android-client.md",
+      "status": "partially-superseded",
+      "supersedes": [],
+      "superseded_by": [
+        "docs/adr/ADR-033-repository-requirements-authority.md"
+      ]
+    },
+    {
+      "path": "docs/adr/ADR-007-voice-first-screen-degradation.md",
+      "status": "accepted",
+      "supersedes": [],
+      "superseded_by": []
+    },
+    {
+      "path": "docs/adr/ADR-008-voice-stage-layout.md",
+      "status": "accepted",
+      "supersedes": [],
+      "superseded_by": []
+    },
+    {
+      "path": "docs/adr/ADR-009-png-shell-geometry.md",
+      "status": "accepted",
+      "supersedes": [],
+      "superseded_by": []
+    },
+    {
+      "path": "docs/adr/ADR-010-gitverse-delivery.md",
+      "status": "superseded",
+      "supersedes": [],
+      "superseded_by": [
+        "docs/adr/ADR-011-github-delivery.md"
+      ]
+    },
+    {
+      "path": "docs/adr/ADR-011-github-delivery.md",
+      "status": "partially-superseded",
+      "supersedes": [
+        "docs/adr/ADR-010-gitverse-delivery.md"
+      ],
+      "superseded_by": [
+        "docs/adr/012-prebuilt-signed-server-releases.md"
+      ]
+    },
+    {
+      "path": "docs/adr/ADR-011-opt-in-screen-mini-player.md",
+      "status": "accepted",
+      "supersedes": [],
+      "superseded_by": []
+    },
+    {
+      "path": "docs/adr/ADR-012-mobile-voice-direct-entry.md",
+      "status": "accepted",
+      "supersedes": [],
+      "superseded_by": []
+    },
+    {
+      "path": "docs/adr/ADR-013-room-scoped-screen-thumbnail-preview.md",
+      "status": "accepted",
+      "supersedes": [],
+      "superseded_by": []
+    },
+    {
+      "path": "docs/adr/ADR-014-client-rnnoise.md",
+      "status": "partially-superseded",
+      "supersedes": [],
+      "superseded_by": [
+        "docs/adr/ADR-033-repository-requirements-authority.md"
+      ]
+    },
+    {
+      "path": "docs/adr/ADR-015-long-lived-voice-roster-sse.md",
+      "status": "superseded",
+      "supersedes": [],
+      "superseded_by": [
+        "docs/adr/ADR-031-application-realtime-websocket.md"
+      ]
+    },
+    {
+      "path": "docs/adr/ADR-015-microphone-vad-input-gain.md",
+      "status": "accepted",
+      "supersedes": [],
+      "superseded_by": []
+    },
+    {
+      "path": "docs/adr/ADR-016-client-update-awareness.md",
+      "status": "accepted",
+      "supersedes": [],
+      "superseded_by": []
+    },
+    {
+      "path": "docs/adr/ADR-016-versioned-voice-audio-profile.md",
+      "status": "accepted",
+      "supersedes": [],
+      "superseded_by": []
+    },
+    {
+      "path": "docs/adr/ADR-017-restricted-network-turn-tls.md",
+      "status": "proposed",
+      "supersedes": [],
+      "superseded_by": []
+    },
+    {
+      "path": "docs/adr/ADR-018-user-flow-tracing.md",
+      "status": "accepted",
+      "supersedes": [],
+      "superseded_by": []
+    },
+    {
+      "path": "docs/adr/ADR-018-versioned-screen-share-profile-contract.md",
+      "status": "accepted",
+      "supersedes": [],
+      "superseded_by": []
+    },
+    {
+      "path": "docs/adr/ADR-019-search-date-boundaries.md",
+      "status": "accepted",
+      "supersedes": [],
+      "superseded_by": []
+    },
+    {
+      "path": "docs/adr/ADR-021-readonly-text-archives.md",
+      "status": "accepted",
+      "supersedes": [],
+      "superseded_by": []
+    },
+    {
+      "path": "docs/adr/ADR-022-post-commit-invalidation-hints.md",
+      "status": "accepted",
+      "supersedes": [],
+      "superseded_by": []
+    },
+    {
+      "path": "docs/adr/ADR-023-temporary-voice-timeout.md",
+      "status": "accepted",
+      "supersedes": [],
+      "superseded_by": []
+    },
+    {
+      "path": "docs/adr/ADR-024-bounded-reactions-and-text-pins.md",
+      "status": "accepted",
+      "supersedes": [],
+      "superseded_by": []
+    },
+    {
+      "path": "docs/adr/ADR-025-macos-local-factory-bootstrap.md",
+      "status": "accepted",
+      "supersedes": [],
+      "superseded_by": []
+    },
+    {
+      "path": "docs/adr/ADR-026-native-screen-codec-policy.md",
+      "status": "accepted",
+      "supersedes": [],
+      "superseded_by": []
+    },
+    {
+      "path": "docs/adr/ADR-027-desktop-in-app-updates.md",
+      "status": "accepted",
+      "supersedes": [],
+      "superseded_by": []
+    },
+    {
+      "path": "docs/adr/ADR-028-installation-telemetry.md",
+      "status": "accepted",
+      "supersedes": [],
+      "superseded_by": []
+    },
+    {
+      "path": "docs/adr/ADR-029-product-support-github-bridge.md",
+      "status": "accepted",
+      "supersedes": [],
+      "superseded_by": []
+    },
+    {
+      "path": "docs/adr/ADR-030-addressed-background-notifications.md",
+      "status": "accepted",
+      "supersedes": [],
+      "superseded_by": []
+    },
+    {
+      "path": "docs/adr/ADR-031-application-realtime-websocket.md",
+      "status": "accepted",
+      "supersedes": [
+        "docs/adr/ADR-015-long-lived-voice-roster-sse.md"
+      ],
+      "superseded_by": []
+    },
+    {
+      "path": "docs/adr/ADR-032-idle-presence-and-afk-voice.md",
+      "status": "accepted",
+      "supersedes": [],
+      "superseded_by": []
+    },
+    {
+      "path": "docs/adr/ADR-032-native-deepfilter-processing.md",
+      "status": "superseded",
+      "supersedes": [],
+      "superseded_by": [
+        "docs/adr/ADR-033-repository-requirements-authority.md"
+      ]
+    },
+    {
+      "path": "docs/adr/ADR-032-product-map-authority.md",
+      "status": "accepted",
+      "supersedes": [],
+      "superseded_by": []
+    },
+    {
+      "path": "docs/adr/ADR-033-repository-requirements-authority.md",
+      "status": "accepted",
+      "supersedes": [
+        "docs/adr/ADR-006-android-client.md",
+        "docs/adr/ADR-014-client-rnnoise.md",
+        "docs/adr/ADR-032-native-deepfilter-processing.md"
+      ],
+      "superseded_by": []
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 # ADR-021 — Explicit read-only TEXT archives
 
+Requirements-Status: accepted
 Status: accepted engineering design for requested IMP-05 / #92, 2026-10-08.
 
 The approved REQ-CHANNEL-01 requires DELETE to confirm loss of history access and preserve data in an inaccessible archive. That behavior remains: existing archived channels have `readonly_archive=false` and remain inaccessible. The requested extension adds a separate explicit read-only archive action; it does not redefine DELETE or automatically expose old deleted channels.

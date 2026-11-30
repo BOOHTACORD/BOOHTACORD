@@ -1,5 +1,6 @@
 # ADR023: temporary voice timeout
 
+Requirements-Status: accepted
 Accepted2026-10-09 for IMP44/#97 by engineering decision within fixed admin
 moderation scope. Extends voice kick; account blocking and TEXT/DM remain separate.
 

@@ -1,5 +1,6 @@
 # ADR026: conservative native screen codec policy
 
+Requirements-Status: accepted
 Status: accepted for the conservative implementation; H264 rollout deferred.
 Date: 2026-10-13. Related issues: #328, #329, #330, #331 and #332.
 

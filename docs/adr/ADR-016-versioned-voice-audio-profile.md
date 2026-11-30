@@ -1,5 +1,6 @@
 # ADR-016: versioned voice profile and measured parity gate
 
+Requirements-Status: accepted
 Date: 2026-10-05. Status: implementation; acoustic promotion NOT_RUN.
 Refs: #110, ADR-014, ADR-015, REQ-AUDIO-01.
 

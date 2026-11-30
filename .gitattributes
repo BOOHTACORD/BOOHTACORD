@@ -5,3 +5,6 @@ tools/audio/research_dfn_native/Cargo.lock -text
 tools/audio/research_dfn_web/Cargo.lock -text
 tools/audio/research_dfn_web/wasm.rs -text
 tools/audio/runtime_assets/** -text
+
+# Immutable requirements provenance: preserve bytes and original Markdown hard breaks.
+docs/requirements/legacy/TZ_Voice_Platform_v1.0.md -text whitespace=-blank-at-eol

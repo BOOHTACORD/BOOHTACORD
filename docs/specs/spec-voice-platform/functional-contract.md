@@ -25,7 +25,7 @@ All public REST routes are under `/api/v1`; JSON errors use `{ error: { code, me
 | Voice | Lease → short-lived room credential → LiveKit connection; explicit transfer, leave, mute/deafen, device/audio preferences and bounded reconnect policy are defined. | POC-03 must prove live media disconnect and old-token replay denial; UI state does not prove SFU enforcement. |
 | Screen sharing | Explicit browser picker, screen and optional screen-audio tracks, selected-stream-only subscription, remote participant cards and diagnostic state are defined. | POC-01/02 must prove real game audio, two operating systems, FPS/quality and lack of digital loop. |
 | Desktop interface | Russian one-guild shell includes auth, navigation, chats/DM, voice dock, participant cards, viewer and audio settings with empty/loading/error/reconnect states. | Authenticated screenshot parity, full accessibility sweep and real device/browser E2E evidence remain required. |
-| Operations | Compose has separate migration, maintenance admission, private metrics, network separation and log rotation. ADR-011 designates GitHub `master` as the production delivery route. | Trusted GitVerse run #1653749 is historical evidence; the GitHub route needs a trusted deploy/smoke run. Live rollback QA-12 and overall release gate QA-14 remain open. |
+| Operations | Compose has separate migration, maintenance admission, private metrics and network separation. GitHub master delivers prebuilt signed bundles under ADR-012. | Exact-revision receipts prove only their installation. Historical GitVerse/source-build evidence is not current rollout proof; rollback and overall release gates remain separate. |
 
 ## Required user flows
 
@@ -50,7 +50,7 @@ All public REST routes are under `/api/v1`; JSON errors use `{ error: { code, me
 2. The client obtains a credential immediately before LiveKit join and keeps token/url only in memory.
 3. Microphone and screen permissions are requested only from user actions. Permission denial can leave a listener connected where the SDK allows it.
 4. The viewer subscribes to only one chosen remote screen source; remote room voice remains separately attached. Deafen mutes local playout and local microphone without stopping a local screen share.
-5. On explicit leave, terminal disconnect, kick or session loss, client media stops and a new join requires explicit action.
+5. Leave, kick/ban, revoke, channel closure, logout or account/session loss stop the lifecycle and automatic return. Unexpected transport exhaustion may recover the same channel intent through normal current-session admission with fresh credentials and transfer=false; cancellation/generation fences prevent stale return. Mute/deafen persist, released PTT stays released, and screen capture may require a new action. See [voice lifecycle](../../architecture/voice-media-realtime.md).
 
 ## Compatibility, error and retry rules
 
@@ -65,4 +65,4 @@ The product targets a desktop-first dark Russian UI at 1024 CSS px minimum and 1
 
 ## Mobile integration boundary
 
-The Android Flutter app is part of this release under ADR-006. It persists the opaque cookie in encrypted platform storage and sends the deployment Origin required by the existing cookie/CSRF boundary. It must not invent bearer/OAuth/device authentication. iOS and push notifications remain outside this release.
+Android and owner-requested iOS development/install follow the [current scope](../../requirements/amendments.md), ADR-006 and the existing mobile contract. Persist the opaque cookie in encrypted platform storage and send the required deployment Origin; do not invent bearer/OAuth/device authentication. Consent-bound push follows ADR-030. Public iOS release, device support and actual provider delivery remain independent acceptance states.

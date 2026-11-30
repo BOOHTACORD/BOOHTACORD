@@ -1,5 +1,6 @@
 # ADR-032: Idle presence and AFK voice channel
 
+Requirements-Status: accepted
 - Status: Accepted
 - Date: 2026-11-14
 

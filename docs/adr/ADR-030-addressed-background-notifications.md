@@ -1,5 +1,6 @@
 # ADR-030: consent-bound addressed notifications
 
+Requirements-Status: accepted
 Status: implementation accepted for #554; platform delivery evidence is separate.
 
 PostgreSQL is the authority for preferences, device/session generations, message

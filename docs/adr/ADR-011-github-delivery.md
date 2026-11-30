@@ -1,5 +1,6 @@
 # ADR-011: GitHub `master` — маршрут CI и production-доставки
 
+Requirements-Status: partially-superseded
 - Статус: принят владельцем 30.09.2026; заменяет ADR-010 для будущих запусков
 - Связанные задачи: T-054, QA-11, QA-12, QA-14; REQ-DEPLOY-01
 
@@ -7,7 +8,11 @@
 
 Владелец создал `github.com/BOOHTACORD/BOOHTACORD` и потребовал перенести репозиторий, runners и инфраструктуру с GitVerse. До миграции GitVerse `master` имел доверенный deploy run #1653749 с проверенными локальными OCI digest, SBOM, provenance и health. Это историческое доказательство прежнего маршрута; оно не подтверждает новый GitHub run.
 
-## Решение
+## Действующий статус
+
+GitHub `master` остаётся единственным delivery authority. Части о сборке исходников на сервере и независимой GHCR rebuild заменены [ADR-012](012-prebuilt-signed-server-releases.md). Описание прежнего механизма ниже — история, не инструкция установки.
+
+## Первоначальное решение (механизм доставки частично заменён)
 
 GitHub `master` становится единственным source и автоматическим production writer. `.github/workflows/deploy-production.yaml` сохраняет обязательные backend/PostgreSQL, frontend и release-guard jobs перед SSH-доставкой точного source archive. Сервер продолжает собирать локальные OCI-образы, фиксировать digest/SBOM/provenance и проверять running images и health. `.github/workflows/ci.yaml` публикует GHCR-образы по SHA после CI, но не запускает второй deploy. Переход production на pull образов из GHCR потребует отдельного проверенного изменения release scripts и evidence; опубликованный GHCR digest сам по себе не является развернутым образом.
 

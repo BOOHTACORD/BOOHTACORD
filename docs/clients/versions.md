@@ -4,9 +4,19 @@
 используйте commit SHA и `artifact-manifest.json`; наличие новой версии в
 исходниках не означает публикацию или прохождение физической приёмки.
 
+Scope задают [действующие требования](../requirements/current.md), а не таблица
+наличия кода. Web и Flutter Windows/macOS/Android/iOS входят в разрешённую
+разработку. Сборку сверяют с точным source/artifact manifest; релиз — с
+публикацией и подписью; установку — с receipt; runtime — с evidence конкретной
+платформы. iOS development/install не означает публичный App Store/TestFlight
+релиз. Push требует отдельной provider/device-приёмки, Windows #849 — своего
+WREC gate; другим платформам recording не разрешён.
+
 | Клиент | Источник версии | Значение | Что оно означает |
 | --- | --- | --- | --- |
 | Web | [`clients/web/package.json`](../../clients/web/package.json) | Поле `version` | Production определяется точным commit SHA/OCI digest |
+| Windows | [`clients/flutter/pubspec.yaml`](../../clients/flutter/pubspec.yaml) | Поле `version` | Установщик/ZIP, publisher signature и installed/runtime evidence проверяются отдельно |
+| macOS | [`clients/flutter/pubspec.yaml`](../../clients/flutter/pubspec.yaml) | Поле `version` | Архитектура, signing/notarization, публикация и device acceptance независимы |
 | Android | [`clients/flutter/pubspec.yaml`](../../clients/flutter/pubspec.yaml) | Поле `version` | `versionName` и build number; split APK добавляет ABI-код |
 | iOS | [`clients/flutter/pubspec.yaml`](../../clients/flutter/pubspec.yaml) | Поле `version` | Build name/number передаются в Xcode; публикация и приёмка отдельные |
 

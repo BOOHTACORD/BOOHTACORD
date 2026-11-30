@@ -16,7 +16,7 @@ code must be split by ownership when converting it, preserving behavior first.
 Do not create route registries or generated completion receipts as substitutes
 for actual source changes and tests. structure.config.yaml is a route legend.
 
-GitHub is the sole current delivery provider under ADR-011-github-delivery.
+The [current requirements](docs/requirements/current.md) own product scope and source precedence. GitHub is the sole delivery provider under ADR-011-github-delivery; ADR-012 prebuilt signed releases supersedes its source-build/rebuild mechanics.
 The owner's 2026-10-01 reorganization request supersedes the obsolete GitVerse
 provider assumptions in the supplied 2026-09-28 proposal. The stack, ACL,
 application identities, signing identities and no-backup constraints remain.

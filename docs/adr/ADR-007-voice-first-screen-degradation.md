@@ -1,5 +1,6 @@
 # ADR-007: voice-first network adaptation for screen sharing
 
+Requirements-Status: accepted
 - Status: Accepted
 - Date: 2026-09-24
 - Decision owner: Project engineering

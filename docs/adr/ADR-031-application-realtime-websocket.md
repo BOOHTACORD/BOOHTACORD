@@ -1,5 +1,6 @@
 # ADR-031: Application realtime over WebSocket
 
+Requirements-Status: accepted
 - **Status:** Accepted for the issue #689 implementation; release gates pending
 - **Date:** 2026-11-09
 - **Supersedes:** ADR-015 long-lived voice roster SSE after coordinated cutover

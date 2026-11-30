@@ -1,5 +1,6 @@
 # ADR-019 — Search date boundaries
 
+Requirements-Status: accepted
 Status: accepted engineering decision, 2026-10-08, IMP-16 / issue #76.
 
 REQ-SEARCH-01 requires existing channel/own-DM search, server ACL, and cursor paging. IMP-16 adds date ranges but does not specify a zone or boundary rule. No approved requirement mandates a different rule.

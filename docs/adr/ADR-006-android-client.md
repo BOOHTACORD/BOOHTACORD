@@ -1,5 +1,6 @@
 # ADR-006: Android native client
 
+Requirements-Status: partially-superseded
 - Status: Accepted
 - Date: 2026-09-21
 - Decision owner: Product owner
@@ -24,7 +25,7 @@ An APK proves that the source builds for Android. Voice/media capability and cap
 
 ## Consequences
 
-The Flutter application now includes an Android runner and can produce release APK artifacts. Android-specific permissions are limited to internet access, microphone access and the foreground media behavior required by the existing voice feature. iOS and push notifications remain outside the approved scope.
+The Flutter application now includes an Android runner and can produce release APK artifacts. Android-specific permissions are limited to internet access, microphone access and the foreground media behavior required by the existing voice feature. The original iOS/push exclusion below is historical: [ADR-033](ADR-033-repository-requirements-authority.md) partially supersedes it. Android session, ACL, foreground-service and no-recording boundaries remain unchanged.
 
 ## Amendment: user-started microphone continuity (2026-10-09, #51)
 
