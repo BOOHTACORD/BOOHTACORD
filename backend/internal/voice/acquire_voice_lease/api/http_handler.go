@@ -35,7 +35,11 @@ func NewHandler(acquirer Acquirer) http.Handler {
 			writeError(writer, request, http.StatusBadRequest, "VALIDATION_FAILED", "Некорректный запрос подключения к голосу")
 			return
 		}
-		lease, err := acquirer.Acquire(request.Context(), acquirevoicelease.Input{ActorID: principal.AccountID, ChannelID: request.PathValue("channelID"), SessionDigest: principal.SessionDigest, Transfer: body.Transfer})
+		lease, err := acquirer.Acquire(request.Context(), acquirevoicelease.Input{ActorID: principal.AccountID, ChannelID: request.PathValue("channelID"), SessionDigest: principal.SessionDigest, Transfer: body.Transfer, IntentID: request.Header.Get("X-Voice-Recovery-Intent")})
+		if errors.Is(err, acquirevoicelease.ErrIntentCancelled) {
+			writeError(writer, request, http.StatusConflict, "VOICE_INTENT_CANCELLED", "Восстановление голосового подключения отменено")
+			return
+		}
 		if errors.Is(err, acquirevoicelease.ErrActiveLease) {
 			writeActiveLease(writer, request, lease.ExistingChannelID)
 			return

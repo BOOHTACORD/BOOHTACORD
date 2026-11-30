@@ -22,15 +22,25 @@ class DelayedVoiceApi extends ApiClient {
 
   final credential = Completer<(String, VoiceCredential)>();
   final requestedVoiceTransfers = <bool>[];
+  final requestedVoiceIntents = <String?>[];
+  final cancelledVoiceIntents = <String>[];
   Future<void> Function(String)? onRelease;
   @override
   Future<(String, VoiceCredential)> voiceCredential(
     String channelId, {
     bool transfer = false,
+    String? intentId,
   }) {
     requestedVoiceTransfers.add(transfer);
+    requestedVoiceIntents.add(intentId);
     return credential.future;
   }
+
+  @override
+  Future<void> cancelVoiceRecoveryIntent(String id, String channel) async {
+    cancelledVoiceIntents.add('$id:$channel');
+  }
+
   @override
   Future<void> logout() async {}
   @override

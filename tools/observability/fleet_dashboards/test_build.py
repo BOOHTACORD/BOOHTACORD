@@ -4,6 +4,13 @@ from .build import build, OUT
 
 
 class ScopedDashboardsTest(unittest.TestCase):
+    def test_voice_recovery_dashboard_tracks_attempts_outcomes_and_backoff(self):
+        panels = build()['voice-recovery']['panels']
+        queries = '\n'.join(target['expr'] for panel in panels for target in panel['targets'])
+        for name in ('boohtacord_voice_recovery_events_total', 'boohtacord_voice_recovery_duration_seconds_bucket', 'boohtacord_voice_recovery_attempts_bucket', 'boohtacord_voice_recovery_backoff_seconds_bucket'):
+            self.assertIn(name, queries)
+        self.assertIn('$installation', queries)
+
     def test_roster_dashboard_tracks_websocket_subscribers(self):
         panels = build()['voice-roster']['panels']
         queries = [target['expr'] for panel in panels for target in panel['targets']]
@@ -21,7 +28,7 @@ class ScopedDashboardsTest(unittest.TestCase):
 
     def test_generated_views_and_tenant_datasources(self):
         for name, doc in build().items():
-            self.assertEqual(doc, json.loads((OUT / (name + '.json')).read_text()))
+            self.assertEqual(doc, json.loads((OUT / (name + '.json')).read_text(encoding='utf-8')))
             self.assertEqual('installation', doc['templating']['list'][0]['name'])
             for panel in doc['panels']:
                 for target in panel['targets']:

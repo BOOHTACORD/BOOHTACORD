@@ -22,7 +22,7 @@ export function createConnectionJoin(context:JoinContext) {
  const {session,terminal,revocation,active,state,error,deafened,microphoneMuted,microphonePermissionDenied,canJoin,transferRequired,screenViewer,volume,refreshAudioProcessingDiagnostics}=context
   let pending:Promise<void>|null=null
   let lastFailure: unknown = null
-  async function performJoin(channelId: string, transfer = false, joinMode: VoiceJoinMode = 'with-microphone', allowTransfer = true, recovering = false): Promise<void> {
+  async function performJoin(channelId: string, transfer = false, joinMode: VoiceJoinMode = 'with-microphone', allowTransfer = true, recovering = false, intentId?: string): Promise<void> {
     if (!recovering && !canJoin.value) return
     lastFailure = null
 
@@ -42,7 +42,7 @@ export function createConnectionJoin(context:JoinContext) {
       if(generation!==terminal.generation) return
       let joined:ActiveVoiceSession
       try {
-        joined=await session.join(channelId,transferForJoin,joinMode,current)
+        joined=await (intentId ? session.join(channelId,transferForJoin,joinMode,current,intentId) : session.join(channelId,transferForJoin,joinMode,current))
       } catch(cause) {
         if(transferForJoin || !allowTransfer || !requiresTransfer(cause)) throw cause
         transferForJoin=true
@@ -78,9 +78,9 @@ export function createConnectionJoin(context:JoinContext) {
     } finally {if(generation===terminal.generation&&!active.value) await context.ownership.release()}
   }
 
- function join(channelId:string,transfer=false,joinMode:VoiceJoinMode='with-microphone',allowTransfer=true,recovering=false):Promise<void> {
+ function join(channelId:string,transfer=false,joinMode:VoiceJoinMode='with-microphone',allowTransfer=true,recovering=false,intentId?:string):Promise<void> {
    if(pending) return pending
-   const current=performJoin(channelId,transfer,joinMode,allowTransfer,recovering).finally(()=>{if(pending===current) pending=null})
+   const current=performJoin(channelId,transfer,joinMode,allowTransfer,recovering,intentId).finally(()=>{if(pending===current) pending=null})
    pending=current;return current
  }
  return {join,settled:()=>pending ?? Promise.resolve(),lastFailure:()=>lastFailure}

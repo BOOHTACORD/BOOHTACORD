@@ -3824,7 +3824,7 @@
     "/api/v1/voice/channels/{channelID}/leases": {
       "post": {
         "operationId": "acquireVoiceLease",
-        "description": "Authenticated user only. Creates one logical lease for an active VOICE channel. A second tab or device receives 409 until the user explicitly submits transfer:true; this command does not itself claim that LiveKit is connected.",
+        "description": "Authenticated user only. Creates one logical lease for an active VOICE channel. Optional recovery intent replays the same lease only for the authenticated account, session and channel; it cannot be used with transfer:true. A second tab or device receives 409 until the user explicitly submits transfer:true; this command does not itself claim that LiveKit is connected.",
         "parameters": [
           {
             "name": "channelID",
@@ -3835,6 +3835,7 @@
               "format": "uuid"
             }
           },
+          {"name":"X-Voice-Recovery-Intent","in":"header","required":false,"description":"Optional UUIDv4 stable across one automatic recovery acquisition; bound to the authenticated account, session and channel. Not valid with transfer:true.","schema":{"type":"string","format":"uuid"}},
           {
             "name": "Origin",
             "in": "header",
@@ -3856,7 +3857,7 @@
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}} },
           "401": { "description": "No active server-side session", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } },
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}} },
-          "409": { "description": "Existing lease, active voice timeout (VOICE_TIMEOUT), closed admission, archived/non-voice channel or stale state", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/VoiceLeaseConflict" } } },
+          "409": { "description": "Existing lease, cancelled recovery intent (VOICE_INTENT_CANCELLED), active voice timeout (VOICE_TIMEOUT), closed admission, archived/non-voice channel or stale state", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/VoiceLeaseConflict" } } },
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}} },
           "500": { "description": "Internal error. Middleware failure may emit an empty body.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } },
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}},
@@ -3898,7 +3899,7 @@
     "/api/v1/voice/leases/{leaseID}": {
       "delete": {
         "operationId": "releaseVoiceLease",
-        "description": "Authenticated user only. Idempotently releases an active logical lease only when it belongs to the current server-side session; no media-disconnect claim is made.",
+        "description": "Authenticated user only. Idempotently releases a session-owned lease. With X-Voice-Recovery-Channel, leaseID is instead a recovery intent UUID; the server durably cancels that session-scoped intent and its lease, even if acquisition arrives later. No media-disconnect claim is made.",
         "parameters": [
           {
             "name": "leaseID",
@@ -3909,6 +3910,7 @@
               "format": "uuid"
             }
           },
+          {"name":"X-Voice-Recovery-Channel","in":"header","required":false,"description":"When present, leaseID names the recovery intent and this UUID names its voice channel.","schema":{"type":"string","format":"uuid"}},
           {
             "name": "Origin",
             "in": "header",
@@ -3920,8 +3922,9 @@
           }
         ],
         "responses": {"503": {"$ref": "#/components/responses/DependencyUnavailable"},
-          "204": { "description": "Matching logical lease released, or no matching active lease exists",
-            "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}} },
+          "204": { "description": "Matching lease released or recovery intent durably cancelled",
+            "headers": {"X-Request-ID":{"$ref":"#/components/headers/RequestID"},"X-Voice-Recovery-Cancelled":{"description":"Present with value 1 after a recovery-intent cancellation is durably committed.","schema":{"type":"string","enum":["1"]}}} },
+          "404": {"description":"Recovery intent channel is unavailable or does not match","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"headers":{"X-Request-ID":{"$ref":"#/components/headers/RequestID"}}},
           "400": { "description": "Malformed lease identifier", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } },
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}} },
           "401": { "description": "No valid active session", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } },

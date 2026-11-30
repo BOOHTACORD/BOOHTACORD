@@ -2,7 +2,10 @@ package releasevoiceleasepostgres
 
 import (
 	"context"
+	"errors"
+
 	"fmt"
+	"github.com/jackc/pgx/v5"
 
 	releasevoicelease "voice-platform/backend/internal/voice/release_voice_lease"
 )
@@ -52,8 +55,24 @@ func (repository Repository) Release(context context.Context, input releasevoice
 	if err := transaction.LockUser(context, input.ActorID); err != nil {
 		return fmt.Errorf("lock voice account: %w", err)
 	}
+	leaseID := input.LeaseID
+	if input.IntentChannelID != "" {
+		if err := transaction.QueryRow(context, cancelIntent, input.LeaseID, input.ActorID, input.SessionDigest[:], input.IntentChannelID).Scan(&leaseID); err != nil {
+			if errors.Is(err, pgx.ErrNoRows) {
+				return releasevoicelease.ErrIntentUnavailable
+			}
+			return fmt.Errorf("cancel recovery intent: %w", err)
+		}
+	}
+	if leaseID == "" {
+		if err := transaction.Commit(context); err != nil {
+			return fmt.Errorf("commit intent cancellation: %w", err)
+		}
+		committed = true
+		return nil
+	}
 	var released int64
-	if err := transaction.QueryRow(context, releaseLease, input.LeaseID, input.ActorID, input.SessionDigest[:]).Scan(&released); err != nil {
+	if err := transaction.QueryRow(context, releaseLease, leaseID, input.ActorID, input.SessionDigest[:]).Scan(&released); err != nil {
 		return fmt.Errorf("release voice lease: %w", err)
 	}
 	if err := transaction.Commit(context); err != nil {

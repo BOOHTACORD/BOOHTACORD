@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"go/ast"
 	"go/printer"
+	"regexp"
 	"sort"
 	"strings"
 )
@@ -77,11 +78,19 @@ func fields(files []sourceFile) map[string]ast.Expr {
 	return bindings
 }
 
-func packages(expression string, files []sourceFile) []string {
+func packages(expression string, origin sourceFile, files []sourceFile) []string {
 	paths := map[string]bool{}
+	uses := func(alias string) bool {
+		return regexp.MustCompile(`(^|[^a-zA-Z0-9_])` + regexp.QuoteMeta(alias) + `\.`).MatchString(expression)
+	}
+	for alias, path := range origin.Imports {
+		if uses(alias) {
+			paths[path] = true
+		}
+	}
 	for _, file := range files {
 		for alias, path := range file.Imports {
-			if strings.Contains(expression, alias+".") {
+			if _, inOrigin := origin.Imports[alias]; !inOrigin && uses(alias) {
 				paths[path] = true
 			}
 		}

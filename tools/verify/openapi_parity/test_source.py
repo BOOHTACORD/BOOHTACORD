@@ -9,6 +9,13 @@ from . import source
 
 
 class SourceTest(unittest.TestCase):
+    def test_handler_aliases_are_scoped_to_route_file(self):
+        native = source.routes()
+        release = next(r for r in native if r['path'] == '/api/v1/voice/leases/{leaseID}')
+        acquire = next(r for r in native if r['path'] == '/api/v1/voice/channels/{channelID}/leases')
+        self.assertEqual({'X-Voice-Recovery-Channel'}, source.request_parameters(release)[1])
+        self.assertEqual({'X-Voice-Recovery-Intent'}, source.request_parameters(acquire)[1])
+
     def test_literal_handler_follows_serve_http(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

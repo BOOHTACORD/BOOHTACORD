@@ -1,17 +1,16 @@
 import 'dart:async';
-import '../../../core/http/api_failure.dart';
+
+import 'package:uuid/uuid.dart';
+
 import '../../../models.dart';
 import '../../../services/voice_reconnect_policy.dart';
 import '../lifecycle/controller.dart';
+import 'recovery_terminal.dart';
+import 'recovery_complete.dart';
+import 'release_for_recovery.dart';
+export 'cancel_recovery.dart';
 
 extension VoiceAutomaticRecovery on VoiceController {
-  void cancelVoiceRecovery({bool retainReleasedLeases = false}) {
-    voiceRecoveryGeneration++;
-    voiceRecoveryTimer?.cancel();
-    voiceRecoveryTimer = null;
-    voiceRecoveryActive = false;
-    if (!retainReleasedLeases) voiceRecoveryReleasedLeases.clear();
-  }
   /// Retry only while the original account and voluntary channel intent exist.
   /// Each attempt uses the normal API path (ACL + fresh JWT), never transfer.
   void recoverVoiceChannel(
@@ -26,14 +25,14 @@ extension VoiceAutomaticRecovery on VoiceController {
       voiceRecoveryReleasedLeases.clear();
       return;
     }
-
     voiceRecoveryActive = true;
+    voiceRecoveryTelemetry.start();
     final generation = voiceRecoveryGeneration;
     final ticket = scope.capture();
     final accountId = user.accountId;
     var failures = 0;
-    var previousLeaseReleased = previousLease == null;
-
+    var leaseToRelease = previousLease;
+    var previousLeaseReleased = leaseToRelease == null;
     bool current() =>
         voiceRecoveryActive &&
         !disposed &&
@@ -42,69 +41,70 @@ extension VoiceAutomaticRecovery on VoiceController {
         readUser()?.accountId == accountId &&
         disconnect.notice?.source != 'server';
 
-    void stop(String message) {
+    void stop(String message, String reason) {
       if (!current()) return;
-      cancelVoiceRecovery();
-      voiceChannel = null;
-      voicePhase = VoicePhase.error;
-      error = message;
-      notifyListeners();
+      terminateVoiceRecovery(message, reason);
     }
 
     Future<void> attempt() async {
       if (!current()) return;
       voiceRecoveryTimer = null;
+      voiceRecoveryTelemetry.attempt();
       if (channel.admissionClosed) {
-        stop('Голосовой канал больше не доступен.');
+        stop('Голосовой канал больше не доступен.', 'channel');
         return;
       }
-      if (!previousLeaseReleased && previousLease != null) {
-        try {
-          await api.releaseVoice(previousLease);
-          previousLeaseReleased = true;
-        } catch (cause) {
-          if (cause is ApiFailure && cause.status == 404) {
-            previousLeaseReleased = true;
-          } else if (cause is ApiFailure &&
-              (cause.status == 401 || cause.status == 403 || cause.status == 409)) {
-            stop('Восстановление остановлено: доступ к голосовому каналу изменился.');
-            return;
-          }
+      if (!previousLeaseReleased && leaseToRelease != null) {
+        final release = await releaseForRecovery(this, leaseToRelease!);
+        if (release == RecoveryRelease.released) previousLeaseReleased = true;
+        if (release == RecoveryRelease.access ||
+            release == RecoveryRelease.conflict) {
+          stop(
+            'Восстановление остановлено: доступ к голосовому каналу изменился.',
+            release == RecoveryRelease.conflict ? 'conflict' : 'access',
+          );
+          return;
         }
       }
       if (!current()) return;
       if (previousLeaseReleased) {
+        voiceRecoveryIntentId ??= const Uuid().v4();
+        voiceRecoveryIntentChannelId = channel.id;
         await admitVoice(channel, listenerOnly: listen, transfer: false);
         if (!current()) return;
+        if (voiceRecoveryUnreleasedLease != null) {
+          leaseToRelease = voiceRecoveryUnreleasedLease;
+          voiceRecoveryIntentId = null;
+          voiceRecoveryIntentChannelId = null;
+          voiceRecoveryUnreleasedLease = null;
+          previousLeaseReleased = false;
+        }
         if (room != null &&
             voiceChannel?.id == channel.id &&
             (voicePhase == VoicePhase.connected ||
                 voicePhase == VoicePhase.listener)) {
-          cancelVoiceRecovery();
-          if (restoreDeafen && !deafened) await toggleDeafen();
-          error = null;
-          notifyListeners();
+          await completeVoiceRecovery(restoreDeafen);
           return;
         }
-        final failure = lastVoiceAdmissionFailure;
-        if (failure is ApiFailure &&
-            (failure.status == 401 ||
-                failure.status == 403 ||
-                failure.status == 404 ||
-                failure.status == 409)) {
-          stop('Автоматическое восстановление остановлено: канал или сессия недоступны.');
+        final terminalReason = recoveryAdmissionTerminalReason(
+          lastVoiceAdmissionFailure,
+        );
+        if (terminalReason != null) {
+          stop(
+            'Автоматическое восстановление остановлено: канал или сессия недоступны.',
+            terminalReason,
+          );
           return;
         }
       }
       if (!current()) return;
+      final delay = voiceLongRecoveryDelay(failures++);
+      voiceRecoveryTelemetry.retry('network', delayMs: delay.inMilliseconds);
       voiceChannel = channel;
       voicePhase = VoicePhase.reconnecting;
       error = null;
       notifyListeners();
-      voiceRecoveryTimer = Timer(
-        voiceLongRecoveryDelay(failures++),
-        () => unawaited(attempt()),
-      );
+      voiceRecoveryTimer = Timer(delay, () => unawaited(attempt()));
     }
 
     disconnect.clearTransportForRecovery();

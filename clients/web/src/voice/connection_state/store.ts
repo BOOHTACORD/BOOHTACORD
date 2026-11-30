@@ -11,10 +11,11 @@ import { createVoiceMediaState } from './media'
 import { createConnectionJoin } from './join'
 import type { VoiceConnectionState } from './types'
 import { createControllerOwnership } from '../controller_ownership/state'
-import { releaseVoiceLease, VoiceRequestError } from '../admission_client'
-import { tracedFetch } from '../../telemetry/client_tracing'
 import type { VoiceJoinMode } from '../livekit_gateway'
 import { VoiceRecoveryLoop } from './recovery'
+import { createRecoveryAttempt } from './recovery_attempt'
+import { recoveryTerminalReason } from '../recovery_telemetry/reason'
+import { cancelPendingRecoveryIntent } from '../room_admission/cancel_intent'
 import { attemptBrowserAudioResume } from '../browser_resume/lifecycle'
 const session = new VoiceSession()
 
@@ -60,36 +61,18 @@ export const useVoiceConnectionStore = defineStore('voice-connection', () => {
   const {join: joinInternal,settled,lastFailure}=createConnectionJoin({session,terminal,revocation,active,state,error,deafened,microphoneMuted,microphonePermissionDenied,canJoin,transferRequired,screenViewer,volume,refreshAudioProcessingDiagnostics,ownership})
   const serverDisconnected = () => terminal.notice.value?.source === 'server'
   const activeChannelId = () => active.value?.channelId
-  const recovery = new VoiceRecoveryLoop(async (target, current) => {
-    if (!current() || serverDisconnected() || active.value) return 'stop'
-    // Release the old, exact lease first. A retry never force-transfers a
-    // session already acquired elsewhere while this client was offline.
-    const controller = new AbortController()
-    const timeout = setTimeout(() => controller.abort(), 5000)
-    let released = false
-    try {
-      await releaseVoiceLease(target.leaseId, (url, init) => tracedFetch(url, { ...init, signal: controller.signal }))
-      released = true
-    } catch (cause) {
-      if (cause instanceof VoiceRequestError && cause.status === 404) released = true
-      if (cause instanceof VoiceRequestError && (cause.status === 401 || cause.status === 403)) return 'stop'
-    } finally { clearTimeout(timeout) }
-    if (!current() || serverDisconnected()) return 'stop'
-    if (!released) return 'retry'
-    await joinInternal(target.channelId, false, target.joinMode, false, true)
-    if (!current() || serverDisconnected()) return 'stop'
-    if (activeChannelId() === target.channelId) {
-      if (target.deafened) await toggleDeafen()
-      return 'restored'
-    }
-    const failure = lastFailure()
-    if (failure instanceof VoiceRequestError && [401, 403, 404, 409].includes(failure.status)) return 'stop'
-    return 'retry'
-  }, () => {
+  let recovery: VoiceRecoveryLoop
+  recovery = new VoiceRecoveryLoop(createRecoveryAttempt({
+    serverDisconnected, activeChannelId, hasActive: () => Boolean(active.value), join: joinInternal,
+    restoreDeafen: toggleDeafen, rememberLease: id => recovery.rememberReleasedLease(id),
+    leaseId: () => terminal.leaseID, lastFailure,
+    denyAccess: () => { state.value = 'ERROR'; error.value = 'Восстановление остановлено: доступ к голосовому каналу изменился.' },
+  }), () => {
     if (!active.value && terminal.notice.value?.source !== 'server') {state.value='RECONNECTING';error.value=null}
-  })
+  }, undefined, undefined, cancelPendingRecoveryIntent)
+  const recovering = computed(() => (state.value === 'JOINING' || state.value === 'RECONNECTING') && recovery.active)
   onScopeDispose(() => recovery.cancel())
-  watch(terminal.notice, notice => {if(notice?.source==='server')recovery.cancel()})
+  watch(terminal.notice, notice => {if(notice?.source==='server')recovery.terminate(recoveryTerminalReason(notice.reason))})
 
   installVoiceConnectionLifecycle(session, active, state, error, microphoneMuted, microphonePermissionDenied, deafened, screenDiagnostics, screenProfile, screenState, screenViewer, volume, refreshAudioProcessingDiagnostics, terminal, target => recovery.start(target), audioPlaybackBlocked)
 
@@ -105,7 +88,7 @@ export const useVoiceConnectionStore = defineStore('voice-connection', () => {
 
   async function join(channelId:string,transfer=false,joinMode:VoiceJoinMode='with-microphone'):Promise<void> {
     if (recovery.active) {
-      recovery.cancel()
+      recovery.cancel('user')
       terminal.reset()
       if(state.value==='JOINING'&&!active.value){await ownership.cancelPending();await settled()}
       if(!active.value){state.value='IDLE';error.value=null}
@@ -114,7 +97,7 @@ export const useVoiceConnectionStore = defineStore('voice-connection', () => {
   }
   async function leave(): Promise<void> {
     const wasRecovering = recovery.active
-    recovery.cancel()
+    recovery.cancel('user')
     if(wasRecovering&&!active.value&&state.value!=='JOINING'){terminal.reset();state.value='IDLE';error.value=null;await ownership.release();return}
     if(state.value==='JOINING'&&!active.value){terminal.reset();state.value='LEAVING';await ownership.cancelPending();await settled();state.value='IDLE';error.value=null;transferRequired.value=false;return}
     await leaveVoiceConnection({ terminal, session, active, state, error, deafened, screenDiagnostics, screenProfile, screenState, screenViewer, volume, refreshAudioProcessingDiagnostics })
@@ -124,11 +107,13 @@ export const useVoiceConnectionStore = defineStore('voice-connection', () => {
   }
 
   function selectDisconnectChannel(id: string): void { if(recovery.active&&recovery.channelId!==id){recovery.cancel();terminal.reset();if(!active.value){state.value='IDLE';error.value=null;void ownership.release()}}const old = terminal.notice.value; terminal.selectChannel(id); if (old && !terminal.notice.value) { revocation.resetPending(); error.value = null } }
-  async function disconnectLocal(reason: Parameters<typeof revocation.disconnectLocal>[0]) {recovery.cancel();return revocation.disconnectLocal(reason)}
+  async function disconnectLocal(reason: Parameters<typeof revocation.disconnectLocal>[0]) {recovery.terminate(recoveryTerminalReason(reason));return revocation.disconnectLocal(reason)}
   async function revokeLease(id:string,reason:Parameters<typeof revocation.revokeLease>[1]) {
     if (recovery.active && reason === 'VOLUNTARY_LEAVE' &&
-        (id === recovery.leaseId || (state.value === 'JOINING' && id === terminal.leaseID))) return false
-    recovery.cancel();return revocation.revokeLease(id,reason)
+        (recovery.ownsReleasedLease(id) || (state.value === 'JOINING' && id === terminal.leaseID))) return false
+    const accepted = await revocation.revokeLease(id,reason)
+    if (accepted) recovery.terminate(recoveryTerminalReason(reason))
+    return accepted
   }
-  return { bindControllerAccount, disconnectNotice: terminal.notice, selectDisconnectChannel, resetAudioVolumes: volume.reset, active, audioPlaybackBlocked, resumeAudioPlayback, voiceAudioDiagnostics, audioProcessingDiagnostics, inputSelection, setInputDevice, microphoneTrack, canJoin, clearScreenStream: screenViewer.clear, acceptScreenTelemetry: screenViewer.acceptSenderTelemetry, clearScreenTelemetry: screenViewer.clearSenderTelemetry, connectionQuality, deafenChanging, deafened, disconnectLocal, error, join, leave, microphoneMuted, microphonePermissionDenied, pingMs, refreshScreenDiagnostics, refreshScreenWatchers, retryScreenStream: screenViewer.retry, revokeLease, screenDiagnostics, screenError, screenProfile, screenState, screenViewerCards, screenViewerEnded, screenViewerError, screenWatcherIds, ownerScreenWatcherIds, selectScreenStream: screenViewer.select, selectedScreenStreamId, screenAudioMuted: screenViewer.audioMuted, setAudioProcessing, setMicrophoneMuted, startScreen, state, stopScreen, switchAudioDevice, toggleDeafen, toggleMicrophone, toggleScreenAudio: () => screenViewer.toggleAudio(volume.selectedScreenVolume.value, volume.setScreenVolume), setScreenVolume: volume.setScreenVolume, transferRequired, voiceVolumeError: volume.error, voiceVolumeParticipants, selfSpeaking: volume.selfSpeaking, selectedScreenAudioVolume: volume.selectedScreenVolume, setParticipantVolume: volume.setParticipantVolume }
+  return { recovering, bindControllerAccount, disconnectNotice: terminal.notice, selectDisconnectChannel, resetAudioVolumes: volume.reset, active, audioPlaybackBlocked, resumeAudioPlayback, voiceAudioDiagnostics, audioProcessingDiagnostics, inputSelection, setInputDevice, microphoneTrack, canJoin, clearScreenStream: screenViewer.clear, acceptScreenTelemetry: screenViewer.acceptSenderTelemetry, clearScreenTelemetry: screenViewer.clearSenderTelemetry, connectionQuality, deafenChanging, deafened, disconnectLocal, error, join, leave, microphoneMuted, microphonePermissionDenied, pingMs, refreshScreenDiagnostics, refreshScreenWatchers, retryScreenStream: screenViewer.retry, revokeLease, screenDiagnostics, screenError, screenProfile, screenState, screenViewerCards, screenViewerEnded, screenViewerError, screenWatcherIds, ownerScreenWatcherIds, selectScreenStream: screenViewer.select, selectedScreenStreamId, screenAudioMuted: screenViewer.audioMuted, setAudioProcessing, setMicrophoneMuted, startScreen, state, stopScreen, switchAudioDevice, toggleDeafen, toggleMicrophone, toggleScreenAudio: () => screenViewer.toggleAudio(volume.selectedScreenVolume.value, volume.setScreenVolume), setScreenVolume: volume.setScreenVolume, transferRequired, voiceVolumeError: volume.error, voiceVolumeParticipants, selfSpeaking: volume.selfSpeaking, selectedScreenAudioVolume: volume.selectedScreenVolume, setParticipantVolume: volume.setParticipantVolume }
 })

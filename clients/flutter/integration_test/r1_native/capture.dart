@@ -6,8 +6,12 @@ import 'package:flutter/rendering.dart';
 import 'harness.dart';
 
 extension R1Capture on R1Harness {
-  Future<void> capture(String name) async {
-    await tester.pumpAndSettle();
+  Future<void> capture(String name, {bool settle = true}) async {
+    if (settle) {
+      await tester.pumpAndSettle();
+    } else {
+      await tester.pump();
+    }
     final render =
         boundary.currentContext!.findRenderObject()! as RenderRepaintBoundary;
     final image = await render.toImage(

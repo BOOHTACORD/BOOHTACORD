@@ -35,6 +35,7 @@ mixin _FakeMedia on _FakeApiState {
   Future<(String, VoiceCredential)> voiceCredential(
     String channelId, {
     bool transfer = false,
+    String? intentId,
   }) async {
     voiceTransferAttempts.add(transfer);
     if (transfer) {

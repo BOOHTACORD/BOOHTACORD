@@ -44,6 +44,11 @@ def build():
         'voice-roster': dashboard('voice-roster', 'Installation · Voice roster', [
             ('Roster failures', 'sum by (installation_id) (rate(voice_platform_voice_roster_failures_total' + scope + '[5m]))'),
             ('Roster WS subscribers', 'sum by (installation_id) (voice_platform_voice_roster_ws_subscribers' + scope + ')')]),
+        'voice-recovery': dashboard('voice-recovery', 'Installation · Voice recovery (observed)', [
+            ('Observed recovery events per second', 'sum by (installation_id, platform, event, reason) (rate(boohtacord_voice_recovery_events_total' + scope + '[5m]))'),
+            ('Recovery duration p95, seconds', 'histogram_quantile(0.95, sum by (installation_id, platform, le) (rate(boohtacord_voice_recovery_duration_seconds_bucket' + scope + '[15m])))'),
+            ('Attempts per completed recovery p95', 'histogram_quantile(0.95, sum by (installation_id, platform, le) (rate(boohtacord_voice_recovery_attempts_bucket' + scope + '[15m])))'),
+            ('Scheduled retry backoff p95, seconds', 'histogram_quantile(0.95, sum by (installation_id, platform, le) (rate(boohtacord_voice_recovery_backoff_seconds_bucket' + scope + '[15m])))')]),
         'fleet': dashboard('fleet', 'BOOHTACORD · Registered installations', [
             ('Registered installations', 'boohtacord_installation_registered'),
             ('Last seen (zero means never connected)', 'boohtacord_installation_last_seen_seconds'),
@@ -93,4 +98,4 @@ def build():
 if __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True)
     for name, document in build().items():
-        (OUT / (name + '.json')).write_text(json.dumps(document, ensure_ascii=False, indent=2) + '\n')
+        (OUT / (name + '.json')).write_text(json.dumps(document, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')

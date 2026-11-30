@@ -2,6 +2,8 @@
 
 
 def otel_labels(name):
+    if name.startswith('boohtacord.voice.recovery.'):
+        return ['platform', 'event', 'reason']
     if name.startswith('boohtacord.http.server.'):
         return ['http.request.method', 'http.route', 'http.response.status_code']
     if name.startswith('boohtacord.incident.operational.'):

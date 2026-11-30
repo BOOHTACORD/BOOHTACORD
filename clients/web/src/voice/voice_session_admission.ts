@@ -18,6 +18,7 @@ export class VoiceSessionAdmission {
     transfer: boolean,
     joinMode: VoiceJoinMode,
     isCurrent?: () => boolean,
+    intentId?: string,
   ): Promise<ActiveVoiceSession> {
     if (!this.state.current()) telemetrySession.beginMedia()
     return tracedOperation('voice.join', async (within) => {
@@ -28,7 +29,9 @@ export class VoiceSessionAdmission {
         const action = activeAction()
         if (action) telemetrySession.bindMediaFlow(action.id)
         action?.step('lease')
-        const acquired = await within(() => this.state.admission.acquire(channelId, transfer))
+        const acquired = await within(() => intentId
+          ? this.state.admission.acquire(channelId, transfer, intentId)
+          : this.state.admission.acquire(channelId, transfer))
         lease = acquired
         telemetrySession.bindMediaLease(acquired.id)
         this.state.monitor.notifyAdmitted(acquired.id, acquired.channelId)

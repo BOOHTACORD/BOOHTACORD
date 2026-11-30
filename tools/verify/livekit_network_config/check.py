@@ -3,7 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 
-import yaml
+from .configuration import read, load_configs
 
 from .model import metrics_reachable_peers, validate
 from .historical_artifact import evidence_content
@@ -11,24 +11,6 @@ from .review_history import REVIEWS, verify_review
 
 # The latest source-only evidence was recorded against this merged revision.
 HISTORICAL_EVIDENCE_REVISION = 'c875c5d686f99d47ca28c511eecd5213c7a3319a'
-
-
-def read(root, path):
-    with (root / path).open(encoding="utf-8") as source:
-        return yaml.safe_load(source)
-
-
-def load_configs(root):
-    livekit = read(root, "deploy/livekit/livekit.yaml")
-    deploy = read(root, "deploy/compose.yaml")
-    for path in ("deploy/operators.yaml", "deploy/livekit/compose.yaml"):
-        included = read(root, path)
-        deploy["services"].update(included.get("services", {}))
-        deploy["networks"].update(included.get("networks", {}))
-    observability = read(root, "docker/observability/compose.yaml")
-    prometheus = read(root, "docker/observability/prometheus.yaml")
-    alerts = read(root, "docker/observability/livekit-network-alerts.yaml")
-    return livekit, deploy, observability, prometheus, alerts
 
 
 def main():
@@ -116,6 +98,8 @@ def main():
         "evidence/media/livekit-network-android-background-playback-2026-11-21.json",
     )
     expected_artifacts |= background_playback_source["repository_artifacts"]
+    recovery_sources = read(root, "evidence/media/livekit-network-recovery-source-2026-11-30.json")
+    expected_artifacts |= recovery_sources["repository_artifacts"]
     for path, expected in expected_artifacts.items():
         content = evidence_content(root, HISTORICAL_EVIDENCE_REVISION, path)
         content = content.replace(b"\r\n", b"\n")

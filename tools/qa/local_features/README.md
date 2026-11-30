@@ -34,6 +34,8 @@ If the host-native LiveKit Egress image is unavailable or broken, set `BOOHTACOR
 ./tools/qa/local_features/check.sh --real-stack --full-unit
 ```
 
+On Linux, `BOOHTACORD_QA_ISOLATE_BROWSER=1` runs each local browser component suite in its own network namespace with loopback enabled. This keeps unrelated host Docker network changes from disrupting its Vite requests. It requires permission to create a network namespace and the `unshare`, `ip`, and `sh` commands; an unavailable namespace fails the affected stage. The screen-profile suite uses an external local SFU and, like the real-stack stages, retains its existing network. The option does not skip tests or establish device acceptance.
+
 Every run includes the complete Web/Flutter unit suites for selected platforms and authenticated desktop/mobile Web journeys (1440/393 logical px). Reports are under `.out/local-features/<timestamp>/index.html` with test logs, screenshot hashes and machine-readable status. Registration lives in `features.json`. A source change outside registered coverage fails with `--base`. Add focused behavioural tests and screenshots for each new scenario before changing its implementation. The registry selects existing suites; it is not proof that every state of a new feature is covered.
 
 The report fingerprints the tracked working-tree diff and non-ignored untracked

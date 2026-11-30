@@ -11,6 +11,7 @@ from .report import write_report
 from .doctor import devices, boot_android
 from .selection import flutter_stage_result, native_targets, records_test_summary, stage_timeout, host_command
 from .source_identity import source_identity, source_stability
+from .browser_namespace import IsolationUnavailable, browser_command
 from .paired_web.selection import requires_web_build
 
 
@@ -52,10 +53,11 @@ def main():
         skipped = None
         with (destination/(name+'.log')).open('w') as log:
             try:
-                outcome=subprocess.run(host_command(command),cwd=cwd,env=env,stdout=log,stderr=subprocess.STDOUT,timeout=stage_timeout(name))
+                outcome=subprocess.run(browser_command(name,host_command(command),env),cwd=cwd,env=env,stdout=log,stderr=subprocess.STDOUT,timeout=stage_timeout(name))
                 output = (destination/(name+'.log')).read_text(errors='replace') if records_test_summary(name) else ''
                 status, skipped = flutter_stage_result(name, outcome.returncode, output)
-            except (OSError, subprocess.TimeoutExpired): status='BLOCKED'
+            except (OSError, subprocess.TimeoutExpired, IsolationUnavailable) as failure:
+                log.write(f'QA stage unavailable: {failure}\n'); status='BLOCKED'
         row = {'name':name,'status':status}
         if records_test_summary(name): row['skipped_tests'] = skipped
         stages.append(row)

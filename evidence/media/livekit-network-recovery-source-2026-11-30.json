@@ -1,0 +1,12 @@
+{
+  "kind": "source-only-livekit-network-revalidation",
+  "observed_at": "2026-11-30",
+  "base_revision": "8af1adcf658cbdc1944787cded84608738c6e696",
+  "scope": "Issue #648 admission, request deadlines and exact lease cleanup. LiveKit port, firewall, SFU and private metrics configuration are unchanged. Historical measurements remain immutable.",
+  "runtime_or_media_verification": "No deployment, hardware, physical-audio, capacity or production-network claim. Separate voice acceptance evidence is required.",
+  "repository_artifacts": {
+    "clients/flutter/lib/src/features/voice/admission/join.dart": "sha256:51536a2a6c316422c0df9a90ffd452b5cb33c1a9f9a3b04ad20b208f2e69116e",
+    "clients/flutter/lib/src/features/voice/room_events/connection.dart": "sha256:9b0215ee8f84bf04a2b351287a7e116cd158875b0a745ee7206d474524aad6f7",
+    "clients/flutter/lib/src/features/voice/room_events/remote_tracks.dart": "sha256:d35d736cc0983d88368f4955318e096202721401e89e55192fe56d152ada8633"
+  }
+}

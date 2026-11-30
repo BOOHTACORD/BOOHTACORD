@@ -79,3 +79,5 @@ python -m tools.verify.links.check
 это source regression, не runtime failure injection и не гарантия поведения
 OS/SDK/Caddy defaults. При изменении соответствующей pinned зависимости заново
 проверить её defaults и измерить isolated failure path, не молча менять anchor.
+
+Voice recovery uses a five-second admission HTTP deadline; the relay destination and its independent three-second timeout are configured in [collector destination](../../backend/internal/observability/ingest_client_traces/collector_destination/config.go). Source-only recovery fingerprints do not revalidate physical media or deployment.

@@ -60,7 +60,7 @@ func extract(files []sourceFile) []route {
 						}
 					}
 				}
-				deps := append(packages(expression, files), filepath.ToSlash(filepath.Dir(file.Path)))
+				deps := append(packages(expression, file, files), filepath.ToSlash(filepath.Dir(file.Path)))
 				required := false
 				for _, source := range files {
 					for alias, path := range source.Imports {

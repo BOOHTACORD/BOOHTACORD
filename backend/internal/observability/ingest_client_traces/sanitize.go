@@ -6,6 +6,7 @@ import (
 	desktopupdate "voice-platform/backend/internal/observability/ingest_client_traces/desktop_update"
 	voiceaudio "voice-platform/backend/internal/observability/ingest_client_traces/voice_audio"
 	voicedisconnect "voice-platform/backend/internal/observability/ingest_client_traces/voice_disconnect"
+	voicerecovery "voice-platform/backend/internal/observability/ingest_client_traces/voice_recovery"
 	volumepreference "voice-platform/backend/internal/observability/ingest_client_traces/volume_preference"
 )
 
@@ -27,5 +28,9 @@ func cleanLegacy(span, clean *tracepb.Span, platform string) {
 		clean.Attributes = volumepreference.Clean(span.Attributes, platform)
 	case "voice.disconnect":
 		clean.Attributes = voicedisconnect.Clean(span.Attributes, platform)
+	case "voice.reconnect":
+		if voicerecovery.Has(span.Attributes) {
+			clean.Attributes = voicerecovery.Clean(span.Attributes, platform)
+		}
 	}
 }

@@ -76,8 +76,8 @@ export class VoiceSession {
   screenViewer(): ScreenViewerController | null { return this.current?.room.screenViewer ?? null }
   remoteVoices() { return this.current?.room.remoteVoices ?? null }
   participantCards() { return this.current?.room.participantCards ?? null }
-  async join(channelId: string, transfer = false, joinMode: VoiceJoinMode = 'with-microphone', current?: () => boolean): Promise<ActiveVoiceSession> {
-    const joined = await this.admissionFlow.join(channelId, transfer, joinMode, current)
+  async join(channelId: string, transfer = false, joinMode: VoiceJoinMode = 'with-microphone', current?: () => boolean, intentId?: string): Promise<ActiveVoiceSession> {
+    const joined = await (intentId ? this.admissionFlow.join(channelId, transfer, joinMode, current, intentId) : this.admissionFlow.join(channelId, transfer, joinMode, current))
     this.browserResume.bind(joined, () => this.current === joined,
       () => this.connectionObserver, () => this.admissionFlow.handleDisconnected(joined.room))
     return joined
