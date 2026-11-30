@@ -55,7 +55,11 @@ extension NativeVoiceOutage on R1Harness {
     for (var i = 0; i < 20; i++) {
       await real(() => Future<void>.delayed(const Duration(milliseconds: 500)));
       await tester.pump();
-      expect(recovered(), isTrue, reason: 'Both real rooms and the fresh roster must remain stable');
+      expect(
+        recovered(),
+        isTrue,
+        reason: 'Both real rooms and the fresh roster must remain stable',
+      );
     }
     report['stable_pair_seconds'] = 10;
   }

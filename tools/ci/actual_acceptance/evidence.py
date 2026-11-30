@@ -9,6 +9,9 @@ from .catalog import REPORTS,ROOTS
 
 
 def collect_failure(root, profile, destination):
+    if profile == 'ws-session':
+        from .ws_profile.failure import collect as dependency_failure
+        return dependency_failure(root, destination)
     if profile != 'next': return []
     from tools.qa.next_client_acceptance.diagnostics import validate
     from tools.qa.next_client_acceptance.browser_diagnostics import validate_context, validate_dom

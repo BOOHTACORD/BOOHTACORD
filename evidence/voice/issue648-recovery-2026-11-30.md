@@ -152,3 +152,32 @@ pilot loader now reads all voice catalog slices; its existing real-catalog test
 failed before this loader fix and passed afterward. Generated views are rebuilt
 with the owning generator. The upload-proxy artifact error was secondary to the
 earlier Contracts stop; no upload condition or gate was weakened.
+
+Final CI triage: Contracts passed after the catalog correction. Flutter's unit
+execution reached analysis, which rejected seven internal LiveKit API references
+in the new test-only observer. It now observes public Room state; targeted native
+analysis reports zero issues, with no warning suppression or product change.
+Native recovery acceptance is repeated with that final public-state observer.
+
+The hosted ws-session profile passed its native and WS operations, then failed
+operation 3 (dependency-outage) with a generic ValueError and no retained phase.
+A separate unchanged local 20-case dependency matrix passed in 266.684 seconds,
+including three original 40-second fanout profiles, privacy and owned cleanup.
+Its root cause is still unconfirmed. Five focused diagnostic/privacy tests now
+protect source-bound failure phase, code location and completed-case count;
+private logs, exception messages, credentials and arbitrary fields are excluded.
+The required hosted scenario must pass again; a local pass does not replace it.
+
+Final native repeats: `windows-delivery-20261130` and
+`android-delivery-20261130` both PASS with the public-state observer. Each
+includes 120 real seconds of API/SFU outage, ten seconds of stable paired rooms
+and fresh roster, new lease/original channel/listener checks and no late rejoin.
+Both source fingerprints remained
+`071072fde992c91c9efb6be90ea90f59ab36046d9f279f56f5833d1f5b9bc5c9`.
+3442 native inputs matched the actual Windows SDK bridge before/after; digest
+`41332ede72ba9a16ec31d1d5ad027ca6823e624be1fbfff3b3a4fc9010fc4a27`.
+All ten final captures were reviewed at source resolution: restoring state,
+two participants afterward, and only the remaining peer following Leave.
+Product Web/Go/Flutter library inputs are unchanged from the earlier runtime
+snapshots; subsequent changes affect catalog and QA/test diagnostics only.
+The dedicated emulator and owned stack resources were removed after acceptance.

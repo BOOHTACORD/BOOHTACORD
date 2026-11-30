@@ -21,8 +21,12 @@ void main() {
       await run.fixtures();
     } catch (_) {
       final failure = run.peer.voice.lastVoiceAdmissionFailure;
-      debugPrint('ISSUE648_SETUP_FAILURE phase=${run.peer.voicePhase.name} kind=${failure.runtimeType}');
-      if (failure is ApiFailure) debugPrint('ISSUE648_SETUP_HTTP=${failure.status}');
+      debugPrint(
+        'ISSUE648_SETUP_FAILURE phase=${run.peer.voicePhase.name} kind=${failure.runtimeType}',
+      );
+      if (failure is ApiFailure) {
+        debugPrint('ISSUE648_SETUP_HTTP=${failure.status}');
+      }
       rethrow;
     }
     await run.real(() => run.app.joinVoice(run.voice, listenerOnly: true));
@@ -31,8 +35,9 @@ void main() {
     );
     final oldLease = run.app.voice.leaseId;
     await run.capture('native-before-outage');
-    for (final role in ['api', 'sfu'])
+    for (final role in ['api', 'sfu']) {
       await run.real(() => run.control('stop', role));
+    }
     final elapsed = Stopwatch()..start();
     while (elapsed.elapsed < const Duration(seconds: 120)) {
       await run.real(() => Future<void>.delayed(const Duration(seconds: 1)));
@@ -42,8 +47,9 @@ void main() {
     expect(elapsed.elapsed.inSeconds, greaterThanOrEqualTo(120));
     expect(run.app.voice.voiceRecoveryActive, isTrue);
     await run.capture('native-recovering', settle: false);
-    for (final role in ['sfu', 'api'])
+    for (final role in ['sfu', 'api']) {
       await run.real(() => run.control('start', role));
+    }
     await run.waitRecovered();
     expect(run.app.voice.leaseId, isNot(oldLease));
     expect(run.app.voice.voiceRecoveryActive, isFalse);

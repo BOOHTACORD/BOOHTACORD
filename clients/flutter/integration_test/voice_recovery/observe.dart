@@ -1,27 +1,18 @@
 import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:livekit_client/livekit_client.dart';
-import 'package:livekit_client/src/internal/events.dart';
 
-// Diagnostics contain only event kinds and transport states, never SDP/JWT/IDs.
+// Test diagnostics use public state only, never SDK internals, SDP/JWT or IDs.
 Room observeVoiceRoom(RoomOptions options) {
   final room = Room(roomOptions: options);
-  room.engine.events.listen((event) {
-    if (event is EnginePeerStateUpdatedEvent) {
-      debugPrint('ISSUE648_PEER primary=${event.isPrimary} state=${event.state.name}');
-    }
-  });
-  room.engine.signalClient.events.listen((event) {
-    if (event is SignalOfferEvent) debugPrint('ISSUE648_SIGNAL_OFFER');
-  });
-  Timer(const Duration(seconds: 8), () async {
+  Timer(const Duration(seconds: 8), () {
     try {
-      final reports = await room.engine.primary?.pc.getStats();
-      final states = reports?.where((r) => r.type == 'candidate-pair')
-          .map((r) => r.values['state']).toList();
-      debugPrint('ISSUE648_PAIR_STATES=$states');
+      debugPrint(
+        'ISSUE648_ROOM state=${room.connectionState.name} remotes=${room.remoteParticipants.length}',
+      );
     } catch (_) {
-      debugPrint('ISSUE648_STATS_UNAVAILABLE');
+      debugPrint('ISSUE648_ROOM_UNAVAILABLE');
     }
   });
   return room;
