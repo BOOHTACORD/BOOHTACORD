@@ -1,6 +1,6 @@
 # Bootstrap packet
 
-Work on the next dependency-ready leaf from `backlog/tasks.yaml`; avoid parallel edits to a shared leaf. Start with a failing targeted test, then make the smallest implementation that fulfills the contract. Start with [current requirements](docs/requirements/current.md), then the selected leaf, applicable accepted ADR and native contract. The unchanged original and accepted amendments are in the repository; no personal file is required. Do not read the entire evidence archive as bootstrap. Scope, implementation, build, release and runtime acceptance are distinct.
+Work on the next dependency-ready task from `backlog/tasks.yaml`; avoid parallel edits to shared state ownership. Start with [current requirements](docs/requirements/current.md), the [module-boundary policy](docs/development/module-boundaries.md), applicable accepted ADR and native contract. Trace the causal chain and reverse consumers, then keep the diff focused. Behavior changes start with a failing targeted test; structural changes start with the existing baseline and preserved public contracts. The unchanged original and accepted amendments are in the repository; no personal file is required. Do not read the entire evidence archive as bootstrap. Scope, implementation, build, release and runtime acceptance are distinct.
 
 The release gates remain mandatory; this documentation migration does not mark them passed:
 

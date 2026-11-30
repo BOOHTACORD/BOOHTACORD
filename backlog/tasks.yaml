@@ -388,6 +388,11 @@ tasks:
     requirements: [REQ-ARCH-01, REQ-SECURITY-01]
     depends_on: [T-001]
     evidence: [docs/architecture/data-boundaries.md]
+  - id: DX-874
+    title: Cohesive module policy and behavior-preserving traceability pilot (GitHub #874)
+    requirements: [REQ-ARCH-01, REQ-QUALITY-02]
+    depends_on: [T-001]
+    evidence: [docs/development/module-boundaries.md, tools/verify/spec_traceability/test_entrypoints.py, evidence/architecture/issue874-module-boundaries-2026-11-30.md]
   - id: T-003
     title: Local runtime skeleton
     requirements: [REQ-STACK-01, REQ-ISOLATION-01, REQ-NOBACKUP-01]

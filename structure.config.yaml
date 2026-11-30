@@ -1,6 +1,8 @@
-version: 1
-method: slavik-gym-v5.1
+version: 2
+method: slavik-gym
+project_amendment: issue-874
 authority: native-manifests-and-imports
+policy: docs/development/module-boundaries.md
 projects:
   backend:
     manifest: backend/go.mod
@@ -15,11 +17,12 @@ projects:
   delivery:
     manifest: tools/toolchains.json
     route: tools/<purpose>/<capability>
-limits:
-  file_lines: {target: 100, hard: 120}
-  leaf_production_files: {target: 8, hard: 16}
-  leaf_direct_tests: {target: 8, hard: 16}
+boundaries:
+  split_by: [responsibility, state-owner, contract, lifecycle, testable-interface]
+  size_and_file_counts: review-context-only
+  diagnostic_search: causal-chain-and-reverse-consumers
+  composition_roots: orchestration-and-owned-cleanup
 notes:
   - Native paths are updated atomically with client moves.
-  - Aggregate directories are not selectable implementation routes.
+  - Map causality before bounding the diff; directory names do not forbid orchestration.
   - Existing native test and lock files remain authoritative.
