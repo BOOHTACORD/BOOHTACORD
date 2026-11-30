@@ -12,6 +12,7 @@ extension VoiceEventsConnection on VoiceController {
     EventsListener<RoomEvent> listener,
     bool Function() owns,
   ) {
+    var reconnectRevision = 0;
     listener.on<ParticipantConnectionQualityUpdatedEvent>((event) {
       if (!owns()) return;
       if (disconnect.notice != null) return;
@@ -39,6 +40,7 @@ extension VoiceEventsConnection on VoiceController {
       if (!identical(this.room, room) && voicePhase != VoicePhase.joining) {
         return;
       }
+      reconnectRevision++;
       voicePhase = VoicePhase.reconnecting;
       voiceParticipantSoundTracker.pause();
       stopVoiceConnectionStatsPolling();
@@ -52,6 +54,7 @@ extension VoiceEventsConnection on VoiceController {
       if (!identical(this.room, room) && voicePhase != VoicePhase.joining) {
         return;
       }
+      reconnectRevision++;
       voicePhase = VoicePhase.reconnecting;
       voiceParticipantSoundTracker.pause();
       stopVoiceConnectionStatsPolling();
@@ -62,6 +65,7 @@ extension VoiceEventsConnection on VoiceController {
     listener.on<RoomReconnectedEvent>((_) async {
       if (!owns() || disconnect.notice != null) return;
       if (!identical(this.room, room)) return;
+      final revision = ++reconnectRevision;
       voicePhase = listenerOnly ? VoicePhase.listener : VoicePhase.connected;
       voiceParticipantSoundTracker.seed(
         room.remoteParticipants.values.map(
@@ -71,6 +75,12 @@ extension VoiceEventsConnection on VoiceController {
       startVoiceConnectionStatsPolling(room);
       observeVoiceStreamStarts(room);
       await syncRemoteVoiceSubscriptions(room);
+      if (!owns() ||
+          disconnect.notice != null ||
+          !identical(this.room, room) ||
+          revision != reconnectRevision) {
+        return;
+      }
       final selectedIdentity = selectedRemoteScreenViewerIdentity;
       if (selectedIdentity != null) {
         subscribeRemoteScreenForViewing(room, selectedIdentity);
@@ -96,6 +106,7 @@ extension VoiceEventsConnection on VoiceController {
       if (!identical(this.room, room) || voicePhase == VoicePhase.leaving) {
         return;
       }
+      reconnectRevision++;
       unawaited(handleUnexpectedVoiceDisconnect(room, event));
     });
   }

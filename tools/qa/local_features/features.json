@@ -696,6 +696,13 @@
       "integration_test/issue786_deafen_test.dart"
     ],
     "paths": [
+      "clients/flutter/packages/livekit_client/lib/src/core/transport.dart",
+      "clients/flutter/packages/livekit_client/lib/src/core/transport_types.dart",
+      "clients/flutter/packages/livekit_client/lib/src/core/transport_remote.dart",
+      "clients/flutter/packages/livekit_client/lib/src/core/transport_sdp.dart",
+      "clients/flutter/packages/livekit_client/lib/src/core/transport_offer.dart",
+      "clients/flutter/packages/livekit_client/lib/src/core/transport_ice_credentials.dart",
+      "clients/flutter/packages/livekit_client/test/core/ice_credential_preservation_test.dart",
       "clients/flutter/integration_test/android_noise_capture_test.dart",
       "clients/flutter/integration_test/android_noise_sfu_test.dart",
       "clients/flutter/integration_test/android_noise_sfu_support.dart",
@@ -833,6 +840,10 @@
       "tools/qa/local_features/test_native.py",
       "clients/flutter/test/features/voice/background_playback/controller_test.dart",
       "clients/flutter/test/voice_scope/fakes.dart",
+      "clients/flutter/test/voice_scope/reconnect_fakes.dart",
+      "clients/flutter/test/voice_scope/reconnect_stale_room_test.dart",
+      "clients/flutter/test/voice_scope/reconnect_revoked_test.dart",
+      "clients/flutter/test/voice_scope/reconnect_new_attempt_test.dart",
       "tools/qa/critical_client_acceptance/issue785_android_chrome_device.mjs",
       "tools/qa/critical_client_acceptance/issue785_android_chrome_device.test.mjs",
       "evidence/qa/issue785-android-chrome-background-resume-avd-2026-11-22-master.json",
@@ -852,6 +863,7 @@
       "tests/voice_disconnect_notice/playwright.config.ts"
     ],
     "flutter": [
+      "packages/livekit_client/test/core/ice_credential_preservation_test.dart",
       "test/android_noise_monitor_test.dart",
       "test/android_noise_monitor_errors_test.dart",
       "test/features/voice/noise_runtime_diagnostic_test.dart",
@@ -887,6 +899,9 @@
       "test/features/background_microphone/start_races_test.dart",
       "test/features/voice/background_playback/start_races_test.dart",
       "test/features/voice/background_playback/sync_races_test.dart",
+      "test/voice_scope/reconnect_stale_room_test.dart",
+      "test/voice_scope/reconnect_revoked_test.dart",
+      "test/voice_scope/reconnect_new_attempt_test.dart",
       "test/features/background_microphone/app_resume_frames_test.dart",
       "test/voice_recovery_intent_api_test.dart",
       "test/voice_recovery_intent_lifecycle_test.dart",
@@ -1285,6 +1300,14 @@
         "scope": "Real built Web; independent sender/receiver contexts and owned API/SFU; synthetic decoded remote audio; actual owned Chromium window focus loss, listener rejoin, pending deafen release, SFU restart and fresh-key recovery; trusted emulated touch hold/release/cancel. Requires headed Chromium. No production faults or user audio.",
         "evidence": "evidence/qa/web-push-to-talk-2026-11-21.json"
       },
+      "issue785_flutter_stale_reconnect": {
+        "focused": [
+          "clients/flutter/test/voice_scope/reconnect_stale_room_test.dart",
+          "clients/flutter/test/voice_scope/reconnect_revoked_test.dart",
+          "clients/flutter/test/voice_scope/reconnect_new_attempt_test.dart"
+        ],
+        "scope": "A delayed old Room reconnect cannot restore microphone state after room replacement, server revocation or a later reconnect event. This is a Flutter lifecycle unit scenario; physical mobile media and release acceptance remain separate."
+      },
       "issue785_web_signal_rejoin": {
         "focused": [
           "clients/web/src/voice/room_admission/signal_recovery.spec.ts",
@@ -1551,6 +1574,8 @@
       }
     ],
     "parity_review": {
+      "issue785_ice_credential_fidelity": "Shared Flutter LiveKit SDP transformation preserves opaque ICE credentials across Android, iOS, Windows and macOS; Web uses a separate SDK and is unchanged. Synthetic regression is source-only; native media and physical acceptance remain separate.",
+      "issue785_flutter_reconnect_event_fencing": "Shared Flutter fences delayed reconnect callbacks across room replacement, server revocation and later reconnect events. Web implementation is unchanged. Focused lifecycle tests cover shared source; Android, iOS and physical media acceptance for this final source remain NOT_RUN until separately recorded.",
       "issue790_bounded_voice_join_cleanup": "Web bounds failed-room disconnect cleanup and preserves the original join failure; a focused lease-release regression covers rejected and stalled teardown. Flutter, Android and iOS behavior is unchanged. Real-stack intermittent failures and physical media acceptance remain open.",
       "issue790_voice_admission_cleanup": "Web releases a failed post-connect voice admission and preserves any newer session; focused Web unit regression and production build passed. Android emulator paired microphone passed, while the background listener aggregate failed once and passed a separate diagnostic retry; cause remains unconfirmed. iOS, macOS and physical media acceptance remain NOT_RUN.",
       "android_rnnoise_state_abi": "Android JNI previously indexed UNKNOWN=4 into its legacy four-element table and threw before microphone frames. Legacy numeric codes OFF=0/WebRTC=1/RNNoise=2/UNKNOWN=3 are restored; DeepFilter is appended as 4. A real Android API-35 x86_64 JNI instrumentation test failed before with ArrayIndexOutOfBoundsException and passed after for pending, one synthetic frame, reset and recovery. 25 Windows-host native C++ tests passed, including both engine hooks. Web implementation is unchanged. Physical speech, actual SFU/microphone, iOS and macOS device acceptance are NOT_RUN; this is state-ABI proof only.",
@@ -1599,6 +1624,13 @@
   },
   "screen": {
     "paths": [
+      "clients/flutter/packages/livekit_client/lib/src/core/transport.dart",
+      "clients/flutter/packages/livekit_client/lib/src/core/transport_types.dart",
+      "clients/flutter/packages/livekit_client/lib/src/core/transport_remote.dart",
+      "clients/flutter/packages/livekit_client/lib/src/core/transport_sdp.dart",
+      "clients/flutter/packages/livekit_client/lib/src/core/transport_offer.dart",
+      "clients/flutter/packages/livekit_client/lib/src/core/transport_ice_credentials.dart",
+      "clients/flutter/packages/livekit_client/test/core/ice_credential_preservation_test.dart",
       "clients/flutter/packages/flutter_webrtc/android/src/main/java/com/cloudwebrtc/webrtc/OrientationAwareScreenCapturer.java",
       "clients/flutter/packages/flutter_webrtc/android/src/main/java/com/cloudwebrtc/webrtc/screen/refresh/**",
       "clients/flutter/packages/flutter_webrtc/android/src/test/java/com/cloudwebrtc/webrtc/screen/refresh/**",
@@ -1755,6 +1787,7 @@
       "tests/mini_player/playwright.config.ts"
     ],
     "flutter": [
+      "packages/livekit_client/test/core/ice_credential_preservation_test.dart",
       "test/uiux_2026/dialog_visual_capture_test.dart",
       "test/video_track_renderer_stream_lifecycle_test.dart",
       "test/screen_setup/surface_test.dart",
@@ -2157,6 +2190,8 @@
       }
     ],
     "parity_review": {
+      "issue785_ice_credential_fidelity": "Shared Flutter LiveKit SDP transformation preserves opaque ICE credentials across Android, iOS, Windows and macOS; Web uses a separate SDK and is unchanged. Synthetic regression is source-only; native media and physical acceptance remain separate.",
+      "issue785_flutter_reconnect_event_fencing": "Shared Flutter reconnect fencing prevents stale Room events from applying screen-viewer subscriptions after a room change, revoke or later reconnect. Web and screen-sharing policies are unchanged; native screen runtime for this change is NOT_RUN.",
       "issue790_wip": "Issue #790 WIP changes shared Web/Flutter realtime and workspace paths for system activity. Feature-specific behavior is preserved; existing regressions remain required. Android/iOS native acceptance and macOS system detection remain NOT_RUN; no full platform parity is claimed.",
       "issue786_deafen_screen_audio": "2026-11-14 issue #786 updates voice participant status and roster presentation only. Screen capture, preview lifecycle, viewer selection and media controls remain covered by existing regressions; paired physical media acceptance is NOT_RUN and native runtime acceptance is BLOCKED.",
       "issue785_android_background_playback": "2026-11-20 Android issue #785 adds a mediaPlayback foreground service to a user-started voice session. Screen-share capture, preview, viewer selection, and transport are unchanged; their registered tests and platform acceptance remain separate.",
@@ -4085,6 +4120,7 @@
       }
     },
     "parity_review": {
+      "issue785_flutter_reconnect_event_fencing": "Shared Flutter reconnect fencing prevents stale Room events from changing microphone state after room replacement, revoke or a later reconnect. Idle/AFK policy and Web behavior are unchanged; physical and native media acceptance for this change remain NOT_RUN.",
       "issue790_in_progress": "Issue #790 work in progress adds opt-in Web IdleDetector and Windows system-input sampling. macOS, mobile lifecycle, reconnect semantics, native physical acceptance and paired AFK timing remain incomplete; no release or full parity is claimed.",
       "issue786_deafen_screen_audio": "2026-11-14 issue #786 adds participant deafen state and audio filtering; AFK activity reporting and status transitions are unchanged. Web browser, Flutter unit and component capture regressions pass; Android/iOS paired runtime and physical media verification remain NOT_RUN/BLOCKED.",
       "issue687_auto_rejoin": "Internal Auto confirms its WebRTC fallback after microphone capture; the AFK no-publication guard remains before capture. Focused Auto and AFK regressions are required, while paired native runtime acceptance remains NOT_RUN.",

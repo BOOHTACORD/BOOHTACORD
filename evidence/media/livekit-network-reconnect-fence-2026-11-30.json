@@ -1,0 +1,11 @@
+{
+  "kind": "source-only-livekit-network-revalidation",
+  "observed_at": "2026-11-30",
+  "tested_base_commit": "8af1adcf658cbdc1944787cded84608738c6e696",
+  "worktree_changes_present": true,
+  "scope": "Issue #785 Flutter room-event ownership: delayed reconnect completion is fenced by session, room, revocation and reconnect-event revision. This does not change LiveKit transport, network wiring or media forwarding.",
+  "static_review": "Source-only review; physical audio, device and production acceptance remain NOT_RUN. Runtime evidence is recorded separately.",
+  "repository_artifacts": {
+    "clients/flutter/lib/src/features/voice/room_events/connection.dart": "sha256:6f01f0f7d05c5da411bd3f12b853ef90823c668697bec57433d1f93cf757f692"
+  }
+}
