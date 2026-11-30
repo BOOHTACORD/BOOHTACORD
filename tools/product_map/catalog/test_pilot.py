@@ -34,17 +34,26 @@ class VoiceSliceTests(unittest.TestCase):
                               .read_text(encoding='utf-8'))
         result = load_voice_slice(root, registry)
         self.assertEqual({f['id'] for f in result['features']}, {
-            'voice.controls', 'voice.long_recovery', 'voice.roster_long_recovery',
+            'voice.controls', 'voice.attempt_ownership', 'voice.long_recovery', 'voice.roster_long_recovery',
             'voice.room_event_sounds',
             'voice.event-sounds-private-melody', 'voice.idle-afk'})
         self.assertTrue({'cmp.backend.voice_join_sound_routes',
                          'cmp.backend.voice_join_sound_service',
-                         'cmp.web.voice_controls', 'cmp.flutter.voice_controller',
+                         'cmp.web.voice_controls', 'cmp.web.voice_attempt_owner', 'cmp.flutter.voice_controller',
                          'cmp.web.idle_afk', 'cmp.flutter.idle_afk',
                          'cmp.backend.afk_routing',
                          'cmp.backend.idle_afk_migration'} <=
                         {component['id'] for component in result['components']})
         for feature in result['features']:
             self.assertIsNone(feature['target_revision'])
-            self.assertTrue(all(p['state'] == 'UNKNOWN'
+            planned = feature['id'] == 'voice.attempt_ownership'
+            self.assertTrue(all(p['state'] == ('NOT_STARTED' if planned else 'UNKNOWN')
                                 for p in feature['platforms'].values()))
+            if planned:
+                self.assertTrue(all(p['applicability'] == 'PLANNED'
+                                    for p in feature['platforms'].values()))
+                row = next(item for item in registry['voice']['parity']
+                           if item['id'] == 'voice.attempt_ownership')
+                self.assertEqual(row['status'], 'PLANNED')
+                self.assertTrue(all(p['runtime'] == 'NOT_RUN'
+                                    for p in row['platforms'].values()))
