@@ -1,5 +1,6 @@
 # ADR-010: GitVerse `master` — единственный маршрут production-доставки
 
+Requirements-Status: superseded
 - Статус: историческое решение от 26.09.2026; заменено ADR-011 от 30.09.2026
 - Связанные задачи: QA-11, QA-12, QA-14; REQ-DEPLOY-01
 

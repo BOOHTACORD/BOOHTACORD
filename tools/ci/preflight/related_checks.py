@@ -1,16 +1,14 @@
 """Run bounded project-owned contract/traceability checks when applicable."""
-import os
-from pathlib import Path
-
 from tools.ci.preflight.generated import check
 
 CONTRACTS = ['pwsh', '-NoProfile', '-File', 'tools/verify/contracts/verify-contracts.ps1']
 TRACEABILITY = ['pwsh', '-NoProfile', '-File', 'tools/verify/spec_traceability/verify-spec-traceability.ps1']
 
 
-def approved_brief():
-    path = os.environ.get('VOICE_PLATFORM_APPROVED_SPEC_PATH', r'C:\Users\egkur\Downloads\TZ_Voice_Platform_v1.0.md')
-    return Path(path).is_file()
+def requirements_changed(paths):
+    prefixes = ('backlog/', 'docs/requirements/', 'docs/adr/', 'docs/specs/spec-voice-platform/',
+                'tools/verify/spec_traceability/')
+    return any(path.startswith(prefixes) or path in ('AGENTS.md', 'START_AGENT.md') for path in paths)
 
 
 def checks(root, paths):
@@ -18,8 +16,6 @@ def checks(root, paths):
               for name, command in [('contracts', CONTRACTS), ('traceability', TRACEABILITY)]}
     if any(path.startswith('contracts/') for path in paths):
         result['contracts'] = check(root, CONTRACTS, timeout=45)
-    if any(path.startswith('backlog/') for path in paths):
-        result['traceability'] = (check(root, TRACEABILITY, timeout=45) if approved_brief() else
-                                  {'status': 'BLOCKED', 'command': TRACEABILITY,
-                                   'reason': 'Approved brief unavailable; set VOICE_PLATFORM_APPROVED_SPEC_PATH.'})
+    if requirements_changed(paths):
+        result['traceability'] = check(root, TRACEABILITY, timeout=45)
     return result

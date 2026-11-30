@@ -1,6 +1,7 @@
 # ADR-032: Proposed native DeepFilterNet processing boundary
 
-Status: proposed for issue #687; not implemented or approved for release.
+Requirements-Status: superseded
+Status: superseded by [ADR-033](ADR-033-repository-requirements-authority.md) for the accepted ordinary Web/Windows #687 scope. The proposal and its measured constraints below are historical; acoustic/physical acceptance is still separate.
 
 ## Context
 

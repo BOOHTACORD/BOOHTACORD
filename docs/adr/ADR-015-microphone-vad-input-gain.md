@@ -1,5 +1,6 @@
 # ADR-015 — local microphone activation and prepublication input gain
 
+Requirements-Status: accepted
 Status: accepted for implementation by owner request #105; hardware validation
 NOT_RUN. Extends ADR-014's earlier exclusion of custom VAD. REQ-AUDIO-01 and
 REQ-VOICE-01 remain subject to their existing evidence gates.

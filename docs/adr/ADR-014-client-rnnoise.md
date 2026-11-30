@@ -1,9 +1,10 @@
 # ADR-014: Sender microphone RNNoise as an opt-in client engine
 
+Requirements-Status: partially-superseded
 Date: 2026-10-02.
-Status: implementation decision; acoustic and physical release gates remain open.
+Status: partially superseded by [ADR-033](ADR-033-repository-requirements-authority.md) for the RNNoise version / ordinary Web-Windows DFN and Auto scope. Sender-only ownership, AEC/AGC, fallback and Apple boundaries remain; acoustic and physical gates stay open.
 
-## Decision
+## Historical initial decision (version/scope amended by ADR-033)
 
 Use a single pinned Xiph RNNoise v0.1 core and stock model in the Web WASM
 worklet and native capture postprocessors. Keep the standard browser/native

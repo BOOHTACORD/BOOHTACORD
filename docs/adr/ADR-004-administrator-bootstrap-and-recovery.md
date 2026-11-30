@@ -1,5 +1,6 @@
 # ADR-004: неизменяемый bootstrap и аудит recovery администратора
 
+Requirements-Status: accepted
 ## Статус
 
 Принято.

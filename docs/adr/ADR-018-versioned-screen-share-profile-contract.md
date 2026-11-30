@@ -1,5 +1,6 @@
 # ADR-018: Versioned screen-share profile contract
 
+Requirements-Status: accepted
 - Status: Contract accepted; runtime and physical acceptance remain open.
 - Date: 2026-10-07
 - Decision owner: Project engineering

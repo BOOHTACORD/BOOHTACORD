@@ -1,5 +1,6 @@
 # ADR-018: Versioned short user-flow records
 
+Requirements-Status: accepted
 Status: accepted implementation policy for #144–155. Base ad63694b.
 Schema: contracts/telemetry-flow-v1.json. Fixture validation and generated files are checked in CI.
 

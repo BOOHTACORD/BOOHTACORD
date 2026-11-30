@@ -1,5 +1,6 @@
 # ADR-028: opt-in installation-scoped external telemetry
 
+Requirements-Status: accepted
 Status: implemented for #336; physical media acceptance is unrelated.
 
 One deployment remains one guild. The central registry stores installations and

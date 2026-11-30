@@ -35,11 +35,14 @@ sets `uncertain` and expands gates; investigate rather than narrowing them.
 It also reports the existing actual-acceptance selector and runs the product-map
 and flow-contract generator checks with bounded timeouts. A missing tool or
 dependency is BLOCKED; a successful generator check does not prove other checks.
-For a `contracts/**` diff it also runs the contract verifier; for a `backlog/**`
-diff it runs traceability when the approved brief is available. These conditional
-checks time out after 45 seconds and missing tools or the approved brief are
-BLOCKED. On non-Windows hosts set `VOICE_PLATFORM_APPROVED_SPEC_PATH` to the
-available approved brief before checking backlog changes.
+For a `contracts/**` diff it also runs the contract verifier. Requirements,
+backlog, ADR, SPEC, bootstrap and traceability-tool diffs run repository
+traceability. These checks time out after 45 seconds; missing tools are BLOCKED,
+and missing mandatory repo text fails. No personal brief is required on any OS.
+`VOICE_PLATFORM_APPROVED_SPEC_PATH` optionally checks an additional original
+copy and fails on mismatch. See [authority and provenance](../requirements/current.md).
+ID coverage, text availability and revision/provenance are mechanical checks,
+not semantic approval or product acceptance.
 For client source or registry changes, preflight also reuses the registry's
 parity validator and checks changed registered features against the merge-base
 decision. An invalid registry or unchanged required decision blocks commit.

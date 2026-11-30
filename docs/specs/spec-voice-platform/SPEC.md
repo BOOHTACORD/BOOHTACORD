@@ -14,10 +14,12 @@ companions:
   - ../../../docs/MEDIA_PROTOTYPE.md
   - ../../../backlog/tasks.yaml
   - ../../../TODO.md
-sources: []
+sources:
+  - ../../requirements/current.md
+  - ../../requirements/manifest.json
 ---
 
-> **Канонический консолидированный контракт.** Этот файл и перечисленные в `companions` материалы описывают текущий продуктовый и технический контракт. Машиночитаемые HTTP- и realtime-схемы остаются источником истины для полей и статусов ответов. Утверждённое ТЗ владельца остаётся вышестоящим источником требований.
+> **Консолидированный контракт.** Нормативный владелец — [действующие требования](../../requirements/current.md): оригинал + принятые изменения. Этот SPEC сохраняет CAP-1…CAP-10 и companions; машинные схемы владеют полями в своей области. Scope, код, сборка, релиз и runtime acceptance различаются. Исторический evidence не подтверждает текущую поставку.
 
 # Voice Platform — мастер-спецификация
 
@@ -56,7 +58,7 @@ sources: []
   success: Захват запрашивается только явным действием, невыбранные screen tracks не attach'ятся, а остановленный источник освобождает media и возвращает UI к честному placeholder.
 
 - id: CAP-8
-  intent: Пользователь может работать с русским интерфейсом одной гильдии на desktop и Android, включая чат, DM, voice dock, участников и stream viewer.
+  intent: Пользователь может работать с русским интерфейсом одной гильдии на desktop и мобильных платформах из утверждённого scope, включая чат, DM, voice dock, участников и stream viewer.
   success: UI отображает loading/error/reconnect/permission-denied состояния, доступен с клавиатуры и сохраняет управление при ширине от 1024 CSS px и zoom 125–150%.
 
 - id: CAP-9
@@ -80,9 +82,9 @@ sources: []
 ## Non-goals
 
 - Multi-guild, global users/friends, federation, server discovery, закрытые per-channel ACL, group DM и групповые звонки.
-- Camera, recording, transcription, bots/webhooks, email/OAuth/invites, custom SFU, Kubernetes/HA, Redis по умолчанию.
+- Camera, transcription, произвольные bots/webhooks, email/OAuth/invites, custom SFU, Kubernetes/HA, Redis по умолчанию. Recording исключён, кроме принятого Windows-local microphone-source scope #849; его приёмка остаётся открытой. Consent-bound support/push используют только свои принятые ADR.
 - Backup jobs, snapshots, `pg_dump`, public object storage и TTL опубликованной истории.
-- iOS-приложение, bearer/mobile OAuth transport, push notifications и публичное LiveKit management API. Android-клиент использует существующий secure-cookie и Origin контракт по ADR-006.
+- Bearer/mobile OAuth transport и публичное LiveKit management API. Android/iOS разработка и consent-bound push разрешены в [текущих границах](../../requirements/amendments.md), но публичный iOS-релиз и реальная доставка уведомлений не следуют из общего Flutter-кода. Secure-cookie и Origin/CSRF контракт сохраняется.
 - Обещание визуальной идентичности Discord или подтверждённой поддержки Safari, Firefox и Linux.
 
 ## Success signal
@@ -91,11 +93,11 @@ sources: []
 
 ## Assumptions
 
-- Для будущей доставки действует ADR-011 от 2026-09-30: GitHub `master` — единственный production writer. Доверенный GitHub run ещё нужен; GitVerse run #1653749 подтверждает только прежний маршрут. Остальные runtime-evidence имеют собственные даты и пределы доказательства.
+- GitHub `master` — единственный delivery authority; [ADR-012](../../adr/012-prebuilt-signed-server-releases.md) заменяет source-build части ADR-011 готовыми подписанными server bundles. Конкретные production receipts подтверждают только свои SHA; GitVerse run #1653749 — история. Текущий rollout/smoke проверяется отдельно.
 - Владелец продолжает владеть production secret material и выполняет bootstrap/recovery только в защищённом терминале согласно операторской документации.
 
 ## Open Questions
 
 - Когда будут выполнены два независимых POC-01 прогона с физическими наблюдателями: Windows и Apple-Silicon macOS?
 - Какой измеренный capacity profile и инфраструктурный размер подтверждают 100 голосовых участников, до 20 участников в комнате и screen-publisher profile?
-- Какое backend-решение позволит нативному мобильному клиенту удовлетворить существующим secure-cookie и Origin/CSRF требованиям без обхода защиты?
+- Когда будут подтверждены публичный iOS release/support matrix и физические platform gates? Cookie/Origin/CSRF для native уже определены ADR-006 и mobile contract; новый bearer flow не требуется.

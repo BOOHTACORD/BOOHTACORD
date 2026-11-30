@@ -1,5 +1,5 @@
 version: 1
-source: C:\Users\egkur\Downloads\TZ_Voice_Platform_v1.0.md
+source: docs/requirements/current.md
 reviewed_at: 2026-09-30
 action_catalog:
   backend: backlog/BACKEND_TODO.md
@@ -379,7 +379,7 @@ tasks:
     depends_on: [T-010]
     evidence: [backend/internal/security/rate_limit/source_test.go]
   - id: T-001
-    title: Specification packet and traceability
+    title: Specification packet and portable requirements traceability (GitHub #873)
     requirements: [REQ-PRODUCT-01, REQ-ISOLATION-01, REQ-STACK-01, REQ-ARCH-01, REQ-QUALITY-02]
     depends_on: []
     evidence: [tools/verify/spec_traceability/verify-spec-traceability.ps1, tools/verify/contracts/verify-contracts.ps1]

@@ -1,5 +1,6 @@
 # ADR-024 — Six reactions and administrator TEXT pins
 
+Requirements-Status: accepted
 Status: accepted engineering design for owner-confirmed IMP-43 / #96, 2026-10-09.
 
 The owner approved 👍 ❤️ 😂 🎉 👀 ✅ in TEXT and two-party DMs, with explicit idempotent PUT/DELETE, and administrator-managed pins only in common TEXT channels. This is an additive feature and does not introduce DM groups, an activity feed or a release blocker.

@@ -2,7 +2,7 @@
 
 ## Source of truth
 
-`C:\Users\egkur\Downloads\TZ_Voice_Platform_v1.0.md` is the approved product brief. Its `[U]` and `[S]` statements take precedence over implementation choices. `[D]` decisions are binding until a documented ADR changes them. `[V]` items remain unproven until an evidence record says `PASS`.
+Start with [current requirements](docs/requirements/current.md): the repository-contained original brief plus accepted amendments. Authority is current requirements/accepted changes → applicable accepted ADR → machine contracts in their domain → implementation/evidence. Preserve REQ/CAP IDs and open gates. Proposed/replaced decisions and code alone do not approve scope; `[V]` stays unproven without applicable evidence. Personal files are optional provenance only.
 
 ## Product invariants
 
@@ -10,7 +10,7 @@
 - The browser client is Vue 3/TypeScript/Vite/Pinia with LiveKit Client. The API is Go with PostgreSQL and WebSocket. LiveKit transports media; Go must not proxy RTP/RTCP or media payloads.
 - Every resource operation has server-side ACL. IDs, unguessable paths and a client-side view do not grant access.
 - A DM belongs only to its two participants; administrator status never grants DM reading rights.
-- Never add a backup job, snapshot flow, `pg_dump`, public object store, Redis by default, `latest` production image, camera feature, recording, group DM or custom SFU. The approved Android client must follow ADR-006 and reuse the existing server-side ACL and secure-cookie contract.
+- Never add a backup job, snapshot flow, `pg_dump`, public object store, Redis by default, `latest` production image, camera feature, group DM or custom SFU. Recording is permitted only for the already-approved Windows-local microphone-source feature #849 under the [current scope](docs/requirements/amendments.md); server/Web/macOS/Android/iOS recording remains excluded. The approved Android client must follow ADR-006 and reuse the existing server-side ACL and secure-cookie contract.
 - Do not claim a media capability or capacity profile without hardware/load evidence in `evidence/`.
 
 ## Engineering workflow

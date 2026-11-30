@@ -1,5 +1,6 @@
 # ADR-017: conditional embedded LiveKit TURN/TLS for restricted networks
 
+Requirements-Status: proposed
 Date: 2026-10-05. Status: **PROPOSED, conditional; production promotion pending**.
 Owner: IMP-31 / issue 95; dependencies: QA-06, QA-09, QA-10.
 

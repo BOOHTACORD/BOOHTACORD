@@ -1,5 +1,6 @@
 # ADR-022: post-commit invalidation hints and authoritative resync
 
+Requirements-Status: accepted
 Status: accepted engineering decision for #93, 2026-10-08.
 
 ## Measured failure domain

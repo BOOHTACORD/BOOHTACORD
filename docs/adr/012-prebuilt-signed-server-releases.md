@@ -1,6 +1,8 @@
 # ADR-012: Prebuilt signed server releases
 
-Status on 2026-10-01: staging verified; production trust and GitHub cutover pending.
+Requirements-Status: accepted
+Status: accepted; supersedes the source-build/rebuild portions of ADR-011. Production delivery was verified for the exact 2026-10-02 revision in Implementation result below; this is not a current-master deployment claim.
+Historical status on 2026-10-01: staging verified; production trust and GitHub cutover pending.
 Date: 2026-10-01.
 Supersedes the source-build installation and independent GHCR rebuild portions of ADR-011-github-delivery.
 

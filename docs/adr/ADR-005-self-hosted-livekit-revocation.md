@@ -1,5 +1,6 @@
 # ADR-005: отзыв доступа self-hosted LiveKit
 
+Requirements-Status: accepted
 ## Контекст
 
 Deployment использует self-hosted LiveKit node. Удаление подключённого participant необходимо для остановки текущего media, но self-hosted LiveKit не предоставляет Cloud token-revocation service для ранее выданного participant JWT. One-minute credential — только defence in depth и сам по себе не может доказать, что revoked client не выполнит reconnect.

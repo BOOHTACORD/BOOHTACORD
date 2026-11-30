@@ -1,5 +1,6 @@
 # ADR025: macOS local factory bootstrap
 
+Requirements-Status: accepted
 Status: accepted for implementation under current #177 and owner request to
 analyse the conflict with #178 and complete the issue. Date:2026-10-09.
 

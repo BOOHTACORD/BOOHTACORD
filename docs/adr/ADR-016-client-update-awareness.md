@@ -1,5 +1,6 @@
 # ADR-016: Client update awareness
 
+Requirements-Status: accepted
 Status: accepted for implementation on 2026-10-02.
 
 ## Decision
