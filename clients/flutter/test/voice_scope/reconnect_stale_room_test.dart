@@ -1,3 +1,4 @@
+import '../support/voice_attempt_fixture.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:livekit_client/livekit_client.dart';
 import 'package:boohtacord_desktop/src/features/voice/room_events/connection.dart';
@@ -26,8 +27,8 @@ void main() {
       });
 
       harness.owner
-        ..room = oldRoom
-        ..voicePhase = VoicePhase.reconnecting
+        ..voiceAttemptFixture.room = oldRoom
+        ..voiceAttemptFixture.voicePhase = VoicePhase.reconnecting
         ..audioActivationMode = AudioActivationMode.ptt;
       harness.owner.bindConnection(
         oldRoom,
@@ -37,10 +38,10 @@ void main() {
       oldRoom.emitEvent(const RoomReconnectedEvent());
       await publication.started.future.timeout(const Duration(seconds: 2));
 
-      harness.owner.operationRevision++;
+      harness.owner.voiceAttemptFixture.operationRevision++;
       harness.owner
-        ..room = harness.room
-        ..voicePhase = VoicePhase.listener
+        ..voiceAttemptFixture.room = harness.room
+        ..voiceAttemptFixture.voicePhase = VoicePhase.listener
         ..listenerOnly = true
         ..pushToTalkPressed = true;
       publication.finished.complete();

@@ -25,7 +25,7 @@ QA runners and CI. Execute sequentially in this chat; no agent delegation.
   Drive actual controllers with deferred HTTP/SDK ports, not a second model.
   Assert snapshots and owned release/disconnect/publication effects at checkpoints.
   Run the same corpus before and after each ownership migration.
-- [ ] Cover pending credential/connect cancellation, logout/account scope,
+- [x] Cover pending credential/connect cancellation, logout/account scope,
   stale completion after successor, duplicate teardown, exact revocation,
   recovery cancellation and listener-only/microphone restrictions. Retain all
   existing tests for PTT/deafen/screen policy and WS/media independence.
@@ -48,24 +48,24 @@ QA runners and CI. Execute sequentially in this chat; no agent delegation.
 
 ## Flutter owner (after accepted #785 integration; separate small PR)
 
-- [ ] Re-read latest master and #785 state before this packet; baseline any newly
+- [x] Re-read latest master and #785 state before this packet; baseline any newly
   accepted reconnect fencing tests. Do not copy uncommitted changes from its tree.
-- [ ] Introduce an owner for phase/channel, admitted/pending Room, lease,
+- [x] Introduce an owner for phase/channel, admitted/pending Room, lease,
   operation revision, admission flag and recovery state/timer. Replace external
   writes with admission/connected/close/recovery/cancel commands; getters delegate
   to its read-only view. Keep existing side-effect ordering and notifications.
-- [ ] Remove phase/channel setters from `app/media_access/voice_controls.dart`.
+- [x] Remove phase/channel setters from `app/media_access/voice_controls.dart`.
   Migrate test fixture setup through explicit command/adapter setup while keeping
   original scenario assertions. Audit every remaining writer and reverse consumer.
-- [ ] Commands fence session scope + attempt/recovery identity. Late completion
+- [x] Commands fence session scope + attempt/recovery identity. Late completion
   cleans only its captured Room/lease/listeners; duplicate cleanup is idempotent.
-- [ ] Run corpus and original Dart/native regressions, analyzer/build, registered
+- [x] Run corpus and original Dart/native regressions, analyzer/build, registered
   real-stack targets on available Windows/Android runtime. Keep physical/media
   and installed-release limitations distinct from emulator/synthetic proof.
 
 ## Final boundaries, checks and delivery
 
-- [ ] Remove temporary write-through compatibility after both clients migrate;
+- [x] Remove temporary write-through compatibility after both clients migrate;
   update targeted product-map links, feature registry decisions and backlog.
   No new routing/QA framework, retry policy, DSP/SDK/FGS/updater rewrite or telemetry.
 - [ ] Review status, exact files/sizes, generators, native Contracts and preflight
@@ -104,3 +104,18 @@ Web final local checkpoint: all nine covered registered features completed with
 Critical source-sized voice/idle before/after captures and twelve real-stack
 captures were reviewed; known baseline fixture anomalies remain unapproved.
 Hosted CI/merge and the Flutter packet remain separate delivery steps.
+
+Flutter integration checkpoint: #884 merged as
+`74f9361b3434ac054875ecd6e8cd997669c7191e`; its tree equals inspected/tested
+`01b90ed519fd1ce20cebc771d115cf27e7b0cde1` (47f49d3fb8bc4338283333480dc263035ea9bb87).
+The branch fast-forward preserved all local owner changes. Windows native
+roster/session smoke and Android real-SFU listener/app-socket recovery and deafen
+passed with exact current production/integration bytes. Source-sized Android
+captures were inspected. Full current CI, Web integration and final delivery
+remain open; broader physical/Apple/release acceptance is separate.
+
+Final local Flutter checkpoint: 117 focused / 2123 full PASS with three original
+conditional skips; analyzer exits 0. Fourteen original native drivers exit 0
+(12 PASS + 2 PASS_SCOPED transport/FGS). Final screenshots reviewed. Production
+Dart source remains byte-identical through integration with Web head 4a2e6a7d.
+Web and Flutter hosted CI/merge remain separate pending gates.

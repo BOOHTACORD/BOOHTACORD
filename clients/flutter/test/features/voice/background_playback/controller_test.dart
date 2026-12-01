@@ -1,3 +1,4 @@
+import '../../../support/voice_attempt_fixture.dart';
 import 'package:boohtacord_desktop/src/features/voice/background_playback/session.dart';
 import 'package:boohtacord_desktop/src/features/voice/background_microphone/session.dart';
 import 'package:boohtacord_desktop/src/features/voice/lifecycle/controller.dart';
@@ -73,8 +74,8 @@ void main() {
       );
       final harness = VoiceHarness(playbackForeground: playback);
       addTearDown(harness.dispose);
-      harness.owner.room = harness.room;
-      harness.owner.voicePhase = VoicePhase.listener;
+      harness.owner.voiceAttemptFixture.room = harness.room;
+      harness.owner.voiceAttemptFixture.voicePhase = VoicePhase.listener;
       await playback.start();
 
       await harness.owner.leaveVoice();
@@ -98,8 +99,8 @@ void main() {
       );
       final harness = VoiceHarness(playbackForeground: playback);
       addTearDown(harness.dispose);
-      harness.owner.room = harness.room;
-      harness.owner.voicePhase = VoicePhase.listener;
+      harness.owner.voiceAttemptFixture.room = harness.room;
+      harness.owner.voiceAttemptFixture.voicePhase = VoicePhase.listener;
       await playback.start();
 
       playback.active = false;

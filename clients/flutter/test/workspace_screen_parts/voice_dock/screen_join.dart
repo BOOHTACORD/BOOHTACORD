@@ -20,7 +20,7 @@ Future<void> _verifyScreenAndJoining(
   await tester.tap(find.text('Отмена'));
   await tester.pumpAndSettle();
 
-  state.voicePhase = VoicePhase.joining;
+  state.voiceAttemptFixture.voicePhase = VoicePhase.joining;
   state.notifyListeners();
   await tester.pump();
   expect(find.text('Подключено'), findsNothing);

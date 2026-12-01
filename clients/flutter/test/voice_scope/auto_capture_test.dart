@@ -1,3 +1,4 @@
+import '../support/voice_attempt_fixture.dart';
 import 'package:boohtacord_desktop/src/features/voice/lifecycle/controller.dart';
 import 'package:boohtacord_desktop/src/services/audio_preferences.dart';
 import 'package:flutter/services.dart';
@@ -53,7 +54,7 @@ void main() {
     );
     final harness = VoiceHarness();
     addTearDown(harness.dispose);
-    harness.owner.room = harness.room;
+    harness.owner.voiceAttemptFixture.room = harness.room;
     harness.audio.audioProcessing = const AudioProcessingPreferences(
       noiseSuppressionMode: NoiseSuppressionMode.auto,
     );
@@ -76,7 +77,7 @@ void main() {
     () async {
       final harness = VoiceHarness();
       addTearDown(harness.dispose);
-      harness.owner.room = harness.room;
+      harness.owner.voiceAttemptFixture.room = harness.room;
       harness.owner.microphoneAllowed = false;
       harness.audio.audioProcessing = const AudioProcessingPreferences(
         noiseSuppressionMode: NoiseSuppressionMode.auto,

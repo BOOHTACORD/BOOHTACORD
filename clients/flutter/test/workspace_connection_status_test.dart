@@ -1,3 +1,4 @@
+import 'support/voice_attempt_fixture.dart';
 import 'package:boohtacord_desktop/src/screens/workspace_ui/connection_status/component.dart';
 import 'package:boohtacord_desktop/src/features/voice/roster_state/controller.dart';
 import 'package:boohtacord_desktop/src/screens/workspace_ui/sidebar/component.dart';
@@ -72,7 +73,7 @@ void main() {
     final footerHelp = find.byTooltip('Помощь и обратная связь');
     final footerHelpTop = tester.getTopLeft(footerHelp).dy;
 
-    state.voicePhase = VoicePhase.error;
+    state.voiceAttemptFixture.voicePhase = VoicePhase.error;
     state.voice.voiceStatusDismissedAfterLeave = true;
     state.notifyListeners();
     await tester.pump();
@@ -152,7 +153,7 @@ void main() {
 
     expect(find.byKey(const ValueKey('connection-status-card')), findsNothing);
 
-    state.voicePhase = VoicePhase.error;
+    state.voiceAttemptFixture.voicePhase = VoicePhase.error;
     state.notifyListeners();
     await tester.pump();
 
@@ -168,7 +169,7 @@ void main() {
     expect(find.byKey(const ValueKey('connection-status-card')), findsNothing);
 
     state.voice.voiceStatusDismissedAfterLeave = false;
-    state.voicePhase = VoicePhase.joining;
+    state.voiceAttemptFixture.voicePhase = VoicePhase.joining;
     state.notifyListeners();
     await tester.pump();
     expect(
@@ -176,7 +177,7 @@ void main() {
       findsOneWidget,
     );
 
-    state.voicePhase = VoicePhase.idle;
+    state.voiceAttemptFixture.voicePhase = VoicePhase.idle;
     state.voiceRoster.phase = VoiceRosterPhase.unavailable;
     state.voiceRoster.changed();
     await tester.pump();

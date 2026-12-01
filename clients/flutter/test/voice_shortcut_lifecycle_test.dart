@@ -1,3 +1,4 @@
+import 'support/voice_attempt_fixture.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:boohtacord_desktop/src/features/voice/microphone/shortcut.dart';
 import 'package:boohtacord_desktop/src/features/voice/lifecycle/controller.dart';
@@ -14,14 +15,14 @@ void main() {
     () async {
       final h = VoiceHarness();
       addTearDown(h.dispose);
-      h.owner.room = h.room;
-      h.owner.voiceChannel = channel;
-      h.owner.voicePhase = VoicePhase.reconnecting;
+      h.owner.voiceAttemptFixture.room = h.room;
+      h.owner.voiceAttemptFixture.voiceChannel = channel;
+      h.owner.voiceAttemptFixture.voicePhase = VoicePhase.reconnecting;
       expect(await h.owner.runVoiceShortcut('microphone'), 'blocked');
-      h.owner.voicePhase = VoicePhase.listener;
+      h.owner.voiceAttemptFixture.voicePhase = VoicePhase.listener;
       h.owner.listenerOnly = true;
       expect(await h.owner.runVoiceShortcut('microphone'), 'blocked');
-      h.owner.voicePhase = VoicePhase.connected;
+      h.owner.voiceAttemptFixture.voicePhase = VoicePhase.connected;
       h.owner.listenerOnly = false;
       h.owner.audioActivationMode = AudioActivationMode.ptt;
       expect(await h.owner.runVoiceShortcut('microphone'), 'blocked');
@@ -42,9 +43,9 @@ void main() {
     () async {
       final h = VoiceHarness();
       addTearDown(h.dispose);
-      h.owner.room = h.room;
-      h.owner.voiceChannel = channel;
-      h.owner.voicePhase = VoicePhase.connected;
+      h.owner.voiceAttemptFixture.room = h.room;
+      h.owner.voiceAttemptFixture.voiceChannel = channel;
+      h.owner.voiceAttemptFixture.voicePhase = VoicePhase.connected;
       h.owner.microphoneMuted = true;
       final pending = h.owner.runVoiceShortcut('microphone');
       expect(await h.owner.runVoiceShortcut('deafen'), 'blocked');

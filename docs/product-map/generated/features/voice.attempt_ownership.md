@@ -18,6 +18,7 @@ ID: `voice.attempt_ownership`
 
 ## Компоненты
 
+- cmp.flutter.voice\_attempt\_owner: [clients/flutter/lib/src/features/voice/attempt\_owner/controller.dart](../../../../clients/flutter/lib/src/features/voice/attempt_owner/controller.dart), [clients/flutter/lib/src/features/voice/attempt\_owner/attempt\_state.dart](../../../../clients/flutter/lib/src/features/voice/attempt_owner/attempt_state.dart)
 - cmp.flutter.voice\_controller: [clients/flutter/lib/src/features/voice/lifecycle/controller.dart](../../../../clients/flutter/lib/src/features/voice/lifecycle/controller.dart)
 - cmp.web.voice\_attempt\_owner: [clients/web/src/voice/attempt\_owner/controller.ts](../../../../clients/web/src/voice/attempt_owner/controller.ts)
 

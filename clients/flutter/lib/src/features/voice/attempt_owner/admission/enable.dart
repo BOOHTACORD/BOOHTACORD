@@ -1,0 +1,46 @@
+part of '../controller.dart';
+
+extension VoiceAdmissionEnable on VoiceController {
+  Future<void> enableVoiceMicrophone(
+    Room room,
+    bool listen,
+    SessionTicket ticket,
+    int revision,
+  ) async {
+    if (listen) {
+      listenerOnly = true;
+      pushToTalkPressed = false;
+      microphoneMuted = true;
+      microphoneUnavailable = false;
+      _voicePhase = VoicePhase.listener;
+    } else if (audioActivationMode == AudioActivationMode.ptt) {
+      microphoneMutedBeforePtt = false;
+      pushToTalkPressed = false;
+      microphoneMuted = true;
+      listenerOnly = false;
+      _voicePhase = VoicePhase.connected;
+    } else {
+      try {
+        if (!await applyMicrophoneMuted(false)) {
+          throw StateError('Микрофон недоступен.');
+        }
+        if (!active(ticket, revision)) {
+          await room.localParticipant?.setMicrophoneEnabled(false);
+          return;
+        }
+        if (room.localParticipant != null) {
+          audio.refreshAfterMicrophoneCapture();
+        }
+        microphoneUnavailable = false;
+        listenerOnly = false;
+        _voicePhase = VoicePhase.connected;
+      } catch (_) {
+        if (!active(ticket, revision)) return;
+        listenerOnly = true;
+        microphoneMuted = true;
+        microphoneUnavailable = true;
+        _voicePhase = VoicePhase.listener;
+      }
+    }
+  }
+}

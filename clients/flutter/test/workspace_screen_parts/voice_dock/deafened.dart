@@ -5,7 +5,7 @@ Future<void> _verifyDeafenedDock(
   _PublishedScreenState state,
 ) async {
   state.deafenChanging = false;
-  state.voicePhase = VoicePhase.connected;
+  state.voiceAttemptFixture.voicePhase = VoicePhase.connected;
   state.deafened = true;
   state.microphoneMuted = true;
   state.notifyListeners();

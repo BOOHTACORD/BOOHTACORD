@@ -1,3 +1,4 @@
+import 'support/voice_attempt_fixture.dart';
 import 'dart:async';
 
 import 'package:boohtacord_desktop/src/features/voice/lifecycle/controller.dart';
@@ -37,10 +38,10 @@ void main() {
       messenger.setMockMethodCallHandler(native, null);
       messenger.setMockMethodCallHandler(audio, null);
     });
-    harness.owner.room = harness.room;
-    harness.owner.leaseId = 'old-lease';
-    harness.owner.voiceChannel = channel;
-    harness.owner.voicePhase = VoicePhase.listener;
+    harness.owner.voiceAttemptFixture.room = harness.room;
+    harness.owner.voiceAttemptFixture.leaseId = 'old-lease';
+    harness.owner.voiceAttemptFixture.voiceChannel = channel;
+    harness.owner.voiceAttemptFixture.voicePhase = VoicePhase.listener;
     harness.api.onRelease = (_) => release.future;
     unawaited(
       harness.owner.handleUnexpectedVoiceDisconnect(
@@ -75,7 +76,7 @@ void main() {
     harness.owner.voiceRecoveryTelemetry = VoiceRecoveryTelemetry(
       report: records.add,
     );
-    harness.owner.disconnect.bind('old-lease', channel.id);
+    harness.owner.voiceAttemptFixture.disconnect.bind('old-lease', channel.id);
     harness.owner.recoverVoiceChannel(
       channel,
       previousLease: 'old-lease',

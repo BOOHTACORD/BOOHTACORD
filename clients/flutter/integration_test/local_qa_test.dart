@@ -1,3 +1,4 @@
+import '../test/support/voice_attempt_fixture.dart';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
@@ -270,7 +271,7 @@ void main() {
       contains(channelForFavorites.id),
     );
     await binding.takeScreenshot('native-channel-favorites');
-    state.voicePhase = VoicePhase.error;
+    state.voiceAttemptFixture.voicePhase = VoicePhase.error;
     state.notifyListeners();
     await tester.pumpAndSettle();
     expect(

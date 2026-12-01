@@ -1,3 +1,4 @@
+import 'support/voice_attempt_fixture.dart';
 import 'package:boohtacord_desktop/src/features/voice/lifecycle/controller.dart';
 import 'package:boohtacord_desktop/src/features/voice/admission/failure.dart';
 import 'package:boohtacord_desktop/src/models.dart';
@@ -33,9 +34,9 @@ void main() {
       account: const SessionUser(accountId: 'account-1', role: 'MEMBER'),
     );
     addTearDown(harness.dispose);
-    harness.owner.voiceChannel = channel;
-    harness.owner.voicePhase = VoicePhase.joining;
-    harness.owner.voiceRecoveryActive = true;
+    harness.owner.voiceAttemptFixture.voiceChannel = channel;
+    harness.owner.voiceAttemptFixture.voicePhase = VoicePhase.joining;
+    harness.owner.voiceAttemptFixture.voiceRecoveryActive = true;
     await harness.owner.failVoiceAdmission(
       StateError('synthetic media outage'),
       null,
@@ -53,9 +54,9 @@ void main() {
         account: const SessionUser(accountId: 'account-1', role: 'MEMBER'),
       );
       addTearDown(harness.dispose);
-      harness.owner.voiceChannel = channel;
-      harness.owner.voicePhase = VoicePhase.joining;
-      harness.owner.voiceRecoveryActive = true;
+      harness.owner.voiceAttemptFixture.voiceChannel = channel;
+      harness.owner.voiceAttemptFixture.voicePhase = VoicePhase.joining;
+      harness.owner.voiceAttemptFixture.voiceRecoveryActive = true;
       await harness.owner.failVoiceAdmission(
         ApiFailure('terminal', status: status),
         null,
@@ -72,8 +73,8 @@ void main() {
       account: const SessionUser(accountId: 'account-1', role: 'MEMBER'),
     );
     addTearDown(harness.dispose);
-    harness.owner.voiceChannel = channel;
-    harness.owner.voicePhase = VoicePhase.joining;
+    harness.owner.voiceAttemptFixture.voiceChannel = channel;
+    harness.owner.voiceAttemptFixture.voicePhase = VoicePhase.joining;
     await harness.owner.failVoiceAdmission(StateError('outage'), null);
     expect(harness.owner.voicePhase, VoicePhase.error);
     expect(harness.owner.voiceChannel, isNull);

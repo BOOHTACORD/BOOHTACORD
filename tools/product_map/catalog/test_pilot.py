@@ -39,7 +39,7 @@ class VoiceSliceTests(unittest.TestCase):
             'voice.event-sounds-private-melody', 'voice.idle-afk'})
         self.assertTrue({'cmp.backend.voice_join_sound_routes',
                          'cmp.backend.voice_join_sound_service',
-                         'cmp.web.voice_controls', 'cmp.web.voice_attempt_owner', 'cmp.flutter.voice_controller',
+                         'cmp.web.voice_controls', 'cmp.web.voice_attempt_owner', 'cmp.flutter.voice_controller', 'cmp.flutter.voice_attempt_owner',
                          'cmp.web.idle_afk', 'cmp.flutter.idle_afk',
                          'cmp.backend.afk_routing',
                          'cmp.backend.idle_afk_migration'} <=
@@ -47,10 +47,8 @@ class VoiceSliceTests(unittest.TestCase):
         for feature in result['features']:
             self.assertIsNone(feature['target_revision'])
             planned = feature['id'] == 'voice.attempt_ownership'
-            self.assertEqual(
-                {name: p['state'] for name, p in feature['platforms'].items()},
-                {name: ('PARTIAL' if name == 'web' else 'NOT_STARTED')
-                 if planned else 'UNKNOWN' for name in feature['platforms']})
+            self.assertTrue(all(p['state'] == ('PARTIAL' if planned else 'UNKNOWN')
+                                for p in feature['platforms'].values()))
             if planned:
                 self.assertTrue(all(p['applicability'] == 'PLANNED'
                                     for p in feature['platforms'].values()))

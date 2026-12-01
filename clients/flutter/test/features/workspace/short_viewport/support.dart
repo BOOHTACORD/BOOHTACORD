@@ -1,3 +1,4 @@
+import '../../../support/voice_attempt_fixture.dart';
 import 'package:boohtacord_desktop/src/app_state.dart';
 import 'package:boohtacord_desktop/src/models.dart';
 import 'package:boohtacord_desktop/src/services/api_client.dart';
@@ -15,13 +16,13 @@ AppState shortEditorState({ApiClient? api}) {
   state.topology = const ChannelTopology(revision: 1, categories: []);
   state.directMessages = [dm];
   state.selectedDirectMessage = dm;
-  state.voiceChannel = const GuildChannel(
+  state.voiceAttemptFixture.voiceChannel = const GuildChannel(
     id: 'qa-voice',
     name: 'SHARE_TEST',
     kind: ChannelKind.voice,
     admissionClosed: false,
   );
-  state.voicePhase = VoicePhase.connected;
+  state.voiceAttemptFixture.voicePhase = VoicePhase.connected;
   state.realtime.attempt = 1;
   return state;
 }

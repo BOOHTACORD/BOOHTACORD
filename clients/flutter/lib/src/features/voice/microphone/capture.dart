@@ -7,7 +7,7 @@ import '../../audio/devices/model_preflight.dart';
 import '../lifecycle/controller.dart';
 import '../background_microphone/admission.dart';
 
-part 'toggle.dart';
+export '../attempt_owner/controller.dart' show VoiceMicrophoneToggle;
 
 extension VoiceMicrophoneCapture on VoiceController {
   Future<bool> applyMicrophoneMuted(bool muted) {

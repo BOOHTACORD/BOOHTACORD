@@ -1,3 +1,4 @@
+import '../../../support/voice_attempt_fixture.dart';
 import 'package:boohtacord_desktop/src/screens/workspace_screen.dart';
 import 'package:boohtacord_desktop/src/services/composer_draft_memory.dart';
 import 'package:boohtacord_desktop/src/theme.dart';
@@ -35,7 +36,7 @@ void main() {
           final state = shortEditorState();
           addTearDown(state.dispose);
           state.voice.voicePingMs = 6;
-          state.voice.room = StatusRoom();
+          state.voice.voiceAttemptFixture.room = StatusRoom();
           state.realtime.connected = mode == 'healthy';
           state.realtime.attempt = mode == 'initial' ? 0 : 1;
           const boundary = ValueKey('measured-voice-row');

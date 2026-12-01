@@ -25,7 +25,7 @@ void _registerSessionPttReset() {
     addTearDown(state.dispose);
     await state.initialize();
     state.audioActivationMode = AudioActivationMode.ptt;
-    state.voicePhase = VoicePhase.reconnecting;
+    state.voiceAttemptFixture.voicePhase = VoicePhase.reconnecting;
     state.pushToTalkPressed = true;
     state.microphoneMuted = false;
 

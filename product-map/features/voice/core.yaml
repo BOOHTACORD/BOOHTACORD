@@ -2,6 +2,7 @@
   "components": [
     {"id":"cmp.web.voice_controls","source":{"parity_id":"voice.controls","platform":"web"}},
     {"id":"cmp.web.voice_attempt_owner","source":{"parity_id":"voice.attempt_ownership","platform":"web"}},
+    {"id":"cmp.flutter.voice_attempt_owner","paths":["clients/flutter/lib/src/features/voice/attempt_owner/controller.dart","clients/flutter/lib/src/features/voice/attempt_owner/attempt_state.dart"]},
     {"id":"cmp.flutter.voice_controller","source":{"parity_id":"voice.controls","platform":"android"}},
     {"id":"cmp.flutter.voice_background_playback","paths":["clients/flutter/lib/src/features/voice/background_playback/policy.dart","clients/flutter/lib/src/features/voice/background_playback/session.dart","clients/flutter/lib/src/features/voice/background_playback/status.dart","clients/flutter/lib/src/features/voice/background_playback/sync.dart"]},
     {"id":"cmp.flutter.native_auto_research","paths":["clients/flutter/lib/src/services/native_noise_auto_research.dart","clients/flutter/lib/src/services/native_noise_research_debug.dart"]},
@@ -52,7 +53,7 @@
   "features": [
     {
       "id": "voice.attempt_ownership",
-      "owned_roots": [{"path":"clients/web/src/voice/attempt_owner/","component":"cmp.web.voice_attempt_owner"}],
+      "owned_roots": [{"path":"clients/web/src/voice/attempt_owner/","component":"cmp.web.voice_attempt_owner"},{"path":"clients/flutter/lib/src/features/voice/attempt_owner/","component":"cmp.flutter.voice_attempt_owner"}],
       "title": "Ownership of voice admission and cancellation",
       "domain": "voice",
       "target_revision": null,
@@ -62,7 +63,8 @@
       ],
       "components": [
         "cmp.web.voice_attempt_owner",
-        "cmp.flutter.voice_controller"
+        "cmp.flutter.voice_controller",
+        "cmp.flutter.voice_attempt_owner"
       ],
       "depends_on": [
         "voice.controls",
@@ -76,22 +78,22 @@
         },
         "windows": {
           "applicability": "PLANNED",
-          "state": "NOT_STARTED",
+          "state": "PARTIAL",
           "revision": null
         },
         "macos": {
           "applicability": "PLANNED",
-          "state": "NOT_STARTED",
+          "state": "PARTIAL",
           "revision": null
         },
         "android": {
           "applicability": "PLANNED",
-          "state": "NOT_STARTED",
+          "state": "PARTIAL",
           "revision": null
         },
         "ios": {
           "applicability": "PLANNED",
-          "state": "NOT_STARTED",
+          "state": "PARTIAL",
           "revision": null
         }
       }

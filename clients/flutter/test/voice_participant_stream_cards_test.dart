@@ -1,3 +1,4 @@
+import 'support/voice_attempt_fixture.dart';
 import 'dart:typed_data';
 
 import 'package:boohtacord_desktop/src/app_state.dart';
@@ -25,7 +26,7 @@ void main() {
       client: MockClient((_) async => throw StateError('unexpected request')),
     );
     final state = AppState(api)
-      ..voicePhase = VoicePhase.listener
+      ..voiceAttemptFixture.voicePhase = VoicePhase.listener
       ..screenSharePhase = ScreenSharePhase.sharing;
     await loadUiuxVisualCaptureFonts();
     final captureKey = GlobalKey();

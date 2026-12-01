@@ -1,3 +1,4 @@
+import '../support/voice_attempt_fixture.dart';
 import 'dart:collection';
 
 import 'package:livekit_client/livekit_client.dart';
@@ -24,8 +25,8 @@ void main() {
         debugDefaultTargetPlatformOverride = platform;
         addTearDown(() => debugDefaultTargetPlatformOverride = null);
         final state = AppState(ApiClient())
-          ..voicePhase = VoicePhase.connected
-          ..voiceChannel = const GuildChannel(
+          ..voiceAttemptFixture.voicePhase = VoicePhase.connected
+          ..voiceAttemptFixture.voiceChannel = const GuildChannel(
             id: 'voice',
             name: 'Голос',
             kind: ChannelKind.voice,
@@ -111,7 +112,7 @@ void main() {
       room.members[created.participant.identity] = created.participant;
       participants.add(created.participant);
     }
-    final state = AppState(ApiClient())..voicePhase = VoicePhase.connected;
+    final state = AppState(ApiClient())..voiceAttemptFixture.voicePhase = VoicePhase.connected;
     addTearDown(state.dispose);
 
     await t.pumpWidget(
@@ -192,7 +193,7 @@ void main() {
         addTearDown(t.view.reset);
         await loadUiuxVisualCaptureFonts();
         final room = _Room();
-        final state = AppState(ApiClient())..voicePhase = VoicePhase.connected;
+        final state = AppState(ApiClient())..voiceAttemptFixture.voicePhase = VoicePhase.connected;
         addTearDown(state.dispose);
         for (var i = 1; i < count; i++) {
           // ignore: invalid_use_of_internal_member

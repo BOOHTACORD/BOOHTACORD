@@ -13,11 +13,7 @@ mixin AppVoiceControlsAccess on AppOwners {
       voice.voiceAudioDiagnostics;
   VoicePhase get voicePhase => voice.voicePhase;
 
-  set voicePhase(VoicePhase value) => voice.voicePhase = value;
-
   GuildChannel? get voiceChannel => voice.voiceChannel;
-
-  set voiceChannel(GuildChannel? value) => voice.voiceChannel = value;
 
   bool get microphoneMuted => voice.microphoneMuted;
 

@@ -1,3 +1,4 @@
+import 'support/voice_attempt_fixture.dart';
 import 'package:boohtacord_desktop/src/features/voice/lifecycle/controller.dart';
 import 'package:boohtacord_desktop/src/models.dart';
 import 'package:flutter/services.dart';
@@ -30,10 +31,10 @@ void main() {
       account: const SessionUser(accountId: 'account-1', role: 'MEMBER'),
     );
     addTearDown(harness.dispose);
-    harness.owner.room = harness.room;
-    harness.owner.leaseId = 'old-lease';
-    harness.owner.voiceChannel = channel;
-    harness.owner.voicePhase = VoicePhase.listener;
+    harness.owner.voiceAttemptFixture.room = harness.room;
+    harness.owner.voiceAttemptFixture.leaseId = 'old-lease';
+    harness.owner.voiceAttemptFixture.voiceChannel = channel;
+    harness.owner.voiceAttemptFixture.voicePhase = VoicePhase.listener;
     harness.api.onRelease = (_) async =>
         throw const ApiFailure('unavailable', status: 503);
     await harness.owner.handleUnexpectedVoiceDisconnect(

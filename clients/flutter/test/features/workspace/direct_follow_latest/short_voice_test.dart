@@ -1,3 +1,4 @@
+import '../../../support/voice_attempt_fixture.dart';
 import 'package:boohtacord_desktop/src/screens/workspace_screen.dart';
 import 'package:boohtacord_desktop/src/services/composer_draft_memory.dart';
 import 'package:boohtacord_desktop/src/services/conversation_scroll_memory.dart';
@@ -29,7 +30,7 @@ void main() {
         final state = shortEditorState(api: ReadApi());
         addTearDown(state.dispose);
         state.realtime.connected = true;
-        state.voice.room = StatusRoom();
+        state.voice.voiceAttemptFixture.room = StatusRoom();
         state.voice.voicePingMs = 6;
         state.directMessageHistory = List.generate(
           40,

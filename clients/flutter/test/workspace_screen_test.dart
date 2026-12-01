@@ -1,3 +1,4 @@
+import 'support/voice_attempt_fixture.dart';
 import 'dart:async';
 import 'dart:collection';
 import 'dart:ui' show SemanticsRole, Tristate;
@@ -86,8 +87,8 @@ void main() {
     final state = _PublishedScreenState(room);
     await state.initialize();
     state.selectedChannel = _PortraitApi.voiceChannel;
-    state.voiceChannel = _PortraitApi.voiceChannel;
-    state.voicePhase = VoicePhase.connected;
+    state.voiceAttemptFixture.voiceChannel = _PortraitApi.voiceChannel;
+    state.voiceAttemptFixture.voicePhase = VoicePhase.connected;
     await tester.pumpWidget(MaterialApp(home: WorkspaceScreen(state: state)));
     await tester.pumpAndSettle();
 
@@ -159,8 +160,8 @@ void main() {
         final state = AppState(_PortraitApi());
         await state.initialize();
         state.selectedChannel = _PortraitApi.channel;
-        state.voiceChannel = _PortraitApi.voiceChannel;
-        state.voicePhase = VoicePhase.connected;
+        state.voiceAttemptFixture.voiceChannel = _PortraitApi.voiceChannel;
+        state.voiceAttemptFixture.voicePhase = VoicePhase.connected;
         await tester.pumpWidget(
           MaterialApp(
             home: AnimatedBuilder(
@@ -379,9 +380,9 @@ void main() {
     final state = AppState(_PortraitApi());
     await state.initialize();
     state
-      ..voiceChannel = _PortraitApi.voiceChannel
+      ..voiceAttemptFixture.voiceChannel = _PortraitApi.voiceChannel
       ..selectedChannel = _PortraitApi.voiceChannel
-      ..voicePhase = VoicePhase.connected
+      ..voiceAttemptFixture.voicePhase = VoicePhase.connected
       ..audioActivationMode = AudioActivationMode.ptt;
     await tester.pumpWidget(
       MaterialApp(
@@ -432,8 +433,8 @@ void main() {
     await state.initialize();
     state
       ..selectedChannel = _PortraitApi.channel
-      ..voiceChannel = _PortraitApi.voiceChannel
-      ..voicePhase = VoicePhase.connected;
+      ..voiceAttemptFixture.voiceChannel = _PortraitApi.voiceChannel
+      ..voiceAttemptFixture.voicePhase = VoicePhase.connected;
     await tester.pumpWidget(
       MaterialApp(
         theme: ThemeData(platform: TargetPlatform.android),
@@ -538,8 +539,8 @@ void main() {
     await state.initialize();
     state
       ..selectedChannel = _PortraitApi.channel
-      ..voiceChannel = _PortraitApi.voiceChannel
-      ..voicePhase = VoicePhase.connected;
+      ..voiceAttemptFixture.voiceChannel = _PortraitApi.voiceChannel
+      ..voiceAttemptFixture.voicePhase = VoicePhase.connected;
     await tester.pumpWidget(
       MaterialApp(
         home: AnimatedBuilder(
@@ -612,8 +613,8 @@ void main() {
       await state.initialize();
       state
         ..selectedChannel = _PortraitApi.channel
-        ..voiceChannel = _PortraitApi.voiceChannel
-        ..voicePhase = VoicePhase.listener;
+        ..voiceAttemptFixture.voiceChannel = _PortraitApi.voiceChannel
+        ..voiceAttemptFixture.voicePhase = VoicePhase.listener;
       await tester.pumpWidget(BoohtacordApp(state: state));
       await tester.pumpAndSettle();
       final composer = find.byWidgetPredicate(
@@ -1999,8 +2000,8 @@ void main() {
     final state = AppState(_PortraitApi());
     await state.initialize();
     state.selectedChannel = _PortraitApi.voiceChannel;
-    state.voiceChannel = _PortraitApi.voiceChannel;
-    state.voicePhase = VoicePhase.connected;
+    state.voiceAttemptFixture.voiceChannel = _PortraitApi.voiceChannel;
+    state.voiceAttemptFixture.voicePhase = VoicePhase.connected;
     state.screenSharePhase = ScreenSharePhase.sharing;
     await tester.pumpWidget(MaterialApp(home: WorkspaceScreen(state: state)));
     await tester.pumpAndSettle();
@@ -2044,8 +2045,8 @@ void main() {
     final state = AppState(_PortraitApi());
     await state.initialize();
     state.selectedChannel = _PortraitApi.voiceChannel;
-    state.voiceChannel = _PortraitApi.voiceChannel;
-    state.voicePhase = VoicePhase.connected;
+    state.voiceAttemptFixture.voiceChannel = _PortraitApi.voiceChannel;
+    state.voiceAttemptFixture.voicePhase = VoicePhase.connected;
     state.deafened = true;
     await tester.pumpWidget(
       MaterialApp(
@@ -2079,8 +2080,8 @@ void main() {
     final state = AppState(_PortraitApi());
     await state.initialize();
     state.selectedChannel = _PortraitApi.voiceChannel;
-    state.voiceChannel = _PortraitApi.voiceChannel;
-    state.voicePhase = VoicePhase.listener;
+    state.voiceAttemptFixture.voiceChannel = _PortraitApi.voiceChannel;
+    state.voiceAttemptFixture.voicePhase = VoicePhase.listener;
     state.microphoneMuted = true;
     state.microphoneUnavailable = true;
     state.audioActivationMode = AudioActivationMode.vad;
@@ -2110,8 +2111,8 @@ void main() {
     await state.initialize();
     state
       ..selectedChannel = _PortraitApi.voiceChannel
-      ..voiceChannel = _PortraitApi.voiceChannel
-      ..voicePhase = VoicePhase.listener
+      ..voiceAttemptFixture.voiceChannel = _PortraitApi.voiceChannel
+      ..voiceAttemptFixture.voicePhase = VoicePhase.listener
       ..microphoneMuted = true
       ..microphoneUnavailable = true
       ..audioActivationMode = AudioActivationMode.ptt;
@@ -2229,8 +2230,8 @@ void main() {
     expect(find.text('Без микрофона'), findsNothing);
 
     state
-      ..voiceChannel = state.selectedChannel
-      ..voicePhase = VoicePhase.connected
+      ..voiceAttemptFixture.voiceChannel = state.selectedChannel
+      ..voiceAttemptFixture.voicePhase = VoicePhase.connected
       ..notifyListeners();
     await tester.pump();
     expect(find.text('Выйти из голосового канала'), findsOneWidget);
@@ -2397,7 +2398,7 @@ void main() {
     expect(state.voicePhase, VoicePhase.idle);
     expect(state.voiceChannel, isNull);
 
-    state.voicePhase = VoicePhase.joining;
+    state.voiceAttemptFixture.voicePhase = VoicePhase.joining;
     state.notifyListeners();
     await tester.pump();
 
@@ -2990,8 +2991,8 @@ void main() {
     final state = _PublishedScreenState(room);
     await state.initialize();
     state.selectedChannel = _PortraitApi.voiceChannel;
-    state.voiceChannel = _PortraitApi.voiceChannel;
-    state.voicePhase = VoicePhase.connected;
+    state.voiceAttemptFixture.voiceChannel = _PortraitApi.voiceChannel;
+    state.voiceAttemptFixture.voicePhase = VoicePhase.connected;
     state.audioActivationMode = AudioActivationMode.vad;
     state.microphoneMuted = false;
     state.microphoneUnavailable = false;
@@ -3029,8 +3030,8 @@ void main() {
     final state = AppState(_PortraitApi());
     await state.initialize();
     state.selectedChannel = _PortraitApi.voiceChannel;
-    state.voiceChannel = _PortraitApi.voiceChannel;
-    state.voicePhase = VoicePhase.connected;
+    state.voiceAttemptFixture.voiceChannel = _PortraitApi.voiceChannel;
+    state.voiceAttemptFixture.voicePhase = VoicePhase.connected;
     state.microphoneMuted = false;
     state.microphoneUnavailable = false;
     state.deafened = false;
@@ -3101,8 +3102,8 @@ void main() {
       );
       await state.initialize();
       state.selectedChannel = _PortraitApi.voiceChannel;
-      state.voiceChannel = _PortraitApi.voiceChannel;
-      state.voicePhase = VoicePhase.connected;
+      state.voiceAttemptFixture.voiceChannel = _PortraitApi.voiceChannel;
+      state.voiceAttemptFixture.voicePhase = VoicePhase.connected;
       await tester.pumpWidget(BoohtacordApp(state: state));
       await tester.pumpAndSettle();
 
@@ -3412,8 +3413,8 @@ void main() {
     addTearDown(tester.view.reset);
     final state = AppState(_PortraitApi());
     await state.initialize();
-    state.voiceChannel = _PortraitApi.voiceChannel;
-    state.voicePhase = VoicePhase.reconnecting;
+    state.voiceAttemptFixture.voiceChannel = _PortraitApi.voiceChannel;
+    state.voiceAttemptFixture.voicePhase = VoicePhase.reconnecting;
     await tester.pumpWidget(MaterialApp(home: WorkspaceScreen(state: state)));
 
     expect(find.text('Восстанавливаем голосовое соединение'), findsOneWidget);
@@ -5775,14 +5776,14 @@ void main() {
           state.toggleWorkspacePanel(WorkspacePanel.audio);
           state.selectedDirectMessage = null;
           state.selectedChannel = _PortraitApi.voiceChannel;
-          state.voiceChannel = _PortraitApi.voiceChannel;
-          state.voicePhase = VoicePhase.listener;
+          state.voiceAttemptFixture.voiceChannel = _PortraitApi.voiceChannel;
+          state.voiceAttemptFixture.voicePhase = VoicePhase.listener;
           state.notifyListeners();
           await tester.pumpAndSettle();
           await capture('voice');
           // Compact/short IME keeps composer reachable with existing app resize policy.
-          state.voiceChannel = null;
-          state.voicePhase = VoicePhase.idle;
+          state.voiceAttemptFixture.voiceChannel = null;
+          state.voiceAttemptFixture.voicePhase = VoicePhase.idle;
           state.selectedChannel = _PortraitApi.channel;
           state.notifyListeners();
           tester.view.viewInsets = const FakeViewPadding(bottom: 180);
@@ -5835,8 +5836,8 @@ void main() {
       final state = _PublishedScreenState(room);
       await state.initialize();
       state.selectedChannel = _PortraitApi.voiceChannel;
-      state.voiceChannel = _PortraitApi.voiceChannel;
-      state.voicePhase = VoicePhase.connected;
+      state.voiceAttemptFixture.voiceChannel = _PortraitApi.voiceChannel;
+      state.voiceAttemptFixture.voicePhase = VoicePhase.connected;
       await t.pumpWidget(
         RepaintBoundary(
           key: root,
