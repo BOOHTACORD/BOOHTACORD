@@ -40,7 +40,7 @@ export function createPttActivation(pttKey: Ref<string | null>, error: Ref<strin
     const room = voice.active
     if (!room) return
     mutedBeforePtt = voice.microphoneMuted
-    room.pushToTalk = true
+    voice.setPushToTalkSession(room, true)
     await voice.setMicrophoneMuted(true)
     if (voice.active !== room) return
     if (!pttKey.value && !touchPttEnabled.value) {
@@ -51,7 +51,7 @@ export function createPttActivation(pttKey: Ref<string | null>, error: Ref<strin
     sessionActive = true
     stopObserving = watch([() => voice.active, () => voice.state], ([current, state], [previous]) => {
       if (current === previous && !['RECONNECTING', 'LEAVING', 'ERROR', 'IDLE'].includes(state)) return
-      if (current) current.pushToTalk = true
+      if (current) voice.setPushToTalkSession(current, true)
       release(voice)
     }, { flush: 'sync' })
     if (!pttKey.value) return
@@ -76,7 +76,7 @@ export function createPttActivation(pttKey: Ref<string | null>, error: Ref<strin
     stopObserving(); stopObserving = () => {}
     pushToTalk?.stop(); pushToTalk = null
     sessionActive = keyboardPressed = touchPressed = false
-    if (room) room.pushToTalk = false
+    if (room) voice.setPushToTalkSession(room, false)
     await queuedChange.catch(() => undefined)
     if (restoreMute && mutedBeforePtt !== null && voice.active === room) await voice.setMicrophoneMuted(mutedBeforePtt)
     mutedBeforePtt = null

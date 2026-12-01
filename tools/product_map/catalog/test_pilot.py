@@ -47,8 +47,10 @@ class VoiceSliceTests(unittest.TestCase):
         for feature in result['features']:
             self.assertIsNone(feature['target_revision'])
             planned = feature['id'] == 'voice.attempt_ownership'
-            self.assertTrue(all(p['state'] == ('NOT_STARTED' if planned else 'UNKNOWN')
-                                for p in feature['platforms'].values()))
+            self.assertEqual(
+                {name: p['state'] for name, p in feature['platforms'].items()},
+                {name: ('PARTIAL' if name == 'web' else 'NOT_STARTED')
+                 if planned else 'UNKNOWN' for name in feature['platforms']})
             if planned:
                 self.assertTrue(all(p['applicability'] == 'PLANNED'
                                     for p in feature['platforms'].values()))

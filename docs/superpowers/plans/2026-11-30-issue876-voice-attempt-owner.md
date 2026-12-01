@@ -34,16 +34,16 @@ QA runners and CI. Execute sequentially in this chat; no agent delegation.
 
 ## Web owner (separate small PR after baseline corpus)
 
-- [ ] Introduce the connection owner in `clients/web/src/voice/attempt_owner/`;
+- [x] Introduce the connection owner in `clients/web/src/voice/attempt_owner/`;
   keep `connection_state/store.ts` as composition/public view. Move the coupled
   join/leave/revocation/lifecycle implementation with its existing guards into
   the owner; retain consumed entrypoints until callers/tests are migrated.
-- [ ] Expose commands and shallow read-only state/active/recovery views. Do not
+- [x] Expose commands and shallow read-only state/active/recovery views. Do not
   deep-proxy SDK Room objects. Media controls report their phase transition to
   the owner rather than writing phase. Keep independent media operations separate.
-- [ ] Preserve the exact admitted lease, terminal/session generation, admission
+- [x] Preserve the exact admitted lease, terminal/session generation, admission
   single-flight, recovery intent, origin lock, timer and cleanup ownership.
-- [ ] Run corpus, original voice suites, full Web tests/typecheck/build, native
+- [x] Run corpus, original voice suites, full Web tests/typecheck/build, native
   Contracts and registered real-stack voice acceptance. Review selected captures.
 
 ## Flutter owner (after accepted #785 integration; separate small PR)
@@ -89,3 +89,18 @@ flutter test test/voice_scope test/voice_connection_recovery_test.dart test/voic
 Use controlled completers/fake time for races; a pure structural packet retains
 its GREEN baseline. A discovered behavioral defect gets its own RED regression
 and explicit fix packet. CI, emulators and screenshots never attest audibility.
+
+
+Web implementation checkpoint: accepted #785 master is
+`74f9361b3434ac054875ecd6e8cd997669c7191e`. Shared data includes 10 admission cases,
+two successor interleavings and two recovery cancellations. Two additional Web
+cases control late SDK disconnect and pending Leave. Current focused/full proof
+is in the Web packet evidence; final current-source runtime and hosted CI remain
+required before merge. Native implementation exists separately and is not included
+in this Web packet's completion claim.
+
+Web final local checkpoint: all nine covered registered features completed with
+29/29 stages PASS and zero skips on the frozen 74f9361-based owner candidate.
+Critical source-sized voice/idle before/after captures and twelve real-stack
+captures were reviewed; known baseline fixture anomalies remain unapproved.
+Hosted CI/merge and the Flutter packet remain separate delivery steps.

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { nextTick, reactive, ref } from 'vue'
 interface Room { id:string; listenerOnly:boolean; pushToTalk?:boolean }
-interface Voice { active:Room|null; state:string; microphoneMuted:boolean; microphonePermissionDenied:boolean; deafened:boolean; setMicrophoneMuted:ReturnType<typeof vi.fn> }
+interface Voice { active:Room|null; state:string; microphoneMuted:boolean; microphonePermissionDenied:boolean; deafened:boolean; setMicrophoneMuted:ReturnType<typeof vi.fn>; setPushToTalkSession(room:Room,enabled:boolean):boolean }
 const dependency=vi.hoisted(()=>({voice:null as unknown as Voice}))
 vi.mock('../connection_store',()=>({useVoiceConnectionStore:()=>dependency.voice}))
 import { createPttActivation } from './ptt'
@@ -15,7 +15,7 @@ let hub:Hub, owner:ReturnType<typeof createPttActivation>
 const settle=async()=>{await nextTick();for(let i=0;i<8;i++)await Promise.resolve()}
 beforeEach(async()=>{
   hub=new Hub();vi.stubGlobal('window',hub);vi.stubGlobal('document',hub)
-  dependency.voice=reactive({active:{id:'old',listenerOnly:false},state:'CONNECTED',microphoneMuted:false,microphonePermissionDenied:false,deafened:false,setMicrophoneMuted:vi.fn(async(muted:boolean)=>{dependency.voice.microphoneMuted=muted})})
+  dependency.voice=reactive<Voice>({active:{id:'old',listenerOnly:false},state:'CONNECTED',microphoneMuted:false,microphonePermissionDenied:false,deafened:false,setMicrophoneMuted:vi.fn(async(muted:boolean)=>{dependency.voice.microphoneMuted=muted}),setPushToTalkSession(target,enabled){const current=dependency.voice.active;if(!current||target!==current)return false;current.pushToTalk=enabled;return true}})
   owner=createPttActivation(ref('KeyV'),ref(null),ref(false));await owner.start()
 })
 afterEach(async()=>{await owner.stop(false);vi.unstubAllGlobals()})

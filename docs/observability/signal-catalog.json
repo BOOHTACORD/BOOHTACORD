@@ -11653,7 +11653,7 @@
         {
           "path": "clients/web/src/voice/voice_session_admission.ts",
           "line": 1,
-          "sha256": "160537536400931a4d0e9e801191f141cb66fb9c5d7594f55955efd8cda1c54a"
+          "sha256": "db7c50fae84c530495b3aab934bbba3981631150d9ecb5d0c7a6f1a8ae34ad4d"
         }
       ],
       "source_name": "voice.join",
@@ -11767,7 +11767,7 @@
         {
           "path": "clients/web/src/voice/voice_session_shutdown.ts",
           "line": 1,
-          "sha256": "8ddcf500f962ca3ef2d3c592ab3691a12801cee3ad9514af9170fdffe1502633"
+          "sha256": "372ad6926982732dc3fc0c60ad32b26d94433cb214925911df19c05b11777c38"
         }
       ],
       "source_name": "voice.leave",

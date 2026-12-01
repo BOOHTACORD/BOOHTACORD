@@ -63,6 +63,7 @@ void main() {
         );
       } else if (boundary != 'none') {
         if (boundary == 'logout') h.scope.close();
+        if (boundary == 'account-switch') h.scope.begin();
         cancellation.add(h.owner.leaveVoice());
         if (boundary == 'leave-twice') cancellation.add(h.owner.leaveVoice());
       }

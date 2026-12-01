@@ -52,6 +52,7 @@
   "features": [
     {
       "id": "voice.attempt_ownership",
+      "owned_roots": [{"path":"clients/web/src/voice/attempt_owner/","component":"cmp.web.voice_attempt_owner"}],
       "title": "Ownership of voice admission and cancellation",
       "domain": "voice",
       "target_revision": null,
@@ -70,7 +71,7 @@
       "platforms": {
         "web": {
           "applicability": "PLANNED",
-          "state": "NOT_STARTED",
+          "state": "PARTIAL",
           "revision": null
         },
         "windows": {

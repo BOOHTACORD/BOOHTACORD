@@ -102,6 +102,8 @@ def main():
     expected_artifacts |= recovery_sources["repository_artifacts"]
     reconnect_source = read(root, "evidence/media/livekit-network-reconnect-fence-2026-11-30.json")
     expected_artifacts |= reconnect_source["repository_artifacts"]
+    web_attempt_owner = read(root, "evidence/media/livekit-network-web-attempt-owner-2026-12-01.json")
+    expected_artifacts |= web_attempt_owner["repository_artifacts"]
     for path, expected in expected_artifacts.items():
         content = evidence_content(root, HISTORICAL_EVIDENCE_REVISION, path)
         content = content.replace(b"\r\n", b"\n")

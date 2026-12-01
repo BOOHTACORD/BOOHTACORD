@@ -13,7 +13,7 @@ import { createVoiceVolumeControls } from '../voice_volume_controls'
 import { voiceParticipantName } from '../voice_participant_name'
 import { observeStreamStarts } from '../stream_start_runtime'
 import { installScreenSenderReporting } from '../screen_sender_reporting'
-export function createVoiceMediaState(session:VoiceSession,active:Ref<ActiveVoiceSession|null>,state:Ref<VoiceConnectionState>,error:Ref<string|null>,deafened:Ref<boolean>,microphoneMuted:Ref<boolean>,microphonePermissionDenied:Ref<boolean>) {
+export function createVoiceMediaState(session:VoiceSession,active:Ref<ActiveVoiceSession|null>,state:Ref<VoiceConnectionState>,error:Ref<string|null>,deafened:Ref<boolean>,microphoneMuted:Ref<boolean>,microphonePermissionDenied:Ref<boolean>,microphonePublished:()=>void) {
   const screenError = ref<string | null>(null)
   const screenDiagnostics = ref<ScreenDiagnostics>(unknownScreenDiagnostics())
   const screenProfile = ref<ScreenProfile | null>(null)
@@ -29,7 +29,7 @@ export function createVoiceMediaState(session:VoiceSession,active:Ref<ActiveVoic
   installScreenSenderReporting(screenState, screenDiagnostics, refreshScreenDiagnostics, undefined, () => screenProfile.value, () => session.screen.readTelemetryScope())
   const screenViewer = createScreenViewerControls(session, rawScreenViewerCards, selectedScreenStreamId, screenViewerError, screenViewerEnded, rawScreenWatcherIds, rawOwnerScreenWatcherIds)
   const { deafenChanging, toggleDeafen } = createDeafenControls(session, deafened, microphoneMuted, microphonePermissionDenied, error)
-  const { setMicrophoneMuted, toggleMicrophone } = createMicrophoneControls(session, active, state, deafened, microphoneMuted, microphonePermissionDenied, error)
+  const { setMicrophoneMuted, toggleMicrophone } = createMicrophoneControls(session, active, state, deafened, microphoneMuted, microphonePermissionDenied, error, microphonePublished)
   const volume = createVoiceVolumeControls(session)
   onScopeDispose(volume.dispose)
   const authors = useAuthorDirectory()

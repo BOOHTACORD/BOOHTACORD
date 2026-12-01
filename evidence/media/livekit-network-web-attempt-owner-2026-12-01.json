@@ -1,0 +1,22 @@
+{
+  "kind": "source-only-livekit-network-revalidation",
+  "observed_at": "2026-12-01",
+  "tested_base_commit": "74f9361b3434ac054875ecd6e8cd997669c7191e",
+  "worktree_changes_present": true,
+  "scope": "Issue #876 Web attempt owner, account/disposal cancellation, exact Room identity after delayed SDK cleanup and captured diagnostic media context. Old API/SDK completion may end only its matching opaque attempt identity and matching account/generation/media/lease/flow context. Existing network, retry/deadline/ACL and independent microphone/screen policies are preserved.",
+  "static_review": "Current source review only. Controlled race tests and real-stack/browser evidence are separate; physical media, installed-release and production deployment are not inferred. Historical evidence is unchanged.",
+  "repository_artifacts": {
+    "clients/web/src/voice/activation/ptt.ts": "sha256:571235397fc79f654663fa374f80597d249ca6f550bc1390d7e169468169b272",
+    "clients/web/src/voice/attempt_owner/controller.ts": "sha256:679d2b446fce16fe1f254ac810531d96da648c1f17eb248372c86f994b0d7a5a",
+    "clients/web/src/voice/attempt_owner/media_context.ts": "sha256:1142379d36fd0dfae966e3b8a9b11357cfb52a8f66c159a12bb4e3d9770c07a3",
+    "clients/web/src/voice/connection_lifecycle.ts": "sha256:671317f01e48755ed8daeb22ebc022653ef884e734818567b86a4c83efcaf5e2",
+    "clients/web/src/voice/connection_state/join.ts": "sha256:b8c38c3f7f309643cc7c52e8dbf78268a9be99d2aa8055e483d66d061947a440",
+    "clients/web/src/voice/connection_state/media.ts": "sha256:3aabfd93058c7572ed189d93718061d1e2d1a668c860feb4ad21b4f43e81eedc",
+    "clients/web/src/voice/connection_state/store.ts": "sha256:0f8925b00270e87bff0b8908a4fc520e703f3ad2b143deaf2423d32c448d1c1c",
+    "clients/web/src/voice/disconnect_notice/revocation.ts": "sha256:d4c6acad4947940be44e7b71ee761b7ef29487e81430f089a2aae2a3183f382e",
+    "clients/web/src/voice/microphone_controls.ts": "sha256:3ecba274ca93d528331cf80e891a7df10b73d12902a8a6cc90873db87f9aa191",
+    "clients/web/src/voice/voice_connection_leave.ts": "sha256:43a27ddc295501c0bb9416f20e59dc611b5e4fb94c6ab94f1f91f497eaf43153",
+    "clients/web/src/voice/voice_session_admission.ts": "sha256:db7c50fae84c530495b3aab934bbba3981631150d9ecb5d0c7a6f1a8ae34ad4d",
+    "clients/web/src/voice/voice_session_shutdown.ts": "sha256:372ad6926982732dc3fc0c60ad32b26d94433cb214925911df19c05b11777c38"
+  }
+}
