@@ -1,9 +1,2 @@
-import '../lifecycle/controller.dart';
-
-extension VoiceConnectionEventDisposal on VoiceController {
-  Future<void> disposeVoiceEvents() async {
-    final listener = voiceEvents;
-    voiceEvents = null;
-    await listener?.dispose();
-  }
-}
+// Compatibility import; commands belong to the voice attempt owner.
+export '../attempt_owner/controller.dart' hide VoiceAttemptTestFixture, VoiceAttemptFixture;

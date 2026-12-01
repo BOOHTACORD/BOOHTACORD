@@ -4,7 +4,7 @@ Future<void> _verifyLeavingDock(
   WidgetTester tester,
   _PublishedScreenState state,
 ) async {
-  state.voicePhase = VoicePhase.leaving;
+  state.voiceAttemptFixture.voicePhase = VoicePhase.leaving;
   state.notifyListeners();
   await tester.pump();
   expect(find.text('Завершаем голосовое подключение'), findsOneWidget);

@@ -4,7 +4,7 @@ Future<void> _verifyReconnectDock(
   WidgetTester tester,
   _PublishedScreenState state,
 ) async {
-  state.voicePhase = VoicePhase.reconnecting;
+  state.voiceAttemptFixture.voicePhase = VoicePhase.reconnecting;
   state.notifyListeners();
   await tester.pump();
   expect(find.text('Восстанавливаем голосовое соединение'), findsOneWidget);

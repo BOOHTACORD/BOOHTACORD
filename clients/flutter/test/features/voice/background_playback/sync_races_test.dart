@@ -1,3 +1,4 @@
+import '../../../support/voice_attempt_fixture.dart';
 import 'dart:async';
 
 import 'package:flutter/services.dart';
@@ -36,7 +37,7 @@ void main() {
       );
       final h = VoiceHarness(playbackForeground: session);
       addTearDown(h.dispose);
-      h.owner.room = h.room;
+      h.owner.voiceAttemptFixture.room = h.room;
       final previous = h.owner.syncVoicePlaybackForeground();
       await began.future;
       h.owner.deafened = true;
@@ -67,7 +68,7 @@ void main() {
       );
       final h = VoiceHarness(playbackForeground: session);
       addTearDown(h.dispose);
-      h.owner.room = h.room;
+      h.owner.voiceAttemptFixture.room = h.room;
       final previous = h.owner.syncVoicePlaybackForeground();
       await began.future;
       h.owner.deafened = true;
@@ -98,7 +99,7 @@ void main() {
       );
       final h = VoiceHarness(playbackForeground: session);
       addTearDown(h.dispose);
-      h.owner.room = h.room;
+      h.owner.voiceAttemptFixture.room = h.room;
       h.owner.deafened = true;
       final previous = h.owner.syncVoicePlaybackForeground();
       await began.future;

@@ -1,3 +1,4 @@
+import '../../support/voice_attempt_fixture.dart';
 import 'package:boohtacord_desktop/src/features/voice/background_microphone/session.dart';
 import 'package:boohtacord_desktop/src/features/voice/lifecycle/controller.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,7 +10,7 @@ void main() {
     final calls = <String>[];
     final foreground = MicrophoneForegroundSession(android: true, invoke: (method) async { calls.add(method); return false; });
     final harness = VoiceHarness(foreground: foreground); addTearDown(harness.dispose);
-    harness.owner.room = harness.room;
+    harness.owner.voiceAttemptFixture.room = harness.room;
     expect(await harness.owner.applyMicrophoneMuted(false), false);
     expect(harness.owner.microphoneMuted, true); expect(harness.owner.microphoneUnavailable, true);
     expect(harness.owner.audio.microphoneMutedIntent, true); expect(harness.owner.listenerOnly, true);
@@ -19,7 +20,7 @@ void main() {
     final calls = <String>[];
     final foreground = MicrophoneForegroundSession(android: true, invoke: (method) async { calls.add(method); return true; });
     final harness = VoiceHarness(foreground: foreground); addTearDown(harness.dispose);
-    harness.owner.room = harness.room; harness.owner.voicePhase = VoicePhase.connected;
+    harness.owner.voiceAttemptFixture.room = harness.room; harness.owner.voiceAttemptFixture.voicePhase = VoicePhase.connected;
     await foreground.start(); await harness.owner.leaveVoice();
     expect(foreground.active, false); expect(calls, ['start', 'stop']);
     expect(harness.owner.room, isNull); expect(harness.created, 0);
@@ -27,7 +28,7 @@ void main() {
   test('native service loss preserves explicit muted listener state', () async {
     final foreground = MicrophoneForegroundSession(android: true, invoke: (_) async => true);
     final harness = VoiceHarness(foreground: foreground); addTearDown(harness.dispose);
-    harness.owner.room = harness.room; harness.owner.voicePhase = VoicePhase.connected;
+    harness.owner.voiceAttemptFixture.room = harness.room; harness.owner.voiceAttemptFixture.voicePhase = VoicePhase.connected;
     foreground.onStopped?.call(); await harness.owner.microphoneTail;
     expect(harness.owner.microphoneMuted, true); expect(harness.owner.audio.microphoneMutedIntent, true);
     expect(harness.owner.listenerOnly, true); expect(harness.owner.voicePhase, VoicePhase.listener);
@@ -36,7 +37,7 @@ void main() {
     final calls = <String>[];
     final foreground = MicrophoneForegroundSession(android: true, invoke: (method) async { calls.add(method); return method == 'canStart'; });
     final harness = VoiceHarness(foreground: foreground); addTearDown(harness.dispose);
-    harness.owner.room = harness.room;
+    harness.owner.voiceAttemptFixture.room = harness.room;
     final enabling = harness.owner.applyMicrophoneMuted(false);
     await harness.room.localParticipant.started.future;
     harness.room.localParticipant.capture.complete();
@@ -48,7 +49,7 @@ void main() {
     final calls = <String>[];
     final foreground = MicrophoneForegroundSession(android: true, invoke: (method) async { calls.add(method); return true; });
     final harness = VoiceHarness(foreground: foreground); addTearDown(harness.dispose);
-    harness.owner.room = harness.room;
+    harness.owner.voiceAttemptFixture.room = harness.room;
     final enabling = harness.owner.applyMicrophoneMuted(false);
     await harness.room.localParticipant.started.future;
     await harness.owner.leaveVoice(); harness.room.localParticipant.capture.complete();

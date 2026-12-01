@@ -1,3 +1,4 @@
+import 'support/voice_attempt_fixture.dart';
 import 'package:boohtacord_desktop/src/features/voice/lifecycle/controller.dart';
 import 'package:boohtacord_desktop/src/models.dart';
 import 'package:flutter/services.dart';
@@ -28,10 +29,10 @@ void main() {
     const user = SessionUser(accountId: 'account-1', role: 'MEMBER');
     final harness = VoiceHarness(account: user);
     addTearDown(harness.dispose);
-    harness.owner.room = harness.room;
-    harness.owner.leaseId = 'old-lease';
-    harness.owner.voiceChannel = channel;
-    harness.owner.voicePhase = VoicePhase.listener;
+    harness.owner.voiceAttemptFixture.room = harness.room;
+    harness.owner.voiceAttemptFixture.leaseId = 'old-lease';
+    harness.owner.voiceAttemptFixture.voiceChannel = channel;
+    harness.owner.voiceAttemptFixture.voicePhase = VoicePhase.listener;
     harness.api.onRelease = (lease) async {
       await harness.owner.dispatchVoiceRevocation({
         'lease_id': lease,
@@ -56,10 +57,10 @@ void main() {
     const user = SessionUser(accountId: 'account-1', role: 'MEMBER');
     final harness = VoiceHarness(account: user);
     addTearDown(harness.dispose);
-    harness.owner.room = harness.room;
-    harness.owner.leaseId = 'old-lease';
-    harness.owner.voiceChannel = channel;
-    harness.owner.voicePhase = VoicePhase.listener;
+    harness.owner.voiceAttemptFixture.room = harness.room;
+    harness.owner.voiceAttemptFixture.leaseId = 'old-lease';
+    harness.owner.voiceAttemptFixture.voiceChannel = channel;
+    harness.owner.voiceAttemptFixture.voicePhase = VoicePhase.listener;
     harness.api.onRelease = (lease) => harness.owner.dispatchVoiceRevocation({
       'lease_id': lease, 'reason': 'VOLUNTARY_LEAVE',
     });

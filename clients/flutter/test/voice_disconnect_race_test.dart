@@ -1,3 +1,4 @@
+import 'support/voice_attempt_fixture.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:livekit_client/livekit_client.dart';
 import 'package:boohtacord_desktop/src/features/voice/lifecycle/controller.dart';
@@ -8,8 +9,8 @@ void main() {
   for (final serverFirst in [true, false]) {
     test('controller preserves kick with serverFirst=$serverFirst', () async {
       final h = VoiceHarness(); addTearDown(h.dispose);
-      h.owner.room = h.room; h.owner.leaseId = 'lease'; h.owner.voiceChannel = channel;
-      h.owner.voicePhase = VoicePhase.connected;
+      h.owner.voiceAttemptFixture.room = h.room; h.owner.voiceAttemptFixture.leaseId = 'lease'; h.owner.voiceAttemptFixture.voiceChannel = channel;
+      h.owner.voiceAttemptFixture.voicePhase = VoicePhase.connected;
       if (serverFirst) {
         await h.owner.handleVoiceLeaseRevoked('lease', 'KICK');
         await h.owner.handleUnexpectedVoiceDisconnect(h.room, RoomDisconnectedEvent(reason: DisconnectReason.reconnectAttemptsExceeded));
@@ -38,8 +39,8 @@ void main() {
   });
   test('local exit has precedence over a late transport callback', () async {
     final h = VoiceHarness(); addTearDown(h.dispose);
-    h.owner.room = h.room; h.owner.leaseId = 'lease'; h.owner.voiceChannel = channel;
-    h.owner.voicePhase = VoicePhase.connected;
+    h.owner.voiceAttemptFixture.room = h.room; h.owner.voiceAttemptFixture.leaseId = 'lease'; h.owner.voiceAttemptFixture.voiceChannel = channel;
+    h.owner.voiceAttemptFixture.voicePhase = VoicePhase.connected;
     await h.owner.leaveVoice();
     await h.owner.handleUnexpectedVoiceDisconnect(h.room, RoomDisconnectedEvent());
     expect(h.owner.disconnect.notice?.source, 'local'); expect(h.error, isNull);

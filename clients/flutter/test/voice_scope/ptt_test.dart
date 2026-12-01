@@ -1,3 +1,4 @@
+import '../support/voice_attempt_fixture.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/foundation.dart';
 import 'package:boohtacord_desktop/src/features/voice/lifecycle/controller.dart';
@@ -11,8 +12,8 @@ void main() {
     () async {
       final h = VoiceHarness();
       addTearDown(h.dispose);
-      h.owner.room = h.room;
-      h.owner.voicePhase = VoicePhase.connected;
+      h.owner.voiceAttemptFixture.room = h.room;
+      h.owner.voiceAttemptFixture.voicePhase = VoicePhase.connected;
       h.owner.audioActivationMode = AudioActivationMode.ptt;
       h.owner.microphoneMuted = true;
       final down = h.owner.setPushToTalkPressed(true);

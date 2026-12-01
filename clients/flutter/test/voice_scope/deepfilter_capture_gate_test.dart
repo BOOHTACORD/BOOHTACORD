@@ -1,3 +1,4 @@
+import '../support/voice_attempt_fixture.dart';
 import 'dart:async';
 
 import 'package:boohtacord_desktop/src/features/voice/lifecycle/controller.dart';
@@ -34,7 +35,7 @@ void main() {
     final harness = VoiceHarness();
     addTearDown(harness.dispose);
     harness.audio.nativeNoise.debugAllowDeepFilter();
-    harness.owner.room = harness.room;
+    harness.owner.voiceAttemptFixture.room = harness.room;
     harness.audio.audioProcessing = const AudioProcessingPreferences(
       noiseSuppressionMode: NoiseSuppressionMode.deepfilter,
     );
@@ -72,7 +73,7 @@ void main() {
       final harness = VoiceHarness();
       addTearDown(harness.dispose);
       harness.audio.nativeNoise.debugAllowDeepFilter();
-      harness.owner.room = harness.room;
+      harness.owner.voiceAttemptFixture.room = harness.room;
       harness.audio.audioProcessing = const AudioProcessingPreferences(
         noiseSuppressionMode: NoiseSuppressionMode.deepfilter,
       );

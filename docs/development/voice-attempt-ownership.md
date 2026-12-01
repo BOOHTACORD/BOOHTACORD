@@ -3,8 +3,9 @@
 Baseline: master `d6ef0044b8c8b69195ae3e2eeece15fc02d367af`, including #871.
 This document covers admission/connection cancellation and its owned resources.
 It does not redefine retry/deadline/ACL, screen capture, DSP or background policy.
-The first packet adds preservation tests; the second migrates the Web owner.
-Flutter production migration and whole-pilot acceptance remain pending.
+Baseline #883 adds preservation tests; Web #885 and the following Flutter packet
+provide the owners. Local acceptance is recorded below; hosted CI and merge of
+both production packets remain the final delivery gates.
 
 ## Baseline command and resource inventory
 
@@ -26,10 +27,10 @@ active snapshot. Microphone promotion reports a domain transition callback.
 The previous join/lifecycle/leave/revocation entrypoints forward to this same
 implementation while their consumers migrate. There is no second runtime.
 
-Flutter still exposes
-phase/channel setters through AppVoiceControlsAccess and mutable admission/Room/
-lease/recovery fields on VoiceState/mixins. The migration must close these writes;
-the Web packet does not claim that Flutter already migrated.
+Flutter now keeps pilot phase/channel, admission/Room/lease/recovery fields in
+one private attempt-owner library. AppVoiceControlsAccess setters are removed;
+its terminal tracker is a live read-only view. A hidden test-only capability
+preserves fixture setup without exposing writers to application consumers.
 
 Preserve the existing ownership inside VoiceSession for its admitted Room and
 lease. The connection owner orchestrates that media adapter and owns the public
@@ -56,17 +57,16 @@ and successor Room identity and exact lease cleanup are asserted. They assert ro
 creation/publication, final connection state and cleanup of a late candidate.
 Promises/completers control completion order. There is no wall-clock race delay.
 
-The remaining pilot acceptance includes successor-vs-old completion/cleanup,
+Completed local pilot acceptance includes successor-vs-old completion/cleanup,
 controlled recovery cancellation, private writers and source-bound real-stack/
-native runs. Existing recovery, ACL, PTT/deafen and screen regressions remain
+native runs. Exact-head hosted CI remains required. Existing recovery, ACL, PTT/deafen and screen regressions remain
 binding; the shared sequences do not replace them.
 
 ## Integration boundary
 
-At intake #785 has uncommitted Flutter reconnect fencing/SDK changes in another
-worktree. Only the baseline tests and then Web owner are independent packets.
-Before changing Flutter ownership, read the accepted #785 result and repeat its
-reconnect tests. Do not copy or overwrite its uncommitted state.
+At intake #785 had uncommitted reconnect fencing/SDK work in another worktree.
+Its accepted #884 merge 74f9361 is the production baseline; the owner preserves
+its tests and callbacks. No uncommitted code was copied from that worktree.
 
 #648 retains long-outage/deployment acceptance; #785 retains background and
 physical audio; #689 retains realtime cutover. Closing this structural pilot
@@ -115,3 +115,73 @@ identity; exact-current hosted runtime/CI remains the delivery gate.
 The diagnostic ending capability also has an opaque per-attempt identity: reuse of
 lease/flow correlation identifiers cannot let an old completion end a successor.
 Initially unknown verified session binding/installation may still be adopted.
+
+## Flutter owner packet (implementation; delivery acceptance pending)
+
+`lifecycle/controller.dart` is a public forwarding entrypoint to one Dart library,
+`attempt_owner/controller.dart`. VoiceController, its VoiceState and attempt state
+share that library's private fields. The former admission/close/event modules
+forward to the same implementation; there is no duplicate runtime or generic
+public snapshot setter.
+
+The native owner owns phase/channel, Room/pending Room/listeners, lease,
+admission/closing flags, attempt revision, disposal and recovery state/timer.
+Public getters retain SDK object identity. Revocation and released-lease views
+are unmodifiable. The recovery timer is private. Microphone and screen owners
+retain their separate revisions, flags and effects; FGS, DSP and SDK policies
+are unchanged.
+
+Allowed writers are the owner library's admission preparation/adoption/failure/
+finalization commands, leave/cleanup/disposal/recovery commands, exact revocation
+and bound Room callbacks. Microphone publication/background-listener promotion
+uses commands in that same library. Independent microphone/capture/screen
+implementation remains outside it. Effects retain their original ordering;
+completion checks still require the captured SessionTicket and attempt/recovery
+revision, with exact candidate/lease/listener identity.
+
+AppVoiceControlsAccess no longer has phase/channel setters. Existing white-box
+tests seed state through a separate `@visibleForTesting` fixture capability hidden
+by normal production exports; application code has zero consumers. 138 fixture
+assignments were migrated. A reverse text check proves original assertions and
+all non-setup text unchanged in 31 files. Shared corpus tests drive actual
+commands without that fixture capability. Public dynamic setters and collection
+mutators are rejected in focused tests.
+
+The #785 integration candidate is `ef479b665cd24dd364ab6d65221be790135a138c`,
+then `01b90ed519fd1ce20cebc771d115cf27e7b0cde1` with merged #883 tests. It retains
+its reconnect fencing and ICE changes; no uncommitted code was copied from the
+other worktree. Final accepted master integration remains a delivery gate.
+
+### Native defects proven by controlled regressions
+
+- A late credential updated microphoneAllowed before checking its ticket. The
+  permission result is now adopted only after the current-attempt guard.
+- An obsolete failure overwrote lastVoiceAdmissionFailure. Only its current
+  owner records the failure; rejected duplicate admission cannot clear it.
+- Old finalization stopped the global screen owner and could mark a released
+  lease inside newer recovery state. Only current finalization performs those
+  global effects; stale finalization still cleans its exact candidate/listeners
+  and permitted old lease.
+- Dispose disconnected its Room without releasing the admitted lease. Disposal
+  now captures Room/pending Room/listeners/lease, clears its public resource view,
+  settles local SDK cleanup and releases only that lease under its captured
+  session scope. It does not rewrite screen/foreground lifecycle policy.
+
+Shared data now also describes two successor interleavings and in-flight
+recovery cancellation by Leave/account switch. TS/Dart adapters execute those
+sequences on the actual owners using deferred completions and controlled time.
+The original Web recovery implementation passes both cancellation sequences;
+this is preservation evidence rather than a new retry policy.
+
+Current local proof: original Flutter focused 80 PASS; migrated focused 104 PASS
+plus the two shared recovery cases; full Windows-host app suite 2123 PASS with
+three original conditional skips (native telemetry relay and two macOS updater
+cases); standard CI analyzer exits 0 without errors/warnings. Native real-stack,
+exact-source CI and final merge remain pending; unit tests do not attest physical
+speech, installed-release behavior, Apple runtime or server deployment.
+
+Final Flutter checkpoint: 117 focused tests, 2123 full PASS plus three original
+conditional skips, analyzer exit 0. Two Windows and twelve Android original
+drivers exited 0 (12 PASS, 2 PASS_SCOPED transport/FGS); final source-sized
+listener/deafen captures were reviewed. See evidence for precise source/binary
+identity and limits. Exact-head hosted CI and merge are still delivery gates.
