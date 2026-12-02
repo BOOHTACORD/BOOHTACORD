@@ -8,6 +8,7 @@ from .timings import parse as rollout_timings
 from .guards import installed_digests, writer_topology
 from .paths import compose_arguments, rollout_script
 from .rollout_control import prepare as prepare_rollout
+from .rollout_failure import classify as rollout_failure
 from tools.release.bundle.manifest import require
 
 
@@ -30,9 +31,12 @@ def load_images(directory, manifest):
         }, sort_keys=True) + "\n", encoding="utf-8")
 
 
-def deploy(directory, manifest, current=None):
+def deploy(directory, manifest, current=None, mark=None):
+    mark = mark if mark is not None else lambda phase: None
     arguments = compose_arguments(directory)
+    mark('deployment_configuration')
     configuration = json.loads(docker('compose', *arguments, 'config', '--format', 'json'))
+    mark('deployment_writer_topology')
     writer_topology(configuration, docker('compose', *arguments, 'ps', '-q', 'api'))
     environment = {**os.environ, "VOICE_PLATFORM_DIR": str(directory)}
     for service, component in manifest["components"].items():
@@ -41,8 +45,19 @@ def deploy(directory, manifest, current=None):
         phases = Path(temporary)/'phases.txt'
         phases.touch(mode=0o600)
         environment['VOICE_PLATFORM_DELIVERY_PHASES'] = str(phases)
+        mark('deployment_rollout_preparation')
         script = prepare_rollout(rollout_script(directory), current, manifest, Path(temporary))
-        subprocess.run(["bash", str(script)], env=environment, check=True)
+        mark('deployment_rollout')
+        try:
+            subprocess.run(["bash", str(script)], env=environment, check=True)
+        except Exception:
+            try:
+                with phases.open('r', encoding='utf-8') as stream:
+                    mark(rollout_failure(stream.read(8193)))
+            except (OSError, UnicodeError):
+                pass
+            raise
+        mark('deployment_rollout_timings')
         with phases.open('r', encoding='utf-8') as stream:
             return rollout_timings(stream.read(8193))
 

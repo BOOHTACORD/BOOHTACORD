@@ -73,7 +73,7 @@ def install(args, *, diagnostics=None):
             mark('image_load')
             load_images(destination, manifest)
             mark('deployment')
-            intervals = deploy(destination, manifest, authenticated_current)
+            intervals = deploy(destination, manifest, authenticated_current, mark)
             mark('runtime_verification')
             verify_running(destination, manifest)
             mark('readback')
