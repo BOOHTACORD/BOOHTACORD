@@ -12,7 +12,6 @@
 
 **Files:**
 - Create: `backend/internal/database/migrate/afk_replay_integration_test.go`
-- Create: `backend/internal/database/migrate/replay_guard.go`
 - Create: `backend/internal/database/migrate/replay_guard_test.go`
 - Modify: `backend/internal/database/migrate/run.go`
 
