@@ -13,6 +13,8 @@ STEPS = ('controller', 'producer', 'download', 'recheck', 'ssh', 'install')
 CODES = {'start', 'exit', 'timeout', 'output', 'cleanup', 'invalid_output', 'execution', 'interrupted'}
 INSTALL_FAILURE_CODES = {'installer_' + phase for phase in INSTALL_PHASES}
 BASE = {'schema_version', 'kind', 'source_revision', 'controller_revision', 'status', 'phases'}
+# Includes process cleanup and scheduling after a command's timeout.
+MAX_RECORDED_PHASE_SECONDS = 3600
 
 
 def checked(value):
@@ -30,7 +32,7 @@ def checked(value):
                 or row['phase'] != name or type(row['limit_seconds']) is not int or row['limit_seconds'] != LIMITS[name]
                 or failed or row['status'] not in ('PASS','FAIL')): raise ValueError
         elapsed=row['elapsed_seconds']
-        if type(elapsed) not in (int,float) or not math.isfinite(elapsed) or not 0<=elapsed<=1800: raise ValueError
+        if type(elapsed) not in (int,float) or not math.isfinite(elapsed) or not 0<=elapsed<=MAX_RECORDED_PHASE_SECONDS: raise ValueError
         if row['status']=='PASS':
             if row['failure_code'] is not None or row['exit_code'] is not None: raise ValueError
         else:

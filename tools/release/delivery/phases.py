@@ -32,6 +32,7 @@ class Phases:
         if (index >= len(LIMITS) or name != tuple(LIMITS)[index]
                 or any(row['status'] != 'PASS' for row in self.rows)):
             raise ValueError('Delivery cannot skip, repeat or continue after a failed stage')
+        print('Delivery phase: ' + name, flush=True)
         row = {'phase': name, 'limit_seconds': LIMITS[name], 'status': 'FAIL',
                'failure_code': None, 'exit_code': None, 'elapsed_seconds': 0}
         started = self.clock()
