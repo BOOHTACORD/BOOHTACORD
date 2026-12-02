@@ -30,7 +30,7 @@ func Run(context context.Context, executor Executor) error {
 		if err != nil {
 			return fmt.Errorf("read %s: %w", filename, err)
 		}
-		if _, err := executor.Exec(context, string(statement)); err != nil {
+		if _, err := executor.Exec(context, replaySafeStatement(filename, statement)); err != nil {
 			return fmt.Errorf("apply %s: %w", filename, err)
 		}
 	}
