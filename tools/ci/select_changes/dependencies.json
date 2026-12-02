@@ -143,6 +143,7 @@
         "tools/requirements-ci.txt",
         "Taskfile.yml",
         "AGENTS.md",
+        "PROJECT_MANIFEST.md",
         "SKILL.md",
         "structure.config.yaml",
         ".node-version"
