@@ -36,3 +36,4 @@ Files: scenario registration tools/qa/local_features/features.json and focused e
 - [x] Reproduce the separate Firefox decoded-mute failure on unchanged master; retain original CI/local FAIL and diagnostic scope.
 - [x] Correct only the receiver meter's fixed-drain assumption with a bounded real-PCM silence observation, unchanged threshold, disabled derived track and active/unmuted negative controls; reject missing/invalid/queued-loud windows.
 - [x] Final nine units,23 owning Firefox/Chromium cases and native Contracts pass. Reviewed preflight, exact-head green CI and merge remain delivery gates.
+- [x] A subsequent WS/session dependency-media failure stays unconfirmed after full unchanged-master20-case PASS. Split only its ambiguous three-operation source frame; six focused real media cases and native Contracts pass. Preserve original FAIL, exact assertions/budgets and final CI requirement.
