@@ -39,9 +39,15 @@ test('real WebRTC receiver hears processed synthetic output and mute silence', a
     : process.env.VITE_RNNOISE_V02_ENABLED === 'false' ? 'rnnoise-stock-v0.1' : 'rnnoise-release-v0.2')
   expect(result.sender).toBe('connected'); expect(result.receiver).toBe('connected')
   expect(result.active.some((reading: any) => reading.rms > 0.001)).toBe(true)
-  expect(result.muted.length).toBeGreaterThan(0)
+  expect(result.mutedTrackDisabled).toBe(true)
+  expect(result.muted).toHaveLength(3)
+  expect(result.muted.every((reading: any) => reading.samples >= 4800 && reading.missingSamples === 0 && reading.nonfinite === 0)).toBe(true)
   const peak = Math.max(...result.muted.map((reading: any) => reading.peak))
   const windows = result.muted.map((reading: any) => Number(reading.peak.toFixed(6)))
   expect(peak, `muted receiver peaks: ${JSON.stringify(windows)}`).toBeLessThan(0.0001)
   console.log(JSON.stringify({ gate: result.path, status: 'PASS', livekitPath: 'NOT_RUN' }))
+})
+
+test('unmuted peer fails the bounded receiver silence gate', async ({ page }) => {
+  await expect(evaluate(page, 'rtcPair', 'unmuted')).rejects.toThrow('Receiver did not reach three real silent windows within 1000ms')
 })

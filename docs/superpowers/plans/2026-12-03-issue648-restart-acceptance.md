@@ -31,3 +31,8 @@ Files: scenario registration tools/qa/local_features/features.json and focused e
 - [x] Necessary units/analyzer/build, generators/source reviews, native Contracts and reviewed preflight; exact-file staging without ignored SDK/media/credentials.
 - [ ] Green exact-head hosted CI, reviewed merge tree and merge to master; update #648 with actual results and remaining gates.
 - [ ] Full #648 closure requires physical Android/human audibility, supported Apple and real-server delivery/smoke/rollback/telemetry proof. Missing gates stay NOT_RUN/BLOCKED. No production restart is authorized by this isolated acceptance task.
+
+## 5. Bounded CI failure repair
+- [x] Reproduce the separate Firefox decoded-mute failure on unchanged master; retain original CI/local FAIL and diagnostic scope.
+- [x] Correct only the receiver meter's fixed-drain assumption with a bounded real-PCM silence observation, unchanged threshold, disabled derived track and active/unmuted negative controls; reject missing/invalid/queued-loud windows.
+- [x] Final nine units,23 owning Firefox/Chromium cases and native Contracts pass. Reviewed preflight, exact-head green CI and merge remain delivery gates.
