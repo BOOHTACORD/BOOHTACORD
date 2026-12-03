@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:livekit_client/livekit_client.dart' as lk;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:boohtacord_desktop/src/features/voice/lifecycle/controller.dart';
@@ -14,6 +15,13 @@ void main() {
   testWidgets('native same-channel recovery after a real two-minute outage', (
     tester,
   ) async {
+    const configuredRoles = String.fromEnvironment(
+      'QA_OUTAGE_ROLES',
+      defaultValue: 'api,sfu',
+    );
+    expect({'api', 'sfu', 'api,sfu'}, contains(configuredRoles));
+    final roles = configuredRoles.split(',');
+    final losesMedia = roles.contains('sfu');
     final run = R1Harness(tester, binding, voiceRoomFactory: observeVoiceRoom);
     await run.setup();
     addTearDown(() => tester.runAsync(run.cleanup));
@@ -33,28 +41,46 @@ void main() {
     await run.wait(
       () => run.app.room != null && run.app.voicePhase == VoicePhase.listener,
     );
+    await run.waitRecovered();
     final oldLease = run.app.voice.leaseId;
+    final oldRoom = run.app.room, oldPeerRoom = run.peer.room;
     await run.capture('native-before-outage');
-    for (final role in ['api', 'sfu']) {
+    for (final role in roles) {
       await run.real(() => run.control('stop', role));
     }
     final elapsed = Stopwatch()..start();
     while (elapsed.elapsed < const Duration(seconds: 120)) {
       await run.real(() => Future<void>.delayed(const Duration(seconds: 1)));
       await tester.pump();
+      if (!losesMedia) {
+        expect(identical(run.app.room, oldRoom), isTrue);
+        expect(identical(run.peer.room, oldPeerRoom), isTrue);
+        expect(run.app.room!.connectionState, lk.ConnectionState.connected);
+        expect(run.peer.room!.connectionState, lk.ConnectionState.connected);
+        expect(run.app.voice.leaseId, oldLease);
+        expect(run.app.voice.voiceRecoveryActive, isFalse);
+      }
     }
     elapsed.stop();
     expect(elapsed.elapsed.inSeconds, greaterThanOrEqualTo(120));
-    expect(run.app.voice.voiceRecoveryActive, isTrue);
-    await run.capture('native-recovering', settle: false);
-    for (final role in ['sfu', 'api']) {
+    expect(run.app.voice.voiceRecoveryActive, losesMedia);
+    await run.capture(
+      losesMedia ? 'native-recovering' : 'native-api-outage-media-connected',
+      settle: false,
+    );
+    for (final role in roles.reversed) {
       await run.real(() => run.control('start', role));
     }
     await run.waitRecovered();
-    expect(run.app.voice.leaseId, isNot(oldLease));
+    expect(run.app.voice.leaseId, losesMedia ? isNot(oldLease) : oldLease);
+    final sameRoom =
+        identical(run.app.room, oldRoom) &&
+        identical(run.peer.room, oldPeerRoom);
+    expect(sameRoom, !losesMedia);
     expect(run.app.voice.voiceRecoveryActive, isFalse);
     expect(run.app.voice.microphoneMuted, isTrue);
     await run.capture('native-recovered');
+    final newLease = run.app.voice.leaseId != oldLease;
     await run.real(run.app.leaveVoice);
     await run.wait(
       () => run.app.room == null && run.app.voicePhase == VoicePhase.idle,
@@ -67,7 +93,9 @@ void main() {
       'status': 'PASS',
       'observed_outage_seconds': elapsed.elapsed.inSeconds,
       'original_channel': true,
-      'new_lease': true,
+      'outage_roles': roles,
+      'new_lease': newLease,
+      'same_room': sameRoom,
       'listener_preserved': true,
       'no_late_rejoin_after_leave': true,
       'microphone_capture': false,

@@ -4,7 +4,8 @@ import { SampleRingBuffer } from '../../src/voice/noise_suppression/ring_buffer'
 import { Track } from 'livekit-client'
 import { checkUnmuteRace } from './unmute_race_fixture'
 import { resumeAudio } from './audio_context_fixture'
-interface MeterReading { samples: number; rms: number; peak: number; nonfinite: number }
+import { awaitReceiverSilence } from './receiver_silence'
+interface MeterReading { samples: number; rms: number; peak: number; nonfinite: number; missingSamples: number }
 const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
 function meter(context: AudioContext, track: MediaStreamTrack) {
   const readings: MeterReading[] = []
@@ -87,7 +88,7 @@ const gate = {
     const test = await setup()
     try { await test.init(); return await checkUnmuteRace(test.processor) } finally { await test.stop() }
   },
-  async rtcPair() {
+  async rtcPair(control?: string) {
     const test = await setup(), sender = new RTCPeerConnection(), receiver = new RTCPeerConnection()
     let receiveMeter: ReturnType<typeof meter> | undefined
     try {
@@ -101,8 +102,14 @@ const gate = {
       await receiver.setLocalDescription(await receiver.createAnswer()); await sender.setRemoteDescription(receiver.localDescription!)
       await Promise.race([received, wait(10000).then(() => { throw new Error('Peer track timeout') })]); await wait(1400)
       const active = receiveMeter!.readings.splice(0)
-      test.processor.mute(); await wait(300); await receiveMeter!.reset(); await wait(350)
-      return { active, muted: receiveMeter!.readings, sender: sender.connectionState, receiver: receiver.connectionState,
+      if (!active.some(reading => reading.rms > .001 && reading.nonfinite === 0 && reading.missingSamples === 0)) {
+        throw new Error('Active decoded peer PCM required before the mute control')
+      }
+      if (control !== 'unmuted') test.processor.mute()
+      await receiveMeter!.reset()
+      const silence = await awaitReceiverSilence(() => receiveMeter!.readings.splice(0))
+      return { active, ...silence, mutedTrackDisabled: !test.processor.processedTrack!.enabled,
+        sender: sender.connectionState, receiver: receiver.connectionState,
         modelId: test.processor.runtimeState.modelId, path: 'direct-RTCPeerConnection-graph-only' }
     } finally { receiveMeter?.stop(); sender.close(); receiver.close(); await test.stop() }
   },

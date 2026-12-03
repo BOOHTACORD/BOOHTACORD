@@ -39,7 +39,11 @@ def run(root,stack,driver,channels,rows):
     import uuid
     write=client.request('POST','/api/v1/channels/'+channels['TEXT']+'/messages',dict(client_message_id=str(uuid.uuid4()),body='synthetic independent write'))
     require(write['status']==201)
-   peer.ask('disconnect');require(peer.ask('connect',**credential())['connected']);until(present,20)
+   # Keep distinct frames for the public failure location; never expose credentials.
+   peer.ask('disconnect')
+   connected=peer.ask('connect',**credential())
+   require(connected['connected'])
+   until(present,20)
    rows.append(dict(case=role+'-pause',status=503,seconds=round(elapsed,3),false_empty=0,http_independent=201,recovered=200,resources=resources(stack)))
   for role in ('redis','sfu'):
    peer.ask('disconnect');require(client.request('DELETE','/api/v1/voice/leases/'+lease)['status']==204);lease=None
