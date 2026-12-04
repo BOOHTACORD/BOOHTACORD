@@ -97,6 +97,21 @@ subsequent edits only complete this evidence, plan and QA README text.
 Exact-head hosted CI and matching merge-tree verification remain required before
 merge. Delivery observations belong in #648; local checks cannot attest them.
 
+## First hosted run: separate selector producer defect
+
+Run47412061251 on head040add0417a7249f4dd67c4d6f117adae7d6d3f1 completed
+all24 component/runtime jobs successfully, including Windows GUI/SFU. Its
+`ci-required` failed: component ownership was uncertain (all component gates),
+but the independent risk map knew the QA leaf and emitted only `ws-session`.
+The strict final validator correctly requires every actual profile when
+component ownership is uncertain. New producer tests reproduce both QA paths
+as RED. The producer now expands to the existing full risk fallback in that
+case, including release/physical obligations. Known component routing retains
+its reviewed selection. The final gate and selection maps are unchanged.
+Focused producer/selector/gate checks31 PASS on Linux and Windows; fresh native
+Contracts2011 tests/28 existing skips and all verifiers PASS. This correction
+requires fresh CI, not a retry of the failed gate.
+
 This verifies QA signal/data recovery, not microphone capture, physical
 audibility, installed-client/Apple acceptance, production restart or rollback.
 Those parent #648 gates remain open; this packet must not close the whole issue.

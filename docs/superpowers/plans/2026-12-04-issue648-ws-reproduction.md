@@ -38,3 +38,11 @@ confirmed typed transient handshake5xx, retaining the existing4/25 bound.
 Candidate causal recovery2 attempts/1.114s, invalid-signature401 once, and80
 real cycles PASS. See the [evidence record](../../../evidence/voice/issue648-ws-session-2026-12-04.md)
 for source identity, original failures, controls and remaining delivery checks.
+
+## CI producer correction packet
+
+First hosted run passed24 component/runtime jobs, then strict ci-required rejected
+uncertain component routing paired with only one actual profile. Preserve that
+failure. Add producer RED tests for the two real QA leaves, expand uncertain
+component selection to the existing complete risk fallback, retain the final
+gate/maps unchanged, run focused/native checks and request fresh exact-head CI.
