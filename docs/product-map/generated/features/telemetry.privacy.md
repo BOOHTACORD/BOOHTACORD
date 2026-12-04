@@ -22,3 +22,4 @@ ID: `telemetry.privacy`
 - cmp.backend.trace\_collector\_destination: [backend/internal/observability/ingest\_client\_traces/collector\_destination/config.go](../../../../backend/internal/observability/ingest_client_traces/collector_destination/config.go)
 - cmp.flutter.telemetry\_api: [clients/flutter/lib/src/features/admin/telemetry/api.dart](../../../../clients/flutter/lib/src/features/admin/telemetry/api.dart)
 - cmp.web.telemetry\_client: [clients/web/src/admin/telemetry/client.ts](../../../../clients/web/src/admin/telemetry/client.ts)
+- cmp.web.telemetry\_request\_filter: [clients/web/src/telemetry/request\_filter.ts](../../../../clients/web/src/telemetry/request_filter.ts)

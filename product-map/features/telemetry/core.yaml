@@ -1,5 +1,6 @@
 {
   "components": [
+    {"id": "cmp.web.telemetry_request_filter", "paths": ["clients/web/src/telemetry/request_filter.ts"]},
     {"id": "cmp.web.admin_telemetry", "source": {"parity_id": "admin.telemetry", "platform": "web"}},
     {"id": "cmp.flutter.admin_telemetry", "source": {"parity_id": "admin.telemetry", "platform": "android"}},
     {"id": "cmp.web.telemetry_client", "source": {"parity_id": "telemetry.privacy", "platform": "web"}},
@@ -31,7 +32,7 @@
       "target_revision": null,
       "behavior_revisions": [],
       "parity_ids": ["telemetry.privacy"],
-      "components": ["cmp.web.telemetry_client", "cmp.flutter.telemetry_api", "cmp.backend.trace_collector_destination", "cmp.backend.trace_central_enrichment"],
+      "components": ["cmp.web.telemetry_client", "cmp.flutter.telemetry_api", "cmp.web.telemetry_request_filter", "cmp.backend.trace_collector_destination", "cmp.backend.trace_central_enrichment"],
       "platforms": {
         "web": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
         "windows": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
