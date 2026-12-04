@@ -40,6 +40,7 @@ var applicationActions = map[string]string{
 	"POST /api/v1/voice/channels/{channelID}/leases":                                          "app.voice.lease.acquired",
 	"DELETE /api/v1/voice/leases/{leaseID}":                                                   "app.voice.lease.released",
 	"POST /api/v1/voice/leases/{leaseID}/credential":                                          "app.voice.credential.issued",
+	"PUT /api/v1/voice/leases/{leaseID}/deafen/v1":                                            "app.voice.deafen.updated",
 	"PUT /api/v1/channels/{channelID}/messages/{messageID}/reactions/{emoji}":                 "app.message.reaction.added",
 	"DELETE /api/v1/channels/{channelID}/messages/{messageID}/reactions/{emoji}":              "app.message.reaction.removed",
 	"PUT /api/v1/direct-messages/{directMessageID}/messages/{messageID}/reactions/{emoji}":    "app.dm.message.reaction.added",

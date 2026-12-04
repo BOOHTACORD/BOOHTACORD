@@ -2,6 +2,9 @@ import 'dart:async';
 
 import 'controller.dart';
 import 'session_deadline.dart';
+import '../../telemetry/action_scope/action.dart';
+import '../../../services/client_telemetry.dart';
+import 'telemetry/recovery_duration.dart';
 
 extension RealtimeRecovery on RealtimeController {
   void retryNow() {
@@ -16,13 +19,15 @@ extension RealtimeRecovery on RealtimeController {
     unawaited(connect());
   }
 
-  void handleClosed() {
+  void handleClosed({String outcome = 'failed', String reason = 'network'}) {
+    beginRealtimeRecoveryTiming(this);
+    recoveryTrigger = reason;
     liveness?.stop();
     liveness = null;
     sessionDeadline?.cancel();
     sessionDeadline = null;
     socketAttempt.end();
-    handshake?.finish('failed', reason: 'network');
+    handshake?.finish(outcome, reason: reason);
     handshake = null;
     readyTimeout?.cancel();
     readyTimeout = null;
@@ -46,6 +51,12 @@ extension RealtimeRecovery on RealtimeController {
     final active = admission();
     if (!active() || checkingSession) return;
     checkingSession = true;
+    final flow = ActionScope(
+      'realtime.session_check',
+      api.transport.session.telemetry,
+      enabled: ClientTelemetry.enabled,
+    );
+    flow.step('authorize');
     final deadline = RealtimeSessionDeadline(
       (abort, pending) =>
           api.currentRealtimeSession(abort, () => pending() && active()),
@@ -53,13 +64,26 @@ extension RealtimeRecovery on RealtimeController {
     sessionDeadline = deadline;
     try {
       final account = await deadline.result.future;
-      if (!active()) return;
+      if (!active()) {
+        flow.finish('superseded', reason: 'generation_changed');
+        return;
+      }
       if (account == null) {
+        flow.finish('rejected', reason: 'auth_revoked');
         await expire();
         return;
       }
-    } catch (_) {
+      flow.finish('success');
+    } catch (error) {
       // A transient REST failure does not establish expiration.
+      if (!active()) {
+        flow.finish('superseded', reason: 'generation_changed');
+        return;
+      }
+      flow.finish(
+        error is TimeoutException ? 'timeout' : 'failed',
+        reason: 'session_check_inconclusive',
+      );
     } finally {
       if (identical(sessionDeadline, deadline)) sessionDeadline = null;
       if (active()) checkingSession = false;

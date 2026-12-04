@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../realtime/lifecycle/event.dart';
-import '../../realtime/lifecycle/maintenance_payload.dart';
+import '../../realtime/lifecycle/event_validation/maintenance_payload.dart';
 
 class MaintenanceSocketState extends ChangeNotifier {
   bool active = false;

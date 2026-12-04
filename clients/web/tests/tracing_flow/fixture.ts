@@ -10,6 +10,8 @@ import { createViewObservation } from '../../src/telemetry/observe_render/screen
 import { processRealtime } from '../../src/telemetry/realtime_flow/process'
 import { useMessageStore } from '../../src/conversation/message_store'
 import MessageItem from '../../src/conversation/MessageItem.vue'
+import { recoverRealtime } from './realtime_recovery'
+import { createRnnoiseTelemetry } from '../../src/voice/noise_suppression/telemetry'
 import '../../src/style.css'
 const memory=new InMemorySpanExporter(),processor=new SessionProcessor()
 const provider=new WebTracerProvider({spanProcessors:[processor,new SimpleSpanProcessor(memory)]})
@@ -26,6 +28,8 @@ video.muted=true;video.autoplay=true;document.body.append(video)
 let paint:ReturnType<typeof setInterval>|undefined
 Object.assign(window,{tracingQA:{
  bind:(binding:string)=>telemetrySession.bind(binding,'1'),
+ recoverRealtime,
+ noise:()=>createRnnoiseTelemetry()({requestedMode:'rnnoise',effectiveMode:'browser',status:'fallback',fallbackReason:'overload',fifoOverruns:1}),
  spans:()=>memory.getFinishedSpans().map(span=>({trace:span.spanContext().traceId,attrs:span.attributes})),
  flush:async()=>{for(let n=0;n<20&&processor.status.queued;n++)await processor.forceFlush();return processor.status},
  receive:()=>processRealtime([{kind:'message.created',payload:{message_id:'00000000-0000-4000-8000-000000000003'}}] as any,()=>store.refresh()),

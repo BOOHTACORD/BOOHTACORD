@@ -7,9 +7,9 @@ from .stack import Stack
 class StackTests(unittest.TestCase):
     def test_proxy_uses_private_service_dns_and_loopback_publish(self):
         with tempfile.TemporaryDirectory() as t:
-            root=Path(t); stack=Stack(root,root)
+            root=Path(t); stack=Stack(root,root); (root/'clients/web/dist').mkdir(parents=True)
             with patch('tools.qa.client_lifecycle.stack.Stack.container') as create:
-                stack.container('proxy','caddy:test','-v','fixture',network=False)
+                stack.container('proxy','caddy:test','-v',str(root)+':'+str(root)+':ro',network=False)
             config_path=root/'caddy-config'/'Caddyfile'
             self.assertTrue(config_path.is_file())
             config=config_path.read_text()

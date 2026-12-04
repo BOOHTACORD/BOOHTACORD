@@ -1,4 +1,5 @@
 import 'controller.dart';
+import 'telemetry/recovery_duration.dart';
 
 extension RealtimeCleanup on RealtimeController {
   Future<void> close() async {
@@ -13,6 +14,9 @@ extension RealtimeCleanup on RealtimeController {
     socketAttempt.end();
     handshake?.finish('cancelled', reason: 'disposed');
     handshake = null;
+    previousHandshake = null;
+    recoveryTrigger = null;
+    resetRealtimeRecoveryTiming(this);
     generation++;
     readyTimeout?.cancel();
     readyTimeout = null;

@@ -5,6 +5,15 @@ from tools.verify.trace_dashboard.fixture import DashboardFixture
 
 
 class FlowDashboardTest(DashboardFixture):
+    def test_ready_recovery_column_has_readable_units_and_a_bounded_meaning(self):
+        panel = self.panels[41]
+        override = next(item for item in panel['fieldConfig']['overrides']
+                        if item['matcher'].get('options') == 'app.realtime.recovery.duration_ms')
+        properties = {item['id']: item['value'] for item in override['properties']}
+        self.assertEqual(properties['unit'], 'ms')
+        self.assertEqual(properties['displayName'], 'Ready recovery')
+        self.assertIn('does not prove application state or voice media recovery', panel['description'])
+
     def test_same_dashboard_and_legacy_panels(self):
         self.assertEqual(self.dashboard['uid'], 'boohtacord-traces')
         for key in range(20, 30):
@@ -29,8 +38,16 @@ class FlowDashboardTest(DashboardFixture):
         self.assertIn('.app.flow.record = "terminal"', query)
         for field in ('attempt', 'stage', 'outcome', 'reason'):
             self.assertIn('.app.flow.' + field, query)
+        self.assertIn('.app.realtime.trigger', query)
+        self.assertIn('.app.realtime.trigger', self.panels[43]['targets'][0]['query'])
         self.assertIn('unknown', self.panels[41]['fieldConfig']['defaults']['noValue'])
         self.assertIn('sampling', self.panels[42]['description'].lower())
+
+    def test_reconnect_trigger_is_ordered_with_the_terminal_reason(self):
+        transformations = self.panels[41]['transformations']
+        order = next(t for t in transformations if t['id'] == 'organize')['options']['indexByName']
+        self.assertEqual(order['app.realtime.trigger'], order['app.flow.reason'] + 1)
+        self.assertEqual(len(order.values()), len(set(order.values())))
 
     def test_health_is_separate_from_product_history(self):
         self.assertIn('telemetry.export.health', self.panels[49]['targets'][0]['query'])

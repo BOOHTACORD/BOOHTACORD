@@ -12,7 +12,10 @@ import (
 	eventhub "voice-platform/backend/internal/realtime/event_hub"
 )
 
-type Service struct{ dependencies Dependencies }
+type Service struct {
+	dependencies Dependencies
+	metrics      relayMetrics
+}
 
 func New(dependencies Dependencies) (Service, error) {
 	if dependencies.Authority == nil || dependencies.Publications == nil || dependencies.Watchers == nil || dependencies.Audience == nil || dependencies.Sequences == nil || dependencies.Publisher == nil {
@@ -21,12 +24,20 @@ func New(dependencies Dependencies) (Service, error) {
 	if dependencies.Now == nil {
 		dependencies.Now = time.Now
 	}
-	return Service{dependencies: dependencies}, nil
+	return Service{dependencies: dependencies, metrics: newRelayMetrics()}, nil
 }
 
 func formatGeneration(value uint64) string { return strconv.FormatUint(value, 10) }
 
-func (service Service) Publish(ctx context.Context, principal Principal, ownerLeaseID string, envelope ScreenTelemetryEnvelopeV1) error {
+func (service Service) Publish(ctx context.Context, principal Principal, ownerLeaseID string, envelope ScreenTelemetryEnvelopeV1) (result error) {
+	started, outcome := time.Now(), "accepted"
+	defer func() {
+		if failure := recover(); failure != nil {
+			service.metrics.record(ctx, started, "unavailable", ErrUnavailable)
+			panic(failure)
+		}
+		service.metrics.record(ctx, started, outcome, result)
+	}()
 	if ctx == nil || uuid.Validate(principal.AccountID) != nil || uuid.Validate(ownerLeaseID) != nil || envelope.Validate() != nil {
 		return ErrInvalid
 	}
@@ -62,6 +73,7 @@ func (service Service) Publish(ctx context.Context, principal Principal, ownerLe
 		}
 	}
 	if len(watcherIDs) == 0 {
+		outcome = "no_viewers"
 		return nil
 	}
 	authorized, err := service.dependencies.Audience.ActiveWatchers(ctx, ownerLeaseID, watcherIDs)
@@ -81,6 +93,7 @@ func (service Service) Publish(ctx context.Context, principal Principal, ownerLe
 		}
 	}
 	if len(accounts) == 0 {
+		outcome = "no_authorized_viewers"
 		return nil
 	}
 	recipients := make([]string, 0, len(accounts))
@@ -100,6 +113,7 @@ func (service Service) Publish(ctx context.Context, principal Principal, ownerLe
 	}
 	key := ownerLeaseID + "/" + envelope.MediaSessionID + "/" + formatGeneration(envelope.PublicationGeneration)
 	event := eventhub.Event{EventID: uuid.NewString(), Kind: "screen_telemetry.updated", OccurredAt: now, Payload: payload, TransientKey: key}
+	outcome = "enqueued"
 	service.dependencies.Publisher.PublishToAccountsTransientCoalesced(recipients, event, key)
 	return nil
 }

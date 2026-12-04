@@ -78,5 +78,12 @@ from the Docker host. With WSL, execute the Python command inside that distribut
 Wait at least one 15s scrape after TestRelayHealth. Stop this owned service after QA.
 This verifies test-stack PromQL, not production Grafana datasource ACL or transformations.
 
+For isolated Grafana tests, `grafana-datasources.qa.yaml` defines synthetic Tempo
+and Prometheus endpoints and a bounded 24-hour Tempo tag lookup. Mount it only
+into a disposable QA Grafana with the local dashboard and Compose network. Check
+tag resource requests include `start` and `end`, and test multiple time ranges
+with fresh synthetic traces. Empty data remains unknown; this fixture does not
+describe or alter production datasource provisioning or credentials.
+
 Record PASS/FAIL/NOT_RUN separately for each matrix row. Units/mock exporter results
 cannot close device, production Grafana, full voice/media or load acceptance gates.

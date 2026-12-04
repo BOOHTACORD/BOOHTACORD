@@ -58,10 +58,11 @@ func TestRuntimeRelayStoresSanitizedFlowInTempo(t *testing.T) {
 	cause := causal.Cause{TraceID: strings.Repeat("a", 32), SpanID: strings.Repeat("b", 16), FlowID: strings.Repeat("c", 32), Version: 1}
 	tid, sid := cause.IDs()
 	first.Links = []*tracepb.Span_Link{{TraceId: tid, SpanId: sid, Attributes: []*commonpb.KeyValue{flowAttr("app.causal.ref", causal.Sign("synthetic-QA-only", principal.AccountID, cause, time.Now()))}}}
+	recovery, background, check := issue835RuntimeSpans(first)
 	bad := proto.Clone(first).(*tracepb.Span)
 	bad.Name = "unknown-semantic-record"
 	bad.SpanId = bytes.Repeat([]byte{9}, 8)
-	body, _ := proto.Marshal(flowBatch(first, bad))
+	body, _ := proto.Marshal(flowBatch(first, recovery, background, check, bad))
 	request := httptest.NewRequest(http.MethodPost, "/api/v1/telemetry/traces", bytes.NewReader(body))
 	request = request.WithContext(sessionapi.WithPrincipal(request.Context(), principal))
 	request.Header.Set("Content-Type", "application/x-protobuf")
@@ -69,7 +70,7 @@ func TestRuntimeRelayStoresSanitizedFlowInTempo(t *testing.T) {
 	request.Header.Set("X-Telemetry-Session", binding)
 	response := httptest.NewRecorder()
 	NewHandler(collector+"/v1/traces", "synthetic-QA-only", client).ServeHTTP(response, request)
-	if response.Code != 202 || response.Header().Get("X-Telemetry-Accepted") != "1" || response.Header().Get("X-Telemetry-Rejected") != "1" {
+	if response.Code != 202 || response.Header().Get("X-Telemetry-Accepted") != "4" || response.Header().Get("X-Telemetry-Rejected") != "1" {
 		t.Fatalf("relay status=%d accepted=%s rejected=%s", response.Code, response.Header().Get("X-Telemetry-Accepted"), response.Header().Get("X-Telemetry-Rejected"))
 	}
 	traceID := hex.EncodeToString(first.TraceId)
@@ -90,7 +91,7 @@ func TestRuntimeRelayStoresSanitizedFlowInTempo(t *testing.T) {
 			stored, _ := io.ReadAll(io.LimitReader(fetched.Body, 1<<20))
 			_ = fetched.Body.Close()
 			if fetched.StatusCode == 200 {
-				for _, required := range []string{"screen.view", "first_frame", "timeout", binding, principal.AccountID, "server_confirmed", "app.cause.flow.id", "client.platform"} {
+				for _, required := range []string{"screen.view", "first_frame", "timeout", "realtime.reconnect", "socket_error", "app.realtime.recovery.duration_ms", "realtime.session_check", "auth_revoked", "voice.background", "dependency", binding, principal.AccountID, "server_confirmed", "app.cause.flow.id", "client.platform"} {
 					if !bytes.Contains(stored, []byte(required)) {
 						t.Fatalf("stored trace missing %s", required)
 					}
@@ -100,7 +101,7 @@ func TestRuntimeRelayStoresSanitizedFlowInTempo(t *testing.T) {
 						t.Fatalf("stored trace leaked %s", forbidden)
 					}
 				}
-				t.Log("stored sanitized synthetic trace spans=1 rejected=1; client platform preserved")
+				t.Log("stored sanitized synthetic trace spans=4 rejected=1; recovery, session check and background outcomes preserved")
 				return
 			}
 		}

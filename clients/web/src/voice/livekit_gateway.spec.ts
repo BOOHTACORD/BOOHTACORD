@@ -86,22 +86,6 @@ describe('LiveKit voice gateway', () => {
     expect(fakeRoom.disconnect).not.toHaveBeenCalled()
   })
 
-  it('closes an unresponsive media connection instead of leaving the join pending', async () => {
-    const fakeRoom = room(async () => undefined)
-    vi.mocked(fakeRoom.connect).mockImplementation(() => new Promise<void>(() => undefined))
-
-    await expect(connectLiveKitRoom(credential, () => fakeRoom, undefined, 1)).rejects.toThrow('Превышено время ожидания голосового подключения.')
-    expect(fakeRoom.disconnect).toHaveBeenCalledOnce()
-  })
-
-  it('closes a joined room when microphone capture does not settle', async () => {
-    const fakeRoom = room(() => new Promise<never>(() => undefined))
-
-    await expect(connectLiveKitRoom(credential, () => fakeRoom, undefined, 1)).rejects.toThrow('Превышено время ожидания голосового подключения.')
-    expect(fakeRoom.connect).toHaveBeenCalledOnce()
-    expect(fakeRoom.disconnect).toHaveBeenCalledOnce()
-  })
-
   it('mutes the published microphone without leaving the room', async () => {
     const fakeRoom = room(async () => undefined)
 

@@ -3,12 +3,14 @@ import type { RealtimeSocket } from './realtime_connection_types'
 export const HEARTBEAT_PROTOCOL = 'boohtacord.heartbeat.v1'
 const SILENCE_LIMIT_MS = 45_000
 
-export function createLivenessWatch(socket: RealtimeSocket, onTimeout: () => void) {
+export type LivenessCause = 'heartbeat_silence' | 'resume_recovery' | 'offline'
+
+export function createLivenessWatch(socket: RealtimeSocket, onTimeout: (reason: LivenessCause) => void) {
   let ready = false, listening = false, lastSeen = 0, timer: ReturnType<typeof setTimeout> | null = null
   let network: EventTarget | null = null
-  const visible = () => { if (ready && document.visibilityState === 'visible' && Date.now() - lastSeen >= SILENCE_LIMIT_MS) onTimeout() }
-  const online = () => { if (ready) onTimeout() }
-  const offline = () => { if (ready) onTimeout() }
+  const visible = () => { if (ready && document.visibilityState === 'visible' && Date.now() - lastSeen >= SILENCE_LIMIT_MS) onTimeout('resume_recovery') }
+  const online = () => { if (ready) onTimeout('resume_recovery') }
+  const offline = () => { if (ready) onTimeout('offline') }
   const networkChanged = () => visible()
   function stop(): void {
     if (timer !== null) clearTimeout(timer)
@@ -46,7 +48,7 @@ export function createLivenessWatch(socket: RealtimeSocket, onTimeout: () => voi
       }
       lastSeen = Date.now()
       if (timer !== null) clearTimeout(timer)
-      timer = setTimeout(onTimeout, SILENCE_LIMIT_MS)
+      timer = setTimeout(() => onTimeout('heartbeat_silence'), SILENCE_LIMIT_MS)
       return true
     },
     stop,

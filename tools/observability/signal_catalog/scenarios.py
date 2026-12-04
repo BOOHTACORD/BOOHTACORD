@@ -1,6 +1,7 @@
 """Diagnostic purpose and explicit limits; no new product capability claims."""
 SCENARIOS = [
     ('auth', 'Login/logout/restore, expiry and revoke', 'Auth application events; session-probe operational aggregates; realtime session-revalidation failures. A 401 is not a fabricated authenticated user. Client prelogin batches are not exported.'),
+    ('profile', 'Profile and avatar updates', 'Server route events record profile or avatar changes, not their displayed values or attachment contents.'),
     ('messages', 'TEXT/DM send/edit/delete/reply/read cursor', 'Server route event records acceptance/rejection; client message.send root waits for mounted sender render, retries share flow ID with distinct attempts. Reply/mentions reuse the send route; no content or receiver read receipt.'),
     ('attachments', 'Upload/download admission and storage failures', 'Upload events plus bounded failure/status/latency and filesystem snapshots. No attachment bytes, filenames or local paths.'),
     ('search', 'Channel/DM/archive search', 'Fixed route events/outcomes and aggregate HTTP duration. Search query text and matched message text are never telemetry.'),
@@ -20,8 +21,18 @@ SCENARIOS = [
 
 
 def scenario(name, path=''):
-    if name.startswith(('boohtacord.http.', 'voice_platform_api_request', 'voice_platform_operational_', 'voice_platform_rate_limit_')):
+    if name in ('app.http.cancelled', 'app.server.stage'):
         return 'telemetry'
+    if name.startswith('app.profile.') and name != 'app.profile.password_changed':
+        return 'profile'
+    if name == 'voice.credential.server':
+        return 'voice'
+    if name.startswith(('boohtacord.http.', 'boohtacord.incident.operational.',
+                        'voice_platform_api_request', 'voice_platform_operational_',
+                        'voice_platform_rate_limit_', 'voice_platform_maintenance_observer_')):
+        return 'telemetry'
+    if name.startswith(('voice_platform_voice_participants_', 'voice_platform_voice_streams_', 'voice_platform_voice_media_')):
+        return 'voice'
     value = (name + ' ' + path).lower()
     for words, result in [
         (('telemetry', 'trace_export', 'metric_export', 'observe_incidents'), 'telemetry'),
@@ -36,7 +47,7 @@ def scenario(name, path=''):
         (('attachment', 'upload'), 'attachments'),
         (('search',), 'search'),
         (('reaction', 'pinned', 'unpinned', 'mention'), 'social'),
-        (('auth', 'session', 'register'), 'auth'),
+        (('auth', 'session', 'register', 'login', 'password'), 'auth'),
         (('voice', 'audio'), 'voice'),
         (('admin', 'guild', 'category', 'channel.created', 'channel.renamed', 'channel.archived', 'channel.moved'), 'admin'),
     ]:

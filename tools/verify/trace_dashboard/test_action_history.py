@@ -3,9 +3,13 @@ import json
 import unittest
 
 from tools.verify.trace_dashboard.fixture import DashboardFixture
+# Keep moved regressions in the existing explicit CI unittest entrypoint.
+from tools.verify.trace_dashboard.test_http_outcome_views import HTTPOutcomeViewsTest
 
 
 class ActionHistoryTest(DashboardFixture):
+    def test_realtime_ready_duration_is_available_in_action_history(self):
+        self.assertIn('.app.realtime.recovery.duration_ms', self.panels[41]['targets'][0]['query'])
     def test_grafana_regex_filters_use_traceql_raw_literals(self):
         # Grafana :regex emits \., which is invalid in TraceQL JSON literals.
         import re
@@ -71,18 +75,6 @@ class ActionHistoryTest(DashboardFixture):
         self.assertIn('parent', panel['description'])
         self.assertIn('not proof', panel['description'])
 
-    def test_errors_are_separate_from_denials_and_user_cancellations(self):
-        errors = self.panels[43]['targets'][0]['query']
-        choices = self.panels[50]['targets'][0]['query']
-        self.assertIn('"failed|timeout"', errors)
-        self.assertIn('"rejected|cancelled|superseded"', choices)
-        self.assertNotIn('duration >', self.panels[41]['targets'][0]['query'])
-        self.assertIn('status = error', self.panels[51]['targets'][0]['query'])
-        self.assertIn('.http.response.status_code >= 400', self.panels[51]['targets'][0]['query'])
-        self.assertIn('denials', self.panels[51]['description'])
-        self.assertIn('no fabricated user identity', self.panels[51]['description'])
-        self.assertIn('GLOBAL', self.panels[51]['title'])
-
     def test_worker_legacy_rows_cannot_leak_through_a_selected_identity(self):
         panel = self.panels[44]
         query = panel['targets'][0]['query']
@@ -91,17 +83,6 @@ class ActionHistoryTest(DashboardFixture):
         self.assertIn('`${user:regex}` = ".*"', query)
         self.assertIn('GLOBAL', panel['description'])
         self.assertIn('cross-trace', panel['description'])
-
-    def test_media_samples_are_history_not_merged_unrelated_last_values(self):
-        for panel_id in (33, 34, 45):
-            panel = self.panels[panel_id]
-            self.assertFalse(any(t['id'] == 'groupBy' for t in panel.get('transformations', [])))
-            query = panel['targets'][0]['query']
-            self.assertIn('.app.media.session.id', query)
-            self.assertIn('${media:regex}', query)
-        self.assertIn('uncorrelated', self.panels[33]['description'])
-        self.assertIn('sample age', self.panels[45]['description'])
-        self.assertIn('kbps', self.panels[34]['description'])
 
     def test_global_relay_receipt_does_not_masquerade_as_tempo_storage(self):
         panel = self.panels[47]

@@ -25,6 +25,21 @@ func TestVersionedFlowRequiresDeclaredStage(t *testing.T) {
 	}
 }
 
+func TestRealtimeTriggerRejectsUnboundedPrivateValues(t *testing.T) {
+	valid := flowSpan()
+	valid.Attributes = append(valid.Attributes, flowAttr("app.realtime.trigger", "socket_error"))
+	_, accepted := sanitizeBatch(flowBatch(valid), "web", "11111111111111111111111111111111", "verified")
+	if accepted.Fatal || accepted.Accepted != 1 {
+		t.Fatalf("bounded trigger not accepted: %+v", accepted)
+	}
+	invalid := flowSpan()
+	invalid.Attributes = append(invalid.Attributes, flowAttr("app.realtime.trigger", "private-user-id"))
+	_, rejected := sanitizeBatch(flowBatch(invalid), "web", "11111111111111111111111111111111", "verified")
+	if rejected.Fatal || rejected.Rejected != 1 || rejected.Accepted != 0 {
+		t.Fatalf("unbounded trigger was not rejected: %+v", rejected)
+	}
+}
+
 func TestRelayRejectsOverlongSpanNamesAndAttributeStrings(t *testing.T) {
 	cases := []func(*tracepb.Span){
 		func(span *tracepb.Span) { span.Name = strings.Repeat("n", 65) },

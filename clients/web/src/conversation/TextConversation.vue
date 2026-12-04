@@ -16,6 +16,7 @@ import ConversationOverflowMenu from './ConversationOverflowMenu.vue'
 import ConversationFilesPanel from './files_panel/ConversationFilesPanel.vue'
 import type { TextAttachmentUpload } from './text_attachment_upload_client'
 import { advanceTextReadIfVisible } from './text_read_gate'
+import { TextReadCursorUnavailable } from './text_read_cursor_client'
 import WorkspaceHeaderActions from '../shared/workspace_header/WorkspaceHeaderActions.vue'
 import { useSavedComposer } from './use_saved_composer'
 import { submitOnComposerEnter } from './composer_enter'
@@ -24,6 +25,8 @@ import { useSearchTargetStore } from '../search/search_target_store'
 import { useScopedSend } from './use_scoped_send'
 import type { Position } from './context_position/dom'
 import { useContextPosition } from './context_position/return'
+import { restoreTextHistoryPosition } from './context_position/text_restore'
+import { useTextTargetNavigation } from './search_target_navigation/controller'
 import { useVisibleRead } from './use_visible_read'
 
 const props = defineProps<{ accountId: string; active: boolean; channelId: string; channelName: string; channelDescription?: string; navOpen: boolean; membersOpen: boolean; showMembers: boolean }>()
@@ -49,58 +52,19 @@ const attachmentPicker = ref<{ addPastedFiles: (files: File[]) => void } | null>
 const emojiPicker = ref<{ show: () => Promise<void> } | null>(null)
 const { readRoot, queueVisibleRead } = useVisibleRead({
   conversationId: () => props.channelId, loadedConversationId: () => store.channelId, messages: () => store.messages,
+  skipDeleted: true,
   firstUnreadMessageId: () => firstUnread.value,
   canRead: () => props.active && Boolean(topology.topology) && !filesOpen.value && !contextTarget.value && !replyContextTarget.value,
   advance: (id, messageId) => advanceTextReadIfVisible({ activeChannelId: store.channelId, renderedChannelId: id,
     newestDisplayedMessageId: messageId, visibilityState: document.visibilityState }),
+  retryDelay: (error) => error instanceof TextReadCursorUnavailable ? 30_000 : 0,
   refreshCounters: () => { void topology.refresh() },
 })
 const contextOpen = () => Boolean(filesOpen.value || replyContextTarget.value)
-const { save: savePosition } = useContextPosition(props.accountId, 'CHANNEL', () => props.channelId, readRoot, contextOpen, () => store.historyLoaded && store.channelId === props.channelId, restorePosition)
-async function restorePosition(position: Position): Promise<void> {
-  const channelId = props.channelId
-  const list = historyList.value
-  list?.beginTargetNavigation()
-  try {
-    if (!await store.openAround(position.id) || props.channelId !== channelId) return
-    await store.loadNewer()
-    await nextTick()
-    if (props.channelId !== channelId) return
-    await list?.restoreMessagePosition(position)
-  } finally {
-    await nextTick()
-    list?.endTargetNavigation()
-  }
-}
+const { save: savePosition } = useContextPosition(props.accountId, 'CHANNEL', () => props.channelId, readRoot, contextOpen, () => store.historyLoaded && store.channelId === props.channelId,
+  position => restoreTextHistoryPosition(position, () => props.channelId, historyList, store))
 function onViewportChange(): void { savePosition(); queueVisibleRead() }
-let handledTargetKey = ''
-watch([contextTarget, () => store.channelId, () => store.historyLoaded], async ([target, loadedId, loaded]) => {
-  if (!target || loadedId !== props.channelId || !loaded) return
-  const key = `${target.conversationId}:${target.messageId}`
-  if (handledTargetKey === key) return
-  handledTargetKey = key
-  filesOpen.value = false; replyContextTarget.value = null; searchNavigationError.value = ''
-  historyList.value?.beginTargetNavigation()
-  try {
-    if (!await store.openAround(target.messageId) || contextTarget.value?.messageId !== target.messageId) {
-      if (contextTarget.value?.messageId === target.messageId) {
-        searchNavigationError.value = 'Не удалось открыть найденное сообщение. Попробуйте ещё раз.'
-        searchTarget.clear()
-      }
-      return
-    }
-    await store.loadNewer()
-    await nextTick()
-    const shown = await historyList.value?.showMessage(target.messageId)
-    if (contextTarget.value?.messageId !== target.messageId) return
-    if (shown) searchTarget.clear()
-    else { searchNavigationError.value = 'Не удалось найти сообщение в истории канала.'; searchTarget.clear() }
-  } finally {
-    await nextTick(); await nextTick()
-    historyList.value?.endTargetNavigation()
-  }
-}, { flush: 'post' })
-watch(() => searchTarget.target, (target) => { if (!target) handledTargetKey = '' })
+useTextTargetNavigation({ channelId: () => props.channelId, contextTarget, historyList, store, filesOpen, replyContextTarget, searchNavigationError, searchTarget })
 watch(() => props.channelId, (channelId) => {
   replyContextTarget.value = null
   void store.open(channelId)

@@ -15,7 +15,8 @@ export class RnnoiseTrackProcessorBase extends RnnoiseTrackLifecycle {
     this.muted = true
     this.sourceTrack = opts.track
     const captureSampleRate = captureRate(opts.track)
-    this.update({ status: 'initializing', effectiveMode: 'unknown', fallbackReason: undefined, captureSampleRate, initDurationMs: undefined })
+    this.update({ status: 'initializing', effectiveMode: 'unknown', fallbackReason: undefined, captureSampleRate, initDurationMs: undefined,
+      processedFrames: undefined, fifoUnderruns: undefined, fifoOverruns: undefined, processorErrors: undefined })
     let reason: NoiseSuppressionFallbackReason = 'unsupported'
     try {
       if (!supportsRnnoise()) throw new Error('RNNoise unsupported')
