@@ -4,10 +4,10 @@ import re
 import traceback
 from .receipt import ORDER
 
-FILES=frozenset({'run.py','fixture.py','database.py','media.py','privacy.py','repeat.py','observe.py'})
+FILES=frozenset({'run.py','fixture.py','database.py','media.py','media_connect.py','privacy.py','repeat.py','observe.py'})
 ERRORS=frozenset({'ValueError','AssertionError','TimeoutError','CalledProcessError','RuntimeError',
     'OwnedCleanupFailed','OSError','ConnectionResetError','ConnectionRefusedError','HTTPError',
-    'URLError','FileNotFoundError','PermissionError','TimeoutExpired'})
+    'URLError','FileNotFoundError','PermissionError','TimeoutExpired','PeerOperationFailure'})
 
 
 def location(error,root):

@@ -4,6 +4,13 @@ from .receipt import validate
 
 def fixture():return json.loads(Path(__file__).with_name('receipt-fixture.json').read_text())
 class ReceiptTests(unittest.TestCase):
+ def test_signal_recovery_requires_bounded_finite_measurements(self):
+  for name in ('media-connected','redis-pause','sfu-pause'):
+   for key,values in [('attempts',[None,0,5,True]),('recovery_seconds',[None,-1,25,float('nan'),True])]:
+    for value in values:
+     with self.subTest(case=name,key=key,value=value):
+      rows=fixture();row=next(r for r in rows if r['case']==name);row[key]=value
+      with self.assertRaises(AssertionError):validate(rows)
  def test_full_matrix(self):self.assertEqual(validate(fixture()),fixture())
  def test_missing_duplicate_reordered(self):
   rows=fixture()

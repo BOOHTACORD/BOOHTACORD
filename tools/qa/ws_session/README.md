@@ -26,6 +26,10 @@ snapshot, then a new truthful snapshot after recovery. No audio/video quality,
 physical platform, client UI, broad uploads/outage or media capacity is claimed.
 
 Reports bind runtime/config/controller sources, stable source and owned cleanup.
+The shared browser peer reports only finite operation phase, SDK reason and
+observed failed-handshake HTTP status; it never emits URLs, tokens or exception
+messages. Standalone WS/session assertions remain one-shot. The dependency-outage
+owner separately applies its narrow bounded signal recovery policy.
 Receipt mutation tests reject missing/reordered cases, lost quotas, unsafe
 success, late revoke and false-empty data. The separate ws-session CI VM has
 900s; existing lifecycle/next/SFU budgets and capture requirements are preserved.
