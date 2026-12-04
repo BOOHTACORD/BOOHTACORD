@@ -1,8 +1,10 @@
 import 'controller.dart';
+import 'telemetry/recovery_duration.dart';
 
 extension RealtimeManualReconnect on RealtimeController {
   Future<void> reconnectNow() async {
     if (!admission()()) return;
+    beginRealtimeRecoveryTiming(this);
     sessionDeadline?.cancel();
     sessionDeadline = null;
     openingDeadline?.cancel();
@@ -12,7 +14,8 @@ extension RealtimeManualReconnect on RealtimeController {
     generation++;
     final active = admission();
     socketAttempt.end();
-    handshake?.finish('cancelled', reason: 'manual_retry');
+    handshake?.finish('cancelled', reason: 'manual_reconnect');
+    recoveryTrigger = 'manual_reconnect';
     handshake = null;
     readyTimeout?.cancel();
     readyTimeout = null;

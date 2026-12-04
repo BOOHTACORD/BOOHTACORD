@@ -2,6 +2,12 @@
 
 
 def otel_labels(name):
+    if name == 'boohtacord.read_cursor.unavailable':
+        return []
+    if name == 'boohtacord.voice.afk.transitions':
+        return ['outcome']
+    if name in ('boohtacord.screen.telemetry.relay.operations', 'boohtacord.screen.telemetry.relay.duration'):
+        return ['outcome']
     if name.startswith('boohtacord.voice.recovery.'):
         return ['platform', 'event', 'reason']
     if name.startswith('boohtacord.http.server.'):

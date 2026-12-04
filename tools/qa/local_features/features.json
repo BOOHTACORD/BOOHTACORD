@@ -199,6 +199,7 @@
       }
     ],
     "parity_review": {
+      "issue835_event_validation_relocation": "Issue #835 moves existing Flutter realtime envelope validators into a child capability and rewires maintenance consumers without changing validation or session behavior. Realtime and maintenance unit suites passed locally; full auth real-stack and Android/iOS device acceptance remain separate required checks.",
       "issue661_uniform_login_rejection": "2026-11-29 #661: shared API maps blocked credentials to the same noncacheable 401 as absent/wrong credentials. Web and shared Flutter already handle generic 401; legacy ACCOUNT_BLOCKED consumer branches remain for older servers. No client production code, Origin/ACL, media, session expiry or budget changes. Owned API/TLS acceptance and registered Web regressions are recorded separately; no physical/native acceptance is inferred.",
       "issue661_auth_fault_deadline": "2026-11-29 #661: shared login API has a five-second request/DB budget and safe AUTH_UNAVAILABLE503, while AUTH_BUSY and maintenance errors retain manual retry. Web/shared Flutter production code is unchanged; generic503 handling preserves the editable form and session. Registered Web deadline-message regression and owned API fault matrix are required; no advance physical/native or general outage acceptance.",
       "issue790_wip": "Issue #790 WIP changes shared Web/Flutter realtime and workspace paths for system activity. Feature-specific behavior is preserved; existing regressions remain required. Android/iOS native acceptance and macOS system detection remain NOT_RUN; no full platform parity is claimed.",
@@ -685,7 +686,8 @@
       "issue661_session_cookie_isolation": "2026-11-28 #661: Web displayed-account logout fence and serialized cookie-writing auth operations; fixed finite cross-tab cookie-change signal, generation-owned UI refresh and 20s abort budget. Ordinary protected API responses no longer reissue a token; login and explicit /auth/session retain persistent cookies. Guarded logout emits no cookie; legacy clients retain the original unguarded contract. Server-side cookie authentication, Origin, ACL and revocation ordering remain authoritative. Flutter production sources, media behavior, notification payloads and telemetry schema are unchanged. Existing platform regressions remain required. New owned API/WS/browser matrix runs at 1440/393 in actual lifecycle CI; source-bound runtime results, unsupported-browser fallback and physical/native limits are recorded separately, with no advance PASS.",
       "issue648_recovery_20261130": "Issue #648 bounds voice admission and cleanup requests, reconciles a lost recovery response using a session-scoped intent and keeps cancellation visible during recovery. Existing non-voice behavior is preserved. Focused/isolated checks are separate from installed/physical or Apple media acceptance; missing runtime targets remain NOT_RUN.",
       "issue876_web_attempt_owner": "Issue #876 Web packet consolidates join/leave/revocation/lifecycle phase writes under one per-store owner, exposes shallow read-only active/phase views and fences account/disposal boundaries. PTT reports through a guarded command. Shared Dart corpus adds account-switch cases without Flutter production changes. Retry/deadline/ACL/AFK/screen policy is preserved; native ownership migration and device/physical acceptance remain pending. Selection also covers this scenario through its existing shared connection/registry paths; its independent policy and UI are preserved. Final diagnostic-only follow-up: API/SDK cleanup ends media correlation only for its captured account/generation/media/lease/flow; no trace fields, outcomes, templates, controls or SDK media behavior change. Three controlled actual-controller regressions plus current full suite/build cover the follow-up; prior registered UI/runtime receipt keeps its original source identity, exact-current hosted runtime gates remain required.",
-      "issue876_flutter_attempt_owner": "Issue #876 shared Flutter uses one private VoiceController attempt library with read-only phase/Room/lease/admission/recovery views and guarded captured cleanup. Original reconnect/ACL/mute/PTT/deafen/screen policy and #785 SDK changes are retained. Windows native auth/roster/reconnect and Android real-SFU listener/app-socket recovery plus deafen/replicated roster passed on the candidate. Controlled late-completion/privacy/recovery tests pass. No physical speech, Apple runtime, installed-release or production acceptance is inferred. Existing independent scenario regressions remain required. This scenario also follows shared source/registry paths; independent behavior and existing platform decisions are preserved."
+      "issue876_flutter_attempt_owner": "Issue #876 shared Flutter uses one private VoiceController attempt library with read-only phase/Room/lease/admission/recovery views and guarded captured cleanup. Original reconnect/ACL/mute/PTT/deafen/screen policy and #785 SDK changes are retained. Windows native auth/roster/reconnect and Android real-SFU listener/app-socket recovery plus deafen/replicated roster passed on the candidate. Controlled late-completion/privacy/recovery tests pass. No physical speech, Apple runtime, installed-release or production acceptance is inferred. Existing independent scenario regressions remain required. This scenario also follows shared source/registry paths; independent behavior and existing platform decisions are preserved.",
+      "issue835_observability": "Issue #835: Web and Flutter distinguish realtime handshake failures and preserve a bounded recovery trigger. Existing retry budgets and account-generation fences remain; focused tests pass. Runtime and platform acceptance remain separate."
     }
   },
   "voice": {
@@ -1635,7 +1637,8 @@
       "issue876_flutter_attempt_owner": "Issue #876 shared Flutter uses one private VoiceController attempt library with read-only phase/Room/lease/admission/recovery views and guarded captured cleanup. Original reconnect/ACL/mute/PTT/deafen/screen policy and #785 SDK changes are retained. Windows native auth/roster/reconnect and Android real-SFU listener/app-socket recovery plus deafen/replicated roster passed on the candidate. Controlled late-completion/privacy/recovery tests pass. No physical speech, Apple runtime, installed-release or production acceptance is inferred. Existing independent scenario regressions remain required. This scenario also follows shared source/registry paths; independent behavior and existing platform decisions are preserved.",
       "issue648_restart_matrix_20261203": "Current-master acceptance extends only the owned QA entrypoint/test to distinct API/SFU/combined120s cases and validates actual fault/result correspondence. Default combined behavior and original assertions remain; no application, SDK, retry/deadline/ACL, capture, audio/DSP or UI policy changes. Source-aligned Windows and API35 Android emulator each pass API/SFU/combined120s, populated stability and Leave cancellation, with before/after source alignment and owned cleanup. Web full matrix up to900s passed on unchanged application sources. No physical, Apple, installed-release or production claim. See evidence/voice/issue648-restart-2026-12-03.md.",
       "issue648_firefox_silence_gate": "PR892 CI exposed a pre-existing Firefox decoded-mute meter failure, reproduced on unchanged master. Test-only bounded real-PCM settling replaces a fixed wall-clock drain; unchanged peak threshold, disabled derived track, three actual silent windows, one-second failure deadline and real unmuted-peer negative control. No application mute/transport/DSP/UI change; all platform decisions and original controls retained. See evidence/voice/issue648-restart-2026-12-03.md.",
-      "issue648_dependency_failure_frames": "A second hosted WS/session dependency-media failure was not reproduced by the full unchanged-master controller. Split its combined disconnect/connect/presence line only to identify the actual failing operation in the existing sanitized source-frame diagnostic. Exact operation order, assertions, deadlines and all application/platform behavior preserved; no retry or unproved fix claim. See evidence/voice/issue648-restart-2026-12-03.md."
+      "issue648_dependency_failure_frames": "A second hosted WS/session dependency-media failure was not reproduced by the full unchanged-master controller. Split its combined disconnect/connect/presence line only to identify the actual failing operation in the existing sanitized source-frame diagnostic. Exact operation order, assertions, deadlines and all application/platform behavior preserved; no retry or unproved fix claim. See evidence/voice/issue648-restart-2026-12-03.md.",
+      "issue835_observability": "Issue #835 records a bounded result for Android foreground playback start and unexpected stop. Focused tests cover denial, success, duplicate stop and stale synchronization; acoustic/device and release acceptance remain separate."
     }
   },
   "screen": {
@@ -2247,7 +2250,8 @@
       "issue661_session_cookie_isolation": "2026-11-28 #661: Web displayed-account logout fence and serialized cookie-writing auth operations; fixed finite cross-tab cookie-change signal, generation-owned UI refresh and 20s abort budget. Ordinary protected API responses no longer reissue a token; login and explicit /auth/session retain persistent cookies. Guarded logout emits no cookie; legacy clients retain the original unguarded contract. Server-side cookie authentication, Origin, ACL and revocation ordering remain authoritative. Flutter production sources, media behavior, notification payloads and telemetry schema are unchanged. Existing platform regressions remain required. New owned API/WS/browser matrix runs at 1440/393 in actual lifecycle CI; source-bound runtime results, unsupported-browser fallback and physical/native limits are recorded separately, with no advance PASS.",
       "issue648_recovery_20261130": "Issue #648 bounds voice admission and cleanup requests, reconciles a lost recovery response using a session-scoped intent and keeps cancellation visible during recovery. Existing non-voice behavior is preserved. Focused/isolated checks are separate from installed/physical or Apple media acceptance; missing runtime targets remain NOT_RUN.",
       "issue876_web_attempt_owner": "Issue #876 Web packet consolidates join/leave/revocation/lifecycle phase writes under one per-store owner, exposes shallow read-only active/phase views and fences account/disposal boundaries. PTT reports through a guarded command. Shared Dart corpus adds account-switch cases without Flutter production changes. Retry/deadline/ACL/AFK/screen policy is preserved; native ownership migration and device/physical acceptance remain pending. Selection also covers this scenario through its existing shared connection/registry paths; its independent policy and UI are preserved. Final diagnostic-only follow-up: API/SDK cleanup ends media correlation only for its captured account/generation/media/lease/flow; no trace fields, outcomes, templates, controls or SDK media behavior change. Three controlled actual-controller regressions plus current full suite/build cover the follow-up; prior registered UI/runtime receipt keeps its original source identity, exact-current hosted runtime gates remain required.",
-      "issue876_flutter_attempt_owner": "Issue #876 shared Flutter uses one private VoiceController attempt library with read-only phase/Room/lease/admission/recovery views and guarded captured cleanup. Original reconnect/ACL/mute/PTT/deafen/screen policy and #785 SDK changes are retained. Windows native auth/roster/reconnect and Android real-SFU listener/app-socket recovery plus deafen/replicated roster passed on the candidate. Controlled late-completion/privacy/recovery tests pass. No physical speech, Apple runtime, installed-release or production acceptance is inferred. Existing independent scenario regressions remain required. This scenario also follows shared source/registry paths; independent behavior and existing platform decisions are preserved."
+      "issue876_flutter_attempt_owner": "Issue #876 shared Flutter uses one private VoiceController attempt library with read-only phase/Room/lease/admission/recovery views and guarded captured cleanup. Original reconnect/ACL/mute/PTT/deafen/screen policy and #785 SDK changes are retained. Windows native auth/roster/reconnect and Android real-SFU listener/app-socket recovery plus deafen/replicated roster passed on the candidate. Controlled late-completion/privacy/recovery tests pass. No physical speech, Apple runtime, installed-release or production acceptance is inferred. Existing independent scenario regressions remain required. This scenario also follows shared source/registry paths; independent behavior and existing platform decisions are preserved.",
+      "issue835_observability": "Issue #835 adds a bounded Flutter background-playback outcome to a shared voice lifecycle path. No screen capture, publishing or viewer behavior is changed. Screen media and physical acceptance remain separate."
     }
   },
   "screen_metrics": {
@@ -2822,6 +2826,10 @@
         ],
         "focused": [
           "clients/web/src/conversation/read_visibility.spec.ts",
+          "clients/web/src/conversation/text_read_cursor_client.spec.ts",
+          "clients/web/src/conversation/use_visible_read_retry.spec.ts",
+          "clients/web/src/conversation/search_target_navigation/controller.spec.ts",
+          "clients/web/src/conversation/context_position/text_restore.spec.ts",
           "clients/web/src/conversation/history_window/follow_latest.spec.ts",
           "clients/web/src/conversation/text_history_pagination.spec.ts",
           "clients/web/src/direct_message/direct_message_history_pagination.spec.ts",
@@ -3093,7 +3101,8 @@
       "issue785_web_signal_rejoin": "2026-11-28 issue #785: Web-only early signaling recovery replaces one failed Room after a 2s delay, inside the original 20s connection budget, without acquiring/transferring another lease. The exact lease credential/ACL is revalidated; logout/leave/revocation cancel retry; a new microphone restriction stays muted. Flutter Windows/Android/iOS implementation is unchanged. Registered real API/SFU acceptance injects an owned discovery gap during in-page logout/login and verifies HTTP 500, one lease, two credential checks and recovered video. Runtime, physical background audio and release acceptance are recorded separately; no advance PASS is claimed.",
       "issue648_recovery_20261130": "Registry-only companion for the voice recovery scenario and its shared test API signature. Authentication and chat behavior are preserved; existing registered suites remain required. Native/physical media acceptance remains separate.",
       "issue876_web_attempt_owner": "Issue #876 Web packet consolidates join/leave/revocation/lifecycle phase writes under one per-store owner, exposes shallow read-only active/phase views and fences account/disposal boundaries. PTT reports through a guarded command. Shared Dart corpus adds account-switch cases without Flutter production changes. Retry/deadline/ACL/AFK/screen policy is preserved; native ownership migration and device/physical acceptance remain pending. Selection also covers this scenario through its existing shared connection/registry paths; its independent policy and UI are preserved. Final diagnostic-only follow-up: API/SDK cleanup ends media correlation only for its captured account/generation/media/lease/flow; no trace fields, outcomes, templates, controls or SDK media behavior change. Three controlled actual-controller regressions plus current full suite/build cover the follow-up; prior registered UI/runtime receipt keeps its original source identity, exact-current hosted runtime gates remain required.",
-      "issue876_flutter_attempt_owner": "Issue #876 shared Flutter uses one private VoiceController attempt library with read-only phase/Room/lease/admission/recovery views and guarded captured cleanup. Original reconnect/ACL/mute/PTT/deafen/screen policy and #785 SDK changes are retained. Windows native auth/roster/reconnect and Android real-SFU listener/app-socket recovery plus deafen/replicated roster passed on the candidate. Controlled late-completion/privacy/recovery tests pass. No physical speech, Apple runtime, installed-release or production acceptance is inferred. Existing independent scenario regressions remain required. This scenario also follows shared source/registry paths; independent behavior and existing platform decisions are preserved."
+      "issue876_flutter_attempt_owner": "Issue #876 shared Flutter uses one private VoiceController attempt library with read-only phase/Room/lease/admission/recovery views and guarded captured cleanup. Original reconnect/ACL/mute/PTT/deafen/screen policy and #785 SDK changes are retained. Windows native auth/roster/reconnect and Android real-SFU listener/app-socket recovery plus deafen/replicated roster passed on the candidate. Controlled late-completion/privacy/recovery tests pass. No physical speech, Apple runtime, installed-release or production acceptance is inferred. Existing independent scenario regressions remain required. This scenario also follows shared source/registry paths; independent behavior and existing platform decisions are preserved.",
+      "issue835_observability": "Issue #835: Web text-channel read selection skips deleted messages and defers repeated attempts on an unavailable cursor; a stale response cannot mark a re-entered channel read. Search target and position restoration retain their previous navigation order. The shared visible-read default remains unchanged for direct messages. Focused Web checks pass; isolated real-stack and physical-device acceptance remain separate."
     }
   },
   "update_required": {
@@ -3623,9 +3632,19 @@
   "telemetry": {
     "paths": [
       "clients/web/src/telemetry/**",
+      "clients/web/src/voice/noise_suppression/**",
+      "clients/web/tests/tracing_flow/**",
+      "clients/web/src/realtime/connection_lifecycle/**",
+      "clients/web/src/conversation/read_visibility.ts",
+      "clients/web/src/conversation/use_visible_read.ts",
+      "clients/web/src/conversation/TextConversation.vue",
       "clients/web/src/admin/telemetry/**",
       "clients/flutter/lib/src/core/http/transport.dart",
+      "clients/flutter/lib/src/features/realtime/lifecycle/**",
+      "clients/flutter/lib/src/features/voice/background_playback/**",
       "clients/flutter/lib/src/features/telemetry/**",
+      "clients/flutter/lib/src/services/native_noise_suppression.dart",
+      "clients/flutter/lib/src/services/native_noise_telemetry.dart",
       "clients/web/src/voice/screen_viewer_presence.ts",
       "clients/flutter/lib/src/services/tracing_http_client.dart",
       "clients/flutter/lib/src/services/client_telemetry.dart",
@@ -3638,9 +3657,19 @@
       "tests/accessibility/playwright.config.ts"
     ],
     "flutter": [
+      "test/features/telemetry/native_noise_test.dart",
+      "test/features/telemetry/native_noise_sdk_test.dart",
+      "test/realtime_scope/open_telemetry_test.dart",
+      "test/realtime_scope/recovery_duration_test.dart",
+      "test/realtime_scope/recovery_timing_test.dart",
+      "test/realtime_scope/session_check_telemetry_test.dart",
+      "test/realtime_scope/session_check_cancel_telemetry_test.dart",
+      "test/realtime_scope/malformed_telemetry_test.dart",
+      "test/features/voice/background_playback/telemetry_test.dart",
       "test/features/telemetry/session_processor_test.dart",
       "test/features/telemetry/action_scope_test.dart",
       "test/features/telemetry/runtime_export_test.dart",
+      "test/features/telemetry/runtime_realtime_recovery_test.dart",
       "test/admin_telemetry/api_test.dart",
       "test/admin_telemetry/controller_test.dart",
       "test/client_telemetry_polling_test.dart",
@@ -3648,6 +3677,58 @@
       "test/features/telemetry/stale_context_test.dart"
     ],
     "acceptance": {
+      "issue835_rnnoise_telemetry": {
+        "focused": [
+          "clients/web/src/voice/noise_suppression/telemetry.spec.ts",
+          "clients/web/src/voice/noise_suppression/rnnoise_counters_reset.spec.ts",
+          "clients/web/src/voice/noise_suppression/microphone_adapter/telemetry.spec.ts",
+          "clients/flutter/test/features/telemetry/native_noise_test.dart",
+          "clients/flutter/test/features/telemetry/native_noise_sdk_test.dart",
+          "clients/flutter/test/features/telemetry/runtime_native_noise_test.dart",
+          "backend/internal/observability/ingest_client_traces/voice_audio/noise_test.go",
+          "backend/internal/observability/ingest_client_traces/noise_runtime_test.go",
+          "backend/internal/observability/ingest_client_traces/native_runtime_test.go",
+          "tools/verify/trace_dashboard/test_rnnoise_dashboard.py",
+          "tools/qa/trace_queries/noise_dashboard_runtime.py"
+        ],
+        "runtime": "tools/qa/tracing_flow/README.md",
+        "scope": "Web and native RNNoise emit rate-bounded, coarse available lifetime flags and separate failure/confirmed fallback samples. Native omits unavailable counters; relay filters values and strips device details. The global Tempo panel shows sampled diagnostics; missing telemetry, audible audio and physical acceptance remain separate."
+      },
+      "issue835_connection_outcomes": {
+        "focused": [
+          "clients/web/src/realtime/realtime_store_tracing.spec.ts",
+          "clients/web/src/realtime/realtime_recovery_tracing.spec.ts",
+          "clients/web/src/realtime/realtime_recovery_attempts.spec.ts",
+          "clients/web/src/realtime/realtime_recovery_duration.spec.ts",
+          "clients/web/tests/tracing_flow/runtime.browser.spec.ts",
+          "clients/web/tests/tracing_flow/realtime_recovery.ts",
+          "backend/internal/observability/ingest_client_traces/browser_runtime_test.go",
+          "clients/web/src/realtime/connection_lifecycle/session_recovery_telemetry.spec.ts",
+          "clients/web/src/conversation/read_visibility.spec.ts",
+          "clients/flutter/test/realtime_scope/open_telemetry_test.dart",
+          "clients/flutter/test/realtime_scope/recovery_duration_test.dart",
+          "clients/flutter/test/realtime_scope/recovery_timing_test.dart",
+          "clients/flutter/integration_test/issue689_envelope_test.dart",
+          "clients/flutter/integration_test/issue835_realtime_telemetry.dart",
+          "clients/flutter/test/features/telemetry/runtime_realtime_recovery_test.dart",
+          "backend/internal/observability/ingest_client_traces/native_runtime_test.go",
+          "clients/flutter/test/realtime_scope/session_check_telemetry_test.dart",
+          "clients/flutter/test/realtime_scope/session_check_cancel_telemetry_test.dart",
+          "clients/flutter/test/realtime_scope/malformed_telemetry_test.dart",
+          "clients/flutter/test/features/voice/background_playback/telemetry_test.dart",
+          "backend/internal/observability/trace_http/issue835_runtime_test.go",
+          "backend/internal/chat/advance_text_channel_read_cursor/api/unavailable_telemetry_test.go",
+          "backend/internal/chat/advance_text_channel_read_cursor/api/unavailable_runtime_test.go",
+          "backend/internal/voice/route_inactive_members/telemetry_runtime_test.go",
+          "tools/verify/trace_dashboard/test_action_history.py",
+          "tools/verify/trace_dashboard/test_http_outcome_views.py",
+          "tools/verify/trace_dashboard/test_read_cursor_dashboard.py",
+          "tools/verify/trace_dashboard/test_afk_dashboard.py",
+          "tools/build/server/test_cached_images.py"
+        ],
+        "runtime": "tools/qa/tracing_flow/README.md",
+        "scope": "Bounded Web and Flutter connection attempt outcomes, text read cursors skip deleted messages, immutable API source version, and separate synthetic HTTP denial, rate-limit and failure views. Local source and isolated storage evidence do not establish production delivery or Grafana readback."
+      },
       "installation_336": {
         "focused": [
           "backend/internal/observability/installation_acceptance/acceptance_test.go",
@@ -3758,7 +3839,8 @@
       "issue785_web_signal_rejoin_inventory": "2026-11-28 issue #785 regenerates the source-bound signal inventory after the Web admission refactor. Telemetry schemas, labels, sanitization, delivery and support behavior are preserved. This metadata companion requires the registered support/telemetry regression selection; no new live storage, native runtime or physical acceptance is claimed.",
       "issue661_session_cookie_isolation": "2026-11-28 #661: Web displayed-account logout fence and serialized cookie-writing auth operations; fixed finite cross-tab cookie-change signal, generation-owned UI refresh and 20s abort budget. Ordinary protected API responses no longer reissue a token; login and explicit /auth/session retain persistent cookies. Guarded logout emits no cookie; legacy clients retain the original unguarded contract. Server-side cookie authentication, Origin, ACL and revocation ordering remain authoritative. Flutter production sources, media behavior, notification payloads and telemetry schema are unchanged. Existing platform regressions remain required. New owned API/WS/browser matrix runs at 1440/393 in actual lifecycle CI; source-bound runtime results, unsupported-browser fallback and physical/native limits are recorded separately, with no advance PASS.",
       "issue648_recovery_20261130": "Issue #648 bounds voice admission and cleanup requests, reconciles a lost recovery response using a session-scoped intent and keeps cancellation visible during recovery. Existing non-voice behavior is preserved. Focused/isolated checks are separate from installed/physical or Apple media acceptance; missing runtime targets remain NOT_RUN.",
-      "issue876_web_attempt_owner": "Issue #876 Web packet consolidates join/leave/revocation/lifecycle phase writes under one per-store owner, exposes shallow read-only active/phase views and fences account/disposal boundaries. PTT reports through a guarded command. Shared Dart corpus adds account-switch cases without Flutter production changes. Retry/deadline/ACL/AFK/screen policy is preserved; native ownership migration and device/physical acceptance remain pending. Selection also covers this scenario through its existing shared connection/registry paths; its independent policy and UI are preserved. Final diagnostic-only follow-up: API/SDK cleanup ends media correlation only for its captured account/generation/media/lease/flow; no trace fields, outcomes, templates, controls or SDK media behavior change. Three controlled actual-controller regressions plus current full suite/build cover the follow-up; prior registered UI/runtime receipt keeps its original source identity, exact-current hosted runtime gates remain required."
+      "issue876_web_attempt_owner": "Issue #876 Web packet consolidates join/leave/revocation/lifecycle phase writes under one per-store owner, exposes shallow read-only active/phase views and fences account/disposal boundaries. PTT reports through a guarded command. Shared Dart corpus adds account-switch cases without Flutter production changes. Retry/deadline/ACL/AFK/screen policy is preserved; native ownership migration and device/physical acceptance remain pending. Selection also covers this scenario through its existing shared connection/registry paths; its independent policy and UI are preserved. Final diagnostic-only follow-up: API/SDK cleanup ends media correlation only for its captured account/generation/media/lease/flow; no trace fields, outcomes, templates, controls or SDK media behavior change. Three controlled actual-controller regressions plus current full suite/build cover the follow-up; prior registered UI/runtime receipt keeps its original source identity, exact-current hosted runtime gates remain required.",
+      "issue835_observability": "Issue #835 adds bounded realtime recovery reasons and Flutter background-playback outcomes, API source version propagation and separate HTTP outcome views. Local unit and isolated relay/storage checks do not prove deployed dashboard readback."
     }
   },
   "support": {
@@ -4127,6 +4209,8 @@
           "clients/web/src/voice/livekit_gateway.spec.ts",
           "clients/web/src/voice/voice_session.spec.ts",
           "backend/internal/voice/route_inactive_members/service_integration_test.go",
+          "backend/internal/voice/route_inactive_members/telemetry_error_integration_test.go",
+          "backend/internal/voice/route_inactive_members/telemetry_runtime_test.go",
           "backend/internal/voice/route_inactive_members/activity_recheck_integration_test.go",
           "backend/internal/voice/route_inactive_members/activity_commit_integration_test.go",
           "backend/internal/voice/notify_lease_revocation/integration_database_test.go",
@@ -4179,7 +4263,8 @@
       "issue648_recovery_20261130": "Issue #648 bounds voice admission and cleanup requests, reconciles a lost recovery response using a session-scoped intent and keeps cancellation visible during recovery. Existing non-voice behavior is preserved. Focused/isolated checks are separate from installed/physical or Apple media acceptance; missing runtime targets remain NOT_RUN.",
       "issue876_attempt_corpus_baseline": "The existing broad voice test path also selects idle_afk. This packet adds deferred-controller preservation tests only; AFK/idle runtime and policies are unchanged on Web/Flutter. No physical or runtime acceptance is claimed by this baseline.",
       "issue876_web_attempt_owner": "Issue #876 Web packet consolidates join/leave/revocation/lifecycle phase writes under one per-store owner, exposes shallow read-only active/phase views and fences account/disposal boundaries. PTT reports through a guarded command. Shared Dart corpus adds account-switch cases without Flutter production changes. Retry/deadline/ACL/AFK/screen policy is preserved; native ownership migration and device/physical acceptance remain pending. Selection also covers this scenario through its existing shared connection/registry paths; its independent policy and UI are preserved. Final diagnostic-only follow-up: API/SDK cleanup ends media correlation only for its captured account/generation/media/lease/flow; no trace fields, outcomes, templates, controls or SDK media behavior change. Three controlled actual-controller regressions plus current full suite/build cover the follow-up; prior registered UI/runtime receipt keeps its original source identity, exact-current hosted runtime gates remain required.",
-      "issue876_flutter_attempt_owner": "Issue #876 shared Flutter uses one private VoiceController attempt library with read-only phase/Room/lease/admission/recovery views and guarded captured cleanup. Original reconnect/ACL/mute/PTT/deafen/screen policy and #785 SDK changes are retained. Windows native auth/roster/reconnect and Android real-SFU listener/app-socket recovery plus deafen/replicated roster passed on the candidate. Controlled late-completion/privacy/recovery tests pass. No physical speech, Apple runtime, installed-release or production acceptance is inferred. Existing independent scenario regressions remain required. This scenario also follows shared source/registry paths; independent behavior and existing platform decisions are preserved."
+      "issue876_flutter_attempt_owner": "Issue #876 shared Flutter uses one private VoiceController attempt library with read-only phase/Room/lease/admission/recovery views and guarded captured cleanup. Original reconnect/ACL/mute/PTT/deafen/screen policy and #785 SDK changes are retained. Windows native auth/roster/reconnect and Android real-SFU listener/app-socket recovery plus deafen/replicated roster passed on the candidate. Controlled late-completion/privacy/recovery tests pass. No physical speech, Apple runtime, installed-release or production acceptance is inferred. Existing independent scenario regressions remain required. This scenario also follows shared source/registry paths; independent behavior and existing platform decisions are preserved.",
+      "issue835_observability": "Issue #835 changes diagnostics in shared realtime and Flutter background playback paths and records committed AFK lease revocation or routing error without user identifiers. No AFK policy, activity source or transition changes are intended. Focused connection, playback and server checks pass; destination arrival and full real-stack acceptance are separate."
     },
     "parity": [
       {

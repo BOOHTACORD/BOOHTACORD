@@ -1,5 +1,7 @@
 {
   "components": [
+    {"id":"cmp.backend.read_cursor_telemetry","paths":["backend/internal/chat/advance_text_channel_read_cursor/api/unavailable_telemetry.go"]},
+    {"id":"cmp.web.conversation_navigation","paths":["clients/web/src/conversation/context_position/text_restore.ts","clients/web/src/conversation/search_target_navigation/controller.ts"]},
     {"id":"cmp.backend.message_write_budget","paths":["backend/internal/chat/message_operation/boundary.go","backend/internal/chat/create_text_message/service.go","backend/internal/chat/create_text_message/api/http_handler.go","backend/internal/chat/send_direct_message/service.go","backend/internal/chat/send_direct_message/api/http_handler.go"]},
     {"id":"cmp.backend.session_dependency_failure","paths":["backend/internal/identity/authenticate_session/service.go","backend/internal/identity/authenticate_session/api/session_unavailable.go"]},
     {"id":"cmp.backend.upload_commit_session","paths":["backend/internal/storage/authorize_upload_commit/session.go","backend/internal/storage/finalize_staged_text_attachment/postgres/repository.go","backend/internal/storage/finalize_staged_direct_message_attachment/postgres/repository.go"]},
@@ -39,7 +41,7 @@
     {
       "id":"chat.text-dm", "title":"Текстовые каналы и личные сообщения", "domain":"chat", "target_revision":null,
       "behavior_revisions":[], "parity_ids":["chat.text-dm"],
-      "components":["cmp.web.workspace","cmp.web.history_measurements","cmp.web.protected_image_viewer","cmp.web.attachment_upload_queue","cmp.web.dm_attachment_upload","cmp.backend.upload_commit_session","cmp.backend.message_write_budget","cmp.flutter.conversation"],
+      "components":["cmp.web.workspace","cmp.web.history_measurements","cmp.web.protected_image_viewer","cmp.web.attachment_upload_queue","cmp.web.dm_attachment_upload","cmp.backend.upload_commit_session","cmp.backend.message_write_budget","cmp.backend.read_cursor_telemetry","cmp.web.conversation_navigation","cmp.flutter.conversation"],
       "platforms": {
         "web":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null},
         "windows":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null},

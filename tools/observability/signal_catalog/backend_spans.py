@@ -26,6 +26,9 @@ def inventory(root, producer, consumers, delivery):
                 'decision': 'add' if name.startswith(('app.screen.viewer.', 'app.screen.audience.')) else 'keep',
                 'reason': 'Keep actual transition/worker outcome and causal links separate from polling and HTTP acknowledgement.',
                 'delivery': {**delivery('OTLP-trace'), 'boundary': 'Server OTel -> bounded exporter -> Collector -> private Tempo'}})
+            if name == 'app.channel.read_cursor.unavailable':
+                result[-1]['frequency'] = 'once for a domain-unavailable cursor; other 404 causes do not emit this event'
+                result[-1]['reason'] = 'Bounded result does not reveal whether channel or message was inaccessible.'
     path = root / 'backend/internal/observability/trace_http/middleware.go'
     result.append({'scenario': 'telemetry', 'producer': [producer(path)],
         'source_name': 'HTTP normalized request', 'exported_name': '${SAFE_METHOD} ${SERVEMUX_ROUTE_TEMPLATE}',

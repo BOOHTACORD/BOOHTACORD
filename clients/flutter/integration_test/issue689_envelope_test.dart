@@ -9,6 +9,8 @@ import 'package:boohtacord_desktop/src/services/api_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
+import 'issue835_realtime_telemetry.dart';
+
 class EnvelopeLoopbackApi extends ApiClient {
   EnvelopeLoopbackApi(this.endpoint);
   final String endpoint;
@@ -62,6 +64,9 @@ void main() {
         }
       });
       final api = EnvelopeLoopbackApi('ws://127.0.0.1:${server.port}/realtime');
+      final telemetry = RealtimeTelemetryCapture();
+      await telemetry.start(api);
+      await telemetry.exerciseNoise();
       final owner = RealtimeController(
         api,
         SessionScope(),
@@ -75,6 +80,11 @@ void main() {
         await owner.connect();
         await again.future.timeout(const Duration(seconds: 10));
         expect(sockets.length, 2);
+        final deadline = DateTime.now().add(const Duration(seconds: 10));
+        while (!owner.connected && DateTime.now().isBefore(deadline)) {
+          await Future<void>.delayed(const Duration(milliseconds: 20));
+        }
+        expect(owner.connected, isTrue);
       } finally {
         await owner.close();
         owner.dispose();
@@ -84,6 +94,7 @@ void main() {
         await requests.cancel();
         await server.close(force: true);
       }
+      await telemetry.verify();
     });
   }, timeout: const Timeout(Duration(seconds: 20)));
 }

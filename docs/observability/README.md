@@ -61,6 +61,62 @@ safe recovery and the distinction between source proof and live acceptance.
 Successful state-changing API responses add a fixed `app.*` event to the
 existing HTTP span; 4xx and 5xx responses use `.rejected` and `.failed`.
 Web and Flutter voice, realtime and screen operations add lifecycle events.
+For `realtime.reconnect`, `app.flow.reason` describes the terminal attempt;
+`app.realtime.trigger`, when present, describes the bounded preceding recovery
+trigger. A successful reconnect does not erase the preceding failed attempt.
+On a successful reconnect, `app.realtime.recovery.duration_ms` measures from
+disruption of a previously ready socket to the next `connection.ready`, across
+retry attempts. It is not application-state restoration or voice recovery;
+an absent value means not measured. It is a bounded trace attribute, not a
+metric label or an exact population-wide latency distribution.
+`realtime.session_check` is a separate post-disconnect session revalidation,
+not a WebSocket attempt. `auth_revoked` indicates a definitive unauthenticated
+response; timeout or a failed check is `session_check_inconclusive` and does
+not establish revocation. An expired session or a telemetry outage may prevent
+client export, so an absent trace is not proof of any outcome. Deploy the API
+relay before clients using the new operation: older relays discard that span
+as unsupported while continuing to accept compatible existing spans. An older
+relay also drops the unknown duration attribute from an otherwise valid
+`realtime.reconnect` span; neither case proves the corresponding event absent.
+`voice.background` reports the Android foreground playback service start or
+an unexpected service stop, not proof that audio was physically audible.
+Web and native RNNoise use the existing sampled `voice.audio.sample` operation with bounded
+`noise.engine`, `noise.status`, `noise.reason` and coarse yes/no counter flags.
+`processed`, `underrun`, `overrun`, `processor_error` and native `fallback_frames`
+describe cumulative local counters since processor creation, not a rate or
+current audio quality. Native code emits only positive observed flags; unavailable
+or zero-valued native counters remain unknown instead of being inferred as zero.
+Per adapter, each active/error/fallback/fallback_failed category emits at most
+once per 10s; fallback is recorded only after the browser fallback is configured,
+and a failed fallback is distinct from an active browser engine. No device ID,
+audio level or PCM is included. Grafana panel 69 is GLOBAL; dashboard filters do
+not apply, and absence is unknown. An older relay strips the new attributes,
+so roll out the API before the Web client; an accepted span alone is not proof
+that the new fields reached Tempo. RNNoise processing is not proof of audibility.
+The Traces dashboard separates 4xx other than 429, 429, and server failures;
+a 4xx is not automatically expected for every operation. These sampled trace
+tables are diagnostic evidence, not exact request counts or error-rate SLOs.
+For text read cursors, `boohtacord.read_cursor.unavailable` counts only the
+handler's known unavailable result; `app.channel.read_cursor.unavailable` is
+the corresponding sampled server-span event. Neither distinguishes a deleted
+message from an unavailable channel or access, and other 404s are excluded.
+The counter has no user, channel or message labels. A missing series is unknown.
+Web delays another attempt for the same unavailable cursor until a later UI
+event after 30 seconds; it does not mark the cursor as read on failure.
+`boohtacord.voice.afk.transitions` counts a committed AFK lease revocation and
+cleanup outbox as `lease_revoked`, or a failed eligible routing attempt as
+`error`. It does not count ordinary idle polls or prove that the client arrived
+in the destination channel; labels contain only the bounded outcome.
+The API also exports `boohtacord.screen.telemetry.relay.operations` and
+`boohtacord.screen.telemetry.relay.duration` with a bounded `outcome` label.
+`enqueued` means the authorized-recipient event was handed to the coalescing
+publisher; it does not prove delivery, rendering or audio. `no_viewers` and
+`no_authorized_viewers` are distinct from stale, rate-limited and unavailable.
+Malformed requests rejected before the relay service are not counted by these
+instruments. A missing series is unknown, not a measured zero.
+`app.voice.deafen.updated` and its `.rejected` / `.failed` variants record
+the corresponding HTTP result without the requested state or lease ID in event
+attributes. Acceptance alone does not establish receiver or UI state.
 The event panels find spans containing these events; open a trace to inspect
 the event name and time. A successful API response indicates acceptance, not
 necessarily a distinct database change for an idempotent request. Realtime

@@ -1,5 +1,8 @@
 {
   "components": [
+    {"id":"cmp.backend.rnnoise_trace_sanitizer","paths":["backend/internal/observability/ingest_client_traces/voice_audio/noise.go"]},
+    {"id":"cmp.web.rnnoise_telemetry","paths":["clients/web/src/voice/noise_suppression/telemetry.ts"],"depends_on":["cmp.backend.rnnoise_trace_sanitizer"]},
+    {"id":"cmp.flutter.rnnoise_telemetry","paths":["clients/flutter/lib/src/services/native_noise_telemetry.dart"],"depends_on":["cmp.backend.rnnoise_trace_sanitizer"]},
     {"id":"cmp.web.voice_controls","source":{"parity_id":"voice.controls","platform":"web"}},
     {"id":"cmp.web.voice_attempt_owner","source":{"parity_id":"voice.attempt_ownership","platform":"web"}},
     {"id":"cmp.flutter.voice_attempt_owner","paths":["clients/flutter/lib/src/features/voice/attempt_owner/controller.dart","clients/flutter/lib/src/features/voice/attempt_owner/attempt_state.dart"]},
@@ -101,7 +104,7 @@
     {
       "id":"voice.controls", "title":"Управление голосом", "domain":"voice", "target_revision":null,
       "behavior_revisions":[], "parity_ids":["voice.controls"],
-      "components":["cmp.web.voice_controls","cmp.flutter.voice_controller","cmp.flutter.voice_background_playback","cmp.backend.voice_deafen_routes","cmp.backend.voice_deafen_api","cmp.backend.voice_deafen_service","cmp.backend.voice_deafen_repository","cmp.backend.voice_deafen_livekit_writer","cmp.flutter.voice_deafen_api","cmp.flutter.voice_deafen_status","cmp.web.voice_deafen_attribute","cmp.web.voice_deafen_publisher","cmp.flutter.native_auto_research","cmp.flutter.deepfilter_preflight","cmp.flutter.native_auto_preflight","cmp.web.auto_preflight","cmp.web.noise_distribution_notices"],
+      "components":["cmp.web.voice_controls","cmp.flutter.voice_controller","cmp.flutter.voice_background_playback","cmp.backend.voice_deafen_routes","cmp.backend.voice_deafen_api","cmp.backend.voice_deafen_service","cmp.backend.voice_deafen_repository","cmp.backend.voice_deafen_livekit_writer","cmp.flutter.voice_deafen_api","cmp.flutter.voice_deafen_status","cmp.web.voice_deafen_attribute","cmp.web.voice_deafen_publisher","cmp.flutter.native_auto_research","cmp.flutter.deepfilter_preflight","cmp.flutter.native_auto_preflight","cmp.web.auto_preflight","cmp.web.noise_distribution_notices","cmp.backend.rnnoise_trace_sanitizer","cmp.web.rnnoise_telemetry","cmp.flutter.rnnoise_telemetry"],
       "platforms": {
         "web":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null},
         "windows":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null},

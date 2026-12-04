@@ -1,0 +1,11 @@
+{
+  "kind": "source-only-livekit-network-revalidation",
+  "observed_at": "2026-12-05",
+  "tested_base_commit": "aa887882dc77f1f323b9053b4bf1002bb78d4563",
+  "worktree_changes_present": true,
+  "scope": "The contracts workflow adds explicit observability, RNNoise dashboard and consumer-classification regression test modules to existing unittest commands. Existing workflow steps, permissions, action pins and runtime budgets are unchanged.",
+  "runtime_or_media_verification": "Source review only. No production, network, physical media, capacity or successful CI claim.",
+  "repository_artifacts": {
+    ".github/workflows/ci-contracts.yaml": "sha256:3a21c8c0322d2267a9da95e5dba25924ddfaf13132e50c81939dfe54e5637f09"
+  }
+}

@@ -1,4 +1,4 @@
-import 'event.dart';
+import '../event.dart';
 import 'roster_payload.dart';
 
 final _id = RegExp(

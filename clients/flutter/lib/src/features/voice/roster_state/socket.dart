@@ -1,6 +1,6 @@
 import '../../../models.dart';
 import '../../realtime/lifecycle/event.dart';
-import '../../realtime/lifecycle/roster_payload.dart';
+import '../../realtime/lifecycle/event_validation/roster_payload.dart';
 import 'controller.dart';
 
 extension VoiceRosterSharedSocket on VoiceRosterController {

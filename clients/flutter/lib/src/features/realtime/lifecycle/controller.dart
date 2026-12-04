@@ -81,11 +81,16 @@ class RealtimeController extends ChangeNotifier {
   bool checkingSession = false;
   bool disposed = false;
   final RealtimeActivityReporter _activity = RealtimeActivityReporter();
-  void reportActivity() => _activity.reportActivity(socket, connected: connected);
-  void reportInactive() => _activity.reportInactive(socket, connected: connected);
+  void reportActivity() =>
+      _activity.reportActivity(socket, connected: connected);
+  void reportInactive() =>
+      _activity.reportInactive(socket, connected: connected);
 
   ActionScope? handshake;
+  ActionScope? previousHandshake;
   bool hadConnection = false;
+  String? recoveryTrigger;
+  Stopwatch? recoveryWatch;
 
   bool Function() admission() {
     final ticket = scope.capture();

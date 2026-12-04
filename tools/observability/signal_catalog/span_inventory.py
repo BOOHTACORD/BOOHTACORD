@@ -1,0 +1,44 @@
+"""Inventory client operations and mapped HTTP events from their native sources."""
+import json
+import re
+
+from .scenarios import scenario
+from .audio_variants import separate_audio_samples
+
+
+def span_inventory(root, producer, consumers, delivery):
+    contract_path = root / 'contracts/telemetry-flow-v1.json'
+    contract = json.loads(contract_path.read_text(encoding='utf-8'))
+    sources = []
+    for base, ext in (('clients/web/src', '*.ts'), ('clients/flutter/lib', '*.dart')):
+        sources.extend(p for p in (root / base).rglob(ext)
+                       if '.spec.' not in p.name and p.name not in ('generated.dart', 'generated.ts')
+                       and p.relative_to(root).as_posix() != 'clients/web/src/telemetry/flow_contract/fixtures.ts')
+    result = []
+    for name in contract['operations']:
+        owners = [p for p in sorted(sources, key=lambda value: value.as_posix()) if re.search(r"['\"]" + re.escape(name) + r"['\"]", p.read_text(encoding='utf-8'))]
+        if not owners:
+            # Allowlisting is not evidence that an operation is emitted.
+            continue
+        result.append({'scenario': scenario(name), 'producer': [producer(p) for p in owners],
+            'source_name': name, 'exported_name': name, 'type': 'span/event', 'unit': 'span duration in ns; attribute units in flow contract',
+            'producer_scope': 'Candidate source references; a reference may be a type or call site, not proof of execution.',
+            'attributes_or_labels': ['session.id', 'app.visit.id', 'app.flow.id', 'app.flow.name', 'app.flow.attempt', 'app.flow.record', 'app.flow.stage', 'app.flow.outcome', 'app.flow.reason', 'app.provenance', 'app.client.version', 'app.media.session.id'] + (['app.realtime.trigger'] if name in ('realtime.connect', 'realtime.reconnect') else []) + (['app.realtime.recovery.duration_ms'] if name == 'realtime.reconnect' else []),
+            'attribute_scope': 'Flow core when applicable. Legacy and media operation profiles use the bounded contract and referenced producer; optional fields are not guaranteed.',
+            'attribute_contract': 'contracts/telemetry-flow-v1.json#fields',
+            'frequency': ('bounded sample/checkpoint; not a user action' if name in ('media.sample', 'voice.audio.sample', 'telemetry.export.health') else 'per logical action/attempt or bounded legacy phase'),
+            'storage': 'private Tempo', 'consumers': consumers(name, 'span/event', name in contract['fields']['app.flow.name']['values']),
+            'decision': 'change' if name == 'api.request' else 'keep',
+            'reason': 'Successful unscoped presence/auth-session polling is omitted; errors, DELETE and action-bound requests remain.' if name == 'api.request' else 'Keep existing flow/legacy compatibility; allowlisting and source references do not prove live storage.',
+            'delivery': {**delivery('client-relay'), 'boundary': 'Client SDK -> authenticated session/origin/generation-bound relay sanitization -> Collector -> private Tempo'}})
+    result = [variant for row in result for variant in separate_audio_samples(row)]
+    path = root / 'backend/internal/observability/trace_http/application_events.go'
+    for route, event in re.findall(r'"((?:GET|POST|PUT|PATCH|DELETE) /[^"]+)":\s*"([^"]+)"', path.read_text(encoding='utf-8')):
+        result.append({'scenario': scenario(event + ' ' + route), 'producer': [producer(path)],
+            'source_name': event, 'exported_name': [event, event + '.rejected', event + '.failed'],
+            'type': 'span/event', 'unit': 'event timestamp ns', 'attributes_or_labels': ['fixed event name; no event body', 'http.route', 'http.request.method', 'http.response.status_code'],
+            'frequency': 'once on mapped HTTP completion (2xx /4xx /5xx), including idempotent acceptance',
+            'route': route, 'storage': 'private Tempo', 'consumers': consumers(event, 'span/event'),
+            'decision': 'keep', 'reason': 'Normalized business acceptance/outcome without raw URL, message/search text or recipient fan-out.',
+            'delivery': {**delivery('OTLP-trace'), 'boundary': 'Server HTTP span -> bounded OTel exporter -> Collector -> private Tempo'}})
+    return result

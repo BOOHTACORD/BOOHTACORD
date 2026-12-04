@@ -26,8 +26,10 @@
     "voice.join",
     "voice.leave",
     "voice.reconnect",
+    "voice.background",
     "realtime.connect",
     "realtime.reconnect",
+    "realtime.session_check",
     "realtime.process",
     "screen.share.start",
     "screen.share.stop",
@@ -91,8 +93,10 @@
         "voice.join",
         "voice.leave",
         "voice.reconnect",
+        "voice.background",
         "realtime.connect",
         "realtime.reconnect",
+        "realtime.session_check",
         "realtime.process",
         "screen.share.start",
         "screen.share.stop",
@@ -102,7 +106,7 @@
       "owner": "client",
       "required": true,
       "minLength": 1,
-      "maxLength": 18
+      "maxLength": 22
     },
     "app.flow.stage": {
       "type": "enum",
@@ -182,12 +186,48 @@
         "generation_changed",
         "revoked",
         "unsupported",
-        "export_lost"
+        "export_lost",
+        "upgrade_timeout",
+        "ready_timeout",
+        "socket_error",
+        "socket_close",
+        "heartbeat_silence",
+        "offline",
+        "resume_recovery",
+        "session_check_inconclusive",
+        "auth_revoked",
+        "malformed_envelope",
+        "processing_error",
+        "manual_reconnect",
+        "superseded"
       ],
       "owner": "observer",
       "required": false,
       "minLength": 1,
+      "maxLength": 26
+    },
+    "app.realtime.trigger": {
+      "type": "enum",
+      "values": [
+        "network",
+        "upgrade_timeout",
+        "ready_timeout",
+        "socket_error",
+        "socket_close",
+        "heartbeat_silence",
+        "offline",
+        "resume_recovery",
+        "malformed_envelope",
+        "processing_error",
+        "manual_reconnect"
+      ],
+      "owner": "client",
+      "required": false,
+      "minLength": 1,
       "maxLength": 18
+    },
+    "app.realtime.recovery.duration_ms": {
+      "type": "integer", "min": 0, "max": 604800000, "owner": "client", "required": false
     },
     "app.voice.recovery.event": {
       "type": "enum", "values": ["start", "retry", "success", "cancel", "terminal"],

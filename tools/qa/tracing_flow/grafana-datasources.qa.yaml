@@ -1,0 +1,14 @@
+apiVersion: 1
+datasources:
+  - name: Tempo
+    uid: boohtacord_tempo
+    type: tempo
+    access: proxy
+    url: http://tempo:3200
+    jsonData:
+      timeRangeForTags: 86400
+  - name: Prometheus
+    uid: boohtacord_metrics
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090

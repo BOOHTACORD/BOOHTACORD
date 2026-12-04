@@ -42,6 +42,14 @@ describe('read visibility in a scrolled conversation', () => {
     expect(newestVisibleServerMessageId(null, history)).toBeUndefined()
   })
 
+  it('skips deleted TEXT rows while preserving the existing default for other conversations', () => {
+    const rows = viewport([{ id: 'deleted', top: 10, bottom: 40 }, { id: 'live', top: 40, bottom: 80 }])
+    const history = [{ id: 'deleted', deleted: true }, { id: 'live', deleted: false }]
+    expect(newestVisibleServerMessageId(rows, history, true)).toBe('live')
+    expect(newestVisibleServerMessageId(rows, history)).toBe('deleted')
+    expect(newestVisibleServerMessageId(rows, [history[0]], true)).toBeUndefined()
+  })
+
   it('waits for the first unread row to enter the viewport before advancing', () => {
     const list = viewport([{ id: 'latest', top: 10, bottom: 50 }])
     expect(firstUnreadIsVisible(list, 'unread')).toBe(false)

@@ -8,18 +8,20 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"go.opentelemetry.io/otel/metric"
 	eventhub "voice-platform/backend/internal/realtime/event_hub"
 )
 
 const topologyLock int64 = 441903817
 
 type Service struct {
-	database *pgxpool.Pool
-	presence *eventhub.Hub
+	database    *pgxpool.Pool
+	presence    *eventhub.Hub
+	transitions metric.Int64Counter
 }
 
 func New(database *pgxpool.Pool, presence *eventhub.Hub) Service {
-	return Service{database: database, presence: presence}
+	return Service{database: database, presence: presence, transitions: newAFKCounter()}
 }
 
 // RouteInactive moves connected users whose most recent authenticated client
@@ -47,9 +49,11 @@ func (service Service) RouteInactive(ctx context.Context) (int, error) {
 		}
 		didMove, err := service.move(ctx, userID, *target)
 		if err != nil {
+			recordAFKTransition(ctx, service.transitions, "error")
 			return moved, err
 		}
 		if didMove {
+			recordAFKTransition(ctx, service.transitions, "lease_revoked")
 			moved++
 		}
 	}

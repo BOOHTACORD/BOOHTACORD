@@ -7,6 +7,7 @@ import 'audio_preferences.dart';
 import 'native_noise_suppression_state.dart';
 import 'native_noise_model_preflight.dart';
 import 'native_noise_auto_research.dart';
+import 'native_noise_telemetry.dart';
 export 'native_noise_suppression_state.dart';
 
 part 'native_noise_prepare.dart';
@@ -54,6 +55,7 @@ abstract class _NativeNoiseCore extends ChangeNotifier {
   );
 
   Timer? _timer;
+  final _telemetry = NativeNoiseTelemetry();
   NativeNoiseSuppressionState state = const NativeNoiseSuppressionState();
   Future<void> refresh();
   Future<NoiseSuppressionMode> _prepareSelected(
@@ -75,6 +77,7 @@ abstract class _NativeNoiseCore extends ChangeNotifier {
   void _update(NativeNoiseSuppressionState value) {
     if (!_disposed) {
       state = value;
+      _telemetry.observe(value, _selectedMode);
       notifyListeners();
     }
   }

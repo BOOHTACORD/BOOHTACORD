@@ -4,8 +4,10 @@ import 'dart:io';
 import 'controller.dart';
 import 'open_deadline.dart';
 import 'liveness.dart';
-import '../../telemetry/action_scope/action.dart';
+import '../../telemetry/action_scope/failure.dart';
+import '../../telemetry/flow_contract/generated.dart';
 import '../../../services/client_telemetry.dart';
+import 'telemetry/attempt.dart';
 
 extension RealtimeConnection on RealtimeController {
   Future<void> connect() async {
@@ -27,11 +29,20 @@ extension RealtimeConnection on RealtimeController {
     changed();
     final attemptToken = socketAttempt.begin();
     handshake?.finish('superseded');
-    final flow = ActionScope(
-      hadConnection ? 'realtime.reconnect' : 'realtime.connect',
+    final flow = nextRealtimeFlow(
+      previousHandshake,
       api.transport.session.telemetry,
+      reconnect: hadConnection || attempt > 0,
       enabled: ClientTelemetry.enabled,
     );
+    previousHandshake = flow;
+    final trigger = recoveryTrigger;
+    if (trigger != null &&
+        (flowFields['app.realtime.trigger']!['values'] as List).contains(
+          trigger,
+        )) {
+      flow.span?.setStringAttribute('app.realtime.trigger', trigger);
+    }
     handshake = flow;
     flow.step('connect');
     final client = HttpClient();
@@ -55,7 +66,9 @@ extension RealtimeConnection on RealtimeController {
       }
       socket = opened;
       liveness = RealtimeLiveness(opened.protocol == heartbeatProtocol, () {
-        if (active() && identical(socket, opened)) handleClosed();
+        if (active() && identical(socket, opened)) {
+          handleClosed(reason: 'heartbeat_silence');
+        }
       });
       readyTimeout?.cancel();
       final remaining = const Duration(seconds: 15) - elapsed.elapsed;
@@ -63,7 +76,7 @@ extension RealtimeConnection on RealtimeController {
         remaining.isNegative ? Duration.zero : remaining,
         () {
           if (active() && identical(socket, opened) && !connected) {
-            handleClosed();
+            handleClosed(outcome: 'timeout', reason: 'ready_timeout');
           }
         },
       );
@@ -72,16 +85,24 @@ extension RealtimeConnection on RealtimeController {
           if (active() && identical(socket, opened)) receive(raw);
         },
         onDone: () {
-          if (active() && identical(socket, opened)) handleClosed();
+          if (active() && identical(socket, opened)) {
+            handleClosed(reason: 'socket_close');
+          }
         },
         onError: (_) {
-          if (active() && identical(socket, opened)) handleClosed();
+          if (active() && identical(socket, opened)) {
+            handleClosed(reason: 'socket_error');
+          }
         },
         cancelOnError: true,
       );
       accepted = true;
-    } catch (_) {
-      flow.finish('failed', reason: 'network');
+    } catch (error) {
+      final failure = error is TimeoutException
+          ? (outcome: 'timeout', reason: 'upgrade_timeout')
+          : failureOutcome(error);
+      recoveryTrigger = failure.reason;
+      flow.finish(failure.outcome, reason: failure.reason);
       failed = true;
     } finally {
       if (identical(openingDeadline?.client, client)) openingDeadline = null;

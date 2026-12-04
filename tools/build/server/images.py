@@ -75,6 +75,7 @@ def build(source, output, revision, source_hash, environment, *, metrics=None):
                           "--label", f"org.voice-platform.source-archive-sha256={source_hash}",
                           *(['--label','org.boohtacord.builder.owner='+owner] if owner else []),
                           "--tag", tag, '--build-arg', 'BOOHTACORD_CACHE_SCOPE='+key,
+                          *(["--build-arg", "SOURCE_REVISION=" + revision] if service == "api" else []),
                           *( ["--file", str(source / "clients/web/Dockerfile"), *web_build_arguments(environment),
                               "--build-arg", "SOURCE_REVISION=" + revision] if service == "web" else []),
                           *(['--file', str(source/'backend/Dockerfile.join-sound-worker')] if service == 'join-sound-processor' else [])]

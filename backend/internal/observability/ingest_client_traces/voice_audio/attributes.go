@@ -36,8 +36,9 @@ func Clean(input []*commonpb.KeyValue, platform string) []*commonpb.KeyValue {
 			}
 		}
 	}
+	cleanNoise(input, values)
 	output := make([]*commonpb.KeyValue, 0, len(values))
-	for _, key := range []string{"client.platform", "voice.audio.profile", "direction", "codec", "channels", "sample_rate", "dtx", "red", "fec", "stereo", "bitrate_kbps", "packets", "jitter_ms", "loss_percent", "concealed_samples", "concealment_events"} {
+	for _, key := range []string{"client.platform", "voice.audio.profile", "direction", "codec", "channels", "sample_rate", "dtx", "red", "fec", "stereo", "bitrate_kbps", "packets", "jitter_ms", "loss_percent", "concealed_samples", "concealment_events", "noise.engine", "noise.status", "noise.reason", "noise.processed", "noise.underrun", "noise.overrun", "noise.processor_error", "noise.fallback_frames"} {
 		if value, ok := values[key]; ok {
 			output = append(output, &commonpb.KeyValue{Key: key, Value: &commonpb.AnyValue{Value: &commonpb.AnyValue_StringValue{StringValue: value}}})
 		}
