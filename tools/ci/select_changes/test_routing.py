@@ -3,6 +3,11 @@ from .selection import ALL, classify, select
 
 
 class RoutingTests(unittest.TestCase):
+    def test_project_manifest_uses_existing_global_policy_checks(self):
+        result = classify(['PROJECT_MANIFEST.md'])
+        self.assertEqual(result, classify(['AGENTS.md']))
+        self.assertFalse(result['uncertain'])
+
     def test_one_map_drives_required_gates_and_both_release_impacts(self):
         cases = [
             (['docs/ci/readme.md', 'evidence/ci/run.json'], {'contracts'}, False, False),

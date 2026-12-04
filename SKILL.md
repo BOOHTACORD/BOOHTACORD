@@ -1,10 +1,11 @@
 # Repository working method
 
+This working method is subordinate to [PROJECT_MANIFEST.md](PROJECT_MANIFEST.md).
 Use the accepted [project amendment #874](docs/development/module-boundaries.md)
 to Slavik Gym, with native projects and state ownership as routing authority.
 
 1. Classify each packet as small_direct, split_first, branch_sync or review_gate.
-2. Read AGENTS.md, the native manifest and the scenario's known entrypoints.
+2. Read PROJECT_MANIFEST.md, AGENTS.md, the native manifest and the scenario's known entrypoints.
 3. Record the route, preservation baseline, files, checks and stop condition.
 4. Trace calls, state owners, callbacks/timers and reverse consumers across modules;
    expand diagnostic search as needed, then restrict the implementation diff.
@@ -23,7 +24,7 @@ provenance. Use native formatting instead of compressed one-line operations.
 Do not create route registries or generated completion receipts as substitutes
 for actual source changes and tests. structure.config.yaml is a route legend.
 
-The [current requirements](docs/requirements/current.md) own product scope and source precedence. GitHub is the sole delivery provider under ADR-011-github-delivery; ADR-012 prebuilt signed releases supersedes its source-build/rebuild mechanics.
+The [current requirements](docs/requirements/current.md) own the evolving product scope under PROJECT_MANIFEST.md. GitHub is the sole delivery provider under ADR-011-github-delivery; ADR-012 prebuilt signed releases supersedes its source-build/rebuild mechanics.
 The owner's 2026-10-01 reorganization request supersedes the obsolete GitVerse
 provider assumptions in the supplied 2026-09-28 proposal. The stack, ACL,
 application identities, signing identities and no-backup constraints remain.
