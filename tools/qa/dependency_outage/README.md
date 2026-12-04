@@ -8,6 +8,15 @@ Message persistence now has its own5second context, while existing authenticatio
 
 The final report includes runtime/config/harness hashes, API binary hash, full original load reports, privacy/resource observations and ownership cleanup. No source changes may occur while it runs. CI requires this report alongside the existing WS report, under the unchanged900second profile budget. Existing UI screenshot and source/run/original-attempt checks remain mandatory.
 
+Initial, post-pause and process-restart signal admission share the existing
+four-attempt/25-second bound. Only a confirmed WebSocket handshake500/502/503/504
+from the signal-connect stage qualifies for a one-second delayed retry. Each
+attempt obtains credentials outside that handler. Authorization/rate-limit
+denial, cancellation, publication errors and unknown failures stop immediately.
+Connect/pause rows retain attempt count and finite recovery time; real connection,
+reliable data publication and original presence assertions remain mandatory.
+An HTTP200 validation probe does not establish RTC node admission readiness.
+
 Focused checks:
 
 ```sh

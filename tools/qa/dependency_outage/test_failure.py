@@ -5,6 +5,14 @@ from .failure import diagnostic, location
 
 
 class FailureDiagnosticTest(unittest.TestCase):
+    def test_typed_signal_failure_retains_only_finite_location(self):
+        value=self.fixture();value.update(failure_type='PeerOperationFailure',
+            failure_frame=dict(file='media_connect.py',line=22))
+        result=diagnostic(value,'a'*40)
+        self.assertEqual(result['failure_type'],'PeerOperationFailure')
+        self.assertEqual(result['failure_frame'],dict(file='media_connect.py',line=22))
+        self.assertNotIn('never publish',str(result))
+
     def fixture(self):
         return dict(status='FAIL', source_revision='a'*40, stage='media',
                     failure_type='ValueError', failure_frame=dict(file='media.py', line=35),
