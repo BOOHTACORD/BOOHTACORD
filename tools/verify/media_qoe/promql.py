@@ -47,6 +47,33 @@ def main():
     tests.append({'name': 'legacy_is_unknown_current_fps', 'interval': '1m',
                   'input_series': [{'series': b['series'].replace('age_provenance="known"', 'age_provenance="legacy"'), 'values': b['values']} for b in buckets],
                   'promql_expr_test': [{'expr': 'media_dashboard_panel_2', 'eval_time': '10m', 'exp_samples': []}]})
+    # Panel 27 consumes the emitted seconds histogram. Deterministic positive
+    # case: two instances/outcomes with distinct cumulative bucket
+    # distributions over the real exported 0.005-5s boundaries; each p95 lands
+    # exactly on a bucket boundary so the expectation is float-exact.
+    relay_bounds = ('0.005', '0.01', '0.025', '0.05', '0.1', '0.25', '0.5', '1.0', '2.5', '5.0', '+Inf')
+
+    def relay_histogram(instance, outcome, cumulative, start=0):
+        series = []
+        for bound, count in zip(relay_bounds, cumulative):
+            series.append({'series': f'boohtacord_screen_telemetry_relay_duration_seconds_bucket{{service_instance_id="{instance}",outcome="{outcome}",le="{bound}"}}',
+                           'values': f'{start}+{count}x30'})
+        series.append({'series': f'boohtacord_screen_telemetry_relay_duration_seconds_count{{service_instance_id="{instance}",outcome="{outcome}"}}',
+                       'values': f'{start}+{cumulative[-1]}x30'})
+        return series
+
+    tests.append({'name': 'screen_relay_duration_positive_two_instances_outcomes', 'interval': '1m',
+                  'input_series': relay_histogram('api-a', 'enqueued', (30, 30, 40, 40, 50, 50, 57, 57, 57, 57, 60))
+                                  + relay_histogram('api-b', 'no_viewers', (5, 5, 10, 10, 15, 20, 30, 57, 57, 57, 60)),
+                  'promql_expr_test': [{'expr': 'media_dashboard_panel_27', 'eval_time': '10m',
+                       'exp_samples': [
+                           {'labels': '{__name__="media_dashboard_panel_27",outcome="enqueued",service_instance_id="api-a"}', 'value': 0.5},
+                           {'labels': '{__name__="media_dashboard_panel_27",outcome="no_viewers",service_instance_id="api-b"}', 'value': 1.0}]}]})
+    # A scraped-but-flat histogram carries no operations in the window: the
+    # count guard must keep it unknown rather than a fabricated zero.
+    tests.append({'name': 'screen_relay_duration_present_without_operations_is_unknown', 'interval': '1m',
+                  'input_series': relay_histogram('api-c', 'enqueued', (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), start=7),
+                  'promql_expr_test': [{'expr': 'media_dashboard_panel_27', 'eval_time': '10m', 'exp_samples': []}]})
     (output / 'dashboard.test.yaml').write_text(yaml.safe_dump({
         'rule_files': ['dashboard-rules.yaml'], 'evaluation_interval': '1m', 'tests': tests}, sort_keys=False, width=2000))
 

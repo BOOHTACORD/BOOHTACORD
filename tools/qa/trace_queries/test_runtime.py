@@ -6,6 +6,11 @@ import uuid
 from .runtime_fixture import RuntimeDashboardFixture
 from .http_runtime import HTTPRuntimeDashboardTest
 from .noise_dashboard_runtime import NoiseDashboardRuntimeTest
+from .audio_input_dashboard_runtime import AudioInputDashboardRuntimeTest
+from .voice_disconnect_dashboard_runtime import VoiceDisconnectDashboardRuntimeTest
+from .volume_preference_dashboard_runtime import VolumePreferenceDashboardRuntimeTest
+from .rtp_dashboard_runtime import RtpDashboardRuntimeTest
+from .realtime_reconnect_dashboard_runtime import RealtimeReconnectDashboardRuntimeTest
 
 
 @unittest.skipUnless(os.environ.get('TRACE_DASHBOARD_RUNTIME') == '1', 'isolated Tempo runtime opt-in required')

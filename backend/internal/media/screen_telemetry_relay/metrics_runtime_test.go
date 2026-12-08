@@ -74,37 +74,54 @@ func TestRuntimeScreenRelayMetricsReachPrometheus(t *testing.T) {
 		t.Fatal(err)
 	}
 	client := &http.Client{Timeout: 2 * time.Second, Transport: &http.Transport{Proxy: nil}}
-	for _, metricName := range []string{"boohtacord_screen_telemetry_relay_operations_total", "boohtacord_screen_telemetry_relay_duration_seconds_count"} {
-		query := metricName + `{service_instance_id="` + instance + `",outcome="no_viewers"}`
-		endpoint := prometheus + "/api/v1/query?" + url.Values{"query": {query}}.Encode()
-		deadline := time.Now().Add(45 * time.Second)
-		found := false
-		for time.Now().Before(deadline) {
-			response, err := client.Get(endpoint)
-			if err == nil {
-				body, _ := io.ReadAll(io.LimitReader(response.Body, 1<<20))
-				response.Body.Close()
-				var payload struct {
-					Status string `json:"status"`
-					Data   struct {
-						Result []struct {
-							Value [2]json.RawMessage `json:"value"`
-						} `json:"result"`
-					} `json:"data"`
-				}
-				if response.StatusCode == http.StatusOK && json.Unmarshal(body, &payload) == nil && payload.Status == "success" && len(payload.Data.Result) > 0 {
-					var value string
-					if json.Unmarshal(payload.Data.Result[0].Value[1], &value) == nil && value == "1" {
-						found = true
-						break
+	checks := []struct{ metric, labelSelector string }{
+		{"boohtacord_screen_telemetry_relay_operations_total", ""},
+		{"boohtacord_screen_telemetry_relay_duration_seconds_count", ""},
+		{"boohtacord_screen_telemetry_relay_duration_seconds_bucket", `,le="5.0"`},
+	}
+	verifyStored := func(expected string) {
+		for _, check := range checks {
+			query := check.metric + `{service_instance_id="` + instance + `",outcome="no_viewers"` + check.labelSelector + `}`
+			endpoint := prometheus + "/api/v1/query?" + url.Values{"query": {query}}.Encode()
+			deadline := time.Now().Add(45 * time.Second)
+			found := false
+			for time.Now().Before(deadline) {
+				response, err := client.Get(endpoint)
+				if err == nil {
+					body, _ := io.ReadAll(io.LimitReader(response.Body, 1<<20))
+					response.Body.Close()
+					var payload struct {
+						Status string `json:"status"`
+						Data   struct {
+							Result []struct {
+								Value [2]json.RawMessage `json:"value"`
+							} `json:"result"`
+						} `json:"data"`
+					}
+					if response.StatusCode == http.StatusOK && json.Unmarshal(body, &payload) == nil && payload.Status == "success" && len(payload.Data.Result) > 0 {
+						var value string
+						if json.Unmarshal(payload.Data.Result[0].Value[1], &value) == nil && value == expected {
+							found = true
+							break
+						}
 					}
 				}
+				time.Sleep(time.Second)
 			}
-			time.Sleep(time.Second)
-		}
-		if !found {
-			t.Fatalf("synthetic relay metric %s was not stored in isolated Prometheus", metricName)
+			if !found {
+				t.Fatalf("synthetic relay metric %s never reached value %s in isolated Prometheus", check.metric, expected)
+			}
 		}
 	}
-	t.Log("synthetic relay counter and histogram reached isolated Prometheus")
+	verifyStored("1")
+	// A second operation makes the counter increase between Prometheus scrapes;
+	// rate([5m]) and the dashboard's positive-observation guard only see that increment.
+	if err := service.Publish(ctx, Principal{AccountID: ownerAccountID}, ownerLeaseID, validEnvelope()); err != nil {
+		t.Fatal(err)
+	}
+	if err := provider.ForceFlush(ctx); err != nil {
+		t.Fatal(err)
+	}
+	verifyStored("2")
+	t.Log("synthetic relay counter and histogram reached isolated Prometheus and accumulated across two operations")
 }
