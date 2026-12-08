@@ -107,6 +107,8 @@ def main():
     expected_artifacts |= flutter_attempt_owner["repository_artifacts"]
     issue835_ci = read(root, "evidence/media/livekit-network-issue835-ci-2026-12-04.json")
     expected_artifacts |= issue835_ci["repository_artifacts"]
+    dm_history_ci = read(root, "evidence/media/livekit-network-dm-history-ci-2026-12-08.json")
+    expected_artifacts |= dm_history_ci["repository_artifacts"]
     for path, expected in expected_artifacts.items():
         content = evidence_content(root, HISTORICAL_EVIDENCE_REVISION, path)
         content = content.replace(b"\r\n", b"\n")
