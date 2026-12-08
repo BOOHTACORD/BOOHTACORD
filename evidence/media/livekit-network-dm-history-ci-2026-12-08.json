@@ -1,0 +1,11 @@
+{
+  "kind": "source-only-livekit-network-revalidation",
+  "observed_at": "2026-12-08",
+  "tested_base_commit": "76c34ef274a1bcb31af496d2ac0890d3fe1adfb0",
+  "worktree_changes_present": false,
+  "scope": "The DM history DTO contract verification adds the pinned Java and Flutter setup before the existing traceability job. Previous verification steps, workflow permissions, and upload-proxy regression requirements remain in place.",
+  "runtime_or_media_verification": "Source review only. No production, network, physical media, capacity or successful CI claim.",
+  "repository_artifacts": {
+    ".github/workflows/ci-contracts.yaml": "sha256:35ad35447586a1200a25d16ae54d63cef7e761bd4377d199fb5af6d4913da245"
+  }
+}

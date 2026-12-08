@@ -2713,6 +2713,7 @@
   },
   "chat": {
     "paths": [
+      "clients/flutter/lib/src/features/direct/history/**",
       "clients/web/src/conversation/*",
       "clients/web/src/design/design_v2_contextual_overlays.css",
       "clients/web/tests/accessibility/composer_text_scale.browser.spec.ts",
@@ -2796,6 +2797,7 @@
       "test/message_action_menu_test.dart",
       "test/features/workspace/dm_drafts/widget_test.dart",
       "test/clipboard_paste_edit_generation_test.dart",
+      "test/direct_message_history_corpus_test.dart",
       "test/message_attachment_composer_test.dart",
       "test/direct_send_hydration/",
       "test/workspace_screen_test.dart",
@@ -3102,7 +3104,8 @@
       "issue648_recovery_20261130": "Registry-only companion for the voice recovery scenario and its shared test API signature. Authentication and chat behavior are preserved; existing registered suites remain required. Native/physical media acceptance remains separate.",
       "issue876_web_attempt_owner": "Issue #876 Web packet consolidates join/leave/revocation/lifecycle phase writes under one per-store owner, exposes shallow read-only active/phase views and fences account/disposal boundaries. PTT reports through a guarded command. Shared Dart corpus adds account-switch cases without Flutter production changes. Retry/deadline/ACL/AFK/screen policy is preserved; native ownership migration and device/physical acceptance remain pending. Selection also covers this scenario through its existing shared connection/registry paths; its independent policy and UI are preserved. Final diagnostic-only follow-up: API/SDK cleanup ends media correlation only for its captured account/generation/media/lease/flow; no trace fields, outcomes, templates, controls or SDK media behavior change. Three controlled actual-controller regressions plus current full suite/build cover the follow-up; prior registered UI/runtime receipt keeps its original source identity, exact-current hosted runtime gates remain required.",
       "issue876_flutter_attempt_owner": "Issue #876 shared Flutter uses one private VoiceController attempt library with read-only phase/Room/lease/admission/recovery views and guarded captured cleanup. Original reconnect/ACL/mute/PTT/deafen/screen policy and #785 SDK changes are retained. Windows native auth/roster/reconnect and Android real-SFU listener/app-socket recovery plus deafen/replicated roster passed on the candidate. Controlled late-completion/privacy/recovery tests pass. No physical speech, Apple runtime, installed-release or production acceptance is inferred. Existing independent scenario regressions remain required. This scenario also follows shared source/registry paths; independent behavior and existing platform decisions are preserved.",
-      "issue835_observability": "Issue #835: Web text-channel read selection skips deleted messages and defers repeated attempts on an unavailable cursor; a stale response cannot mark a re-entered channel read. Search target and position restoration retain their previous navigation order. The shared visible-read default remains unchanged for direct messages. Focused Web checks pass; isolated real-stack and physical-device acceptance remain separate."
+      "issue835_observability": "Issue #835: Web text-channel read selection skips deleted messages and defers repeated attempts on an unavailable cursor; a stale response cannot mark a re-entered channel read. Search target and position restoration retain their previous navigation order. The shared visible-read default remains unchanged for direct messages. Focused Web checks pass; isolated real-stack and physical-device acceptance remain separate.",
+      "issue877_history_dto": "Issue #877 migrates the existing DM history response and its Web and shared Flutter consumers to pinned OpenAPI DTOs. The public JSON, error handling, session/Origin and participant/attachment ACLs keep their existing semantics. The shared corpus, legacy Flutter replay and Web real-stack history acceptance cover the affected path; existing platform and device gates stay separate."
     }
   },
   "update_required": {
@@ -3990,6 +3993,7 @@
       }
     ],
     "parity_review": {
+      "issue877_history_dto": "The support feature shares the Web history client. Issue #877 preserves the existing DM history payload, participant and attachment access, and error semantics. No support-specific behavior or release scope changes. Existing registered support checks remain applicable.",
       "issue790_wip": "Issue #790 WIP changes shared Web/Flutter realtime and workspace paths for system activity. Feature-specific behavior is preserved; existing regressions remain required. Android/iOS native acceptance and macOS system detection remain NOT_RUN; no full platform parity is claimed.",
       "issue786_deafen_screen_audio": "2026-11-14 issue #786 adds deafened status presentation to shared workspace voice participant rows. Support consent, help flows and DM ACL behavior are unchanged. Web and Flutter regressions pass; Android runtime is blocked before assertions by the Tempo config mount and iOS runtime is BLOCKED without a Simulator.",
       "issue689_follow_up": "Issue 689 changes common Web and Flutter workspace realtime delivery and fences old Flutter topology, member and direct-list responses. Support-specific behavior is retained; existing Web and shared Flutter regression suites and current-source native acceptance remain required.",

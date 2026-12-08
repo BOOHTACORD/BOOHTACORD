@@ -1,6 +1,10 @@
+import 'package:dm_history_transport/dm_history_transport.dart'
+    as dm_history_dto;
+
 import '../../../models.dart';
 import '../../../core/http/api_failure.dart';
 import '../../../core/http/transport.dart';
+import 'legacy_item_guard.dart';
 
 class DirectHistoryApi {
   DirectHistoryApi(this.transport);
@@ -28,15 +32,63 @@ class DirectHistoryApi {
         headers: await transport.headers(),
       ),
     ) as Map<String, dynamic>;
-    final values = (data['messages'] as List<dynamic>)
-        .map(
-          (value) => DirectChatMessage.fromJson(value as Map<String, dynamic>),
-        )
-        .toList();
+    // The installed client's guards run first, in its own evaluation order:
+    // the generated decoders are checked but coercing and re-wrap failed
+    // casts and parses as CheckedFromJsonException instead of the historical
+    // TypeError or FormatException.
+    final guarded = [
+      for (final value in data['messages'] as List<dynamic>)
+        guardHistoryItem(value as Map<String, dynamic>),
+    ];
+    final cursor = data['next_cursor'] as String?;
+    final page = dm_history_dto.DirectMessageMessagePage.fromJson(
+      <String, dynamic>{
+        'messages': [for (final item in guarded) item.json],
+        'next_cursor': cursor,
+      },
+    );
+    final values = [
+      for (var index = 0; index < guarded.length; index++)
+        _historyItem(page.messages[index], guarded[index]),
+    ];
     values.sort((a, b) => a.createdAt.compareTo(b.createdAt));
-    return DirectChatMessagePage(
-      messages: values,
-      nextCursor: data['next_cursor'] as String?,
+    return DirectChatMessagePage(messages: values, nextCursor: page.nextCursor);
+  }
+
+  DirectChatMessage _historyItem(
+    dm_history_dto.DirectMessageMessageHistoryItem item,
+    GuardedHistoryItem guarded,
+  ) {
+    final preview = item.replyPreview;
+    return DirectChatMessage(
+      id: item.id,
+      directMessageId: item.directMessageId,
+      authorId: item.authorId,
+      body: item.body,
+      createdAt: item.createdAt.toLocal(),
+      deleted: item.deleted,
+      revision: item.revision,
+      clientMessageId: guarded.clientMessageId,
+      mentionUserIds: guarded.mentionUserIds,
+      replyToId: item.replyToId,
+      replyPreview: preview == null
+          ? null
+          : DirectMessageReplyPreview(
+              id: preview.id,
+              authorId: preview.authorId,
+              body: preview.body,
+              deleted: preview.deleted,
+            ),
+      attachments: item.attachments
+          .map(
+            (attachment) => MessageAttachment(
+              id: attachment.id,
+              originalName: attachment.originalName,
+              sizeBytes: attachment.byteSize,
+            ),
+          )
+          .toList(growable: false),
+      editedAt: item.editedAt?.toLocal(),
     );
   }
 }

@@ -53,11 +53,13 @@ $realtime = Get-Content -Raw -LiteralPath $realtimePath | ConvertFrom-Json
 . (Join-Path $PSScriptRoot 'telemetry.ps1')
 Push-Location (Join-Path $PSScriptRoot '../../..')
 try {
-    python -m unittest tools.verify.openapi_parity.test_parity tools.verify.openapi_parity.test_source tools.verify.realtime_schema.test_maintenance tools.verify.realtime_schema.test_roster tools.verify.realtime_schema.test_heartbeat tools.verify.realtime_schema.test_screen_telemetry
+    python -m unittest tools.verify.openapi_parity.test_parity tools.verify.openapi_parity.test_source tools.verify.openapi_parity.test_history_corpus tools.verify.realtime_schema.test_maintenance tools.verify.realtime_schema.test_roster tools.verify.realtime_schema.test_heartbeat tools.verify.realtime_schema.test_screen_telemetry
     if ($LASTEXITCODE -ne 0) { throw 'OpenAPI parity tests failed.' }
     python -m tools.verify.openapi_parity.lint
     if ($LASTEXITCODE -ne 0) { throw 'OpenAPI schema lint failed.' }
     python -m tools.verify.openapi_parity.validate
     if ($LASTEXITCODE -ne 0) { throw 'OpenAPI native route/security/parameter parity failed.' }
+    python -m tools.contracts.dm_history_dto.check
+    if ($LASTEXITCODE -ne 0) { throw 'DM history transport DTO drift check failed.' }
 } finally { Pop-Location }
 Write-Output 'Contracts OK.'

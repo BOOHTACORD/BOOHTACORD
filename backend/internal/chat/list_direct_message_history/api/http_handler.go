@@ -6,9 +6,9 @@ import (
 	"errors"
 	"net/http"
 	"strconv"
-	"time"
 
 	listdirectmessagehistory "voice-platform/backend/internal/chat/list_direct_message_history"
+	"voice-platform/backend/internal/chat/list_direct_message_history/transport"
 	sessionapi "voice-platform/backend/internal/identity/authenticate_session/api"
 	"voice-platform/backend/internal/security/request_id"
 )
@@ -47,55 +47,57 @@ func NewHandler(lister Lister) http.Handler {
 			return
 		}
 		writer.Header().Set("Content-Type", "application/json; charset=utf-8")
-		_ = json.NewEncoder(writer).Encode(response{Messages: messages(result.Messages), NextCursor: result.NextCursor})
+		_ = json.NewEncoder(writer).Encode(transportPage(result))
 	})
 }
 
-type response struct {
-	Messages   []message `json:"messages"`
-	NextCursor string    `json:"next_cursor,omitempty"`
-}
-type message struct {
-	ID              string                                `json:"id"`
-	DirectMessageID string                                `json:"direct_message_id"`
-	AuthorID        string                                `json:"author_id"`
-	ClientMessageID string                                `json:"client_message_id"`
-	Body            string                                `json:"body"`
-	ReplyToID       string                                `json:"reply_to_id,omitempty"`
-	CreatedAt       time.Time                             `json:"created_at"`
-	EditedAt        *time.Time                            `json:"edited_at,omitempty"`
-	Revision        int                                   `json:"revision"`
-	Deleted         bool                                  `json:"deleted"`
-	ReplyPreview    *replyPreview                         `json:"reply_preview,omitempty"`
-	Attachments     []listdirectmessagehistory.Attachment `json:"attachments"`
-	MentionUserIDs  []string                              `json:"mention_user_ids"`
-}
-
-type replyPreview struct {
-	ID       string `json:"id"`
-	AuthorID string `json:"author_id"`
-	Body     string `json:"body"`
-	Deleted  bool   `json:"deleted"`
-}
-
-func messages(source []listdirectmessagehistory.Message) []message {
-	result := make([]message, 0, len(source))
-	for _, value := range source {
-		var preview *replyPreview
-		if value.ReplyPreview != nil {
-			preview = &replyPreview{ID: value.ReplyPreview.ID, AuthorID: value.ReplyPreview.AuthorID, Body: value.ReplyPreview.Body, Deleted: value.ReplyPreview.Deleted}
-		}
-		attachments := value.Attachments
-		if value.Deleted || attachments == nil {
-			attachments = []listdirectmessagehistory.Attachment{}
-		}
-		mentions := value.MentionUserIDs
-		if value.Deleted || mentions == nil {
-			mentions = []string{}
-		}
-		result = append(result, message{ID: value.ID, DirectMessageID: value.DirectMessageID, AuthorID: value.AuthorID, ClientMessageID: value.ClientMessageID, Body: value.Body, ReplyToID: value.ReplyToID, CreatedAt: value.CreatedAt, EditedAt: value.EditedAt, Revision: value.Revision, Deleted: value.Deleted, ReplyPreview: preview, Attachments: attachments, MentionUserIDs: mentions})
+// transportPage maps the domain result onto the generated contract DTOs. The
+// generated ToMap emits nil slices as null, so the corpus normalization rules
+// (empty arrays for deleted or missing attachments/mentions/messages, omitted
+// empty cursor, reply target and edit instant) are applied here explicitly.
+func transportPage(result listdirectmessagehistory.Result) transport.DirectMessageMessagePage {
+	messages := make([]transport.DirectMessageMessageHistoryItem, 0, len(result.Messages))
+	for _, value := range result.Messages {
+		messages = append(messages, transportItem(value))
 	}
-	return result
+	page := transport.DirectMessageMessagePage{Messages: messages}
+	if result.NextCursor != "" {
+		cursor := result.NextCursor
+		page.NextCursor = &cursor
+	}
+	return page
+}
+
+func transportItem(value listdirectmessagehistory.Message) transport.DirectMessageMessageHistoryItem {
+	item := transport.DirectMessageMessageHistoryItem{
+		Id:              value.ID,
+		DirectMessageId: value.DirectMessageID,
+		AuthorId:        value.AuthorID,
+		ClientMessageId: value.ClientMessageID,
+		Body:            value.Body,
+		CreatedAt:       value.CreatedAt,
+		EditedAt:        value.EditedAt,
+		Revision:        int64(value.Revision),
+		Deleted:         value.Deleted,
+		Attachments:     []transport.TextMessageAttachment{},
+		MentionUserIds:  []string{},
+	}
+	if value.ReplyToID != "" {
+		replyToID := value.ReplyToID
+		item.ReplyToId = &replyToID
+	}
+	if value.ReplyPreview != nil {
+		item.ReplyPreview = &transport.DirectMessageReplyPreview{Id: value.ReplyPreview.ID, AuthorId: value.ReplyPreview.AuthorID, Body: value.ReplyPreview.Body, Deleted: value.ReplyPreview.Deleted}
+	}
+	if !value.Deleted {
+		for _, attachment := range value.Attachments {
+			item.Attachments = append(item.Attachments, transport.TextMessageAttachment{Id: attachment.ID, OriginalName: attachment.OriginalName, ByteSize: attachment.ByteSize})
+		}
+		if value.MentionUserIDs != nil {
+			item.MentionUserIds = append([]string{}, value.MentionUserIDs...)
+		}
+	}
+	return item
 }
 func writeError(writer http.ResponseWriter, request *http.Request, status int, code, message string) {
 	writer.Header().Set("Content-Type", "application/json; charset=utf-8")
