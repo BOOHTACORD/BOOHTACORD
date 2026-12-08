@@ -2367,7 +2367,13 @@
       "buckets": "0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5",
       "frequency": "per bounded operation/sample; observable collection every15s or private scrape on demand",
       "storage": "private Prometheus when the declared delivery target is configured",
-      "consumers": [],
+      "consumers": [
+        {
+          "path": "docker/observability/dashboards/media-qoe.json",
+          "dashboard_uid": "boohtacord-media-qoe",
+          "panel": 27
+        }
+      ],
       "decision": "keep",
       "reason": "Existing bounded operational distribution/state; native and mirrored names are distinct delivery contracts and must not be added together.",
       "delivery": {
@@ -2377,10 +2383,10 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "potentially_unused",
-        "basis": "No declared repository consumer for this operational signal.",
-        "limitation": "External consumers may exist; this is not evidence for deletion.",
-        "next_action": "Check operator use and either document the consumer or assess retirement."
+        "category": "declared_consumer",
+        "basis": "A repository dashboard or alert has a source-level reference.",
+        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
+        "next_action": "Verify the query and stored signal in the intended environment."
       }
     },
     {
@@ -12280,24 +12286,21 @@
       "unit": "span duration in ns; attribute units in flow contract",
       "producer_scope": "Candidate source references; a reference may be a type or call site, not proof of execution.",
       "attributes_or_labels": [
-        "session.id",
-        "app.visit.id",
-        "app.flow.id",
-        "app.flow.name",
-        "app.flow.attempt",
-        "app.flow.record",
-        "app.flow.stage",
-        "app.flow.outcome",
-        "app.flow.reason",
-        "app.provenance",
-        "app.client.version",
-        "app.media.session.id"
+        "platform",
+        "phase",
+        "result"
       ],
-      "attribute_scope": "Flow core when applicable. Legacy and media operation profiles use the bounded contract and referenced producer; optional fields are not guaranteed.",
-      "attribute_contract": "contracts/telemetry-flow-v1.json#fields",
+      "attribute_scope": "Bounded relay contract: the relay always supplies platform from the validated client-platform header and ignores a client-asserted value; phase is stored only for the closed vocabulary prejoin, active or reconnect and result only for the closed vocabulary success, fallback or error, otherwise the relay keeps platform alone; every stored value is a string; device IDs, device labels, audio levels and raw audio are never exported.",
+      "attribute_contract": "backend/internal/observability/ingest_client_traces/audio_input.go",
       "frequency": "per logical action/attempt or bounded legacy phase",
       "storage": "private Tempo",
-      "consumers": [],
+      "consumers": [
+        {
+          "path": "docker/observability/dashboards/traces.json",
+          "dashboard_uid": "boohtacord-traces",
+          "panel": 70
+        }
+      ],
       "decision": "keep",
       "reason": "Keep existing flow/legacy compatibility; allowlisting and source references do not prove live storage.",
       "delivery": {
@@ -12307,10 +12310,10 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "consumer_needed",
-        "basis": "No declared repository consumer for a product outcome or unclassified scenario.",
-        "limitation": "The source scan cannot exclude external or ad hoc consumers.",
-        "next_action": "Review the outcome and add or document an appropriate consumer."
+        "category": "declared_consumer",
+        "basis": "A repository dashboard or alert has a source-level reference.",
+        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
+        "next_action": "Verify the query and stored signal in the intended environment."
       }
     },
     {
@@ -13299,6 +13302,16 @@
           "path": "docker/observability/dashboards/traces.json",
           "dashboard_uid": "boohtacord-traces",
           "panel": 48
+        },
+        {
+          "path": "docker/observability/dashboards/traces.json",
+          "dashboard_uid": "boohtacord-traces",
+          "panel": 74
+        },
+        {
+          "path": "docker/observability/dashboards/traces.json",
+          "dashboard_uid": "boohtacord-traces",
+          "panel": 75
         }
       ],
       "decision": "keep",
@@ -13953,24 +13966,34 @@
       "unit": "span duration in ns; attribute units in flow contract",
       "producer_scope": "Candidate source references; a reference may be a type or call site, not proof of execution.",
       "attributes_or_labels": [
-        "session.id",
-        "app.visit.id",
-        "app.flow.id",
-        "app.flow.name",
-        "app.flow.attempt",
-        "app.flow.record",
-        "app.flow.stage",
-        "app.flow.outcome",
-        "app.flow.reason",
-        "app.provenance",
-        "app.client.version",
-        "app.media.session.id"
+        "client.platform",
+        "voice.audio.profile",
+        "direction",
+        "codec",
+        "channels",
+        "sample_rate",
+        "dtx",
+        "red",
+        "fec",
+        "stereo",
+        "bitrate_kbps",
+        "packets",
+        "jitter_ms",
+        "loss_percent",
+        "concealed_samples",
+        "concealment_events"
       ],
-      "attribute_scope": "Flow core when applicable. Legacy and media operation profiles use the bounded contract and referenced producer; optional fields are not guaranteed.",
-      "attribute_contract": "contracts/telemetry-flow-v1.json#fields",
+      "attribute_scope": "Bounded relay contract: the relay always supplies client.platform and ignores a client-asserted value; voice.audio.profile uses the closed generated profile vocabulary and direction the closed sender/receiver pair; codec, channels, sample_rate and the dtx, red, fec and stereo flags use closed categorical vocabularies; bitrate_kbps, packets, jitter_ms, loss_percent, concealed_samples and concealment_events are quantized non-negative buckets whose unit is in the field name; every stored value is a string; participant, device, room and session identifiers, audio levels and raw audio are never exported.",
+      "attribute_contract": "backend/internal/observability/ingest_client_traces/voice_audio/attributes.go",
       "frequency": "bounded sample/checkpoint; not a user action",
       "storage": "private Tempo",
-      "consumers": [],
+      "consumers": [
+        {
+          "path": "docker/observability/dashboards/traces.json",
+          "dashboard_uid": "boohtacord-traces",
+          "panel": 73
+        }
+      ],
       "decision": "keep",
       "reason": "Keep existing flow/legacy compatibility; allowlisting and source references do not prove live storage.",
       "delivery": {
@@ -13981,10 +14004,10 @@
       },
       "signal_variant": "rtp",
       "consumer_review": {
-        "category": "consumer_needed",
-        "basis": "No declared repository consumer for a product outcome or unclassified scenario.",
-        "limitation": "The source scan cannot exclude external or ad hoc consumers.",
-        "next_action": "Review the outcome and add or document an appropriate consumer."
+        "category": "declared_consumer",
+        "basis": "A repository dashboard or alert has a source-level reference.",
+        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
+        "next_action": "Verify the query and stored signal in the intended environment."
       }
     },
     {
@@ -14212,24 +14235,22 @@
       "unit": "span duration in ns; attribute units in flow contract",
       "producer_scope": "Candidate source references; a reference may be a type or call site, not proof of execution.",
       "attributes_or_labels": [
-        "session.id",
-        "app.visit.id",
-        "app.flow.id",
-        "app.flow.name",
-        "app.flow.attempt",
-        "app.flow.record",
-        "app.flow.stage",
-        "app.flow.outcome",
-        "app.flow.reason",
-        "app.provenance",
-        "app.client.version",
-        "app.media.session.id"
+        "client.platform",
+        "voice.disconnect.reason",
+        "voice.disconnect.source",
+        "voice.reconnect_allowed"
       ],
-      "attribute_scope": "Flow core when applicable. Legacy and media operation profiles use the bounded contract and referenced producer; optional fields are not guaranteed.",
-      "attribute_contract": "contracts/telemetry-flow-v1.json#fields",
+      "attribute_scope": "Bounded relay contract: the relay always supplies client.platform and ignores a client-asserted value; voice.disconnect.reason, voice.disconnect.source and voice.reconnect_allowed are emitted only for a valid reason/source pair, otherwise the relay keeps platform alone; the server derives the typed reconnect boolean from the reason enum.",
+      "attribute_contract": "backend/internal/observability/ingest_client_traces/voice_disconnect/attributes.go",
       "frequency": "per logical action/attempt or bounded legacy phase",
       "storage": "private Tempo",
-      "consumers": [],
+      "consumers": [
+        {
+          "path": "docker/observability/dashboards/traces.json",
+          "dashboard_uid": "boohtacord-traces",
+          "panel": 71
+        }
+      ],
       "decision": "keep",
       "reason": "Keep existing flow/legacy compatibility; allowlisting and source references do not prove live storage.",
       "delivery": {
@@ -14239,10 +14260,10 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "consumer_needed",
-        "basis": "No declared repository consumer for a product outcome or unclassified scenario.",
-        "limitation": "The source scan cannot exclude external or ad hoc consumers.",
-        "next_action": "Review the outcome and add or document an appropriate consumer."
+        "category": "declared_consumer",
+        "basis": "A repository dashboard or alert has a source-level reference.",
+        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
+        "next_action": "Verify the query and stored signal in the intended environment."
       }
     },
     {
@@ -14743,24 +14764,20 @@
       "unit": "span duration in ns; attribute units in flow contract",
       "producer_scope": "Candidate source references; a reference may be a type or call site, not proof of execution.",
       "attributes_or_labels": [
-        "session.id",
-        "app.visit.id",
-        "app.flow.id",
-        "app.flow.name",
-        "app.flow.attempt",
-        "app.flow.record",
-        "app.flow.stage",
-        "app.flow.outcome",
-        "app.flow.reason",
-        "app.provenance",
-        "app.client.version",
-        "app.media.session.id"
+        "client.platform",
+        "volume_preference_apply"
       ],
-      "attribute_scope": "Flow core when applicable. Legacy and media operation profiles use the bounded contract and referenced producer; optional fields are not guaranteed.",
-      "attribute_contract": "contracts/telemetry-flow-v1.json#fields",
-      "frequency": "per logical action/attempt or bounded legacy phase",
+      "attribute_scope": "Bounded relay contract: the relay always supplies client.platform and ignores a client-asserted value; volume_preference_apply is emitted only for the closed outcome vocabulary success, fallback or error, otherwise the relay keeps platform alone; account, participant, room, volume percentage and device fields are never exported.",
+      "attribute_contract": "backend/internal/observability/ingest_client_traces/volume_preference/attributes.go",
+      "frequency": "bounded per-outcome sample window; at most one span per outcome per five seconds per client; not a user action",
       "storage": "private Tempo",
-      "consumers": [],
+      "consumers": [
+        {
+          "path": "docker/observability/dashboards/traces.json",
+          "dashboard_uid": "boohtacord-traces",
+          "panel": 72
+        }
+      ],
       "decision": "keep",
       "reason": "Keep existing flow/legacy compatibility; allowlisting and source references do not prove live storage.",
       "delivery": {
@@ -14770,10 +14787,10 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "consumer_needed",
-        "basis": "No declared repository consumer for a product outcome or unclassified scenario.",
-        "limitation": "The source scan cannot exclude external or ad hoc consumers.",
-        "next_action": "Review the outcome and add or document an appropriate consumer."
+        "category": "declared_consumer",
+        "basis": "A repository dashboard or alert has a source-level reference.",
+        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
+        "next_action": "Verify the query and stored signal in the intended environment."
       }
     }
   ]

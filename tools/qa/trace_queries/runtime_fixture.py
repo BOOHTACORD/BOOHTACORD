@@ -67,10 +67,12 @@ class RuntimeDashboardFixture(unittest.TestCase):
         kind = 'boolValue' if isinstance(value, bool) else 'intValue' if isinstance(value, int) else 'doubleValue' if isinstance(value, float) else 'stringValue'
         return {'key': key, 'value': {kind: str(value) if kind == 'intValue' else value}}
 
-    def send(self, spans, service='boohtacord-web', platform='web'):
+    def send(self, spans, service='boohtacord-web', platform='web', resource_extra=None):
         attrs = {'service.name': service}
         if platform:
             attrs['client.platform'] = platform
+        if resource_extra:
+            attrs.update(resource_extra)
         body = {'resourceSpans': [{'resource': {'attributes': [self.attribute(k,v) for k,v in attrs.items()]},
                   'scopeSpans': [{'scope': {'name': 'boohtacord/qa513-dashboard'}, 'spans': spans}]}]}
         request = urllib.request.Request(self.collector+'/v1/traces', json.dumps(body).encode(),
@@ -78,12 +80,17 @@ class RuntimeDashboardFixture(unittest.TestCase):
         with self.opener.open(request, timeout=5) as response:
             self.assertEqual(response.status, 200)
 
+    def search_query(self, query, start=None, end=None):
+        now = int(time.time())
+        params = urllib.parse.urlencode({'q': query, 'start': start if start is not None else now-900,
+                                         'end': end if end is not None else now+1, 'limit': 500, 'spss': 50})
+        with self.opener.open(self.tempo+'/api/search?'+params, timeout=10) as response:
+            self.assertEqual(response.status, 200)
+            return json.load(response).get('traces', [])
+
     def search(self, panel_id, values):
         query = render_query(self.panels[panel_id]['targets'][0]['query'], values)
-        params = urllib.parse.urlencode({'q': query, 'start': int(time.time())-900,
-                                         'end': int(time.time())+1, 'limit': 500, 'spss': 50})
-        with self.opener.open(self.tempo+'/api/search?'+params, timeout=10) as response:
-            return {r['traceID'].lower().zfill(32) for r in json.load(response).get('traces', [])}
+        return {r['traceID'].lower().zfill(32) for r in self.search_query(query)}
 
     def stored_records(self, trace_id):
         request = urllib.request.Request(self.tempo+'/api/traces/'+trace_id,

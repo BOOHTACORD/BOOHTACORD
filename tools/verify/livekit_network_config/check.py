@@ -109,6 +109,8 @@ def main():
     expected_artifacts |= issue835_ci["repository_artifacts"]
     dm_history_ci = read(root, "evidence/media/livekit-network-dm-history-ci-2026-12-08.json")
     expected_artifacts |= dm_history_ci["repository_artifacts"]
+    trace_dashboard_ci = read(root, "evidence/media/livekit-network-trace-dashboard-ci-2026-12-08.json")
+    expected_artifacts |= trace_dashboard_ci["repository_artifacts"]
     for path, expected in expected_artifacts.items():
         content = evidence_content(root, HISTORICAL_EVIDENCE_REVISION, path)
         content = content.replace(b"\r\n", b"\n")

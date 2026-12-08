@@ -1,0 +1,11 @@
+{
+  "kind": "source-only-livekit-network-revalidation",
+  "observed_at": "2026-12-08",
+  "tested_base_commit": "0a46270015f2e14334a4c7558405f7a407d95a86",
+  "worktree_changes_present": false,
+  "scope": "The contracts workflow registers the five issue #835 trace-dashboard regression test modules (audio input, voice disconnect, volume preference, RTP, realtime reconnect) in the existing trace-dashboard unittest command. Previous verification steps, workflow permissions, action pins and runtime budgets are unchanged.",
+  "runtime_or_media_verification": "Source review only. No production, network, physical media, capacity or successful CI claim.",
+  "repository_artifacts": {
+    ".github/workflows/ci-contracts.yaml": "sha256:0d61e408d4c74645cf6d5b109750c1a5ffd2667c83a96b2c7790cc1916b6b18c"
+  }
+}
