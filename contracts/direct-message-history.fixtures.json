@@ -1,0 +1,655 @@
+{
+  "corpus": "direct-message-history",
+  "route": "GET /api/v1/direct-messages/{directMessageID}/messages",
+  "operation_id": "listDirectMessageHistory",
+  "response_schema": "DirectMessageMessagePage",
+  "schema_graph": ["DirectMessageMessagePage", "DirectMessageMessageHistoryItem", "DirectMessageReplyPreview", "TextMessageAttachment"],
+  "schema_source": "contracts/openapi.yaml (OpenAPI 3.1.1) at revision efa9a75d4a2a123bd0b86853c9aa1c64f53017fe; the file is JSON-compatible and is re-read natively by the Go contract test",
+  "producer_owner": "backend/internal/chat/list_direct_message_history/api/http_handler.go",
+  "producer_normalization": [
+    "messages: a nil store slice is emitted as [] and never as null",
+    "attachments: nil or a deleted message emits [] with metadata only (id, original_name, byte_size); no storage key or presigned URL is ever emitted",
+    "mention_user_ids: nil or a deleted message emits []",
+    "next_cursor: an empty cursor omits the field",
+    "reply_to_id, edited_at and reply_preview: empty or nil values omit the field",
+    "created_at and edited_at: RFC 3339 instants emitted by Go time.Time",
+    "body of a deleted message is blanked by the store/repository invariant, not by this handler"
+  ],
+  "client_policy": {
+    "web": "clients/web/src/direct_message/direct_message_client.ts parses strictly: it rejects deleted items carrying non-empty body or attachments, deleted reply previews carrying non-empty body, missing or unparsable created_at/edited_at, missing client_message_id, missing or invalid mention_user_ids, non-integer or non-positive revision, and attachment metadata outside id/original_name/byte_size with byte_size in 0..25000000; missing attachments default to []; unknown additional fields are ignored",
+    "flutter": "clients/flutter/lib/src/features/direct/history/api.dart with DirectChatMessage.fromJson in clients/flutter/lib/src/models.dart is lenient: missing body defaults to '', missing deleted to false, missing mention_user_ids to [], missing client_message_id to null, missing attachments to []; it rejects missing or unparsable created_at/edited_at, non-integer revision, more than 10 attachments and attachment metadata outside id/original_name/byte_size with byte_size in 0..25000000; it does not enforce the deleted-to-empty-body or deleted-to-empty-attachments contract and ignores unknown additional fields"
+  },
+  "covered_by_existing_tests": [
+    "cursor query mechanics: clients/web/src/direct_message/direct_message_client.spec.ts (at), direct_message_history_pagination.spec.ts (before/at/after), clients/flutter/test/history_pagination_api_test.dart (before/at); Flutter has no after cursor yet",
+    "same-origin authenticated access: web client spec asserts credentials same-origin; flutter history test asserts the session cookie header",
+    "DM participation without administrator bypass: backend api http_handler_test.go passes the principal and keeps the ADMINISTRATOR role from granting access",
+    "attachment metadata only without storage key: backend api http_handler_test.go TestHandlerIncludesOnlyAttachmentMetadata"
+  ],
+  "exclusions": ["create/edit routes", "realtime envelopes", "optimistic and UI model generation"],
+  "generator_probe": {
+    "generator": "OpenAPI Generator 7.28.0 (official, https://github.com/OpenAPITools/openapi-generator/tree/v7.28.0)",
+    "openapi_3_1_support": "upstream describes 3.1 support as beta",
+    "go": "generated models compile with the generator utils.go; default integer mapping is int32 and overflows revision 2147483648, scoped --type-mappings integer=int64 decodes the corpus fixture",
+    "typescript": "typescript-fetch models compile with the generated runtime.ts; generated parsers do not prove invalid date/type/required/null/unknown policy",
+    "dart": "generation emits a library with auth support parts and external dependencies; native fit is not yet demonstrated",
+    "decision": "pin 7.28.0 only where a native fit is demonstrated; production generation and runtime validation remain the second implementation packet"
+  },
+  "cases": [
+    {
+      "name": "valid-minimal-live-page",
+      "dimension": "producer-normalization",
+      "schema": "valid",
+      "payload": {
+        "messages": [
+          {
+            "id": "44444444-4444-4444-8444-444444444444",
+            "direct_message_id": "22222222-2222-4222-8222-222222222222",
+            "author_id": "66666666-6666-4666-8666-666666666666",
+            "client_message_id": "55555555-5555-4555-8555-555555555555",
+            "body": "Привет",
+            "created_at": "2026-09-18T10:00:00Z",
+            "revision": 1,
+            "deleted": false,
+            "attachments": [],
+            "mention_user_ids": []
+          }
+        ]
+      },
+      "seed": {
+        "messages": [
+          {
+            "id": "44444444-4444-4444-8444-444444444444",
+            "direct_message_id": "22222222-2222-4222-8222-222222222222",
+            "author_id": "66666666-6666-4666-8666-666666666666",
+            "client_message_id": "55555555-5555-4555-8555-555555555555",
+            "body": "Привет",
+            "created_at": "2026-09-18T10:00:00Z",
+            "revision": 1,
+            "deleted": false,
+            "attachments": null,
+            "mention_user_ids": null
+          }
+        ]
+      },
+      "expect": {"web": "accept", "flutter": "accept"}
+    },
+    {
+      "name": "valid-full-live-page",
+      "dimension": "reply-preview",
+      "schema": "valid",
+      "payload": {
+        "messages": [
+          {
+            "id": "44444444-4444-4444-8444-444444444444",
+            "direct_message_id": "22222222-2222-4222-8222-222222222222",
+            "author_id": "66666666-6666-4666-8666-666666666666",
+            "client_message_id": "55555555-5555-4555-8555-555555555555",
+            "body": "Ответ с вложением",
+            "reply_to_id": "33333333-3333-4333-8333-333333333333",
+            "reply_preview": {
+              "id": "33333333-3333-4333-8333-333333333333",
+              "author_id": "66666666-6666-4666-8666-666666666666",
+              "body": "Исходный текст",
+              "deleted": false
+            },
+            "created_at": "2026-09-18T10:05:00Z",
+            "edited_at": "2026-09-18T10:06:00Z",
+            "revision": 3,
+            "deleted": false,
+            "attachments": [
+              {"id": "77777777-7777-4777-8777-777777777777", "original_name": "plan.pdf", "byte_size": 2048}
+            ],
+            "mention_user_ids": ["88888888-8888-4888-8888-888888888888", "99999999-9999-4999-8999-999999999999"]
+          }
+        ],
+        "next_cursor": "33333333-3333-4333-8333-333333333333"
+      },
+      "seed": {
+        "messages": [
+          {
+            "id": "44444444-4444-4444-8444-444444444444",
+            "direct_message_id": "22222222-2222-4222-8222-222222222222",
+            "author_id": "66666666-6666-4666-8666-666666666666",
+            "client_message_id": "55555555-5555-4555-8555-555555555555",
+            "body": "Ответ с вложением",
+            "reply_to_id": "33333333-3333-4333-8333-333333333333",
+            "reply_preview": {
+              "id": "33333333-3333-4333-8333-333333333333",
+              "author_id": "66666666-6666-4666-8666-666666666666",
+              "body": "Исходный текст",
+              "deleted": false
+            },
+            "created_at": "2026-09-18T10:05:00Z",
+            "edited_at": "2026-09-18T10:06:00Z",
+            "revision": 3,
+            "deleted": false,
+            "attachments": [
+              {"id": "77777777-7777-4777-8777-777777777777", "original_name": "plan.pdf", "byte_size": 2048}
+            ],
+            "mention_user_ids": ["88888888-8888-4888-8888-888888888888", "99999999-9999-4999-8999-999999999999"]
+          }
+        ],
+        "next_cursor": "33333333-3333-4333-8333-333333333333"
+      },
+      "expect": {"web": "accept", "flutter": "accept"}
+    },
+    {
+      "name": "valid-deleted-message",
+      "dimension": "deleted",
+      "schema": "valid",
+      "payload": {
+        "messages": [
+          {
+            "id": "44444444-4444-4444-8444-444444444444",
+            "direct_message_id": "22222222-2222-4222-8222-222222222222",
+            "author_id": "66666666-6666-4666-8666-666666666666",
+            "client_message_id": "55555555-5555-4555-8555-555555555555",
+            "body": "",
+            "created_at": "2026-09-18T10:02:00Z",
+            "revision": 2,
+            "deleted": true,
+            "attachments": [],
+            "mention_user_ids": [],
+            "reply_preview": {
+              "id": "33333333-3333-4333-8333-333333333333",
+              "author_id": "66666666-6666-4666-8666-666666666666",
+              "body": "",
+              "deleted": true
+            }
+          }
+        ]
+      },
+      "seed": {
+        "messages": [
+          {
+            "id": "44444444-4444-4444-8444-444444444444",
+            "direct_message_id": "22222222-2222-4222-8222-222222222222",
+            "author_id": "66666666-6666-4666-8666-666666666666",
+            "client_message_id": "55555555-5555-4555-8555-555555555555",
+            "body": "",
+            "created_at": "2026-09-18T10:02:00Z",
+            "revision": 2,
+            "deleted": true,
+            "attachments": null,
+            "mention_user_ids": null,
+            "reply_preview": {
+              "id": "33333333-3333-4333-8333-333333333333",
+              "author_id": "66666666-6666-4666-8666-666666666666",
+              "body": "",
+              "deleted": true
+            }
+          }
+        ]
+      },
+      "expect": {"web": "accept", "flutter": "accept"}
+    },
+    {
+      "name": "valid-empty-page",
+      "dimension": "empty-list",
+      "schema": "valid",
+      "payload": {"messages": []},
+      "seed": {"messages": []},
+      "expect": {"web": "accept", "flutter": "accept"}
+    },
+    {
+      "name": "valid-revision-overflow",
+      "dimension": "revision",
+      "schema": "valid",
+      "note": "schema revision is an unbounded integer; the default generated Go int32 mapping overflows this value and requires --type-mappings integer=int64",
+      "payload": {
+        "messages": [
+          {
+            "id": "44444444-4444-4444-8444-444444444444",
+            "direct_message_id": "22222222-2222-4222-8222-222222222222",
+            "author_id": "66666666-6666-4666-8666-666666666666",
+            "client_message_id": "55555555-5555-4555-8555-555555555555",
+            "body": "Долгая история правок",
+            "created_at": "2026-09-18T10:07:00Z",
+            "revision": 2147483648,
+            "deleted": false,
+            "attachments": [],
+            "mention_user_ids": []
+          }
+        ]
+      },
+      "seed": {
+        "messages": [
+          {
+            "id": "44444444-4444-4444-8444-444444444444",
+            "direct_message_id": "22222222-2222-4222-8222-222222222222",
+            "author_id": "66666666-6666-4666-8666-666666666666",
+            "client_message_id": "55555555-5555-4555-8555-555555555555",
+            "body": "Долгая история правок",
+            "created_at": "2026-09-18T10:07:00Z",
+            "revision": 2147483648,
+            "deleted": false,
+            "attachments": null,
+            "mention_user_ids": null
+          }
+        ]
+      },
+      "expect": {"web": "accept", "flutter": "accept"}
+    },
+    {
+      "name": "deleted-with-body",
+      "dimension": "deleted",
+      "schema": "valid",
+      "note": "structurally schema-valid but violates the producer contract; web rejects the hidden text, flutter currently accepts it",
+      "payload": {
+        "messages": [
+          {
+            "id": "44444444-4444-4444-8444-444444444444",
+            "direct_message_id": "22222222-2222-4222-8222-222222222222",
+            "author_id": "66666666-6666-4666-8666-666666666666",
+            "client_message_id": "55555555-5555-4555-8555-555555555555",
+            "body": "скрытый текст",
+            "created_at": "2026-09-18T10:02:00Z",
+            "revision": 2,
+            "deleted": true,
+            "attachments": [],
+            "mention_user_ids": []
+          }
+        ]
+      },
+      "expect": {"web": "reject", "flutter": "accept"}
+    },
+    {
+      "name": "deleted-with-attachments",
+      "dimension": "deleted",
+      "schema": "valid",
+      "note": "structurally schema-valid but the contract requires attachments:[] for deleted messages; web rejects, flutter currently accepts",
+      "payload": {
+        "messages": [
+          {
+            "id": "44444444-4444-4444-8444-444444444444",
+            "direct_message_id": "22222222-2222-4222-8222-222222222222",
+            "author_id": "66666666-6666-4666-8666-666666666666",
+            "client_message_id": "55555555-5555-4555-8555-555555555555",
+            "body": "",
+            "created_at": "2026-09-18T10:02:00Z",
+            "revision": 2,
+            "deleted": true,
+            "attachments": [
+              {"id": "77777777-7777-4777-8777-777777777777", "original_name": "plan.pdf", "byte_size": 2048}
+            ],
+            "mention_user_ids": []
+          }
+        ]
+      },
+      "expect": {"web": "reject", "flutter": "accept"}
+    },
+    {
+      "name": "preview-deleted-with-body",
+      "dimension": "reply-preview",
+      "schema": "valid",
+      "note": "a soft-deleted reply source must carry body:empty; web rejects, flutter currently accepts",
+      "payload": {
+        "messages": [
+          {
+            "id": "44444444-4444-4444-8444-444444444444",
+            "direct_message_id": "22222222-2222-4222-8222-222222222222",
+            "author_id": "66666666-6666-4666-8666-666666666666",
+            "client_message_id": "55555555-5555-4555-8555-555555555555",
+            "body": "Ответ",
+            "reply_preview": {
+              "id": "33333333-3333-4333-8333-333333333333",
+              "author_id": "66666666-6666-4666-8666-666666666666",
+              "body": "скрытый текст",
+              "deleted": true
+            },
+            "created_at": "2026-09-18T10:05:00Z",
+            "revision": 1,
+            "deleted": false,
+            "attachments": [],
+            "mention_user_ids": []
+          }
+        ]
+      },
+      "expect": {"web": "reject", "flutter": "accept"}
+    },
+    {
+      "name": "missing-created-at",
+      "flutter_reject_category": "TypeError",
+      "dimension": "date",
+      "schema": "invalid",
+      "payload": {
+        "messages": [
+          {
+            "id": "44444444-4444-4444-8444-444444444444",
+            "direct_message_id": "22222222-2222-4222-8222-222222222222",
+            "author_id": "66666666-6666-4666-8666-666666666666",
+            "client_message_id": "55555555-5555-4555-8555-555555555555",
+            "body": "Привет",
+            "revision": 1,
+            "deleted": false,
+            "attachments": [],
+            "mention_user_ids": []
+          }
+        ]
+      },
+      "expect": {"web": "reject", "flutter": "reject"}
+    },
+    {
+      "name": "created-at-unparsable",
+      "flutter_reject_category": "FormatException",
+      "dimension": "date",
+      "schema": "invalid",
+      "payload": {
+        "messages": [
+          {
+            "id": "44444444-4444-4444-8444-444444444444",
+            "direct_message_id": "22222222-2222-4222-8222-222222222222",
+            "author_id": "66666666-6666-4666-8666-666666666666",
+            "client_message_id": "55555555-5555-4555-8555-555555555555",
+            "body": "Привет",
+            "created_at": "не-дата",
+            "revision": 1,
+            "deleted": false,
+            "attachments": [],
+            "mention_user_ids": []
+          }
+        ]
+      },
+      "expect": {"web": "reject", "flutter": "reject"}
+    },
+    {
+      "name": "created-at-nonexistent-calendar-date",
+      "dimension": "date",
+      "schema": "invalid",
+      "note": "2026-02-30 is a nonexistent calendar date; the standard Draft 2020-12 date-time format check rejects it, while the web parser keeps the original string (Date.parse rolls over to March 2) and the flutter parser normalizes to March 2",
+      "payload": {
+        "messages": [
+          {
+            "id": "44444444-4444-4444-8444-444444444444",
+            "direct_message_id": "22222222-2222-4222-8222-222222222222",
+            "author_id": "66666666-6666-4666-8666-666666666666",
+            "client_message_id": "55555555-5555-4555-8555-555555555555",
+            "body": "Привет",
+            "created_at": "2026-02-30T00:00:00Z",
+            "revision": 1,
+            "deleted": false,
+            "attachments": [],
+            "mention_user_ids": []
+          }
+        ]
+      },
+      "expect": {"web": "accept", "flutter": "accept"}
+    },
+    {
+      "name": "revision-zero",
+      "dimension": "revision",
+      "schema": "invalid",
+      "note": "schema minimum is 1; web rejects, flutter currently accepts the non-positive revision",
+      "payload": {
+        "messages": [
+          {
+            "id": "44444444-4444-4444-8444-444444444444",
+            "direct_message_id": "22222222-2222-4222-8222-222222222222",
+            "author_id": "66666666-6666-4666-8666-666666666666",
+            "client_message_id": "55555555-5555-4555-8555-555555555555",
+            "body": "Привет",
+            "created_at": "2026-09-18T10:00:00Z",
+            "revision": 0,
+            "deleted": false,
+            "attachments": [],
+            "mention_user_ids": []
+          }
+        ]
+      },
+      "expect": {"web": "reject", "flutter": "accept"}
+    },
+    {
+      "name": "attachment-byte-size-out-of-range",
+      "flutter_reject_category": "FormatException",
+      "dimension": "attachment-metadata",
+      "schema": "invalid",
+      "payload": {
+        "messages": [
+          {
+            "id": "44444444-4444-4444-8444-444444444444",
+            "direct_message_id": "22222222-2222-4222-8222-222222222222",
+            "author_id": "66666666-6666-4666-8666-666666666666",
+            "client_message_id": "55555555-5555-4555-8555-555555555555",
+            "body": "Привет",
+            "created_at": "2026-09-18T10:00:00Z",
+            "revision": 1,
+            "deleted": false,
+            "attachments": [
+              {"id": "77777777-7777-4777-8777-777777777777", "original_name": "huge.bin", "byte_size": 25000001}
+            ],
+            "mention_user_ids": []
+          }
+        ]
+      },
+      "expect": {"web": "reject", "flutter": "reject"}
+    },
+    {
+      "name": "next-cursor-not-string",
+      "flutter_reject_category": "TypeError",
+      "dimension": "cursor",
+      "schema": "invalid",
+      "payload": {
+        "messages": [
+          {
+            "id": "44444444-4444-4444-8444-444444444444",
+            "direct_message_id": "22222222-2222-4222-8222-222222222222",
+            "author_id": "66666666-6666-4666-8666-666666666666",
+            "client_message_id": "55555555-5555-4555-8555-555555555555",
+            "body": "Привет",
+            "created_at": "2026-09-18T10:00:00Z",
+            "revision": 1,
+            "deleted": false,
+            "attachments": [],
+            "mention_user_ids": []
+          }
+        ],
+        "next_cursor": 42
+      },
+      "expect": {"web": "reject", "flutter": "reject"}
+    },
+    {
+      "name": "additional-item-fields",
+      "dimension": "additional-fields",
+      "schema": "invalid",
+      "note": "producer schemas close additional fields; the producer never emits them and both installed clients currently ignore them",
+      "payload": {
+        "future_page_field": true,
+        "messages": [
+          {
+            "id": "44444444-4444-4444-8444-444444444444",
+            "direct_message_id": "22222222-2222-4222-8222-222222222222",
+            "author_id": "66666666-6666-4666-8666-666666666666",
+            "client_message_id": "55555555-5555-4555-8555-555555555555",
+            "body": "Привет",
+            "future_item_field": {"nested": 1},
+            "created_at": "2026-09-18T10:00:00Z",
+            "revision": 1,
+            "deleted": false,
+            "attachments": [],
+            "mention_user_ids": []
+          }
+        ]
+      },
+      "expect": {"web": "accept", "flutter": "accept"}
+    },
+    {
+      "name": "attachment-storage-key",
+      "dimension": "attachment-metadata",
+      "schema": "invalid",
+      "note": "no fixture may carry a presigned URL or storage key; if a server leaked one, current parsers would ignore it and strict generated models must reject it",
+      "payload": {
+        "messages": [
+          {
+            "id": "44444444-4444-4444-8444-444444444444",
+            "direct_message_id": "22222222-2222-4222-8222-222222222222",
+            "author_id": "66666666-6666-4666-8666-666666666666",
+            "client_message_id": "55555555-5555-4555-8555-555555555555",
+            "body": "Привет",
+            "created_at": "2026-09-18T10:00:00Z",
+            "revision": 1,
+            "deleted": false,
+            "attachments": [
+              {
+                "id": "77777777-7777-4777-8777-777777777777",
+                "original_name": "plan.pdf",
+                "byte_size": 2048,
+                "storage_key": "private/plan.pdf",
+                "url": "https://example.test/presigned?token=secret"
+              }
+            ],
+            "mention_user_ids": []
+          }
+        ]
+      },
+      "expect": {"web": "accept", "flutter": "accept"}
+    },
+    {
+      "name": "missing-mention-user-ids",
+      "dimension": "mentions",
+      "schema": "invalid",
+      "note": "mention_user_ids is required; web rejects the missing list, flutter defaults it to empty",
+      "payload": {
+        "messages": [
+          {
+            "id": "44444444-4444-4444-8444-444444444444",
+            "direct_message_id": "22222222-2222-4222-8222-222222222222",
+            "author_id": "66666666-6666-4666-8666-666666666666",
+            "client_message_id": "55555555-5555-4555-8555-555555555555",
+            "body": "Привет",
+            "created_at": "2026-09-18T10:00:00Z",
+            "revision": 1,
+            "deleted": false,
+            "attachments": []
+          }
+        ]
+      },
+      "expect": {"web": "reject", "flutter": "accept-defaults"}
+    },
+    {
+      "name": "missing-body",
+      "dimension": "required-field",
+      "schema": "invalid",
+      "note": "body is required; web rejects the missing body, flutter currently defaults it to an empty string",
+      "payload": {
+        "messages": [
+          {
+            "id": "44444444-4444-4444-8444-444444444444",
+            "direct_message_id": "22222222-2222-4222-8222-222222222222",
+            "author_id": "66666666-6666-4666-8666-666666666666",
+            "client_message_id": "55555555-5555-4555-8555-555555555555",
+            "created_at": "2026-09-18T10:00:00Z",
+            "revision": 1,
+            "deleted": false,
+            "attachments": [],
+            "mention_user_ids": []
+          }
+        ]
+      },
+      "expect": {"web": "reject", "flutter": "accept-defaults"}
+    },
+    {
+      "name": "null-body",
+      "dimension": "required-field",
+      "schema": "invalid",
+      "note": "body is required and typed string; an explicit null is not a missing field. web rejects the null body, flutter currently accepts it and keeps the existing empty-string default as backward compatibility",
+      "payload": {
+        "messages": [
+          {
+            "id": "44444444-4444-4444-8444-444444444444",
+            "direct_message_id": "22222222-2222-4222-8222-222222222222",
+            "author_id": "66666666-6666-4666-8666-666666666666",
+            "client_message_id": "55555555-5555-4555-8555-555555555555",
+            "body": null,
+            "created_at": "2026-09-18T10:00:00Z",
+            "revision": 1,
+            "deleted": false,
+            "attachments": [],
+            "mention_user_ids": []
+          }
+        ]
+      },
+      "expect": {"web": "reject", "flutter": "accept-defaults"}
+    },
+    {
+      "name": "fractional-revision",
+      "flutter_reject_category": "TypeError",
+      "dimension": "revision",
+      "schema": "invalid",
+      "note": "revision is an integer; 1.5 fails the schema type check and both installed clients reject it: web via Number.isInteger, flutter via a failed int cast (TypeError)",
+      "payload": {
+        "messages": [
+          {
+            "id": "44444444-4444-4444-8444-444444444444",
+            "direct_message_id": "22222222-2222-4222-8222-222222222222",
+            "author_id": "66666666-6666-4666-8666-666666666666",
+            "client_message_id": "55555555-5555-4555-8555-555555555555",
+            "body": "Привет",
+            "created_at": "2026-09-18T10:00:00Z",
+            "revision": 1.5,
+            "deleted": false,
+            "attachments": [],
+            "mention_user_ids": []
+          }
+        ]
+      },
+      "expect": {"web": "reject", "flutter": "reject"}
+    },
+    {
+      "name": "duplicate-mention",
+      "dimension": "mentions",
+      "schema": "invalid",
+      "note": "mention_user_ids is uniqueItems in the schema; web rejects the duplicated list, while the installed flutter client accepts it and keeps the raw list order and duplicates instead of a deduplicated set",
+      "payload": {
+        "messages": [
+          {
+            "id": "44444444-4444-4444-8444-444444444444",
+            "direct_message_id": "22222222-2222-4222-8222-222222222222",
+            "author_id": "66666666-6666-4666-8666-666666666666",
+            "client_message_id": "55555555-5555-4555-8555-555555555555",
+            "body": "Привет",
+            "created_at": "2026-09-18T10:00:00Z",
+            "revision": 1,
+            "deleted": false,
+            "attachments": [],
+            "mention_user_ids": [
+              "88888888-8888-4888-8888-888888888888",
+              "99999999-9999-4999-8999-899989999999",
+              "88888888-8888-4888-8888-888888888888"
+            ]
+          }
+        ]
+      },
+      "expect": {"web": "reject", "flutter": "accept"}
+    },
+    {
+      "name": "null-reply-author",
+      "dimension": "reply-preview",
+      "schema": "invalid",
+      "flutter_reject_category": "TypeError",
+      "note": "reply_preview.author_id is required and typed string; web rejects the null author, flutter rejects it with the installed client's TypeError from the failed String cast, which the generated DTO decoder must not re-wrap as CheckedFromJsonException",
+      "payload": {
+        "messages": [
+          {
+            "id": "44444444-4444-4444-8444-444444444444",
+            "direct_message_id": "22222222-2222-4222-8222-222222222222",
+            "author_id": "66666666-6666-4666-8666-666666666666",
+            "client_message_id": "55555555-5555-4555-8555-555555555555",
+            "body": "Ответ",
+            "reply_preview": {
+              "id": "33333333-3333-4333-8333-333333333333",
+              "author_id": null,
+              "body": "Исходный текст",
+              "deleted": false
+            },
+            "created_at": "2026-09-18T10:00:00Z",
+            "revision": 1,
+            "deleted": false,
+            "attachments": [],
+            "mention_user_ids": []
+          }
+        ]
+      },
+      "expect": {"web": "reject", "flutter": "reject"}
+    }
+  ]
+}

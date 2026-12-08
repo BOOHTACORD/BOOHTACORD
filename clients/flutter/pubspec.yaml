@@ -30,6 +30,8 @@ environment:
 dependencies:
   boohtacord_voice_foreground:
     path: packages/boohtacord_voice_foreground
+  dm_history_transport:
+    path: packages/dm_history_transport
   flutter:
     sdk: flutter
 

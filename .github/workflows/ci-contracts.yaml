@@ -132,6 +132,17 @@ jobs:
         run: python3 -m unittest tools.release.install.public_catalog.test_prepare tools.release.client_updates.test_permissions
       - name: Reject stale or rewritten Windows promotion intents in the actual test merge
         run: python3 -m tools.release.windows_promotion.check_source
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17.0.20+101'
+      - name: Verify selected java SDK
+        run: python -m tools.ci.toolchains.runtime java
+      - uses: ./.github/actions/flutter-setup
+        with:
+          channel: stable
+          flutter-version: 3.47.7
+          cache: true
       - name: Verify API and requirement traceability
         shell: pwsh
         run: |

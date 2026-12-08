@@ -1,0 +1,11 @@
+name: dm_history_transport
+description: Pinned generated transport DTOs for GET /api/v1/direct-messages/{directMessageID}/messages.
+version: 0.1.0
+publish_to: none
+environment:
+  sdk: ^3.13.0
+dependencies:
+  json_annotation: 4.12.0
+dev_dependencies:
+  build_runner: 2.16.2
+  json_serializable: 6.15.2

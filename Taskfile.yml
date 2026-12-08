@@ -10,6 +10,10 @@ tasks:
     cmds: ['{{.PYTHON}} -m tools.verify.toolchains.check']
   check:contracts:
     cmds: ['{{.PYTHON}} -m tools.ci.native.contracts']
+  generate:dm-history-dto:
+    cmds: ['{{.PYTHON}} -m tools.contracts.dm_history_dto.generate']
+  check:dm-history-dto:
+    cmds: ['{{.PYTHON}} -m tools.contracts.dm_history_dto.check']
   test:backend:
     cmds: ['{{.PYTHON}} -m tools.ci.native.backend']
   test:web:
