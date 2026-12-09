@@ -140,7 +140,10 @@
     {
       "id":"voice.room_event_sounds", "title":"Звуки событий голосового канала", "domain":"voice", "target_revision":null,
       "behavior_revisions":[], "parity_ids":["voice.room_event_sounds"],
-      "owned_roots":[{"path":"backend/internal/voice/sound_preferences/","component":"cmp.backend.voice_sound_preferences_service"}],
+      "owned_roots":[
+        {"path":"clients/web/src/voice/sound_events/","component":"cmp.web.voice_event_sounds"},
+        {"path":"backend/internal/voice/sound_preferences/","component":"cmp.backend.voice_sound_preferences_service"}
+      ],
       "components":["cmp.web.voice_event_sounds","cmp.flutter.voice_event_sounds","cmp.backend.voice_sound_preferences_routes","cmp.backend.voice_sound_preferences_service"],
       "platforms": {
         "web":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null},
