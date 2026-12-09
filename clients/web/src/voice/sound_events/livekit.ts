@@ -14,14 +14,10 @@ export function bindVoiceSounds(room: Room, options: VoiceSoundBindingOptions = 
   let policy: VoiceSoundPolicy | null = null, timer: ReturnType<typeof setInterval> | null = null
   let sequence = 0
   const custom = new Map<string, string>()
-  // Per-actor lineage of the live screen publication: the session key its start/stop events use, so a
-  // republished track (new trackSid, same publisher media session) stays one stream.
+  // Per-actor publication lineage keeps same-session replacements on one sound stream.
   const lineage = new Map<string, { session: string; sid: string; verified: boolean }>()
   const superseded = new SupersededTrackSids()
-  // Session key and acceptance time of the stop a TrackUnpublished most recently retired per actor. A
-  // republish still exposing that session's verified descriptor waits for fresh evidence within the stale lifetime.
   const lastStopped = new Map<string, { session: string; time: number }>()
-  // The flush driver's period; the deferral deadline sits one flush period before the pending stop's stale cutoff.
   const flushMs = 100
   const deferred = new Map<string, { sid: string; session: string; floorSession: string; floorGeneration: number; deadline: number; publishedAt: number }>()
   const evidence = createScreenDescriptorEvidence(options, () => room.name)
@@ -65,6 +61,12 @@ export function bindVoiceSounds(room: Room, options: VoiceSoundBindingOptions = 
   const track = (type: VoiceSoundEvent['type']) => (t: RemoteTrackPublication, p: RemoteParticipant) => {
     if (t.source !== Track.Source.ScreenShare) return
     const account = actor(p); if (!account || !policy) return
+    // Resolve retired tracks before reading the replacement's mutable descriptor.
+    const retired = type === 'voice.stream_stopped' ? superseded.resolve(account, t.trackSid) : undefined
+    if (retired) {
+      if (retired.session !== null) accept(p, type, retired.session)
+      return
+    }
     const descriptor = descriptorOf(p, account), current = lineage.get(account)
     let session = descriptor?.scope.media_session_id ?? t.trackSid
     // A descriptor-less lineage was keyed by its trackSid; the owner-verified descriptor attests the
@@ -72,7 +74,6 @@ export function bindVoiceSounds(room: Room, options: VoiceSoundBindingOptions = 
     let bridged = false
     if (current && !current.verified && descriptor && current.session !== session) { policy.relink(account, current.session, session); bridged = true }
     if (type === 'voice.stream_stopped') {
-      if (superseded.isRetired(account, t.trackSid)) return
       const waiting = deferred.get(account)
       if (waiting?.sid === t.trackSid) { policy.release(account, waiting.session); deferred.delete(account) }
       if (current?.sid === t.trackSid) { lineage.delete(account); if (!bridged) session = current.session }
@@ -90,7 +91,7 @@ export function bindVoiceSounds(room: Room, options: VoiceSoundBindingOptions = 
       policy.hold(account, session)
       return
     }
-    if (current?.verified && descriptor && current.session === session && current.sid !== t.trackSid) superseded.retire(account, current.sid)
+    if (current?.verified && descriptor && current.sid !== t.trackSid) superseded.retire(account, current.sid, current.session === session ? null : current.session)
     lineage.set(account, { session, sid: t.trackSid, verified: Boolean(descriptor) })
     accept(p, type, session)
   }
