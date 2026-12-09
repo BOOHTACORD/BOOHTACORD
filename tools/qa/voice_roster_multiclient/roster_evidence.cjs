@@ -1,3 +1,10 @@
+// The authenticated observer must count every roster snapshot kind the current client can negotiate.
+const ROSTER_SNAPSHOTS = new Set(['voice.roster.snapshot', 'voice.roster.snapshot.v2'])
+
+function isRosterSnapshot(kind) {
+  return ROSTER_SNAPSHOTS.has(kind)
+}
+
 function matches(prejoin, sidebar, expected) {
   const canonical = values => [...values].sort().join('\u0000')
   if (new Set(expected).size !== expected.length) return false
@@ -17,4 +24,4 @@ async function roster(page, expected, channel = 'QA voice') {
   throw Error('roster participants differ between views')
 }
 
-module.exports = { matches, roster }
+module.exports = { isRosterSnapshot, matches, roster }

@@ -15,6 +15,11 @@ from .journey.captures import (VIEWPORT_PROFILES, catalog_capture_plan,
                                verify_catalog_captures, viewport_profile)
 
 
+def read_handoff_json(path):
+    # The Node scenario writes these JSON handoffs as UTF-8; the OS locale must not decide decoding.
+    return json.loads(path.read_text(encoding='utf-8'))
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--width', type=int, choices=tuple(VIEWPORT_PROFILES), default=1440)
@@ -64,7 +69,7 @@ def main():
                     '-e', 'QA_PRIVATE='+str(private), '-e', 'QA_DB_OWNER='+stack.owner, container, 'node', str(script))
             else:
                 run('node', str(script), env=environment)
-            state = json.loads(private.read_text())
+            state = read_handoff_json(private)
             metrics = verify(state)
             print('stage=actual-tempo-verified', flush=True)
             stack.restart()
@@ -75,7 +80,7 @@ def main():
             count = output('docker', 'exec', stack.owner+'-db', 'psql', '-U', 'qa', '-d', 'qa', '-Atc',
                            "select count(*) from messages where kind='SYSTEM_WELCOME'")
             assert count == '1', 'Welcome persistence changed after API restart'
-            report = json.loads((destination/'browser.json').read_text())
+            report = read_handoff_json(destination/'browser.json')
             report.update(telemetry=metrics, persisted_after_restart=True,
                           source_revision=output('git', '-C', str(root), 'rev-parse', 'HEAD'))
             report['source_sized_catalog_captures'] = verify_catalog_captures(

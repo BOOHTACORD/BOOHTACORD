@@ -24,6 +24,7 @@ export const useRealtimeStore = defineStore('realtime', () => {
   let pendingConnection: ((reason?: string) => void) | null = null, retryNow: (() => void) | null = null
   let pendingFailure: ((reason: RealtimeTrigger) => void) | null = null
   let endSocketAttempt = () => {}, cancelSession = () => {}
+  let suspendSessions: () => (() => void) | undefined = () => undefined
   const flows = new RealtimeFlowAttempts()
   const activity = createRealtimeActivityReporter()
   function connect(onEvent: EventHandler, factory?: RealtimeSocketFactory, url?: string, options: RealtimeConnectOptions = {}): void {
@@ -41,6 +42,15 @@ export const useRealtimeStore = defineStore('realtime', () => {
     const sessions = createSessionRecovery(options.checkSession, () => { disconnect(); options.onSessionExpired?.() }, schedule)
     cancelSession = sessions.cancel
     function checkAndRetry(failedAttempt: number): Promise<void> { return sessions.check(() => active && ownGeneration === generation && failedAttempt === attemptNumber) }
+    // The lease lives in session recovery: a newer suspension replaces it and a stale release
+    // stays inert. The release only resumes this generation's recovery and rechecks a missing socket.
+    suspendSessions = () => {
+      retry.stop()
+      return sessions.suspend(() => {
+        if (!active || ownGeneration !== generation) return
+        if (socket === null) void checkAndRetry(attemptNumber)
+      })
+    }
     function fail(current: RealtimeSocket, reason: RealtimeTrigger = 'network'): void {
       if (!active || socket !== current || ownGeneration !== generation) return
       pendingFailure?.(reason)
@@ -90,7 +100,7 @@ export const useRealtimeStore = defineStore('realtime', () => {
       current.onclose = () => { finish({ outcome: 'failed', reason: 'socket_close' }); fail(current, 'socket_close') }
     }
     retryNow = () => {
-      if (!active || ownGeneration !== generation) return
+      if (!active || ownGeneration !== generation || sessions.isSuspended()) return
       retry.stop(); cancelSession()
       pendingConnection?.('manual_reconnect'); pendingConnection = null
       flows.trigger = 'manual_reconnect'; flows.disrupted()
@@ -104,6 +114,7 @@ export const useRealtimeStore = defineStore('realtime', () => {
   }
   function disconnect(): void {
     active = false; cancelSession(); endSocketAttempt(); endSocketAttempt = () => {}
+    suspendSessions = () => undefined
     flows.reset()
     generation++; stopSchedule()
     delivery?.reset(); delivery = null
@@ -116,5 +127,5 @@ export const useRealtimeStore = defineStore('realtime', () => {
     state.value = 'DISCONNECTED'
     error.value = null
   }
-  return { connect, disconnect, reconnect: () => retryNow?.(), reportActivity: () => activity.report(socket, state.value === 'CONNECTED'), reportInactive: () => activity.inactive(socket, state.value === 'CONNECTED'), setConfirmedActivity: activity.setEnabled, error, state }
+  return { connect, disconnect, reconnect: () => retryNow?.(), suspendSessionCheck: () => active ? suspendSessions() : undefined, reportActivity: () => activity.report(socket, state.value === 'CONNECTED'), reportInactive: () => activity.inactive(socket, state.value === 'CONNECTED'), setConfirmedActivity: activity.setEnabled, error, state }
 })

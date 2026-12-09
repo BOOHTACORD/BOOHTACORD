@@ -47,6 +47,22 @@ function readGeometry(video:HTMLVideoElement,canvas:HTMLCanvasElement,geometry:M
  return decodeFrameMarker(luma)
 }
 
+// Documented synthetic source: the numbered baseline capture is 1920x1080. Real
+// VP8 chroma bleed can erase the magenta border at 1/6 scale while cell luma
+// survives, so nominal scaled bit centers of that known source recover the ID
+// after the border scan fails. The signature still gates every read.
+const SOURCE_WIDTH = 1920
+const SOURCE_HEIGHT = 1080
+
+function readNominalGeometry(video:HTMLVideoElement,canvas:HTMLCanvasElement) {
+ const scale=video.videoWidth/SOURCE_WIDTH
+ if(!(scale>0)||Math.abs(video.videoHeight-SOURCE_HEIGHT*scale)>2)return null
+ const geometry={x:MARKER_X*scale,y:MARKER_Y*scale,cell:CELL_SIZE*scale,width:video.videoWidth,height:video.videoHeight}
+ const value=readGeometry(video,canvas,geometry)
+ if(value!==null)geometries.set(canvas,geometry)
+ return value
+}
+
 // Numbered synthetic source only. A bounded top-left ROI locates its magenta
 // border after capture scaling/translation. No private frame is retained.
 export function readFrameMarker(video:HTMLVideoElement,canvas:HTMLCanvasElement) {
@@ -69,12 +85,13 @@ export function readFrameMarker(video:HTMLVideoElement,canvas:HTMLCanvasElement)
   const at=(y*canvas.width+x)*4
   if(pixels[at]>170&&pixels[at+1]<100&&pixels[at+2]>170){left=Math.min(left,x);top=Math.min(top,y);right=Math.max(right,x);bottom=Math.max(bottom,y)}
  }
- if(right<left||bottom<top)return null
+ if(right<left||bottom<top)return readNominalGeometry(video,canvas)
  const horizontal=(right-left+1)/(COLUMNS*CELL_SIZE+8),vertical=(bottom-top+1)/(ROWS*CELL_SIZE+8)
- if(horizontal<.25||horizontal>2||Math.abs(horizontal-vertical)>.15)return null
+ // Floor 0.1 covers the observed 1/6 encoder downscale (320x180); at 1/8 the border is lost entirely.
+ if(horizontal<.1||horizontal>2||Math.abs(horizontal-vertical)>.15)return readNominalGeometry(video,canvas)
  const scale=(horizontal+vertical)/2
  const geometry={x:left+4*scale,y:top+4*scale,cell:CELL_SIZE*scale,width:video.videoWidth,height:video.videoHeight}
  const value=readGeometry(video,canvas,geometry)
- if(value!==null)geometries.set(canvas,geometry)
- return value
+ if(value!==null){geometries.set(canvas,geometry);return value}
+ return readNominalGeometry(video,canvas)
 }

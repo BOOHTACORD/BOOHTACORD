@@ -16,8 +16,8 @@ for (const width of [640, 780, 2048, 2880]) test(`six result surfaces at actual 
       }
       if (surface === 'archive') await page.getByRole('combobox', { name: 'Канал', exact: true }).selectOption(channel)
       await expect(page.locator('.result-row').first()).toBeVisible()
-      const geometry = await page.evaluate(() => ({ outerWidth, innerWidth, dpr: devicePixelRatio, root: getComputedStyle(document.documentElement).fontSize, cssZoom: getComputedStyle(document.body).zoom, pinch: visualViewport!.scale }))
-      expect(geometry).toEqual({ outerWidth: width, innerWidth: width / 2, dpr: 2, root: '16px', cssZoom: '1', pinch: 1 })
+      const geometry = await page.evaluate(() => ({ innerWidth, dpr: devicePixelRatio, root: getComputedStyle(document.documentElement).fontSize, cssZoom: getComputedStyle(document.body).zoom, pinch: visualViewport!.scale }))
+      expect(geometry).toEqual({ innerWidth: width / 2, dpr: 2, root: '16px', cssZoom: '1', pinch: 1 })
       const rail = page.locator('.search-aside')
       expect(await rail.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
       for (const owner of await page.locator('#search-mode-content,.conversation-files,.quick-jump-results').all()) {

@@ -1,7 +1,8 @@
 // Real browser and LiveKit clients; only capture sources and accounts are synthetic.
-const { chromium } = require('C:/b689/clients/web/node_modules/playwright')
+const { resolve } = require('node:path')
+const { chromium } = require(resolve(__dirname, '../../../clients/web/node_modules/playwright'))
 const fs = require('node:fs')
-const { roster } = require('./roster_evidence.cjs')
+const { roster, isRosterSnapshot } = require('./roster_evidence.cjs')
 const { instrument, prepare, exercise } = require('../ws_media_independence/probe.cjs')
 const microphone = require('../voice_roster_media/microphone.cjs'), audio = require('../voice_roster_media/audio.cjs')
 const screen = require('../voice_roster_media/screen.cjs')
@@ -25,7 +26,7 @@ async function open(browser, login, password, register = false, injectFault = fa
   page.on('websocket', socket => {
     const row = { path: new URL(socket.url()).pathname, open: true, roster: 0, dm: 0, session: 0 }
     sockets.push(row); socket.on('close', () => { row.open = false })
-    socket.on('framereceived', frame => { try { const kind = JSON.parse(frame.payload).kind; if (kind === 'voice.roster.snapshot') row.roster++; if (kind === 'direct_message.message_created') row.dm++; if (kind === 'session.state_changed') row.session++ } catch {} })
+    socket.on('framereceived', frame => { try { const kind = JSON.parse(frame.payload).kind; if (isRosterSnapshot(kind)) row.roster++; if (kind === 'direct_message.message_created') row.dm++; if (kind === 'session.state_changed') row.session++ } catch {} })
   })
   for (let attempt = 0; ; attempt++) {
     try { await page.goto('https://localhost:4810/', { waitUntil: 'domcontentloaded', timeout: 5000 }); break }

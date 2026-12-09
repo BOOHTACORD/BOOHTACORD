@@ -21,7 +21,7 @@ test('audio controls remain discoverable and permission errors stay visible', as
   await expect(page.getByRole('alert')).toContainText('Нет доступа к микрофону')
   await expect(page.locator('.audio-settings-heading p')).toHaveCount(0)
   await expect(page.getByText('Микрофон и выключение звука', { exact: true })).toBeVisible()
-  const summary = page.locator('.audio-check-details summary')
+  const summary = page.getByText('О проверке устройств', { exact: true })
   await summary.focus(); await summary.press('Enter')
   await expect(page.getByText('Проверка локальная: она не подтверждает слышимость у другого участника.', { exact: true })).toBeVisible()
   await expect(page.locator('.audio-device-section select').first()).toHaveAccessibleName(/Микрофон/)
@@ -166,7 +166,7 @@ test.describe('touch', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } })
   test('help and compact actions work without hover', async ({ page }) => {
     await page.goto('/tests/microcopy/fixture.html?surface=audio')
-    await page.locator('.audio-check-details summary').tap()
+    await page.getByText('О проверке устройств', { exact: true }).tap()
     await expect(page.getByText('Проверка локальная: она не подтверждает слышимость у другого участника.', { exact: true })).toBeVisible()
     await page.goto('/tests/microcopy/fixture.html?surface=chat')
     await page.getByRole('button', { name: 'Другие действия', exact: true }).tap()
