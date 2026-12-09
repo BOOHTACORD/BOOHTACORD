@@ -8,13 +8,31 @@ import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
-from tools.qa.critical_client_acceptance.stack import Stack
+from tools.qa.client_lifecycle.host_command import command_for_host
 from tools.qa.local_features.source_identity import source_identity
 from tools.qa.voice_roster_multiclient.outcome import classify
 
+NATIVE_WINDOWS = os.name == 'nt'
 
-def windows_path(path):
+# The portable proxy stack rewrites the Caddy topology to bridge ports; the
+# registered WSL control branch must keep the inherited host-network proxy.
+if NATIVE_WINDOWS:
+    from tools.qa.local_features.stack import Stack
+else:
+    from tools.qa.critical_client_acceptance.stack import Stack
+
+
+def windows_path(path, native=NATIVE_WINDOWS):
+    if native:
+        return str(path)
     return subprocess.check_output(['wslpath', '-m', str(path)], text=True).strip()
+
+
+def browser_command(script, *arguments, native=NATIVE_WINDOWS):
+    if native:
+        return ['node', *(str(path) for path in (script, *arguments))]
+    return ['/mnt/c/Windows/System32/cmd.exe', '/d', '/c', 'node',
+            *(windows_path(path, native) for path in (script, *arguments))]
 
 
 def main():
@@ -32,7 +50,7 @@ def main():
         stack = Stack(root, work)
         try:
             env = dict(os.environ, VITE_PUBLIC_ORIGIN='https://localhost:4810')
-            subprocess.run(['npm', 'run', 'build'], cwd=root / 'clients/web', env=env,
+            subprocess.run(command_for_host(['npm', 'run', 'build'], env), cwd=root / 'clients/web', env=env,
                            check=True, stdout=subprocess.DEVNULL)
             stack.start()
             report['actual_api'], report['actual_sfu'] = True, True
@@ -50,11 +68,10 @@ def main():
             inputs.chmod(0o600)
             script = root / 'tools/qa/voice_roster_multiclient/scenario.cjs'
             with (work / 'browser.private.log').open('w') as log:
-                run = subprocess.run(['/mnt/c/Windows/System32/cmd.exe', '/d', '/c', 'node', windows_path(script),
-                                      windows_path(inputs), windows_path(result)], stdout=log, stderr=log, timeout=360)
+                run = subprocess.run(browser_command(script, inputs, result), stdout=log, stderr=log, timeout=360)
             browser_exit = run.returncode
             if result.exists():
-                scenario = json.loads(result.read_text())
+                scenario = json.loads(result.read_text(encoding='utf-8'))
         except Exception as error:
             report['error_type'] = type(error).__name__
         finally:

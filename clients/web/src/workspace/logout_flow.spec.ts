@@ -40,6 +40,38 @@ describe('workspace logout', () => {
     expect(actions.showGuest).not.toHaveBeenCalled()
   })
 
+  it('suspends the pending recovery check before revocation and resumes it when the server refuses sign-out', async () => {
+    const actions = ports()
+    const resumeRecovery = vi.fn(() => { actions.calls.push('resume') })
+    actions.revoke.mockImplementationOnce(async () => {
+      actions.calls.push('revoke')
+      throw new Error('Сервер не завершил сессию (500).')
+    })
+    const suspendRecovery = vi.fn(() => { actions.calls.push('suspend'); return resumeRecovery })
+    const logout = useWorkspaceLogout({ ...actions, suspendRecovery })
+
+    await logout.signOut()
+
+    expect(actions.calls).toEqual(['media', 'suspend', 'revoke', 'resume'])
+    expect(logout.error.value).toContain('500')
+    expect(actions.disconnectRealtime).not.toHaveBeenCalled()
+    expect(actions.clearState).not.toHaveBeenCalled()
+    expect(actions.showGuest).not.toHaveBeenCalled()
+  })
+
+  it('does not resume recovery after a confirmed sign-out completes', async () => {
+    const actions = ports()
+    const resumeRecovery = vi.fn()
+    const suspendRecovery = vi.fn(() => { actions.calls.push('suspend'); return resumeRecovery })
+    const logout = useWorkspaceLogout({ ...actions, suspendRecovery })
+
+    await logout.signOut()
+
+    expect(actions.calls).toEqual(['media', 'suspend', 'revoke', 'realtime', 'clear', 'guest'])
+    expect(resumeRecovery).not.toHaveBeenCalled()
+    expect(logout.error.value).toBeNull()
+  })
+
   it('does not claim logout while local media is still active', async () => {
     const actions = ports()
     actions.mediaActive.mockReturnValue(true)
@@ -47,6 +79,28 @@ describe('workspace logout', () => {
     await logout.signOut()
     expect(actions.revoke).not.toHaveBeenCalled()
     expect(logout.error.value).toContain('голосовое соединение')
+  })
+
+  it('does not resume recovery when media cleanup prevents logout before recovery is suspended', async () => {
+    const resumeRecovery = vi.fn()
+    const suspendRecovery = vi.fn(() => resumeRecovery)
+    const revoke = vi.fn(async () => {})
+    const logout = useWorkspaceLogout({
+      stopMedia: vi.fn(async () => {}),
+      mediaActive: () => true,
+      suspendRecovery,
+      revoke,
+      disconnectRealtime: vi.fn(),
+      clearState: vi.fn(),
+      showGuest: vi.fn(),
+    })
+
+    await logout.signOut()
+
+    expect(logout.error.value).toBeTruthy()
+    expect(suspendRecovery).not.toHaveBeenCalled()
+    expect(revoke).not.toHaveBeenCalled()
+    expect(resumeRecovery).not.toHaveBeenCalled()
   })
 
   it('exposes a profile action and sends the successful outcome to App guest state', () => {

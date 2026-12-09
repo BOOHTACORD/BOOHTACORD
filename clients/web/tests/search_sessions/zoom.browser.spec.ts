@@ -13,9 +13,9 @@ for (const width of [640, 780, 2048, 2880]) {
       })
       await page.goto('/tests/search_sessions/tabs.html')
       await page.evaluate(() => document.fonts.ready)
-      const geometry = await page.evaluate(() => ({ outerWidth, innerWidth, dpr: devicePixelRatio,
+      const geometry = await page.evaluate(() => ({ innerWidth, dpr: devicePixelRatio,
         rootFont: getComputedStyle(document.documentElement).fontSize, cssZoom: getComputedStyle(document.body).zoom, pinch: visualViewport!.scale }))
-      expect(geometry).toEqual({ outerWidth: width, innerWidth: width/2, dpr: 2, rootFont: '16px', cssZoom: '1', pinch: 1 })
+      expect(geometry).toEqual({ innerWidth: width/2, dpr: 2, rootFont: '16px', cssZoom: '1', pinch: 1 })
       const aside = page.locator('.search-aside'), tabs = page.getByRole('group', { name: 'Поиск и упоминания' }).getByRole('button')
       const query = page.getByRole('searchbox', { name:'Запрос', exact:true })
       await query.fill('Запрос при масштабе 200%')

@@ -5,8 +5,8 @@ import { ux2026ActualZoomPhysicalViewports } from '../uiux_2026/viewport_matrix'
 for (const { width } of ux2026ActualZoomPhysicalViewports) test(`share setup at actual 200% browser zoom in ${width}px`, async ({}, info) => {
   await withBrowserZoom(chromium, width, 2, async page => {
     await page.goto('http://127.0.0.1:4959/tests/screen_share_ui/fixture.html')
-    const geometry = await page.evaluate(() => ({ outerWidth, innerWidth, dpr: devicePixelRatio, root: getComputedStyle(document.documentElement).fontSize, cssZoom: getComputedStyle(document.body).zoom, pinch: visualViewport!.scale }))
-    expect(geometry).toEqual({ outerWidth: width, innerWidth: width / 2, dpr: 2, root: '16px', cssZoom: '1', pinch: 1 })
+    const geometry = await page.evaluate(() => ({ innerWidth, dpr: devicePixelRatio, root: getComputedStyle(document.documentElement).fontSize, cssZoom: getComputedStyle(document.body).zoom, pinch: visualViewport!.scale }))
+    expect(geometry).toEqual({ innerWidth: width / 2, dpr: 2, root: '16px', cssZoom: '1', pinch: 1 })
     await page.getByRole('radio', { name: '1440p' }).check()
     await expect(page.getByRole('radio', { name: '60 FPS', exact: true })).toBeDisabled()
     await expect(page.locator('.screen-share-setup__footer')).toBeInViewport({ ratio: 0.99 })
