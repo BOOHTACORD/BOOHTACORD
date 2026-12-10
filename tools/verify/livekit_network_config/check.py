@@ -5,7 +5,7 @@ from pathlib import Path
 
 from .configuration import read, load_configs
 from .model import metrics_reachable_peers, validate
-from .historical_artifact import evidence_content
+from .historical_artifact import configuration_evidence_content
 from .review_history import REVIEWS, verify_review
 
 # The latest historical source-only evidence was recorded against this revision.
@@ -112,7 +112,7 @@ def main():
     trace_dashboard_ci = read(root, "evidence/media/livekit-network-trace-dashboard-ci-2026-12-08.json")
     expected_artifacts |= trace_dashboard_ci["repository_artifacts"]
     for path, expected in expected_artifacts.items():
-        content = evidence_content(root, HISTORICAL_EVIDENCE_REVISION, path)
+        content = configuration_evidence_content(root, HISTORICAL_EVIDENCE_REVISION, path)
         content = content.replace(b"\r\n", b"\n")
         actual = hashlib.sha256(content).hexdigest()
         if expected != f"sha256:{actual}":

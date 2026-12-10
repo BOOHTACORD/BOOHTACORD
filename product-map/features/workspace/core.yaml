@@ -12,7 +12,8 @@
     {"id":"cmp.web.attachment_upload_queue","paths":["clients/web/src/conversation/TextMessageAttachmentPicker.vue","clients/web/src/conversation/upload_queue/failure.ts","clients/web/src/conversation/upload_queue/text_layout.css","clients/web/src/conversation/upload_queue/queue.ts","clients/web/src/conversation/upload_queue/runner.ts","clients/web/src/conversation/upload_queue/types.ts","clients/web/src/conversation/upload_queue/transport.ts","clients/web/src/conversation/upload_queue/drop.ts","clients/web/src/conversation/upload_queue/QueueList.vue"]},
     {"id":"cmp.web.protected_image_viewer","paths":["clients/web/src/conversation/ProtectedImageViewer.vue","clients/web/src/conversation/protected_image_preview/use_protected_image_preview.ts","clients/web/src/conversation/protected_image_preview/viewer.css","clients/web/src/conversation/protected_image_viewer/component.vue","clients/web/src/conversation/protected_image_viewer/dialog.ts","clients/web/src/conversation/protected_image_viewer/preview.ts","clients/web/src/conversation/protected_image_viewer/viewer.css"]},
     {"id":"cmp.web.workspace","source":{"parity_id":"auth.session","platform":"web"}},
-    {"id":"cmp.web.session_cookie","paths":["clients/web/src/identity/session_cookie/operation.ts","clients/web/src/identity/session_cookie/sync.ts"]},
+    {"id":"cmp.web.workspace_logout","paths":["clients/web/src/workspace/logout_flow.ts","clients/web/src/identity/clear_authenticated_state.ts","clients/web/src/identity/logout_client.ts"],"depends_on":["cmp.web.realtime_connection_lifecycle","cmp.web.notification_preference_state","cmp.web.session_cookie"]},
+    {"id":"cmp.web.session_cookie","paths":["clients/web/src/identity/session_cookie/operation.ts","clients/web/src/identity/session_cookie/sync.ts","clients/web/src/identity/current_session.ts"]},
     {"id":"cmp.backend.logout_account_guard","paths":["backend/internal/identity/logout_user/api/http_handler.go","backend/internal/identity/logout_user/api/account_guard.go"]},
     {"id":"cmp.backend.session_cookie_policy","paths":["backend/internal/identity/authenticate_session/api/middleware.go","backend/internal/identity/authenticate_session/api/cache_control.go"]},
     {"id":"cmp.backend.login_boundary","paths":["backend/internal/app/auth_routes/login_boundary.go","backend/internal/identity/login_user/api/boundary.go","backend/internal/identity/login_user/api/unavailable.go"]},
@@ -26,13 +27,22 @@
     {"id":"cmp.flutter.native_notifications","source":{"parity_id":"notifications.foreground","platform":"android"}},
     {"id":"cmp.web.notification_settings","source":{"parity_id":"notifications.addressed_background_v1","platform":"web"}},
     {"id":"cmp.android.push_driver","source":{"parity_id":"notifications.addressed_background_v1","platform":"android"}},
-    {"id":"cmp.ios.push_adapter","source":{"parity_id":"notifications.addressed_background_v1","platform":"ios"}}
+    {"id":"cmp.ios.push_adapter","source":{"parity_id":"notifications.addressed_background_v1","platform":"ios"}},
+    {"id":"cmp.web.notification_preference_state","paths":["clients/web/src/notification/server_preferences/state.ts"]},
+    {"id":"cmp.web.chat_social_hints","paths":["clients/web/src/conversation/reactions/hints.ts"]}
   ],
   "features": [
     {
       "id":"auth.session", "title":"Вход и сессии", "domain":"auth", "target_revision":null,
       "behavior_revisions":[], "parity_ids":["auth.session"],
-      "components":["cmp.web.workspace","cmp.web.session_cookie","cmp.backend.logout_account_guard","cmp.backend.session_cookie_policy","cmp.backend.login_boundary","cmp.backend.realtime_auth_response","cmp.backend.upload_commit_session","cmp.backend.session_dependency_failure","cmp.flutter.session"],
+      "scenario_context":{
+        "requirement_ids":["REQ-AUTH-02"],
+        "decision_paths":["docs/adr/ADR-002-opaque-session-tokens.md"],
+        "contract_paths":["contracts/openapi.yaml"],
+        "evidence_paths":["evidence/qa/issue661-auth-faults-2026-11-29.md"],
+        "state_flow":["Login, session restore, logout and revoke share the serialized cookie sequencer operation.","A later login waits for the earlier response, and a queued session read canceled by its owner is never sent.","Stop media and suspend session recovery before revoking the current session.","If revocation fails, release this logout attempt's suspension.","After revocation, disconnect realtime, clear authenticated state and show the guest workspace."]
+      },
+      "components":["cmp.web.workspace","cmp.web.workspace_logout","cmp.web.session_cookie","cmp.web.registration_client","cmp.backend.logout_account_guard","cmp.backend.session_cookie_policy","cmp.backend.login_boundary","cmp.backend.realtime_auth_response","cmp.backend.upload_commit_session","cmp.backend.session_dependency_failure","cmp.flutter.session"],
       "platforms": {
         "web":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null},
         "windows":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null},
@@ -44,7 +54,7 @@
     {
       "id":"chat.text-dm", "title":"Текстовые каналы и личные сообщения", "domain":"chat", "target_revision":null,
       "behavior_revisions":[], "parity_ids":["chat.text-dm"],
-      "components":["cmp.web.workspace","cmp.web.history_measurements","cmp.web.protected_image_viewer","cmp.web.attachment_upload_queue","cmp.web.dm_attachment_upload","cmp.backend.upload_commit_session","cmp.backend.message_write_budget","cmp.backend.read_cursor_telemetry","cmp.web.conversation_navigation","cmp.flutter.conversation","cmp.backend.dm_history_transport","cmp.web.dm_history_transport","cmp.flutter.dm_history_transport"],
+      "components":["cmp.web.workspace","cmp.web.history_measurements","cmp.web.protected_image_viewer","cmp.web.attachment_upload_queue","cmp.web.dm_attachment_upload","cmp.backend.upload_commit_session","cmp.backend.message_write_budget","cmp.backend.read_cursor_telemetry","cmp.web.conversation_navigation","cmp.flutter.conversation","cmp.backend.dm_history_transport","cmp.web.dm_history_transport","cmp.flutter.dm_history_transport","cmp.web.chat_social_hints"],
       "platforms": {
         "web":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null},
         "windows":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null},
@@ -92,7 +102,7 @@
     {
       "id":"notifications.addressed_background_v1", "title":"Фоновые адресные уведомления", "domain":"notifications", "target_revision":null,
       "behavior_revisions":[], "parity_ids":["notifications.addressed_background_v1"],
-      "components":["cmp.web.notification_settings","cmp.android.push_driver","cmp.ios.push_adapter"],
+      "components":["cmp.web.notification_settings","cmp.android.push_driver","cmp.ios.push_adapter","cmp.web.notification_preference_state"],
       "platforms": {
         "web":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null},
         "windows":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null},

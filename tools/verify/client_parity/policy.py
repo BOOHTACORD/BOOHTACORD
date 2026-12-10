@@ -1,4 +1,5 @@
 """The existing feature registry is the single machine-readable parity matrix."""
+import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -6,7 +7,7 @@ PLATFORMS = {'web', 'ios', 'android'}
 STATUSES = {'PARITY', 'GAP', 'PLATFORM_EXCEPTION', 'NOT_VERIFIED', 'PLANNED'}
 DECISIONS = {'implementation_and_regression', 'platform_exception', 'linked_gap'}
 
-def validate(catalog, root=ROOT):
+def validate(catalog, root=ROOT, *, removed_paths=()):
     seen = set()
     for feature, item in catalog.items():
         review = item.get('parity_review', {})
@@ -24,7 +25,10 @@ def validate(catalog, root=ROOT):
             if set(row.get('platforms', {})) != PLATFORMS: raise ValueError('Missing client: ' + row['id'])
             for platform, value in row['platforms'].items():
                 paths = [value.get('entrypoint', ''), *value.get('tests', [])]
-                if not value.get('tests') or any(not p or not (root / p).is_file() for p in paths) or not value.get('conditions'):
+                missing = any(not p or not (root / p).is_file() and not (
+                    p in removed_paths and not os.path.lexists(root / p)
+                    and (root / p).resolve().is_relative_to(root.resolve())) for p in paths)
+                if not value.get('tests') or missing or not value.get('conditions'):
                     raise ValueError('Missing implementation, conditions or tests: ' + platform + ':' + row['id'])
                 if value.get('runtime') not in {'PASS', 'FAIL', 'NOT_RUN', 'NOT_VERIFIED', 'BLOCKED'}: raise ValueError('Invalid evidence state')
                 if value['runtime'] == 'PASS' and (not value.get('evidence') or not value.get('build') or not value.get('source_sha')):

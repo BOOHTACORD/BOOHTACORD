@@ -633,7 +633,7 @@
         "platforms": {
           "web": {
             "entrypoint": "clients/web/src/realtime/realtime_store.ts",
-            "tests": [
+            "tests": ["clients/web/src/realtime/connection_lifecycle/readiness.spec.ts",
               "clients/web/src/realtime/realtime_delivery_parity.spec.ts",
               "clients/web/src/realtime/realtime_reconnect.spec.ts"
             ],
@@ -1434,7 +1434,7 @@
         "platforms": {
           "web": {
             "entrypoint": "clients/web/src/voice/connection_state/store.ts",
-            "tests": [
+            "tests": ["clients/web/src/voice/attempt_owner/corpus.spec.ts",
               "clients/web/src/voice/connection_state/recovery.spec.ts",
               "clients/web/src/voice/disconnect_notice/store_race.spec.ts",
               "clients/web/src/voice/connection_state/join_transfer.spec.ts",

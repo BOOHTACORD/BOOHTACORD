@@ -13,15 +13,17 @@ from tools.ci.preflight.obligations import obligations, suspicious
 from tools.ci.preflight.review import decision
 from tools.ci.preflight.related_checks import checks as related_checks
 from tools.ci.actual_acceptance.plan import select as actual_selection
-from tools.ci.select_changes.selection import classify
+from tools.ci.select_changes.selection import POLICY_PATHS, classify
 
 
 def report(root, base):
     try:
         changes = inventory(root, base)
         selection = classify(changes['paths'])
-        unknown_paths = [path for path in changes['paths'] if classify([path])['uncertain']]
-        actual = actual_selection(changes['paths'])
+        policy_changes = sorted(POLICY_PATHS.intersection(changes['paths']))
+        unknown_paths = [path for path in changes['paths']
+                         if path not in POLICY_PATHS and classify([path])['uncertain']]
+        actual = actual_selection(None if selection['uncertain'] else changes['paths'])
         checks = [subprocess.run(['git', 'diff', '--check', *args, '--'], cwd=root,
                                  capture_output=True).returncode
                   for args in ([changes['merge_base'], 'HEAD'], ['--cached'], [])]
@@ -38,7 +40,8 @@ def report(root, base):
         latest = inventory(root, base)
         changed_during_check = latest != changes or snapshot(root, latest) != fingerprint
         return {'inventory': changes, 'fingerprint': fingerprint,
-                'selection': selection, 'unknown_paths': unknown_paths, 'actual_acceptance': actual,
+                'selection': selection, 'policy_changes': policy_changes,
+                'unknown_paths': unknown_paths, 'actual_acceptance': actual,
                 'diff_check': 'PASS' if not any(checks) else 'FAIL',
                 'unexpected_or_sensitive_paths': unwanted,
                 'dependency_review': dependency_note,
@@ -85,6 +88,8 @@ def main():
             for key in ('committed', 'staged', 'unstaged', 'untracked'):
                 print(f"{key}: {json.dumps(inventory_result[key], ensure_ascii=True)}")
             print(f"Selected gates: {', '.join(result['selection']['gates'])}; uncertain={result['selection']['uncertain']}")
+            if result['policy_changes']:
+                print(f"Selector policy changes = {json.dumps(result['policy_changes'], ensure_ascii=True)}")
             print(f"Unmapped paths: {json.dumps(result['unknown_paths'], ensure_ascii=True)}")
             print(f"Actual acceptance: {json.dumps(result['actual_acceptance'])}")
             if result.get('pending_hosted_ci'):

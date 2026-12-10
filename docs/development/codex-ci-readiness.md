@@ -2,8 +2,8 @@
 
 Read `AGENTS.md` first. This playbook complements the existing CI; it is not a
 replacement for CI, native tests, real-stack acceptance, or source-bound receipts.
-The `contracts` PR job runs independently of the `changes` job. Routing comes
-from `tools/ci/select_changes/dependencies.json`, not a second gate map.
+The `contracts` PR job runs independently of the `changes` job. Routing uses
+`tools/ci/select_changes/dependencies.json`. See [registry advisory and the local test loop](registry-advisory.md).
 
 Copy this prompt into a Codex task when useful:
 
