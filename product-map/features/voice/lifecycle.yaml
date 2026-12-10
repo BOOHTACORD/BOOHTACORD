@@ -1,0 +1,102 @@
+{
+  "components": [
+    {"id":"cmp.web.voice_attempt_owner","source":{"parity_id":"voice.attempt_ownership","platform":"web"},"depends_on":["cmp.web.voice_recovery_state","cmp.web.voice_admission_client","cmp.web.voice_controller_state","cmp.web.voice_media_binding","cmp.web.screen_diagnostics_model","cmp.web.journey_intervals"]},
+    {"id":"cmp.web.voice_connection_compat","paths":["clients/web/src/voice/connection_lifecycle.ts"],"depends_on":["cmp.web.voice_attempt_owner"]},
+    {"id":"cmp.flutter.voice_attempt_owner","paths":["clients/flutter/lib/src/features/voice/attempt_owner/controller.dart","clients/flutter/lib/src/features/voice/attempt_owner/attempt_state.dart"]},
+    {"id":"cmp.flutter.voice_controller","source":{"parity_id":"voice.controls","platform":"android"}},
+    {"id":"cmp.web.voice_recovery","source":{"parity_id":"voice.long_recovery","platform":"web"}},
+    {"id":"cmp.web.voice_admission_cleanup","paths":["clients/web/src/voice/admission_cleanup/cleanup.ts","clients/web/src/voice/room_admission/connect.ts","clients/web/src/voice/room_admission/disconnect.ts"]},
+    {"id":"cmp.web.browser_resume_lifecycle","paths":["clients/web/src/voice/browser_resume/lifecycle.ts","clients/web/src/voice/browser_resume/session_binding.ts"]},
+    {"id":"cmp.web.voice_signal_rejoin","paths":["clients/web/src/voice/room_admission/establish.ts","clients/web/src/voice/room_admission/intent.ts","clients/web/src/voice/room_admission/defaults.ts","clients/web/src/voice/room_admission/admission_context.ts"],"depends_on":["cmp.web.voice_admission_cleanup"]},
+    {"id":"cmp.web.voice_rejoin_fixtures","paths":["clients/web/src/voice/room_admission/session_fixture.ts","clients/web/src/voice/connection_state/join_fixture.ts"]},
+    {"id":"cmp.flutter.voice_recovery","source":{"parity_id":"voice.long_recovery","platform":"android"}},
+    {"id":"cmp.web.voice_roster_recovery","source":{"parity_id":"voice.roster_long_recovery","platform":"web"}},
+    {"id":"cmp.flutter.voice_roster_recovery","source":{"parity_id":"voice.roster_long_recovery","platform":"android"}},
+    {"id":"cmp.web.voice_recovery_state","paths":["clients/web/src/voice/connection_state/recovery.ts","clients/web/src/voice/disconnect_notice/state.ts","clients/web/src/voice/disconnect_recovery_reason.ts","clients/web/src/voice/voice_lease_revocation_reason.ts"],"depends_on":["cmp.web.voice_recovery_telemetry"]},
+    {"id":"cmp.web.voice_admission_client","paths":["clients/web/src/voice/admission_client.ts"]},
+    {"id":"cmp.web.voice_controller_state","paths":["clients/web/src/voice/controller_ownership/state.ts","clients/web/src/voice/connection_state/join_error.ts","clients/web/src/voice/voice_session.ts"],"depends_on":["cmp.web.voice_admission_client"]},
+    {"id":"cmp.web.voice_media_binding","paths":["clients/web/src/voice/connection_state/media.ts","clients/web/src/voice/connection_state/processing.ts","clients/web/src/voice/connection_state/stats.ts"],"depends_on":["cmp.web.screen_diagnostics_model"]}
+  ],
+  "features": [
+    {
+      "id": "voice.attempt_ownership",
+      "owned_roots": [{"path":"clients/web/src/voice/attempt_owner/","component":"cmp.web.voice_attempt_owner"},{"path":"clients/flutter/lib/src/features/voice/attempt_owner/","component":"cmp.flutter.voice_attempt_owner"}],
+      "title": "Ownership of voice admission and cancellation",
+      "domain": "voice",
+      "target_revision": null,
+      "behavior_revisions": [],
+      "parity_ids": [
+        "voice.attempt_ownership"
+      ],
+      "components": [
+        "cmp.web.voice_attempt_owner",
+        "cmp.web.voice_connection_compat",
+        "cmp.flutter.voice_controller",
+        "cmp.flutter.voice_attempt_owner",
+        "cmp.web.voice_controller_state"
+      ],
+      "depends_on": [
+        "voice.controls",
+        "voice.long_recovery"
+      ],
+      "platforms": {
+        "web": {
+          "applicability": "PLANNED",
+          "state": "PARTIAL",
+          "revision": null
+        },
+        "windows": {
+          "applicability": "PLANNED",
+          "state": "PARTIAL",
+          "revision": null
+        },
+        "macos": {
+          "applicability": "PLANNED",
+          "state": "PARTIAL",
+          "revision": null
+        },
+        "android": {
+          "applicability": "PLANNED",
+          "state": "PARTIAL",
+          "revision": null
+        },
+        "ios": {
+          "applicability": "PLANNED",
+          "state": "PARTIAL",
+          "revision": null
+        }
+      }
+    },
+    {
+      "id":"voice.long_recovery", "title":"Восстановление голосового канала", "domain":"voice", "target_revision":null,
+      "behavior_revisions":[], "parity_ids":["voice.long_recovery"],
+      "scenario_context":{
+        "requirement_ids":["REQ-VOICE-01","REQ-VOICE-03"],
+        "decision_paths":["docs/adr/ADR-031-application-realtime-websocket.md"],
+        "contract_paths":["contracts/openapi.yaml"],
+        "evidence_paths":["evidence/voice/issue648-restart-2026-12-03.md","evidence/voice/issue648-ws-session-2026-12-04.md"],
+        "state_flow":["The connection owner binds voice admission to the active account and cancels pending work on an account boundary.","An eligible disconnect starts a recovery attempt for the existing channel.","Explicit Leave cancels the current automatic recovery and the pending admission.","A manual Join makes the next admission; completion of the old disconnect cannot clear the new Room.","Application realtime and LiveKit signaling/media are separate."]
+      },
+      "components":["cmp.web.voice_recovery","cmp.web.voice_admission_cleanup","cmp.web.voice_signal_rejoin","cmp.web.voice_rejoin_fixtures","cmp.web.browser_resume_lifecycle","cmp.flutter.voice_recovery","cmp.backend.voice_recovery_intents","cmp.web.voice_recovery_http","cmp.web.voice_recovery_attempt","cmp.web.voice_recovery_telemetry","cmp.flutter.voice_recovery_admission","cmp.flutter.voice_recovery_close","cmp.flutter.voice_recovery_leases","cmp.flutter.voice_recovery_state","cmp.flutter.voice_recovery_telemetry","cmp.backend.voice_recovery_telemetry","cmp.observability.voice_recovery_dashboard","cmp.web.voice_recovery_state","cmp.web.voice_admission_client","cmp.web.voice_attempt_owner"],
+      "platforms": {
+        "web":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null},
+        "windows":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null},
+        "macos":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null},
+        "android":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null},
+        "ios":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null}
+      }
+    },
+    {
+      "id":"voice.roster_long_recovery", "title":"Восстановление состава голосового канала", "domain":"voice", "target_revision":null,
+      "behavior_revisions":[], "parity_ids":["voice.roster_long_recovery"],
+      "components":["cmp.web.voice_roster_recovery","cmp.flutter.voice_roster_recovery"],
+      "platforms": {
+        "web":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null},
+        "windows":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null},
+        "macos":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null},
+        "android":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null},
+        "ios":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null}
+      }
+    }
+  ]
+}

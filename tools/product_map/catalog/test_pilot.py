@@ -33,6 +33,9 @@ class VoiceSliceTests(unittest.TestCase):
         registry = json.loads((root / 'tools/qa/local_features/features.json')
                               .read_text(encoding='utf-8'))
         result = load_voice_slice(root, registry)
+        component_ids = {component['id'] for component in result['components']}
+        self.assertIn('cmp.web.journey_intervals', component_ids)
+        self.assertNotIn('cmp.web.registration_client', component_ids)
         self.assertEqual({f['id'] for f in result['features']}, {
             'voice.controls', 'voice.attempt_ownership', 'voice.long_recovery', 'voice.roster_long_recovery',
             'voice.room_event_sounds',

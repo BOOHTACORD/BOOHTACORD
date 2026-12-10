@@ -35,11 +35,14 @@ ID: `voice.controls`
 - cmp.web.auto\_preflight: [clients/web/src/voice/noise\_suppression/auto\_preflight/benchmark.ts](../../../../clients/web/src/voice/noise_suppression/auto_preflight/benchmark.ts), [clients/web/src/voice/noise\_suppression/auto\_preflight/client.ts](../../../../clients/web/src/voice/noise_suppression/auto_preflight/client.ts), [clients/web/src/voice/noise\_suppression/auto\_preflight/probe.worker.ts](../../../../clients/web/src/voice/noise_suppression/auto_preflight/probe.worker.ts), [clients/web/src/voice/noise\_suppression/auto\_preflight/worker\_runner.ts](../../../../clients/web/src/voice/noise_suppression/auto_preflight/worker_runner.ts), [clients/web/src/voice/noise\_suppression/microphone\_adapter/auto\_fixture.ts](../../../../clients/web/src/voice/noise_suppression/microphone_adapter/auto_fixture.ts)
 - cmp.web.noise\_distribution\_notices: [clients/web/public/audio/deepfilternet/research-d375b2d/LICENSE-WorkAdventure.txt](../../../../clients/web/public/audio/deepfilternet/research-d375b2d/LICENSE-WorkAdventure.txt)
 - cmp.web.rnnoise\_telemetry: [clients/web/src/voice/noise\_suppression/telemetry.ts](../../../../clients/web/src/voice/noise_suppression/telemetry.ts)
+- cmp.web.screen\_diagnostics\_model: [clients/web/src/voice/screen\_diagnostics.ts](../../../../clients/web/src/voice/screen_diagnostics.ts)
 - cmp.web.voice\_controls: [clients/web/src/voice/VoiceDock.vue](../../../../clients/web/src/voice/VoiceDock.vue)
 - cmp.web.voice\_deafen\_attribute: [clients/web/src/voice/voice\_deafen\_attribute.ts](../../../../clients/web/src/voice/voice_deafen_attribute.ts)
 - cmp.web.voice\_deafen\_publisher: [clients/web/src/voice/voice\_deafen\_publisher.ts](../../../../clients/web/src/voice/voice_deafen_publisher.ts)
+- cmp.web.voice\_media\_binding: [clients/web/src/voice/connection\_state/media.ts](../../../../clients/web/src/voice/connection_state/media.ts), [clients/web/src/voice/connection\_state/processing.ts](../../../../clients/web/src/voice/connection_state/processing.ts), [clients/web/src/voice/connection\_state/stats.ts](../../../../clients/web/src/voice/connection_state/stats.ts)
 
 ## Связи компонентов
 
 - cmp.flutter.rnnoise\_telemetry → cmp.backend.rnnoise\_trace\_sanitizer (зависит от)
 - cmp.web.rnnoise\_telemetry → cmp.backend.rnnoise\_trace\_sanitizer (зависит от)
+- cmp.web.voice\_media\_binding → cmp.web.screen\_diagnostics\_model (зависит от)
