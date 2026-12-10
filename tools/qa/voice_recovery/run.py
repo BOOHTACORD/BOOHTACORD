@@ -41,10 +41,13 @@ def main():
                     directory=str(destination), signal=str(signal), outages=([['sfu'],120],) if args.smoke else [
                         [['api'],120], [['sfu'],120], [['api','sfu'],300], [['api','sfu'],900],
                     ])), encoding='utf-8'); private.chmod(0o600)
-                with (destination/'private-run.log').open('w', encoding='utf-8') as log:
-                    subprocess.run(['node', str(Path(__file__).with_name('scenario.mjs'))], cwd=root,
-                        env=dict(os.environ, QA_ORIGIN='https://localhost:4910', QA_INPUT=str(private)),
-                        check=True, timeout=2100, stdout=log, stderr=subprocess.STDOUT)
+                try:
+                    with (destination/'private-run.log').open('w', encoding='utf-8') as log:
+                        subprocess.run(['node', str(Path(__file__).with_name('scenario.mjs'))], cwd=root,
+                            env=dict(os.environ, QA_ORIGIN='https://localhost:4910', QA_INPUT=str(private)),
+                            check=True, timeout=2100, stdout=log, stderr=subprocess.STDOUT)
+                finally:
+                    result['outage_control_diagnostics'] = control['diagnostics']
             result['scenario'] = json.loads((destination/'scenario.json').read_text())
             if result['scenario']['status'] != 'PASS':
                 raise ValueError('Voice recovery acceptance failed')

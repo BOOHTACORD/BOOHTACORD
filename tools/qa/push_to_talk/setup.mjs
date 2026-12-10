@@ -52,6 +52,8 @@ export async function bodyFocus(page) {
   await page.locator('body').click({position:{x:1100,y:800}})
 }
 export async function mediaControl(input,path) {
-  const response=await fetch(input.control.base+path,{method:'POST',headers:{authorization:'Bearer '+input.control.token},signal:AbortSignal.timeout(15000)})
+  const limit=input.control.timeout_ms
+  const timeout=Number.isInteger(limit)&&limit>=15000&&limit<=75000?limit:15000
+  const response=await fetch(input.control.base+path,{method:'POST',headers:{authorization:'Bearer '+input.control.token},signal:AbortSignal.timeout(timeout)})
   if(response.status!==204)throw Error('Owned media action rejected')
 }
