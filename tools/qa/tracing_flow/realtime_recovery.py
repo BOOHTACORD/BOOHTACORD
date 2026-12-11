@@ -44,19 +44,23 @@ def stop_collector(stack):
         raise RuntimeError('collector still running')
 
 
+def browser_journey(stack, markers, outage=False, *, unsampled=False):
+    proc = subprocess.run(['node', str(Path(__file__).with_suffix('.mjs'))],
+                          env=dict(os.environ, QA_ORIGIN=ORIGIN, QA_PRIVATE_PIPE='1'),
+                          input=json.dumps(dict(password=stack.password, markers=markers, outage=outage, unsampled=unsampled)),
+                          capture_output=True, encoding='utf-8', timeout=200)
+    if proc.returncode:
+        stage = proc.stderr.strip()
+        raise RuntimeError(stage if re.fullmatch('[a-z-]{1,40}', stage) else 'browser failed')
+    return json.loads(proc.stdout)
+
+
 def exercise(stack, outage):
     ready(GRAFANA + '/api/health')
     if outage:
         stop_collector(stack)
     markers = [secrets.token_hex(18) for _ in range(3)]
-    proc = subprocess.run(['node', str(Path(__file__).with_suffix('.mjs'))],
-                          env=dict(os.environ, QA_ORIGIN=ORIGIN, QA_PRIVATE_PIPE='1'),
-                          input=json.dumps(dict(password=stack.password, markers=markers, outage=outage)),
-                          capture_output=True, encoding='utf-8', timeout=200)
-    if proc.returncode:
-        stage = proc.stderr.strip()
-        raise RuntimeError(stage if re.fullmatch('[a-z-]{1,40}', stage) else 'browser failed')
-    receipt = json.loads(proc.stdout)
+    receipt = browser_journey(stack, markers, outage)
     print('Chromium: baseline, missed message replay and live delivery passed', flush=True)
     verify_messages(receipt, markers, [json.loads(line) for line in sql(stack, ROWS).splitlines()])
     print('PostgreSQL: three matching committed messages', flush=True)

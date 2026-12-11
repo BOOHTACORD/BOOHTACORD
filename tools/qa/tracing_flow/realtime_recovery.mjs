@@ -10,7 +10,7 @@ try {
     throw new Error('private-loopback-only')
   }
   stage = 'input'
-  const { password, markers, outage, telemetryLimit } = JSON.parse(readFileSync(0, 'utf8'))
+  const { password, markers, outage, telemetryLimit, unsampled } = JSON.parse(readFileSync(0, 'utf8'))
   if (!password || markers.length !== 3 || new Set(markers).size !== 3) throw new Error('bad-input')
   const barriers = tempoBarriers(process.env.QA_TEMPO_SYNC)
   stage = 'login'
@@ -18,7 +18,7 @@ try {
   const options = { ignoreHTTPSErrors: true, viewport: { width: 1440, height: 900 } }
   const admin = await (await browser.newContext(options)).newPage()
   const member = await (await browser.newContext(options)).newPage()
-  const socket = await watchRecovery(admin, telemetryLimit ? 429 : outage ? 503 : 202)
+  const socket = await watchRecovery(admin, unsampled ? null : telemetryLimit ? 429 : outage ? 503 : 202)
   await login(admin, 'qa_admin', password)
   await login(member, 'qa_member_01', password)
   const identities = await Promise.all([admin, member].map(page => api(page, '/me', 'GET')))
@@ -84,6 +84,15 @@ try {
   await expect(visible(markers[2])).toBeVisible()
   stage = 'export'
   const recovery = await socket.receipt()
+  let samplingControl
+  if (unsampled) {
+    stage = 'sampling-control'
+    const { samplingControlTrace } = await import('./sampling/control_trace.mjs')
+    samplingControl = await samplingControlTrace(admin)
+    // Cover a complete five-second browser exporter interval.
+    await new Promise(resolve => setTimeout(resolve, 6000))
+    socket.assertNoExports()
+  }
   let rateLimit
   if (telemetryLimit) {
     stage = 'retry-limit'
@@ -97,7 +106,7 @@ try {
   for (const marker of markers) await expect(visible(marker)).toHaveCount(1)
   expect(navigated).toBe(false)
   expect(new Set(sent).size).toBe(3)
-  process.stdout.write(JSON.stringify({ actor, receiver, sent, recovery, rateLimit }))
+  process.stdout.write(JSON.stringify({ actor, receiver, sent, recovery, rateLimit, samplingControl }))
 } catch (error) {
   process.stderr.write(/^rate-status-[0-9]{1,3}$/.test(error?.message) ? error.message : stage)
   process.exitCode = 1
