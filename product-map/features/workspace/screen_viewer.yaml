@@ -1,0 +1,20 @@
+{
+  "components": [
+    {
+      "id": "cmp.web.screen_viewer",
+      "paths": [
+        "clients/web/src/voice/livekit_screen_viewer_adapter.ts",
+        "clients/web/src/voice/livekit_screen_viewer_recovery.ts",
+        "clients/web/src/voice/livekit_screen_viewer_types.ts",
+        "clients/web/src/voice/screen_viewer_cards.ts",
+        "clients/web/src/voice/screen_viewer_controller.ts",
+        "clients/web/src/voice/screen_viewer_lifecycle.ts",
+        "clients/web/src/voice/screen_viewer_reconnect.ts",
+        "clients/web/src/voice/screen_viewer_reconnect_fixture.ts",
+        "clients/web/src/voice/screen_viewer_retry.ts",
+        "clients/web/src/voice/screen_viewer_selection.ts"
+      ]
+    }
+  ],
+  "features": []
+}
