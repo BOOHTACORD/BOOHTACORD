@@ -116,5 +116,5 @@ outcome on one span. Unset the variable to retain direct Tempo checks only.
 Run `npm test -- tests/tracing_flow` from clients/web for negative controls.
 Remove only the disposable stack created for this run.
 
-[Authenticated voice removal through Grafana](../../../evidence/observability/2026-12-11-issue662-authenticated-kick.md) uses its own disposable stack.
+[Authenticated voice removal through Grafana](../../../evidence/observability/2026-12-11-issue662-authenticated-kick.md) and [two-client screen sharing](../../../evidence/observability/2026-12-11-issue662-screen-media.md) run on disposable LiveKit.
 [Login and two-client message delivery](../../../evidence/observability/2026-12-11-issue662-message-delivery.md) and [WebSocket recovery during Collector loss](../../../evidence/observability/2026-12-11-issue662-realtime-recovery.md) use the same local stack.
