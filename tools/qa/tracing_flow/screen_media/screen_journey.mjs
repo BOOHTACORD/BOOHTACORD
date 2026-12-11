@@ -1,9 +1,11 @@
 import { expect } from '../../client_lifecycle/request.mjs'
 import { selectVisibleStream } from '../../critical_client_acceptance/select_stream.mjs'
+import { holdFirstViewerFrame } from './first_frame_gate.mjs'
 
 // Only the OS-picker boundary is synthetic; the canvas stream travels through the
 // real admission, SFU, decoding and stop path of the production application.
-export async function screenJourney(sender, receiver, stage, reconnect) {
+export async function screenJourney(sender, receiver, stage, reconnect, seenTimeout) {
+  let frameGate
   const profileStatuses = []
   const telemetryStatuses = []
   const onResponse = response => {
@@ -44,8 +46,11 @@ export async function screenJourney(sender, receiver, stage, reconnect) {
     stage('preview-card')
     await expect.poll(() => preview.locator('img').evaluate(img => img.naturalWidth), { timeout: 30000 }).toBeGreaterThan(0)
     stage('preview-image')
+    if (seenTimeout) frameGate = await holdFirstViewerFrame(receiver)
     await selectVisibleStream(receiver)
-    stage('receiver-selected')
+    stage(frameGate ? 'wait-first-frame-timeout' : 'receiver-selected')
+    const firstFrameRetry = await frameGate?.release(seenTimeout)
+    stage('receiver-frames')
     const samples = []
     const colors = new Set()
     await expect.poll(async () => {
@@ -90,8 +95,9 @@ export async function screenJourney(sender, receiver, stage, reconnect) {
     stage('receiver-player-detached')
     for (const page of [sender, receiver]) await expect(page.getByTestId('voice-dock').locator('.voice-status')).toHaveText('Голос подключён')
     stage('voice-docks-connected')
-    return { frames, colors: colors.size, recovered }
+    return { frames, colors: colors.size, recovered, firstFrameRetry }
   } finally {
+    await frameGate?.restore()
     sender.off('response', onResponse)
     await sender.evaluate(() => {
       const state = window.__qaScreenJourney

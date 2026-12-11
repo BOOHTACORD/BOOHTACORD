@@ -36,6 +36,7 @@ export function createViewObservation() {
    wait();return scope
   },
   fail():void {current?.finish('failed','invalid');current=null},
+  timeoutFirstFrame():void {current?.finish('timeout','deadline')},
   stop,
  }
 }

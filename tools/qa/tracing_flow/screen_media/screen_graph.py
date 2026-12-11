@@ -4,9 +4,9 @@ import re
 import time
 from urllib.error import URLError
 
-from ..kick_graph import _hex
+from ..kick_graph import _attrs, _hex
 from ..kick_readback import read_trace
-from .screen_checks import JOIN, RECONNECT, START, STOP, VIEW, identity, join, terminal
+from .screen_checks import JOIN, RECONNECT, START, STOP, VIEW, VIEW_TIMEOUT, identity, join, terminal
 
 
 def validate(receipt, lookup):
@@ -16,6 +16,10 @@ def validate(receipt, lookup):
     owners = []
     traces = set()
     viewer = (JOIN, VIEW, RECONNECT) if 'recovered' in receipt else (JOIN, VIEW)
+    first_frame = 'firstFrameRetry' in receipt
+    if first_frame:
+        viewer = (*viewer, VIEW_TIMEOUT)
+    view_attempts = {}
     for i, operations in enumerate(((JOIN, START, STOP), viewer)):
         for name in operations:
             key = receipt['terminals'][i][name]
@@ -34,11 +38,21 @@ def validate(receipt, lookup):
                     raise ValueError('bad-lease')
                 owners.append((*identity(root)[:3], lease))
             else:
-                root = terminal(doc, name, users[i])
+                if name == VIEW_TIMEOUT:
+                    root = terminal(doc, VIEW, users[i], outcome='timeout')
+                else:
+                    root = terminal(doc, name, users[i])
+                if name in (VIEW, VIEW_TIMEOUT):
+                    values = _attrs(root)
+                    view_attempts[name] = (values['app.flow.id'], values['app.flow.attempt'])
                 if identity(root) != owners[i]:
                     raise ValueError('foreign-media-session')
             if _hex(root['traceId']) != key['trace'] or _hex(root['spanId']) != key['id']:
                 raise ValueError('wrong-exported-terminal')
+    if first_frame:
+        flow, attempt = view_attempts[VIEW_TIMEOUT]
+        if attempt != 1 or view_attempts[VIEW] != (flow, 2):
+            raise ValueError('unlinked-first-frame-retry')
     if any(left == right for left, right in zip(*owners)):
         raise ValueError('shared-owner')
 

@@ -3,12 +3,8 @@ import { createViewObservation } from '../telemetry/observe_render/screen'
 
 import type { ScreenViewerCard, ScreenViewerController } from './screen_viewer_controller'
 
-export interface ScreenViewerSession {
-  screenViewer(): ScreenViewerController | null
-}
-
 export function createScreenViewerControls(
-  session: ScreenViewerSession,
+  session: { screenViewer(): ScreenViewerController | null },
   cards: Ref<ScreenViewerCard[]>,
   selectedId: Ref<string | null>,
   error: Ref<string | null>,
@@ -89,6 +85,7 @@ export function createScreenViewerControls(
   function retry(automatic = false): boolean {
     if (!controller?.selectedId) return false
     const selectedId = controller.selectedId
+    if (automatic && !controller.subscriptionFailed) observation.timeoutFirstFrame()
     if (!controller.retry(automatic)) {
       observation.fail()
       error.value = automatic ? 'Автоматическое восстановление исчерпано. Повторите подключение вручную.' : 'Не удалось восстановить демонстрацию. Выберите её снова.'

@@ -6,10 +6,12 @@ import { screenJourney } from './screen_journey.mjs'
 import { watchVoice } from './voice_reconnect.mjs'
 
 const recover = process.env.QA_VOICE_RECONNECT === '1'
+const retryFirstFrame = process.env.QA_FIRST_FRAME_RETRY === '1'
 let stage = 'origin'
 let browser
 try {
   if (process.env.QA_PRIVATE_PIPE !== '1' || origin !== 'https://localhost:4810') throw new Error('bad-origin')
+  if (recover && retryFirstFrame) throw new Error('choose-one-fault')
   stage = 'stdin'
   const { password } = JSON.parse(readFileSync(0, 'utf8'))
   if (typeof password !== 'string' || password.length === 0) throw new Error('bad-stdin')
@@ -63,7 +65,7 @@ try {
     const responses = []
     joins.push(requests)
     exports.push(observeTerminals(page, page === admin
-      ? ['voice.join', 'screen.share.start', 'screen.share.stop'] : ['voice.join', 'screen.view', ...(recover ? ['voice.reconnect'] : [])]))
+      ? ['voice.join', 'screen.share.start', 'screen.share.stop'] : ['voice.join', 'screen.view', ...(recover ? ['voice.reconnect'] : []), ...(retryFirstFrame ? ['screen.view.timeout'] : [])]))
     page.on('response', r => {
       const url = new URL(r.url())
       if (url.origin !== origin || r.request().method() !== 'POST') return
@@ -86,7 +88,8 @@ try {
 
   for (const page of [admin, member]) await expect.poll(() => connected(page), { timeout: 22000 }).toBe(true)
   stage = 'screen'
-  const result = await screenJourney(admin, member, value => { stage = value }, reconnect)
+  const result = await screenJourney(admin, member, value => { stage = value }, reconnect,
+    retryFirstFrame ? () => exports[1].seen('screen.view.timeout') : undefined)
   stage = 'relay'
   const terminals = await Promise.all(exports.map(read => read()))
   for (const page of [admin, member]) expect(await connected(page)).toBe(true)

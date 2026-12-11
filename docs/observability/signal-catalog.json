@@ -13767,7 +13767,7 @@
         {
           "path": "clients/web/src/telemetry/observe_render/screen.ts",
           "line": 1,
-          "sha256": "62c7f57e974a8793c6a720d38d8acbb20faab891f1509bb6d8b0d6f24f39b0f3"
+          "sha256": "f7d1458a5c0361eb5ae56143abd6df3c18f9b8a3a7786b31a9d1cb0d976539e6"
         }
       ],
       "source_name": "screen.view",
