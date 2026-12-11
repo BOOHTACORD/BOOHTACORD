@@ -1,6 +1,7 @@
 import { test,expect } from '@playwright/test'
 import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
+import { grafanaReader, PRIVATE_MARKER, TEMPO_DATASOURCE_TYPE, TEMPO_DATASOURCE_UID, dashboardOk, datasourceOk, grafanaEndpoint, inspectTrace } from './grafana'
 const binding=process.env.TRACE_QA_SESSION,relay=process.env.TRACE_QA_RELAY_URL,tempo=process.env.TRACE_QA_TEMPO_URL
 test.skip(!binding||!relay||!tempo,'requires Go QA relay and isolated Collector/Tempo')
 test('actual sender/receiver render, independent visits, first frame and stale batch survive sanitization',async({page,browser,request})=>{
@@ -70,11 +71,26 @@ test('actual sender/receiver render, independent visits, first frame and stale b
    name:s.attrs['app.flow.name'],attempt:s.attrs['app.flow.attempt'],outcome:s.attrs['app.flow.outcome'],
    records:spans.filter((record:any)=>record.attrs['app.flow.id']===s.attrs['app.flow.id']&&record.attrs['app.flow.attempt']===s.attrs['app.flow.attempt']).length,
   }))}))
- for(const span of [...terminal.filter((s:any)=>s.attrs['app.flow.id']!==stale),received]){
+ const records=[...terminal.filter((s:any)=>s.attrs['app.flow.id']!==stale),received]
+ for(const span of records){
   await expect.poll(async()=>{const r=await request.get(tempo+'/api/traces/'+span.trace);return r.status()},{timeout:30000}).toBe(200)
   const saved=await (await request.get(tempo+'/api/traces/'+span.trace)).text()
   expect(saved).toContain(span.attrs['app.flow.id']);expect(saved).not.toContain('private-synthetic-message')
   expect(saved).not.toContain(stale)
+ }
+ const grafana=grafanaEndpoint(process.env.TRACE_QA_GRAFANA_URL)
+ if(grafana){
+  const reader=grafanaReader(grafana,request.get.bind(request))
+  const dashboard=await reader.dashboard()
+  expect(dashboardOk(dashboard),'Grafana dashboard UID mismatch').toBe(true)
+  const datasource=await reader.datasource()
+  expect(datasourceOk(datasource,TEMPO_DATASOURCE_UID,TEMPO_DATASOURCE_TYPE),'Grafana datasource mismatch').toBe(true)
+  for(const span of records){
+   const trace=await reader.trace(span.trace)
+   const verdict=inspectTrace(trace,JSON.stringify(trace),span.attrs,[PRIVATE_MARKER,stale])
+   expect(verdict.ok,'Grafana trace verification failed: '+verdict.reason).toBe(true)
+  }
+  console.log(JSON.stringify({grafanaChecks:reader.checks}))
  }
  await peer.close()
 })
