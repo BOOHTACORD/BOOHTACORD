@@ -117,3 +117,4 @@ Run `npm test -- tests/tracing_flow` from clients/web for negative controls.
 Remove only the disposable stack created for this run.
 
 [Authenticated voice removal through Grafana](../../../evidence/observability/2026-12-11-issue662-authenticated-kick.md) uses its own disposable stack.
+[Login and two-client message delivery](../../../evidence/observability/2026-12-11-issue662-message-delivery.md) checks stored traces and WebSocket delivery.
