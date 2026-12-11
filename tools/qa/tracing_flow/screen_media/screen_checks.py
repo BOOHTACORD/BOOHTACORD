@@ -5,6 +5,7 @@ JOIN = 'voice.join'
 RECONNECT = 'voice.reconnect'
 START = 'screen.share.start'
 VIEW = 'screen.view'
+VIEW_TIMEOUT = 'screen.view.timeout'
 STOP = 'screen.share.stop'
 STAGES = {RECONNECT: ('ready', {'ready'}), JOIN: ('ready', {'lease', 'credential', 'connect', 'ready'}),
           START: ('publish', {'publish'}), VIEW: ('first_frame', {'select', 'subscribe', 'track', 'decoded', 'first_frame'}),
@@ -18,13 +19,15 @@ def identity(span):
     return tuple(attrs.get(k) for k in ('user.id', 'session.id', 'app.visit.id', 'app.media.session.id'))
 
 
-def terminal(doc, name, user):
+def terminal(doc, name, user, outcome='success'):
     spans = list(_spans(doc))
     web = [s for s in spans if s['name'] == name and s['service'] == 'boohtacord-web']
     root = _one([s for s in web if _attrs(s).get('app.flow.record') == 'terminal'
-                 and _attrs(s).get('app.flow.outcome') == 'success' and identity(s)[0] == user], 'terminal')
+                 and _attrs(s).get('app.flow.outcome') == outcome and identity(s)[0] == user], 'terminal')
     attrs = _attrs(root)
     stage, required = STAGES[name]
+    if name == VIEW and outcome == 'timeout':
+        required = {'select', 'subscribe', 'first_frame'}
     if root.get('parentSpanId') or attrs.get('app.flow.stage') != stage or not all(identity(root)):
         raise ValueError('bad-root')
     if not attrs.get('app.flow.id') or not attrs.get('app.flow.attempt'):
@@ -43,6 +46,9 @@ def terminal(doc, name, user):
         raise ValueError('missing-start')
     if not required.issubset({a.get('app.flow.stage') for a in children if a.get('app.flow.record') == 'checkpoint'}):
         raise ValueError('missing-stage')
+    if outcome == 'timeout' and (attrs.get('app.flow.reason') != 'deadline' or
+                                 any(a.get('app.flow.stage') == 'decoded' for a in children)):
+        raise ValueError('bad-first-frame-timeout')
     return root
 
 

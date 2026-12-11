@@ -1588,6 +1588,7 @@
       }
     ],
     "parity_review": {
+      "issue662_web_first_frame_timeout": "The Web screen viewer records the first-frame timeout before automatic retry and retains the selection flow. Two real Chromium/LiveKit runs verified timeout, retry and first-frame success in Grafana. Manual retry and cancellation keep their existing behavior. Flutter source is untouched. Native and production runtime remain NOT_RUN for this change.",
       "issue665_web_screen_reconnect": "Web reconnect handling pauses the selected remote screen during a full room restart. Signal-only reconnect retains its existing participant sound behavior. LiveKit adapter and screen viewer tests cover this boundary. Microphone recovery, iOS and Android are unchanged. Device audio acceptance remains open in #663.",
       "issue785_ice_credential_fidelity": "Shared Flutter LiveKit SDP transformation preserves opaque ICE credentials across Android, iOS, Windows and macOS; Web uses a separate SDK and is unchanged. Synthetic regression is source-only; native media and physical acceptance remain separate.",
       "issue785_flutter_reconnect_event_fencing": "Shared Flutter fences delayed reconnect callbacks across room replacement, server revocation and later reconnect events. Web implementation is unchanged. Focused lifecycle tests cover shared source; Android, iOS and physical media acceptance for this final source remain NOT_RUN until separately recorded.",
@@ -2212,6 +2213,7 @@
       }
     ],
     "parity_review": {
+      "issue662_web_first_frame_timeout": "Web automatic screen retry records the first attempt as a deadline timeout and keeps the existing selection identity. Two local Chromium/LiveKit runs verified first-frame recovery and exact readback. Native and production checks remain NOT_RUN for this change.",
       "issue665_web_screen_reconnect": "Web keeps the selected remote screen across a full LiveKit reconnect only for the same participant, account, owner lease and video track SID. Regression tests cover restored and replaced publication objects, changes in identity, cancellation and element replacement. iOS and Android use separate native bindings and are unchanged. Physical screen acceptance remains open in #664.",
       "issue785_ice_credential_fidelity": "Shared Flutter LiveKit SDP transformation preserves opaque ICE credentials across Android, iOS, Windows and macOS; Web uses a separate SDK and is unchanged. Synthetic regression is source-only; native media and physical acceptance remain separate.",
       "issue785_flutter_reconnect_event_fencing": "Shared Flutter reconnect fencing prevents stale Room events from applying screen-viewer subscriptions after a room change, revoke or later reconnect. Web and screen-sharing policies are unchanged; native screen runtime for this change is NOT_RUN.",
@@ -3837,6 +3839,7 @@
       }
     ],
     "parity_review": {
+      "issue662_web_first_frame_timeout": "Web screen.view reports deadline timeout separately from superseded or cancelled viewing and links the next attempt to the same flow. Focused Vitest and exact Tempo readback passed for Web. Native and production telemetry were outside this change.",
       "issue689_follow_up": "Issue 689 changes shared realtime paths selected by this feature registry. Existing telemetry regression suites remain required; current-source Android/iOS runtime and telemetry evidence are not established.",
       "issue": 532,
       "decisions": {
@@ -4241,6 +4244,7 @@
       }
     },
     "parity_review": {
+      "issue662_web_first_frame_timeout": "The shared Web voice controller records an earlier timeout for first-frame recovery. Idle and AFK logic, native logic, and recovery timing are untouched. Focused Web regressions passed.",
       "issue665_web_screen_reconnect": "The Web voice directory also owns the screen viewer touched by #665. Its subscription recovery does not change idle inputs, AFK rules, channel moves or native clients. Web idle and roster regressions remain required. No new iOS or Android runtime result is claimed.",
       "issue785_flutter_reconnect_event_fencing": "Shared Flutter reconnect fencing prevents stale Room events from changing microphone state after room replacement, revoke or a later reconnect. Idle/AFK policy and Web behavior are unchanged; physical and native media acceptance for this change remain NOT_RUN.",
       "issue790_in_progress": "Issue #790 work in progress adds opt-in Web IdleDetector and Windows system-input sampling. macOS, mobile lifecycle, reconnect semantics, native physical acceptance and paired AFK timing remain incomplete; no release or full parity is claimed.",

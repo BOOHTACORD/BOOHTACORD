@@ -29,7 +29,14 @@ def exercise(stack):
         if type(frames) is not int or frames < 2:
             raise RuntimeError('missing recovered video')
         print(f'Chromium: receiver reconnected, {frames} new frames', flush=True)
+    if os.environ.get('QA_FIRST_FRAME_RETRY') == '1':
+        retry = receipt.get('firstFrameRetry', {})
+        if retry.get('framesAtRelease') != 0 or retry.get('withheld', 0) < 1:
+            raise RuntimeError('missing-first-frame-fault')
+        print(f"Chromium: first frame withheld for {retry['releasedAfterMs']} ms, then decoded video", flush=True)
     verify(receipt, stack.password)
+    if 'firstFrameRetry' in receipt:
+        print('Grafana: first-frame timeout and success share one flow and two attempts', flush=True)
     if 'recovered' in receipt:
         print('Grafana: voice reconnect verified on original viewer lease', flush=True)
     print('Grafana: both joins, publication, first frame and stop verified', flush=True)
