@@ -115,3 +115,5 @@ through Grafana by trace ID and require the expected visit, flow, attempt and
 outcome on one span. Unset the variable to retain direct Tempo checks only.
 Run `npm test -- tests/tracing_flow` from clients/web for negative controls.
 Remove only the disposable stack created for this run.
+
+[Authenticated voice removal through Grafana](../../../evidence/observability/2026-12-11-issue662-authenticated-kick.md) uses its own disposable stack.
