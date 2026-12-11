@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { chromium, expect, api, channel, login, origin, status } from '../client_lifecycle/request.mjs'
 import { watchRecovery } from './recovery_socket.mjs'
+import { tempoBarriers } from './tempo_outage/tempo_barriers.mjs'
 
 let stage = 'origin'
 let browser
@@ -11,6 +12,7 @@ try {
   stage = 'input'
   const { password, markers, outage } = JSON.parse(readFileSync(0, 'utf8'))
   if (!password || markers.length !== 3 || new Set(markers).size !== 3) throw new Error('bad-input')
+  const barriers = tempoBarriers(process.env.QA_TEMPO_SYNC)
   stage = 'login'
   browser = await chromium.launch({ headless: true })
   const options = { ignoreHTTPSErrors: true, viewport: { width: 1440, height: 900 } }
@@ -57,6 +59,8 @@ try {
   await expect(visible(markers[0])).toBeVisible()
   let navigated = false
   admin.on('framenavigated', frame => { if (frame === admin.mainFrame()) navigated = true })
+  stage = 'tempo-pause'
+  await barriers?.cut()
   stage = 'disconnect'
   await socket.cut()
   stage = 'offline-send'
@@ -70,6 +74,8 @@ try {
   await expect(visible(markers[2])).toBeVisible()
   stage = 'export'
   const recovery = await socket.receipt()
+  stage = 'tempo-restore'
+  await barriers?.accepted()
   for (const marker of markers) await expect(visible(marker)).toHaveCount(1)
   expect(navigated).toBe(false)
   expect(new Set(sent).size).toBe(3)

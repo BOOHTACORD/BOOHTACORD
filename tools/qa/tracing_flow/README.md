@@ -119,3 +119,4 @@ Remove only the disposable stack created for this run.
 [Authenticated voice removal through Grafana](../../../evidence/observability/2026-12-11-issue662-authenticated-kick.md) and [two-client screen sharing](../../../evidence/observability/2026-12-11-issue662-screen-media.md) run on disposable LiveKit.
 [Login and two-client message delivery](../../../evidence/observability/2026-12-11-issue662-message-delivery.md) and [WebSocket recovery during Collector loss](../../../evidence/observability/2026-12-11-issue662-realtime-recovery.md) use the same local stack.
 See [viewer voice recovery during screen sharing](../../../evidence/observability/2026-12-11-issue662-voice-reconnect.md) for controlled LiveKit transport loss.
+See [Tempo outage and export retry](../../../evidence/observability/2026-12-11-issue662-tempo-outage.md) for chat replay during a brief pause of the owned Tempo process.
