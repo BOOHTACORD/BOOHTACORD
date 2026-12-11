@@ -24,7 +24,14 @@ def exercise(stack):
     if type(receipt['frames']) is not int or receipt['frames'] < 2 or receipt['colors'] != 2:
         raise RuntimeError('missing changing video')
     print(f"Chromium: two connected peers, {receipt['frames']} viewer frames, two colors, share stopped", flush=True)
+    if os.environ.get('QA_VOICE_RECONNECT') == '1':
+        frames = receipt.get('recovered', {}).get('frames')
+        if type(frames) is not int or frames < 2:
+            raise RuntimeError('missing recovered video')
+        print(f'Chromium: receiver reconnected, {frames} new frames', flush=True)
     verify(receipt, stack.password)
+    if 'recovered' in receipt:
+        print('Grafana: voice reconnect verified on original viewer lease', flush=True)
     print('Grafana: both joins, publication, first frame and stop verified', flush=True)
 
 

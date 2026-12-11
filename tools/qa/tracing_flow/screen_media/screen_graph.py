@@ -1,4 +1,4 @@
-"""Read the five exact browser terminals from the owned Grafana Tempo proxy."""
+"""Read the exact browser terminals from the owned Grafana Tempo proxy."""
 import json
 import re
 import time
@@ -6,7 +6,7 @@ from urllib.error import URLError
 
 from ..kick_graph import _hex
 from ..kick_readback import read_trace
-from .screen_checks import JOIN, START, STOP, VIEW, identity, join, terminal
+from .screen_checks import JOIN, RECONNECT, START, STOP, VIEW, identity, join, terminal
 
 
 def validate(receipt, lookup):
@@ -15,7 +15,8 @@ def validate(receipt, lookup):
         raise ValueError('distinct-users')
     owners = []
     traces = set()
-    for i, operations in enumerate(((JOIN, START, STOP), (JOIN, VIEW))):
+    viewer = (JOIN, VIEW, RECONNECT) if 'recovered' in receipt else (JOIN, VIEW)
+    for i, operations in enumerate(((JOIN, START, STOP), viewer)):
         for name in operations:
             key = receipt['terminals'][i][name]
             if not re.fullmatch('[a-f0-9]{32}', key['trace']) or not re.fullmatch('[a-f0-9]{16}', key['id']):
