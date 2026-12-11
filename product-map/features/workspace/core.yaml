@@ -66,7 +66,7 @@
     {
       "id":"screen.viewer.commands", "title":"Просмотр демонстрации", "domain":"screen", "target_revision":null,
       "behavior_revisions":[], "parity_ids":["screen.viewer.commands"],
-      "components":["cmp.web.workspace","cmp.flutter.screen_viewer"],
+      "components":["cmp.web.workspace","cmp.web.screen_viewer","cmp.flutter.screen_viewer"],
       "platforms": {
         "web":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null},
         "windows":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null},
