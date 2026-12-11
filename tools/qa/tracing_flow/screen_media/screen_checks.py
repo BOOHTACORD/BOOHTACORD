@@ -2,10 +2,11 @@
 from ..kick_graph import _attrs, _hex, _one, _spans
 
 JOIN = 'voice.join'
+RECONNECT = 'voice.reconnect'
 START = 'screen.share.start'
 VIEW = 'screen.view'
 STOP = 'screen.share.stop'
-STAGES = {JOIN: ('ready', {'lease', 'credential', 'connect', 'ready'}),
+STAGES = {RECONNECT: ('ready', {'ready'}), JOIN: ('ready', {'lease', 'credential', 'connect', 'ready'}),
           START: ('publish', {'publish'}), VIEW: ('first_frame', {'select', 'subscribe', 'track', 'decoded', 'first_frame'}),
           STOP: ('intent', set())}
 ROUTES = [('POST /api/v1/voice/channels/{channelID}/leases', 'lease', 201),

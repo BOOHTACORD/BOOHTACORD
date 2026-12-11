@@ -3,7 +3,9 @@ import { chromium, expect, api, channel, login, origin, status } from '../../cli
 
 import { observeTerminals } from './screen_export.mjs'
 import { screenJourney } from './screen_journey.mjs'
+import { watchVoice } from './voice_reconnect.mjs'
 
+const recover = process.env.QA_VOICE_RECONNECT === '1'
 let stage = 'origin'
 let browser
 try {
@@ -49,6 +51,7 @@ try {
   const actor = adminMe.body.account_id
   const target = memberMe.body.account_id
   if (!actor || !target || actor === target) throw new Error('invalid principals')
+  const reconnect = recover ? await watchVoice(member) : undefined
   const joins = []
   const exports = []
   for (const [role, page] of [['admin', admin], ['member', member]]) {
@@ -60,7 +63,7 @@ try {
     const responses = []
     joins.push(requests)
     exports.push(observeTerminals(page, page === admin
-      ? ['voice.join', 'screen.share.start', 'screen.share.stop'] : ['voice.join', 'screen.view']))
+      ? ['voice.join', 'screen.share.start', 'screen.share.stop'] : ['voice.join', 'screen.view', ...(recover ? ['voice.reconnect'] : [])]))
     page.on('response', r => {
       const url = new URL(r.url())
       if (url.origin !== origin || r.request().method() !== 'POST') return
@@ -83,12 +86,12 @@ try {
 
   for (const page of [admin, member]) await expect.poll(() => connected(page), { timeout: 22000 }).toBe(true)
   stage = 'screen'
-  const result = await screenJourney(admin, member, value => { stage = value })
+  const result = await screenJourney(admin, member, value => { stage = value }, reconnect)
   stage = 'relay'
   const terminals = await Promise.all(exports.map(read => read()))
   for (const page of [admin, member]) expect(await connected(page)).toBe(true)
   if (process.stdout.isTTY) throw new Error('private pipe required')
-  process.stdout.write(JSON.stringify({ users: [actor, target], joins, terminals, frames: result.frames, colors: result.colors }))
+  process.stdout.write(JSON.stringify({ users: [actor, target], joins, terminals, ...result }))
 } catch {
   process.stderr.write(stage)
   process.exitCode = 1

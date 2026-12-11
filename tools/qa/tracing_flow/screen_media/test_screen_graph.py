@@ -1,7 +1,7 @@
 """Synthetic negative controls for mixed sessions, wrong media and incomplete joins."""
 import unittest
 
-from .screen_checks import JOIN, ROUTES, START, STAGES, STOP, VIEW
+from .screen_checks import JOIN, RECONNECT, ROUTES, START, STAGES, STOP, VIEW
 from .screen_graph import validate
 from ..test_kick_graph import attrs, batch, encoded
 
@@ -49,6 +49,25 @@ class ScreenGraph(unittest.TestCase):
 
     def test_graph(self):
         self.verify()
+
+    def test_reconnect(self):
+        self.receipt['recovered'] = dict(frames=5)
+        self.make_trace(1, RECONNECT)
+        self.verify()
+
+    def test_join_cannot_replace_reconnect(self):
+        self.receipt['recovered'] = dict(frames=5)
+        viewer = self.receipt['terminals'][1]
+        viewer[RECONNECT] = viewer[JOIN]
+        with self.assertRaisesRegex(ValueError, 'reused-trace'):
+            self.verify()
+
+    def test_reconnect_needs_ready_checkpoint(self):
+        self.receipt['recovered'] = dict(frames=5)
+        self.make_trace(1, RECONNECT)
+        self.docs['06' * 16]['batches'][0]['scopeSpans'][0]['spans'].pop()
+        with self.assertRaisesRegex(ValueError, 'missing-stage'):
+            self.verify()
 
     def test_missing_credential(self):
         self.docs['01' * 16]['batches'][1]['scopeSpans'][0]['spans'].pop()

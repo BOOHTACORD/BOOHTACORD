@@ -3,7 +3,7 @@ import { selectVisibleStream } from '../../critical_client_acceptance/select_str
 
 // Only the OS-picker boundary is synthetic; the canvas stream travels through the
 // real admission, SFU, decoding and stop path of the production application.
-export async function screenJourney(sender, receiver, stage) {
+export async function screenJourney(sender, receiver, stage, reconnect) {
   const profileStatuses = []
   const telemetryStatuses = []
   const onResponse = response => {
@@ -71,6 +71,7 @@ export async function screenJourney(sender, receiver, stage) {
     expect(frames).toBeGreaterThan(1)
     stage('receiver-frames-advance')
     stage('receiver-colors-alternate')
+    const recovered = await reconnect?.(stage)
     await expect.poll(() => profileStatuses.includes(204), { timeout: 15000 }).toBe(true)
     stage('screen-profile-accepted')
     await expect.poll(() => telemetryStatuses.length, { timeout: 15000 }).toBeGreaterThan(0)
@@ -89,7 +90,7 @@ export async function screenJourney(sender, receiver, stage) {
     stage('receiver-player-detached')
     for (const page of [sender, receiver]) await expect(page.getByTestId('voice-dock').locator('.voice-status')).toHaveText('Голос подключён')
     stage('voice-docks-connected')
-    return { frames, colors: colors.size }
+    return { frames, colors: colors.size, recovered }
   } finally {
     sender.off('response', onResponse)
     await sender.evaluate(() => {
