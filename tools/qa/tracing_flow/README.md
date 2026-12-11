@@ -87,3 +87,24 @@ describe or alter production datasource provisioning or credentials.
 
 Record PASS/FAIL/NOT_RUN separately for each matrix row. Units/mock exporter results
 cannot close device, production Grafana, full voice/media or load acceptance gates.
+
+## Browser records through Grafana
+
+For the optional browser readback, provision the two files above in a fresh
+Grafana on the isolated Compose network. Bind only an explicit loopback port,
+grant a disposable anonymous Viewer access to those QA sources, and set
+`TRACE_QA_GRAFANA_URL=http://127.0.0.1:24300` in the Go test environment.
+Do not use production URLs, cookies or credentials. Start with an empty store.
+
+With the browser profile above and dependencies installed, run from backend
+
+```sh
+go test -count=1 -tags tracing_runtime ./internal/observability/ingest_client_traces -run '^TestBrowserComponents' -v
+```
+
+Look for `grafanaChecks` in addition to the passing browser test. Two reads
+check the dashboard and Tempo datasource. The rest fetch each browser record
+through Grafana by trace ID and require the expected visit, flow, attempt and
+outcome on one span. Unset the variable to retain direct Tempo checks only.
+Run `npm test -- tests/tracing_flow` from clients/web for negative controls.
+Remove only the disposable stack created for this run.
