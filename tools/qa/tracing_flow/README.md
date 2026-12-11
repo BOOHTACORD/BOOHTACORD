@@ -44,7 +44,7 @@ From backend:
 
 ```sh
 go test -tags tracing_runtime ./internal/observability/ingest_client_traces -run 'TestRuntimeRelay|TestRelayHealth|TestBrowserComponents|TestNativeSDK' -v
-go test -tags tracing_runtime ./internal/voice/kick_voice_participant/postgres -run 'TestCommittedCause|TestFailedTransaction|TestDurableWorkerRetry' -v
+go test -count=1 -tags tracing_runtime ./internal/voice/kick_voice_participant/postgres -run 'TestCommittedCause|TestFailedTransaction|TestDurableWorkerRetry|TestStoredWorkerGraph|TestWorkerProcessRestart' -v
 go test ./internal/realtime/connect_session ./internal/realtime/replay_event/postgres -v
 ```
 
@@ -53,6 +53,13 @@ principal injection isolates telemetry; it does not test production login cookie
 Web uses actual Vue message components but synthetic business API responses/video.
 Flutter uses the native test engine and actual SDK/frame observer, not a packaged
 Windows/Android app. SFU confirms participant absence, not physical peer silence.
+
+The restart test uses two independent test processes with the production
+dispatcher. Allow the real 15-second database retry delay. The first call
+receives an injected 503. The second calls the pinned LiveKit API. Set
+`TRACE_QA_GRAFANA_URL` as below to require both direct Tempo (source 0) and
+Grafana (source 1) readback for the command and both linked attempts.
+A skipped runtime test is not a pass.
 
 For a bounded Tempo outage: stop only `tempo`, run TestRuntimeRelay with
 TRACE_QA_EXPECT_TEMPO_OUTAGE=1, wait for its unavailable observation, start `tempo`
