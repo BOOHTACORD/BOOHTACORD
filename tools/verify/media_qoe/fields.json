@@ -18,6 +18,8 @@
     "boohtacord_media_resolution_target_ratio_bucket",
     "boohtacord_media_rtt_milliseconds_bucket",
     "boohtacord_media_sample_age_known",
+    "boohtacord_media_sample_age_milliseconds_bucket",
+    "boohtacord_media_sample_age_milliseconds_count",
     "boohtacord_media_sample_age_seconds",
     "livekit_jitter_us_bucket",
     "livekit_packet_loss_percent_bucket",
