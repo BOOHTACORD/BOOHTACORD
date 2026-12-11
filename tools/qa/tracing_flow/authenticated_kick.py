@@ -63,7 +63,7 @@ def exercise(stack):
     print('Grafana: client, HTTP, command, audit, outbox and worker matched', flush=True)
 
 
-def main():
+def run_stack(journey):
     local_docker()
     ports_available((4810, 4812, 4820, 4880, 4881, 4882, 24300))
     run('npm', 'run', 'build', cwd=ROOT / 'clients/web', env=dict(os.environ, VITE_PUBLIC_ORIGIN=ORIGIN),
@@ -73,10 +73,14 @@ def main():
         stack = TraceStack(ROOT, Path(directory))
         try:
             stack.start()
-            exercise(stack)
+            journey(stack)
         finally:
             stack.close()
             print('Owned stack closed', flush=True)
+
+
+def main():
+    run_stack(exercise)
 
 
 if __name__ == '__main__':
