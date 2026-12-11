@@ -7,7 +7,7 @@ import re
 
 from .extract import expand, instruments, prometheus_name, native_unit
 from .scenarios import SCENARIOS, scenario
-from .labels import otel_labels
+from .labels import private_target, otel_labels
 from .backend_spans import inventory as backend_spans
 from .span_inventory import span_inventory
 from .consumer_review import classify as classify_consumer
@@ -19,8 +19,7 @@ OUT = ROOT / 'docs/observability/signal-catalog.json'
 
 
 def producer(path, line=1):
-    return {'path': path.relative_to(ROOT).as_posix(), 'line': line,
-            'sha256': hashlib.sha256(path.read_text(encoding='utf-8').encode('utf-8')).hexdigest()}
+    return {'path': path.relative_to(ROOT).as_posix(), 'line': line, 'sha256': hashlib.sha256(path.read_text(encoding='utf-8').encode('utf-8')).hexdigest()}
 
 
 def panels(items):
@@ -29,12 +28,13 @@ def panels(items):
         yield from panels(panel.get('panels', []))
 
 
-def consumers(name, kind, flow=False):
+def consumers(name, kind, flow=False, transport=None):
     found = []
     for path in sorted((ROOT / 'docker/observability/dashboards').glob('*.json')):
         doc = json.loads(path.read_text(encoding='utf-8'))
         for panel in panels(doc.get('panels', [])):
-            text = json.dumps(panel.get('targets', []))
+            targets = panel.get('targets', [])
+            text = json.dumps([private_target(t, name) for t in targets] if transport == 'private-prometheus' else targets)
             if re.search(re.escape(name) + r'(?:_(?:bucket|sum|count))?(?![a-zA-Z0-9_])', text) or (
                 flow and kind == 'span/event' and doc.get('uid') == 'boohtacord-traces' and panel.get('id') in (41, 42, 43, 48, 50)
                 and all(part in text for part in ('.app.flow.name', '.app.flow.record', '${operation:regex}'))):
@@ -76,7 +76,7 @@ def metric_inventory():
                     'attributes_or_labels': labels, 'label_scope': label_scope,
                     'buckets': item['buckets'], 'frequency': 'per bounded operation/sample; observable collection every15s or private scrape on demand',
                     'storage': 'private Prometheus when the declared delivery target is configured',
-                    'consumers': consumers(exported, item['type']), 'decision': 'keep',
+                    'consumers': consumers(exported, item['type'], transport=item['transport']), 'decision': 'keep',
                     'reason': 'Existing bounded operational distribution/state; native and mirrored names are distinct delivery contracts and must not be added together.',
                     'delivery': delivery(item['transport'])})
     unique = {(r['producer'][0]['path'], r['source_name'], r['delivery']['transport']): r for r in result}
