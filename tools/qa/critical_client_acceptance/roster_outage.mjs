@@ -34,9 +34,23 @@ export async function rosterOutage(a, banner, rosterNetwork, directory, manualRe
   await expect.poll(async () => (await api(a, '/voice/participants')).status, { timeout: 30000 }).toBe(200)
   console.log('stage=roster-sfu-restored')
   await openNavigation(a)
+  return recoverRoster(banner)
+}
+
+export async function recoverRoster(banner) {
   const refreshRoster = banner.getByRole('button', { name: 'Обновить состав' })
-  const manualRosterRefreshAvailable = await refreshRoster.isVisible()
-  if (manualRosterRefreshAvailable) await refreshRoster.click()
-  await expect.poll(async () => await banner.count() === 0 || !(await banner.innerText()).includes('Состав недоступен')).toBe(true)
-  return manualRosterRefreshAvailable
+  const recovered = async () => await banner.isHidden() ||
+    await banner.getByText(/^Состав обновлён/).isVisible()
+  let manual = false
+  if (await refreshRoster.isVisible()) {
+    try {
+      await refreshRoster.click({ timeout: 3000 })
+      manual = true
+    } catch (error) {
+      // Automatic recovery can remove the retry button before Playwright clicks it.
+      if (error?.name !== 'TimeoutError' || !await recovered()) throw error
+    }
+  }
+  await expect.poll(recovered).toBe(true)
+  return manual
 }
