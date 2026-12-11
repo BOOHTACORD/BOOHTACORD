@@ -8,7 +8,7 @@ import re
 from .extract import expand, instruments, prometheus_name, native_unit
 from .scenarios import SCENARIOS, scenario
 from .labels import private_target, otel_labels
-from .backend_spans import inventory as backend_spans
+from .backend_spans import inventory as backend_spans, matches_consumer
 from .span_inventory import span_inventory
 from .consumer_review import classify as classify_consumer
 from .delivery import delivery
@@ -35,7 +35,7 @@ def consumers(name, kind, flow=False, transport=None):
         for panel in panels(doc.get('panels', [])):
             targets = panel.get('targets', [])
             text = json.dumps([private_target(t, name) for t in targets] if transport == 'private-prometheus' else targets)
-            if re.search(re.escape(name) + r'(?:_(?:bucket|sum|count))?(?![a-zA-Z0-9_])', text) or (
+            if matches_consumer(name, kind, text) or (
                 flow and kind == 'span/event' and doc.get('uid') == 'boohtacord-traces' and panel.get('id') in (41, 42, 43, 48, 50)
                 and all(part in text for part in ('.app.flow.name', '.app.flow.record', '${operation:regex}'))):
                 found.append({'path': path.relative_to(ROOT).as_posix(), 'dashboard_uid': doc['uid'], 'panel': panel['id']})

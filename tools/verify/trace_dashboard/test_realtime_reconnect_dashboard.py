@@ -86,7 +86,7 @@ class RealtimeReconnectDashboardTest(DashboardFixture):
         self.assertEqual(row['type'], 'row')
         self.assertTrue(row['collapsed'])
         self.assertIn('GLOBAL', row['title'])
-        self.assertEqual([panel['id'] for panel in row['panels']], [74, 75])
+        self.assertEqual([panel['id'] for panel in row['panels']], [74, 75, 77])
         # The first screen stays actions and quality, so these GLOBAL tables are
         # one expansion away like the other GLOBAL operator rows 53 and 65.
         first_screen = [panel['id'] for panel in self.dashboard['panels'] if panel['type'] != 'row']
