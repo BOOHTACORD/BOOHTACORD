@@ -41,13 +41,21 @@ export async function watchRecovery(page, expectedStatus) {
     ws.on('close', () => { tracked.closed = true })
   })
   const batches = []
+  let exportRequests = 0
+  const traceExport = origin + '/api/v1/telemetry/traces'
+  if (expectedStatus === null) {
+    page.on('request', request => {
+      if (request.method() === 'POST' && request.url() === traceExport) exportRequests++
+    })
+  }
   page.on('response', (r) => {
-    if (r.url() === origin + '/api/v1/telemetry/traces' && r.status() === expectedStatus && batches.length < 64) {
+    if (r.url() === traceExport && r.status() === expectedStatus && batches.length < 64) {
       const body = r.request().postDataBuffer()
       if (body) batches.push(body)
     }
   })
   return {
+    assertNoExports() { expect(exportRequests).toBe(0) },
     async ready() {
       await expect.poll(() => Boolean(current?.ready && !current.closed), { timeout: 30000 }).toBe(true)
     },
@@ -78,7 +86,11 @@ export async function watchRecovery(page, expectedStatus) {
       const traceparent = query.get('traceparent') ?? ''
       if (!TRACEPARENT.test(traceparent)) throw new Error('bad-traceparent')
       const [, traceID, spanID] = traceparent.split('-')
-      await expect.poll(() => batches.some((body) => body.includes(Buffer.from(traceID, 'hex')) && body.includes(Buffer.from(spanID, 'hex'))), { timeout: 50000 }).toBe(true)
+      if (expectedStatus === null) {
+        expect(traceparent.endsWith('-00')).toBe(true)
+      } else {
+        await expect.poll(() => batches.some((body) => body.includes(Buffer.from(traceID, 'hex')) && body.includes(Buffer.from(spanID, 'hex'))), { timeout: 50000 }).toBe(true)
+      }
       if (current !== recovered || recovered.closed || recovered.resync) throw new Error('unstable-socket')
       expect(sockets.reduce((n, socket) => n + (socket.counts.get(replayID) ?? 0), 0)).toBe(1)
       return { traceparent, visit: query.get('visit'), flow: query.get('flow'), attempt: query.get('attempt') }

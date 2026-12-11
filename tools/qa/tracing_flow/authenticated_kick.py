@@ -63,14 +63,14 @@ def exercise(stack):
     print('Grafana: client, HTTP, command, audit, outbox and worker matched', flush=True)
 
 
-def run_stack(journey):
+def run_stack(journey, *, stack_type=TraceStack, web_env=None):
     local_docker()
     ports_available((4810, 4812, 4820, 4880, 4881, 4882, 24300))
-    run('npm', 'run', 'build', cwd=ROOT / 'clients/web', env=dict(os.environ, VITE_PUBLIC_ORIGIN=ORIGIN),
+    run('npm', 'run', 'build', cwd=ROOT / 'clients/web', env={**os.environ, **(web_env or {}), 'VITE_PUBLIC_ORIGIN': ORIGIN},
         stdout=subprocess.DEVNULL)
     (ROOT / '.out').mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=ROOT / '.out') as directory:
-        stack = TraceStack(ROOT, Path(directory))
+        stack = stack_type(ROOT, Path(directory))
         try:
             stack.start()
             journey(stack)
