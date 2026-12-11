@@ -2452,7 +2452,13 @@
       "buckets": "0.8, 1, 2, 4, 8, 16, 24, 30, 36",
       "frequency": "per bounded operation/sample; observable collection every15s or private scrape on demand",
       "storage": "private Prometheus when the declared delivery target is configured",
-      "consumers": [],
+      "consumers": [
+        {
+          "path": "docker/observability/dashboards/incidents.json",
+          "dashboard_uid": "boohtacord-incidents",
+          "panel": 25
+        }
+      ],
       "decision": "keep",
       "reason": "Existing bounded operational distribution/state; native and mirrored names are distinct delivery contracts and must not be added together.",
       "delivery": {
@@ -2462,10 +2468,10 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "consumer_needed",
-        "basis": "No declared repository consumer for a product outcome or unclassified scenario.",
-        "limitation": "The source scan cannot exclude external or ad hoc consumers.",
-        "next_action": "Review the outcome and add or document an appropriate consumer."
+        "category": "declared_consumer",
+        "basis": "A repository dashboard or alert has a source-level reference.",
+        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
+        "next_action": "Verify the query and stored signal in the intended environment."
       }
     },
     {
@@ -2492,7 +2498,13 @@
       "buckets": "1, 5, 15, 30, 60, 120, 300, 600, 900, 1800, 3600, 21600, 86400, 604800",
       "frequency": "per bounded operation/sample; observable collection every15s or private scrape on demand",
       "storage": "private Prometheus when the declared delivery target is configured",
-      "consumers": [],
+      "consumers": [
+        {
+          "path": "docker/observability/dashboards/incidents.json",
+          "dashboard_uid": "boohtacord-incidents",
+          "panel": 23
+        }
+      ],
       "decision": "keep",
       "reason": "Existing bounded operational distribution/state; native and mirrored names are distinct delivery contracts and must not be added together.",
       "delivery": {
@@ -2502,10 +2514,10 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "consumer_needed",
-        "basis": "No declared repository consumer for a product outcome or unclassified scenario.",
-        "limitation": "The source scan cannot exclude external or ad hoc consumers.",
-        "next_action": "Review the outcome and add or document an appropriate consumer."
+        "category": "declared_consumer",
+        "basis": "A repository dashboard or alert has a source-level reference.",
+        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
+        "next_action": "Verify the query and stored signal in the intended environment."
       }
     },
     {
@@ -7794,7 +7806,13 @@
       "buckets": "SDK default / explicit definition map",
       "frequency": "per bounded operation/sample; observable collection every15s or private scrape on demand",
       "storage": "private Prometheus when the declared delivery target is configured",
-      "consumers": [],
+      "consumers": [
+        {
+          "path": "docker/observability/dashboards/incidents.json",
+          "dashboard_uid": "boohtacord-incidents",
+          "panel": 22
+        }
+      ],
       "decision": "keep",
       "reason": "Existing bounded operational distribution/state; native and mirrored names are distinct delivery contracts and must not be added together.",
       "delivery": {
@@ -7804,10 +7822,10 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "consumer_needed",
-        "basis": "No declared repository consumer for a product outcome or unclassified scenario.",
-        "limitation": "The source scan cannot exclude external or ad hoc consumers.",
-        "next_action": "Review the outcome and add or document an appropriate consumer."
+        "category": "declared_consumer",
+        "basis": "A repository dashboard or alert has a source-level reference.",
+        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
+        "next_action": "Verify the query and stored signal in the intended environment."
       }
     },
     {
@@ -8615,7 +8633,13 @@
       "buckets": "1, 2, 3, 5, 10, 20, 50, 100, 500, 1000, 10000",
       "frequency": "per bounded operation/sample; observable collection every15s or private scrape on demand",
       "storage": "private Prometheus when the declared delivery target is configured",
-      "consumers": [],
+      "consumers": [
+        {
+          "path": "docker/observability/dashboards/incidents.json",
+          "dashboard_uid": "boohtacord-incidents",
+          "panel": 24
+        }
+      ],
       "decision": "keep",
       "reason": "Existing bounded operational distribution/state; native and mirrored names are distinct delivery contracts and must not be added together.",
       "delivery": {
@@ -8625,10 +8649,10 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "consumer_needed",
-        "basis": "No declared repository consumer for a product outcome or unclassified scenario.",
-        "limitation": "The source scan cannot exclude external or ad hoc consumers.",
-        "next_action": "Review the outcome and add or document an appropriate consumer."
+        "category": "declared_consumer",
+        "basis": "A repository dashboard or alert has a source-level reference.",
+        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
+        "next_action": "Verify the query and stored signal in the intended environment."
       }
     },
     {
