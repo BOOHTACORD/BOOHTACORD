@@ -1,3 +1,4 @@
+import { bindScreenRecovery } from './livekit_screen_viewer_recovery'
 import { LiveKitScreenRegistry, type ScreenParticipantPublication } from './livekit_screen_registry'
 import { bindLiveKitRemoteParticipants, type LiveKitRemoteParticipant } from './livekit_remote_participants'
 import { accountIdFromMetadata } from './participant_identity'
@@ -9,53 +10,11 @@ import { replaceScreenPreviewParticipantLeases } from './screen_preview/particip
 import { streamStartChime } from './stream_start_runtime'
 import { VoiceParticipantSoundTracker } from './voice_participant_sound_tracker'
 
-export interface LiveKitScreenViewerRoom {
-  name?: string
-  localParticipant?: LiveKitRemoteParticipant
-  on(event: unknown, listener: (...arguments_: any[]) => void): unknown
-  remoteParticipants: Map<string, LiveKitRemoteParticipant>
-}
-
-export interface LiveKitScreenViewerEvents {
-  attributesChanged?: unknown
-  activeSpeakersChanged: unknown
-  localTrackPublished: unknown
-  localTrackUnpublished: unknown
-  participantConnected: unknown
-  participantDisconnected: unknown
-  reconnecting?: unknown
-  signalReconnecting?: unknown
-  reconnected?: unknown
-  disconnected?: unknown
-  trackMuted: unknown
-  trackPublished: unknown
-  trackSubscribed: unknown
-  trackSubscriptionFailed?: unknown
-  trackUnmuted: unknown
-  trackUnpublished: unknown
-  trackUnsubscribed: unknown
-}
-
-export interface LiveKitScreenSources {
-  microphone: unknown
-  screenAudio: unknown
-  screenVideo: unknown
-}
-
-export interface LiveKitScreenViewerBinding {
-  clear(): void
-  refresh(): void
-  participants: ReturnType<typeof bindLiveKitRemoteParticipants>
-  remoteVoices: RemoteVoicePlaybackController
-  pauseVoiceParticipantSounds(): void
-  resetVoiceParticipantSounds(): void
-  seedVoiceParticipantSounds(): void
-  setDeafened(deafened: boolean): void
-  subscribeMicrophones(): void
-  viewer: ScreenViewerController
-}
-
-export type RemoteVoicePlaybackController = Pick<RemoteVoicePlayback, 'attach' | 'cards' | 'clear' | 'detach' | 'forget' | 'isSpeaking' | 'onChange' | 'setDeafened' | 'setSpeaking' | 'setVolume'>
+import type {
+  LiveKitScreenViewerRoom, LiveKitScreenViewerEvents, LiveKitScreenSources,
+  LiveKitScreenViewerBinding, RemoteVoicePlaybackController,
+} from './livekit_screen_viewer_types'
+export type * from './livekit_screen_viewer_types'
 
 export function bindLiveKitScreenViewer(
   room: LiveKitScreenViewerRoom,
@@ -128,10 +87,7 @@ export function bindLiveKitScreenViewer(
     refresh()
     void viewer.refreshWatchers()
   })
-  if (events.reconnecting) room.on(events.reconnecting, () => participantSounds.pause())
-  if (events.signalReconnecting) room.on(events.signalReconnecting, () => participantSounds.pause())
-  if (events.reconnected) room.on(events.reconnected, () => participantSounds.seed(room.remoteParticipants.keys()))
-  if (events.disconnected) room.on(events.disconnected, () => participantSounds.reset())
+  bindScreenRecovery(room, events, participantSounds, viewer, refresh)
   room.on(events.trackUnpublished, (publication: ScreenViewerPublication & { source?: unknown }, participant: LiveKitRemoteParticipant) => {
     if (publication.source === sources.screenVideo) {
       viewer.removeThumbnail(participantId(participant))

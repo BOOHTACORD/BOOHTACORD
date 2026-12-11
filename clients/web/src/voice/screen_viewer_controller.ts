@@ -1,3 +1,4 @@
+import { sameWatchers, screenCards } from './screen_viewer_cards'
 import { AudioMixer } from './audio_gain'
 import { createScreenReceiverReader } from './screen_receiver_reader'
 import { validScreenThumbnail } from './screen_thumbnail'
@@ -35,31 +36,17 @@ export class ScreenViewerController {
   refreshWatchers(): Promise<void> { return this.watcherRefresh() }
   hasAttachedVideo(element: HTMLVideoElement | null): boolean { return this.lifecycle.hasAttachedVideo(element) }
   cards(): ScreenViewerCard[] {
-    return this.source().map(({ accountId, descriptor, hasAudio, id, isLocal, ownerLeaseId, participantId, participantName, profileSource, targetProfile, video }) => ({
-      ...(accountId ? { accountId } : {}), hasAudio, id, ...(isLocal === undefined ? {} : { isLocal }), participantId, participantName,
-      ...(ownerLeaseId ? { ownerLeaseId } : {}),
-      ...(descriptor ? { descriptor } : {}), ...(profileSource ? { profileSource } : {}),
-      ...(targetProfile ? { targetProfile } : {}), ...(video.isMuted === true ? { videoMuted: true } : {}),
-      ...(id === this.lifecycle.selectedId && this.senderTelemetry.current() ? { senderTelemetry: this.senderTelemetry.current() } : {}),
-      ...(this.thumbnailUrls.get(participantId) ? { thumbnailUrl: this.thumbnailUrls.get(participantId) } : {}),
-      ...(!isLocal && video.track?.getReceiverStats ? { readReceiverStats: this.receiverReader(video.track) } : {}),
-    }))
+    return screenCards(this.source(), this.selectedId, this.senderTelemetry, this.thumbnailUrls, this.receiverReader)
   }
   onChange(listener: () => void): () => void { this.listeners.add(listener); return () => this.listeners.delete(listener) }
 
   setWatchers(watchers: ScreenViewerWatcher[]): void {
-    if (watchers.length === this.viewerList.length && watchers.every((watcher, index) => {
-      const previous = this.viewerList[index]
-      return previous?.id === watcher.id && previous.accountId === watcher.accountId && previous.name === watcher.name
-    })) return
+    if (sameWatchers(this.viewerList, watchers)) return
     this.viewerList = watchers
     this.notify()
   }
   setOwnerWatchers(watchers: ScreenViewerWatcher[]): void {
-    if (watchers.length === this.ownerViewerList.length && watchers.every((watcher, index) => {
-      const previous = this.ownerViewerList[index]
-      return previous?.id === watcher.id && previous.accountId === watcher.accountId && previous.name === watcher.name
-    })) return
+    if (sameWatchers(this.ownerViewerList, watchers)) return
     this.ownerViewerList = watchers
     this.notify()
   }
@@ -83,6 +70,9 @@ export class ScreenViewerController {
     this.lifecycle.reconcile()
     if (previousId !== this.selectedId) void this.watcherRefresh()
   }
+  reconnecting(): void { this.lifecycle.reconnecting() }
+  reconnected(): void { this.lifecycle.reconnected() }
+  disconnected(): void { this.lifecycle.disconnected() }
   select(id: string | null, video: HTMLVideoElement | null, audio: HTMLAudioElement | null): void {
     this.lifecycle.select(id, video, audio)
     void this.watcherRefresh()
