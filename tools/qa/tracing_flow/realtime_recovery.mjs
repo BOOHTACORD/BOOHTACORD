@@ -10,7 +10,7 @@ try {
     throw new Error('private-loopback-only')
   }
   stage = 'input'
-  const { password, markers, outage } = JSON.parse(readFileSync(0, 'utf8'))
+  const { password, markers, outage, telemetryLimit } = JSON.parse(readFileSync(0, 'utf8'))
   if (!password || markers.length !== 3 || new Set(markers).size !== 3) throw new Error('bad-input')
   const barriers = tempoBarriers(process.env.QA_TEMPO_SYNC)
   stage = 'login'
@@ -18,7 +18,7 @@ try {
   const options = { ignoreHTTPSErrors: true, viewport: { width: 1440, height: 900 } }
   const admin = await (await browser.newContext(options)).newPage()
   const member = await (await browser.newContext(options)).newPage()
-  const socket = await watchRecovery(admin, outage ? 503 : 202)
+  const socket = await watchRecovery(admin, telemetryLimit ? 429 : outage ? 503 : 202)
   await login(admin, 'qa_admin', password)
   await login(member, 'qa_member_01', password)
   const identities = await Promise.all([admin, member].map(page => api(page, '/me', 'GET')))
@@ -59,6 +59,16 @@ try {
   await expect(visible(markers[0])).toBeVisible()
   let navigated = false
   admin.on('framenavigated', frame => { if (frame === admin.mainFrame()) navigated = true })
+  let waitForRetries, waitForHealth, limit
+  if (telemetryLimit) {
+    stage = 'rate-limit'
+    const { observeRetries } = await import('./telemetry_limit/retry_probe.mjs')
+    const { reachTelemetryLimit } = await import('./telemetry_limit/reach_limit.mjs')
+    const { watchHealth } = await import('./telemetry_limit/export_health.mjs')
+    waitForRetries = observeRetries(admin)
+    waitForHealth = watchHealth(admin)
+    limit = await reachTelemetryLimit(admin)
+  }
   stage = 'tempo-pause'
   await barriers?.cut()
   stage = 'disconnect'
@@ -74,14 +84,22 @@ try {
   await expect(visible(markers[2])).toBeVisible()
   stage = 'export'
   const recovery = await socket.receipt()
+  let rateLimit
+  if (telemetryLimit) {
+    stage = 'retry-limit'
+    const retries = await waitForRetries(recovery.traceparent)
+    const health = await waitForHealth(retries.lastStarted + retries.retryAfter.at(-1) * 1000 - 1000)
+    retries.assertBounded()
+    rateLimit = { limit, attempts: retries.attempts, intervals: retries.intervals, health }
+  }
   stage = 'tempo-restore'
   await barriers?.accepted()
   for (const marker of markers) await expect(visible(marker)).toHaveCount(1)
   expect(navigated).toBe(false)
   expect(new Set(sent).size).toBe(3)
-  process.stdout.write(JSON.stringify({ actor, receiver, sent, recovery }))
-} catch {
-  process.stderr.write(stage)
+  process.stdout.write(JSON.stringify({ actor, receiver, sent, recovery, rateLimit }))
+} catch (error) {
+  process.stderr.write(/^rate-status-[0-9]{1,3}$/.test(error?.message) ? error.message : stage)
   process.exitCode = 1
 } finally {
   await browser?.close().catch(() => {})

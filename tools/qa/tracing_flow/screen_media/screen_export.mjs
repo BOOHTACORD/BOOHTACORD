@@ -1,22 +1,7 @@
-import { createRequire } from 'node:module'
 import { expect, origin } from '../../client_lifecycle/request.mjs'
 
-const require = createRequire(new URL('../../../../clients/web/package.json', import.meta.url))
-const { BinaryReader } = require('@bufbuild/protobuf')
+import { fields, one } from '../otlp_decode/fields.mjs'
 
-// OTLP ExportTraceServiceRequest → ResourceSpans → ScopeSpans → Span.
-// Keep only the identity of successful terminal records, never the serialized payload.
-function* fields(bytes, number) {
-  const reader = new BinaryReader(bytes)
-  while (reader.pos < reader.len) {
-    const [field, type] = reader.tag()
-    if (field === number && type === 2) yield reader.bytes()
-    else reader.skip(type)
-  }
-}
-function one(bytes, field) {
-  return Buffer.from(fields(bytes, field).next().value ?? [])
-}
 function attribute(span, key) {
   for (const pair of fields(span, 9)) {
     if (one(pair, 1).toString() === key) return one(one(pair, 2), 1).toString()
