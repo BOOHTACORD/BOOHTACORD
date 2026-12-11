@@ -4840,6 +4840,116 @@
               }
             }
           ]
+        },
+        {
+          "id": 77,
+          "title": "GLOBAL · Готовность realtime · server-confirmed ready handshakes",
+          "type": "table",
+          "gridPos": {
+            "h": 7,
+            "w": 24,
+            "x": 0,
+            "y": 53
+          },
+          "datasource": {
+            "type": "tempo",
+            "uid": "boohtacord_tempo"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "queryType": "traceql",
+              "query": "{ resource.service.name = \"boohtacord-api\" && name = \"realtime.connect.ready\" && .app.schema.version = 1 && .app.flow.record = \"terminal\" && .app.flow.stage = \"ready\" && .app.provenance = \"server_confirmed\" } | select(.app.flow.outcome,.app.flow.reason,resource.service.version)",
+              "limit": 500,
+              "spss": 20,
+              "tableType": "spans"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "unknown"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "app.flow.outcome"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Outcome"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "app.flow.reason"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Reason"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "service.version"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Server version"
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "showHeader": true,
+            "cellHeight": "sm"
+          },
+          "description": "Global sampled server diagnostics for server-confirmed realtime readiness on boohtacord-api; one row per terminal realtime.connect.ready handshake span, not exact counts. app.provenance = server_confirmed means the server wrote the span itself, app.flow.stage is ready and app.schema.version is 1, so each row describes the server side of the handshake only. app.flow.outcome and app.flow.reason separate the bounded classes: success with reason none completes the server handshake after the connection.ready write and any applicable replay or presence writes, rejected with reason permission_denied is a session no longer valid before ready, and failed with reason dependency is a handshake write that failed or ended before the ready write completed. resource.service.version names the server build that emitted the span. This view is the server counterpart of the client tables: panel 74 owns completed client socket recoveries and panel 75 owns failed and timed out client attempts, and a server-confirmed ready write is not proof that the client received connection.ready, applied it or completed any recovery. Earlier handshake failures happen before this span exists: a failed websocket upgrade or an unavailable roster closes the request before the ready span starts, so those failures are deliberately absent here and their absence is not evidence of health. A missing row, a missing field or an empty panel is unknown, never a measured zero. This view carries no user, session, visit or flow identifier and no dashboard variable, dashboard filters do not apply, and per-user drill-down remains panels 41, 43 and 50. An older server may drop the span or the version attribute, so absence is not evidence of a ready socket.",
+          "transformations": [
+            {
+              "id": "sortBy",
+              "options": {
+                "sort": [
+                  {
+                    "field": "Start time",
+                    "desc": true
+                  }
+                ]
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "indexByName": {
+                  "Start time": 0,
+                  "app.flow.outcome": 1,
+                  "app.flow.reason": 2,
+                  "service.version": 3,
+                  "Duration": 4
+                },
+                "excludeByName": {
+                  "Trace Service": true,
+                  "Trace Name": true,
+                  "Name": true,
+                  "Span ID": true,
+                  "Trace ID": true,
+                  "service.name": true,
+                  "app.provenance": true,
+                  "app.flow.record": true,
+                  "app.flow.stage": true,
+                  "app.schema.version": true
+                }
+              }
+            }
+          ]
         }
       ],
       "gridPos": {
