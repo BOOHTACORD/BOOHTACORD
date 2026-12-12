@@ -2,7 +2,7 @@
 
 ## Source of truth
 
-Start with [current requirements](docs/requirements/current.md): the repository-contained original brief plus accepted amendments. Authority is current requirements/accepted changes → applicable accepted ADR → machine contracts in their domain → implementation/evidence. Preserve REQ/CAP IDs and open gates. Proposed/replaced decisions and code alone do not approve scope; `[V]` stays unproven without applicable evidence. Personal files are optional provenance only.
+Read [PROJECT_MANIFEST.md](PROJECT_MANIFEST.md) first; it is the highest normative authority within the project. Its approved revision is immutable in ordinary implementation work. Then read [current requirements](docs/requirements/current.md): the repository-contained original brief plus accepted amendments, subordinate to the manifesto. Applicable accepted ADR and domain machine contracts refine those requirements; implementation/evidence establish observed facts, not permission to change scope. Preserve REQ/CAP IDs and open gates. Proposed/replaced decisions and code alone do not approve scope; `[V]` stays unproven without applicable evidence. Personal files are optional provenance only.
 
 ## Product invariants
 

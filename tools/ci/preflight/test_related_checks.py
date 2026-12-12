@@ -20,7 +20,7 @@ class RelatedChecksTest(unittest.TestCase):
             self.assertIn('verify-contracts.ps1', ' '.join(run.call_args.args[1]))
 
     def test_repo_requirements_diffs_run_verifier_without_personal_brief(self):
-        for path in ('backlog/tasks.yaml', 'docs/requirements/current.md', 'AGENTS.md',
+        for path in ('backlog/tasks.yaml', 'docs/requirements/current.md', 'AGENTS.md', 'PROJECT_MANIFEST.md',
                      'START_AGENT.md', 'docs/specs/spec-voice-platform/SPEC.md',
                      'docs/adr/ADR-031-application-realtime-websocket.md',
                      'tools/verify/spec_traceability/run.py'):
