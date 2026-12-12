@@ -35,3 +35,11 @@ WITH issued AS (
     FROM issued
 )
 SELECT id::text, channel_id::text FROM issued`
+const countVoiceRoomSeats = `
+SELECT count(*) FROM voice_leases AS lease
+JOIN sessions AS session ON session.token_digest = lease.session_token_digest
+    AND session.user_id = lease.user_id AND session.revoked_at IS NULL
+    AND session.expires_at > clock_timestamp()
+    AND session.last_active_at > clock_timestamp() - ($1::double precision * interval '1 second')
+JOIN users AS account ON account.id = lease.user_id AND account.blocked_at IS NULL
+WHERE lease.channel_id = $2 AND lease.revoked_at IS NULL AND lease.user_id <> $3`

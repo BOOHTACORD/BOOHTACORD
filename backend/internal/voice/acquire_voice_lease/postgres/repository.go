@@ -6,6 +6,7 @@ import (
 	"fmt"
 
 	"github.com/jackc/pgx/v5"
+	identitysession "voice-platform/backend/internal/identity/session"
 	causal "voice-platform/backend/internal/observability/causal_reference"
 	acquirevoicelease "voice-platform/backend/internal/voice/acquire_voice_lease"
 )
@@ -64,6 +65,13 @@ func (repository Repository) Acquire(context context.Context, request acquirevoi
 	}
 	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
 		return acquirevoicelease.Result{}, fmt.Errorf("find active voice lease: %w", err)
+	}
+	var occupied int64
+	if err := transaction.QueryRow(context, countVoiceRoomSeats, int64(identitysession.IdleLifetime.Seconds()), request.ChannelID, request.ActorID).Scan(&occupied); err != nil {
+		return acquirevoicelease.Result{}, fmt.Errorf("count voice room seats: %w", err)
+	}
+	if occupied >= acquirevoicelease.VoiceRoomCapacity {
+		return acquirevoicelease.Result{}, acquirevoicelease.ErrVoiceRoomFull
 	}
 	transferred := err == nil
 	if transferred {
