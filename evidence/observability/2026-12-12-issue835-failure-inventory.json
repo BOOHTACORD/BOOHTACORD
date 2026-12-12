@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "issue": 835,
+  "source_base": "9f48ab343c28c2776b9015ad1049d48ed92c1b0e",
+  "reviews": [
+    {
+      "pr": 915,
+      "merge_sha": "96a6fe4d99a531ebb06f89307e012e47788e5dcb",
+      "capability": "Viewer voice recovery during screen sharing",
+      "runtime_producer": "tools/qa/tracing_flow/screen_media/voice_reconnect.mjs",
+      "signal": "voice.reconnect OTLP trace with start and ready checkpoints; decoded frame counts before and after the fault cut",
+      "consumer": "Grafana Tempo readback via screen_graph.py matching six distinct OTLP trace and terminal span IDs from HTTP 202 batches",
+      "evidence_path": "evidence/observability/2026-12-11-issue662-voice-reconnect.md",
+      "verification": "First and repeat runs both pass: 16 new frames before interruption, 4 then 3 after reconnect; both joins, publication, first frame, reconnect and stop observed via Grafana; a reused join trace or missing checkpoint fails",
+      "remaining": "Physical audio, packaged clients, deployed voice recovery and production observations."
+    },
+    {
+      "pr": 916,
+      "merge_sha": "fa33836424c391a8babde6b9b2c1b698d49e7159",
+      "capability": "Chat and trace retry during Tempo interruption",
+      "runtime_producer": "tools/qa/tracing_flow/tempo_outage/tempo_flow.py",
+      "signal": "WebSocket replay from the original cursor, browser HTTP 202 export batch and Tempo exporter retry while the fixture-owned Tempo container is paused",
+      "consumer": "Grafana Tempo trace readback via tempo_flow.py and PostgreSQL message ID and digest matching",
+      "evidence_path": "evidence/observability/2026-12-11-issue662-tempo-outage.md",
+      "verification": "First outage and repeat both pass: replay once then subsequent live delivery, three committed messages, HTTP 202 with Collector retry, exact trace through Grafana after unpause; recovery observed at 624 ms and 610 ms against a 623 ms control",
+      "remaining": "Long outages, queue saturation or expiry, sampler behavior, voice during Tempo loss, production and a full privacy audit remain separate gates"
+    },
+    {
+      "pr": 917,
+      "merge_sha": "43fc4237aa6130b2240e13c9d22dfd31c73dc809",
+      "capability": "Chat recovery during trace rate limiting",
+      "runtime_producer": "tools/qa/tracing_flow/telemetry_limit/limit_flow.py",
+      "signal": "Three identical export requests carrying the exact recovery span with decreasing Retry-After capped near 2 s, plus queued, retried and dropped health counters",
+      "consumer": "Grafana Tempo health readback via health_graph.py and PostgreSQL row matching",
+      "evidence_path": "evidence/observability/2026-12-11-issue662-telemetry-429.md",
+      "verification": "Two isolated runs observed the same selected export rejected three times while the chat recovered. Subsequent health telemetry appeared in Grafana for the same session and visit.",
+      "remaining": "Longer outages, Collector queue saturation, sampling and production acceptance remain open; the native processor is covered only by its 128-span queue test"
+    },
+    {
+      "pr": 918,
+      "merge_sha": "8314eb1258689ff9ff375a3921b10abcee8b21af",
+      "capability": "WebSocket recovery across sampling profiles",
+      "runtime_producer": "tools/qa/tracing_flow/sampling/sampling_flow.py",
+      "signal": "Browser terminal, start and checkpoint spans per profile; unsampled recovery context on the wire with zero receiver exports and HTTP 404 trace lookups",
+      "consumer": "Tempo readback via Grafana using sampling_flow.py and partial_graph.py plus PostgreSQL message matching",
+      "evidence_path": "evidence/observability/2026-12-11-issue662-sampling.md",
+      "verification": "Inherited, explicit off and unsampled all pass: missed message replayed once plus one more with three SQL rows; off shows three exact browser spans eight seconds apart and no API spans; unsampled returns two HTTP 404 lookups with a sampled authenticated HTTP control present",
+      "remaining": "Intermediate ratios, aggregate coverage and resource use, native clients and the deployed environment remain outside these runs"
+    },
+    {
+      "pr": 919,
+      "merge_sha": "60270a68fa3bd79555d0186e52d0a909a74b5669",
+      "capability": "Telemetry isolation across a same-document account switch",
+      "runtime_producer": "tools/qa/tracing_flow/account_privacy/account_flow.py",
+      "signal": "Held export cancelled about 50 ms before the exporter deadline without fixture intervention; per-account traces, server-bound sessions and visits; logout returns 204",
+      "consumer": "Grafana readback via account_graph.py and PostgreSQL message ID, author and digest comparison",
+      "evidence_path": "evidence/observability/2026-12-12-issue662-account-switch.md",
+      "verification": "First run and repeat both pass: held export cancelled at 50 ms, B entered the same document with no held-export replay, three committed messages under the expected principals, complete A and B controls with a server-only held operation, different server-bound sessions and visits",
+      "remaining": "Cross-origin changes, native clients and production are separate gates; the held browser batch is labelled lost in this observation"
+    },
+    {
+      "pr": 920,
+      "merge_sha": "84b31b6ec956980599073eee1e75944ba0d4444e",
+      "capability": "First-frame timeout and retry telemetry",
+      "runtime_producer": "tools/qa/tracing_flow/screen_media/first_frame_gate.mjs",
+      "signal": "Attempt 1 timeout terminal at first_frame with reason deadline; attempt 2 success with track, decode and first-frame checkpoints; decoded frame counts",
+      "consumer": "Grafana Tempo readback via screen_graph.py matching exact browser terminal IDs after HTTP 202",
+      "evidence_path": "evidence/observability/2026-12-12-issue662-first-frame-retry.md",
+      "verification": "First successful run and repeat both pass: 0 frames before release, 15 then 25 new decoded frames in two colors, same viewer flow and lease across attempts, timeout then success checkpoints; share stopped and cleanup checked",
+      "remaining": "Physical capture, SFU packet loss and deployed playback."
+    }
+  ]
+}
