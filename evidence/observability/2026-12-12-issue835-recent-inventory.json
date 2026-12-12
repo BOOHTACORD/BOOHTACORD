@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "issue": 835,
+  "source_base": "9f48ab343c28c2776b9015ad1049d48ed92c1b0e",
+  "scope": "As-supplied lists: #899 mixes capabilities and lists 38 of 42 changed paths; #901 lists 38 of 67 and #904 lists 38 of 61 (truncated); #928's changed-path list was not supplied. Rows cover only the listed paths plus cited versioned evidence; unlisted paths are out of scope.",
+  "reviews": [
+    {
+      "pr": 899,
+      "merge_sha": "02c0942029d5e1c4acf2b083166f16099d60f72f",
+      "capability": "Web sound events, realtime recovery and workspace lifecycle",
+      "runtime_producer": null,
+      "signal": null,
+      "consumer": null,
+      "evidence_path": null,
+      "verification": "No versioned telemetry runtime receipt for this PR in the reviewed change.",
+      "remaining": "Identify the exact runtime producer and consumer and record their readback."
+    },
+    {
+      "pr": 900,
+      "merge_sha": "22da391ab7d05bc744e750aae2d75f684083abfb",
+      "capability": "Web voice sound publication ordering and notification push coverage",
+      "runtime_producer": null,
+      "signal": null,
+      "consumer": null,
+      "evidence_path": null,
+      "verification": "No versioned telemetry runtime receipt for this PR in the reviewed change.",
+      "remaining": "Identify the exact runtime producer and consumer and record their readback."
+    },
+    {
+      "pr": 901,
+      "merge_sha": "7d8ad46dfa64b6ecbecea1adfcf4e99d9c593c55",
+      "capability": "DM receipt recovery and CI selection tooling",
+      "runtime_producer": null,
+      "signal": null,
+      "consumer": null,
+      "evidence_path": null,
+      "verification": "No versioned telemetry runtime receipt for this PR in the reviewed change.",
+      "remaining": "Identify the exact runtime producer and consumer and record their readback."
+    },
+    {
+      "pr": 902,
+      "merge_sha": "c7ea6d7daabc6f19dc44f50319846ed43ad8b1cf",
+      "capability": "Local Flutter and voice-recovery reproduction tooling",
+      "runtime_producer": null,
+      "signal": null,
+      "consumer": null,
+      "evidence_path": null,
+      "verification": "No versioned telemetry runtime receipt for this PR in the reviewed change.",
+      "remaining": "Identify the exact runtime producer and consumer and record their readback."
+    },
+    {
+      "pr": 903,
+      "merge_sha": "a2e2c91efbe0b54cd6fdc20c054c2e141722b558",
+      "capability": "Web screen viewer recovery, cancellation and retention",
+      "runtime_producer": null,
+      "signal": null,
+      "consumer": null,
+      "evidence_path": null,
+      "verification": "No versioned telemetry runtime receipt for this PR in the reviewed change.",
+      "remaining": "Repeat viewer and roster recovery against the merged browser build and link the observed consumer."
+    },
+    {
+      "pr": 904,
+      "merge_sha": "9f794323cec65631f84d1205cd8c85354bdcd597",
+      "capability": "Screen-share capacity and long-running local soak",
+      "runtime_producer": "Local disposable lab only: Docker Desktop with Linux containers, Playwright Chromium synthetic actors (video/mic), separate room and test accounts; no production requests.",
+      "signal": null,
+      "consumer": null,
+      "evidence_path": "evidence/screen-share/issue-665-local-soak-2026-12-11.md",
+      "verification": "Two-hour local soak with 20 participants. Reconnect, preview recovery and owned resource cleanup passed.",
+      "remaining": "Deployed capacity, physical devices, and named telemetry consumers."
+    },
+    {
+      "pr": 928,
+      "merge_sha": "9f48ab343c28c2776b9015ad1049d48ed92c1b0e",
+      "capability": "Web read cursor recovery after a scoped PostgreSQL write fault",
+      "runtime_producer": "tools/qa/tracing_flow/read_cursor_db_fault/flow.py",
+      "signal": "Read-cursor fetch returns HTTP 500 INTERNAL (failed cursor write); the three exact browser and API requests are linked by trace and parent span in Grafana; no app.channel.read_cursor.unavailable event is emitted (reserved for the separate 404 case).",
+      "consumer": "Grafana trace/span view over the disposable Collector/Tempo stack.",
+      "evidence_path": "evidence/observability/2026-12-12-issue835-browser-read-cursor-db-fault.md",
+      "verification": "Chromium, PostgreSQL and Grafana correlated 200 → 500 → 200 on the exact candidate. The existing 404 regression, 2293 Web tests and all 29 required CI jobs passed.",
+      "remaining": "Deployed Grafana and packaged-client acceptance."
+    }
+  ]
+}
