@@ -2,7 +2,7 @@
   "features": [],
   "components": [
     {"id":"cmp.backend.voice_recovery_intents","paths":["backend/internal/voice/acquire_voice_lease/postgres/intent.go","backend/internal/voice/release_voice_lease/postgres/intent.go","backend/internal/database/migrate/migrations/0069_voice_recovery_intents.sql"]},
-    {"id":"cmp.web.voice_recovery_http","paths":["clients/web/src/voice/room_admission/cancel_intent.ts","clients/web/src/voice/room_admission/request_deadline.ts"],"depends_on":["cmp.backend.voice_recovery_intents"]},
+    {"id":"cmp.web.voice_recovery_http","paths":["clients/web/src/voice/room_admission/cancel_intent.ts","clients/web/src/voice/room_admission/request_deadline.ts"],"depends_on":["cmp.backend.voice_recovery_intents","cmp.web.voice_admission_client"]},
     {"id":"cmp.web.voice_recovery_attempt","paths":["clients/web/src/voice/connection_state/recovery_attempt.ts"],"depends_on":["cmp.web.voice_recovery_http"]},
     {"id":"cmp.web.voice_recovery_telemetry","paths":["clients/web/src/voice/recovery_telemetry/reason.ts","clients/web/src/voice/recovery_telemetry/state.ts","clients/web/src/voice/recovery_telemetry/submit.ts"],"depends_on":["cmp.backend.voice_recovery_telemetry"]},
     {"id":"cmp.flutter.voice_recovery_admission","paths":["clients/flutter/lib/src/features/voice/admission/join_user.dart","clients/flutter/lib/src/features/voice/admission/ready.dart","clients/flutter/lib/src/features/voice/attempt_owner/admission/record_failure.dart","clients/flutter/lib/src/features/voice/attempt_owner/admission/settle_intent.dart","clients/flutter/lib/src/features/voice/attempt_owner/admission/setup_room.dart"],"depends_on":["cmp.flutter.voice_recovery_leases"]},

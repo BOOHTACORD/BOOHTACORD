@@ -2,7 +2,7 @@
   "components": [
     {"id": "cmp.backend.session_revalidation", "paths": ["backend/internal/realtime/connect_session/session_monitor.go", "backend/internal/realtime/connect_session/session_monitor_spread.go"]},
     {"id": "cmp.web.realtime_store", "source": {"parity_id": "realtime.recovery", "platform": "web"}, "depends_on": ["cmp.web.realtime_connection_lifecycle"]},
-    {"id": "cmp.web.realtime_connection_lifecycle", "paths": ["clients/web/src/realtime/connection_lifecycle/controller.ts", "clients/web/src/realtime/connection_lifecycle/session_recovery.ts", "clients/web/src/realtime/connection_lifecycle/attempt_flow.ts", "clients/web/src/realtime/connection_lifecycle/delivery_failure.ts", "clients/web/src/realtime/connection_lifecycle/socket_envelope.ts"]},
+    {"id": "cmp.web.realtime_connection_lifecycle", "paths": ["clients/web/src/realtime/connection_lifecycle/controller.ts", "clients/web/src/realtime/connection_lifecycle/session_recovery.ts", "clients/web/src/realtime/connection_lifecycle/attempt_flow.ts", "clients/web/src/realtime/connection_lifecycle/delivery_failure.ts", "clients/web/src/realtime/connection_lifecycle/socket_envelope.ts", "clients/web/src/realtime/realtime_event_delivery.ts"], "depends_on": ["cmp.web.chat_social_hints"]},
     {"id": "cmp.flutter.realtime_event_validation", "paths": ["clients/flutter/lib/src/features/realtime/lifecycle/event_validation/maintenance_payload.dart", "clients/flutter/lib/src/features/realtime/lifecycle/event_validation/new_envelope.dart", "clients/flutter/lib/src/features/realtime/lifecycle/event_validation/resync_payload.dart", "clients/flutter/lib/src/features/realtime/lifecycle/event_validation/roster_payload.dart"]},
     {"id": "cmp.flutter.realtime_attempt_telemetry", "paths": ["clients/flutter/lib/src/features/realtime/lifecycle/telemetry/attempt.dart", "clients/flutter/lib/src/features/realtime/lifecycle/telemetry/recovery_duration.dart"]},
     {"id": "cmp.web.protected_recovery", "paths": ["clients/web/src/workspace/workspace_realtime.ts", "clients/web/src/workspace/protected_refresh/scope.ts", "clients/web/src/workspace/protected_refresh/gate.ts", "clients/web/src/workspace/protected_refresh/stores.ts", "clients/web/src/workspace/protected_refresh/types.ts", "clients/web/src/channel/topology_store.ts"], "depends_on": ["cmp.web.realtime_store"]},
@@ -18,7 +18,8 @@
     {"id": "cmp.web.screen_telemetry_sender", "paths": ["clients/web/src/voice/screen_sender_telemetry.ts"]},
     {"id": "cmp.web.screen_telemetry_receiver_parser", "paths": ["clients/web/src/voice/screen_receiver_telemetry.ts"]},
     {"id": "cmp.web.screen_telemetry_receiver_presentation", "paths": ["clients/web/src/voice/screen_receiver_telemetry_presentation.ts"]},
-    {"id": "cmp.flutter.screen_telemetry_sender", "paths": ["clients/flutter/lib/src/features/screen/metrics/telemetry_envelope.dart"]}
+    {"id": "cmp.flutter.screen_telemetry_sender", "paths": ["clients/flutter/lib/src/features/screen/metrics/telemetry_envelope.dart"]},
+    {"id": "cmp.web.screen_diagnostics_model", "paths": ["clients/web/src/voice/screen_diagnostics.ts"]}
   ],
   "features": [
     {
@@ -28,6 +29,13 @@
       "target_revision": null,
       "behavior_revisions": [],
       "parity_ids": ["realtime.recovery"],
+      "scenario_context": {
+        "requirement_ids": ["REQ-ARCH-01", "REQ-VOICE-03"],
+        "decision_paths": ["docs/adr/ADR-031-application-realtime-websocket.md"],
+        "contract_paths": ["contracts/realtime.schema.json"],
+        "evidence_paths": ["evidence/qa/issue689-web-socket-lifecycle-2026-11-09.md", "evidence/qa/issue689-replay-socket-unit-2026-11-09.md"],
+        "state_flow": ["A typed connection.ready message marks the application WebSocket opening complete.", "On reconnect the controller offers the last applied durable cursor for replay when available. Ephemeral events leave that cursor unchanged.", "The server's connection.resync_required clears the cursor and starts recovery. Disconnect invalidates work from the previous delivery epoch.", "The reconnect regression covers a server response with reason cursor_expired."]
+      },
       "components": ["cmp.web.realtime_store", "cmp.web.protected_recovery", "cmp.flutter.realtime", "cmp.flutter.realtime_event_validation", "cmp.flutter.realtime_attempt_telemetry", "cmp.backend.session_revalidation"],
       "platforms": {
         "web": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
@@ -60,7 +68,7 @@
       "target_revision": null,
       "behavior_revisions": [],
       "parity_ids": ["screen.diagnostics"],
-      "components": ["cmp.web.voice_controls", "cmp.flutter.screen_diagnostics", "cmp.web.screen_telemetry_sender", "cmp.web.screen_telemetry_receiver_parser", "cmp.web.screen_telemetry_receiver_presentation", "cmp.flutter.screen_telemetry_sender", "cmp.backend.screen_telemetry_routes", "cmp.backend.screen_telemetry_api", "cmp.backend.screen_telemetry_service", "cmp.backend.screen_telemetry_gate", "cmp.backend.screen_telemetry_viewer_acl"],
+      "components": ["cmp.web.voice_controls", "cmp.flutter.screen_diagnostics", "cmp.web.screen_telemetry_sender", "cmp.web.screen_telemetry_receiver_parser", "cmp.web.screen_telemetry_receiver_presentation", "cmp.flutter.screen_telemetry_sender", "cmp.backend.screen_telemetry_routes", "cmp.backend.screen_telemetry_api", "cmp.backend.screen_telemetry_service", "cmp.backend.screen_telemetry_gate", "cmp.backend.screen_telemetry_viewer_acl", "cmp.web.screen_diagnostics_model"],
       "platforms": {
         "web": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
         "windows": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},

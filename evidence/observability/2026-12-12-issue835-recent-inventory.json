@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "issue": 835,
+  "source_base": "d9d196ac7e1ee22f4c1ad5c186c55c46e01a56fa",
+  "scope": "Reviewed GitHub path inventories for PRs #899 through #904 and #928. Runtime entries record the specific observed consumer and verification scope. CI and reproduction-tool entries describe their repository consumers.",
+  "reviews": [
+    {
+      "pr": 899,
+      "merge_sha": "02c0942029d5e1c4acf2b083166f16099d60f72f",
+      "capability": "Web sound events, realtime recovery and workspace lifecycle",
+      "runtime_producer": "clients/web/src/realtime/connection_lifecycle/session_recovery.ts owns the checked session-action terminal. Local voice cues are submitted by clients/web/src/voice/sound_events/livekit.ts.",
+      "signal": "realtime.session_check with authorize, failed and session_check_inconclusive for the observed loss. The cue queue is a separate local playback path.",
+      "consumer": "Owned Grafana Tempo readback and the browser room/session recovery tests.",
+      "evidence_path": "evidence/observability/2026-12-12-issue835-web-session-check.md",
+      "verification": "The follow-up in #934 correlated the exact failed session check with the same authenticated session and visit on reconnect. The missed message appeared once after reconnect. Focused source tests also exercised cue ownership, reconnect ownership and logout.",
+      "remaining": "Deployed Grafana, packaged clients and physically heard cues."
+    },
+    {
+      "pr": 900,
+      "merge_sha": "22da391ab7d05bc744e750aae2d75f684083abfb",
+      "capability": "Web voice sound publication ordering and notification push coverage",
+      "runtime_producer": "clients/web/src/voice/sound_events/livekit.ts tracks replacement and retired publications before submitting a start or stop cue.",
+      "signal": null,
+      "consumer": "Local sound queue and browser service-worker notification tests.",
+      "evidence_path": "clients/web/tests/remote_notifications/notification_push.browser.spec.ts",
+      "verification": "The historical diff changes cue ownership and browser push coverage. On the exact merged #932 tree, the focused cue/recovery suites and six browser notification tests passed. The browser push payload was synthetic.",
+      "remaining": "Physical cue playback and delivery through a deployed push provider."
+    },
+    {
+      "pr": 901,
+      "merge_sha": "7d8ad46dfa64b6ecbecea1adfcf4e99d9c593c55",
+      "capability": "Scenario context and source-bound CI registry advisory (#875 and #878)",
+      "runtime_producer": null,
+      "signal": null,
+      "consumer": "Repository preflight and CI selection reports consume the product-map metadata and advisory.",
+      "evidence_path": "docs/development/registry-advisory.md",
+      "verification": "All 67 changed paths are product-map data, documentation, CI advisory and verification tooling. DM recovery is referenced by the scenario registry.",
+      "remaining": "Track runtime DM recovery in its product and acceptance PRs."
+    },
+    {
+      "pr": 902,
+      "merge_sha": "c7ea6d7daabc6f19dc44f50319846ed43ad8b1cf",
+      "capability": "Local Flutter and voice-recovery reproduction tooling",
+      "runtime_producer": "tools/qa/local_features/flutter_attempt.py and tools/qa/voice_recovery/control.py are local reproduction and evidence owners.",
+      "signal": null,
+      "consumer": "Native reproduction doctor and Flutter attempt verifier.",
+      "evidence_path": "tools/qa/local_features/flutter-regression-pilot.md",
+      "verification": "The 25 changed paths are templates, documentation and reproduction/verification tools. The packet supplies local evidence collection and its control tests.",
+      "remaining": "Live installed-client and physical acceptance for the product issues using these tools."
+    },
+    {
+      "pr": 903,
+      "merge_sha": "a2e2c91efbe0b54cd6fdc20c054c2e141722b558",
+      "capability": "Web screen viewer recovery, cancellation and retention",
+      "runtime_producer": "clients/web/src/voice/livekit_screen_viewer_recovery.ts restores the viewer selection. clients/web/src/voice/voice_reconnect_monitor.ts reports the voice reconnect flow.",
+      "signal": "voice.reconnect success on the same viewer voice lease; the decoded video belongs to a replacement peer.",
+      "consumer": "Chromium decoded-frame witness and Grafana Tempo readback in tools/qa/tracing_flow/screen_media/screen_graph.py.",
+      "evidence_path": "evidence/observability/2026-12-11-issue662-voice-reconnect.md",
+      "verification": "The local rerun on the exact GitHub #932 merge tree showed 26 viewer frames before the cut and four new frames on the replacement transport. The same voice lease was verified via Grafana.",
+      "remaining": "Deployed and packaged-client recovery, physical playback, and wider loss patterns."
+    },
+    {
+      "pr": 904,
+      "merge_sha": "9f794323cec65631f84d1205cd8c85354bdcd597",
+      "capability": "Screen-share capacity and long-running local soak",
+      "runtime_producer": "Local disposable lab only: Docker Desktop with Linux containers, Playwright Chromium synthetic actors (video/mic), separate room and test accounts; no production requests.",
+      "signal": "Local RTP encoding and presentation counters, reconnect and preview revision observations, and 656 owned resource samples during L10.",
+      "consumer": "tools/load/screen_share_matrix/l10_runtime/media_samples.mjs and its owned run receipt.",
+      "evidence_path": "evidence/screen-share/issue-665-local-soak-2026-12-11.md",
+      "verification": "Two-hour local soak with 20 participants. Reconnect, preview recovery and owned resource cleanup passed.",
+      "remaining": "Deployed capacity, physical devices, admission under overload, and a production telemetry consumer."
+    },
+    {
+      "pr": 928,
+      "merge_sha": "9f48ab343c28c2776b9015ad1049d48ed92c1b0e",
+      "capability": "Web read cursor recovery after a scoped PostgreSQL write fault",
+      "runtime_producer": "tools/qa/tracing_flow/read_cursor_db_fault/flow.py",
+      "signal": "Read-cursor fetch returns HTTP 500 INTERNAL (failed cursor write); the three exact browser and API requests are linked by trace and parent span in Grafana; no app.channel.read_cursor.unavailable event is emitted (reserved for the separate 404 case).",
+      "consumer": "Grafana trace/span view over the disposable Collector/Tempo stack.",
+      "evidence_path": "evidence/observability/2026-12-12-issue835-browser-read-cursor-db-fault.md",
+      "verification": "Chromium, PostgreSQL and Grafana correlated 200 → 500 → 200 on the exact candidate. The existing 404 regression, 2293 Web tests and all 29 required CI jobs passed.",
+      "remaining": "Deployed Grafana and packaged-client acceptance."
+    }
+  ]
+}

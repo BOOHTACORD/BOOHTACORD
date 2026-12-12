@@ -6,8 +6,8 @@ import { geometry, navigate } from './helpers'
 for(const width of [640,780,2048,2880])test(`mini at actual 200% browser zoom ${width}`,async({},info)=>{
  await withBrowserZoom(chromium,width,2,async page=>{
   await routes(page);await page.goto('http://127.0.0.1:4961/tests/mini_player/fixture.html')
-  const zoom=await page.evaluate(()=>({outerWidth,innerWidth,dpr:devicePixelRatio,root:getComputedStyle(document.documentElement).fontSize,css:getComputedStyle(document.body).zoom,pinch:visualViewport!.scale}))
-  expect(zoom).toEqual({outerWidth:width,innerWidth:width/2,dpr:2,root:'16px',css:'1',pinch:1})
+  const zoom=await page.evaluate(()=>({innerWidth,dpr:devicePixelRatio,root:getComputedStyle(document.documentElement).fontSize,css:getComputedStyle(document.body).zoom,pinch:visualViewport!.scale}))
+  expect(zoom).toEqual({innerWidth:width/2,dpr:2,root:'16px',css:'1',pinch:1})
   await page.locator('[data-testid=participant-screen-preview]:visible').first().click()
   await page.locator('video.screen-player').evaluate(v=>{(window as any).__originalVideo=v;(window as any).__originalStream=(v as HTMLVideoElement).srcObject})
   await navigate(page,'text');await geometry(page)

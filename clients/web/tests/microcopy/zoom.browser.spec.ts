@@ -29,7 +29,7 @@ for (const width of [1440, 780]) for (const surface of ['prejoin', 'audio', 'pro
       expect(form!.x + form!.width).toBeLessThanOrEqual(zoomed.width + 1)
     }
     if (surface === 'audio') {
-      const help = page.locator('.audio-check-details summary')
+      const help = page.getByText('О проверке устройств', { exact: true })
       await help.focus(); await help.press('Enter')
       await expect(page.getByText('Проверка локальная: она не подтверждает слышимость у другого участника.', { exact: true })).toBeVisible()
     }

@@ -6,7 +6,8 @@
     {"id": "cmp.web.telemetry_client", "source": {"parity_id": "telemetry.privacy", "platform": "web"}},
     {"id": "cmp.flutter.telemetry_api", "source": {"parity_id": "telemetry.privacy", "platform": "android"}},
     {"id": "cmp.web.tracing", "source": {"parity_id": "telemetry.action.outcomes", "platform": "web"}},
-    {"id": "cmp.flutter.tracing", "source": {"parity_id": "telemetry.action.outcomes", "platform": "android"}}
+    {"id": "cmp.flutter.tracing", "source": {"parity_id": "telemetry.action.outcomes", "platform": "android"}},
+    {"id": "cmp.web.journey_intervals", "paths": ["clients/web/src/telemetry/journey_intervals/runtime.ts"]}
   ],
   "features": [
     {
@@ -48,7 +49,7 @@
       "target_revision": null,
       "behavior_revisions": [],
       "parity_ids": ["telemetry.action.outcomes"],
-      "components": ["cmp.web.tracing", "cmp.flutter.tracing", "cmp.backend.trace_collector_destination", "cmp.backend.trace_central_enrichment"],
+      "components": ["cmp.web.tracing", "cmp.flutter.tracing", "cmp.backend.trace_collector_destination", "cmp.backend.trace_central_enrichment", "cmp.web.journey_intervals"],
       "platforms": {
         "web": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
         "windows": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},

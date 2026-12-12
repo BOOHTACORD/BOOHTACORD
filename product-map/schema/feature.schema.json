@@ -16,6 +16,7 @@
     "depends_on": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
     "components": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/component_id"}},
     "owned_roots": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/ownership"}},
+    "scenario_context": {"$ref": "#/$defs/scenario_context"},
     "platforms": {"$ref": "platform-matrix.schema.json"}
   },
   "$defs": {
@@ -23,6 +24,11 @@
     "component_id": {"type": "string", "pattern": "^cmp(\\.[a-z0-9_-]+)+$"},
     "revision": {"type": "object", "required": ["revision", "summary"], "additionalProperties": false,
       "properties": {"revision": {"type": "integer", "minimum": 1}, "summary": {"type": "string", "minLength": 1}, "decision": {"type": "string", "minLength": 1}}},
+    "scenario_context": {"type": "object", "required": ["requirement_ids", "decision_paths", "contract_paths", "evidence_paths", "state_flow"], "additionalProperties": false,
+      "properties": {"requirement_ids": {"type": "array", "minItems": 1, "maxItems": 5, "uniqueItems": true, "items": {"type": "string", "pattern": "^REQ-[A-Z]+-[0-9]{2}$"}},
+        "decision_paths": {"$ref": "#/$defs/scenario_paths"}, "contract_paths": {"$ref": "#/$defs/scenario_paths"}, "evidence_paths": {"$ref": "#/$defs/scenario_paths"},
+        "state_flow": {"type": "array", "minItems": 1, "maxItems": 5, "uniqueItems": true, "items": {"type": "string", "minLength": 1, "maxLength": 240}}}},
+    "scenario_paths": {"type": "array", "maxItems": 5, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
     "ownership": {"type": "object", "required": ["path", "component"], "additionalProperties": false,
       "properties": {"path": {"type": "string", "minLength": 1}, "component": {"$ref": "#/$defs/component_id"}}}
   }

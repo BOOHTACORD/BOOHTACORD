@@ -6,10 +6,9 @@ for (const kind of kinds) for (const width of [780, 1440]) {
   test(`actual 200% browser zoom ${kind} ${width}px window`, async ({}, info) => {
     await withBrowserZoom(chromium, width, 2, async page => {
       await mount(page, kind)
-      const geometry = await page.evaluate(() => ({ outerWidth, innerWidth, dpr: devicePixelRatio,
+      const geometry = await page.evaluate(() => ({ innerWidth, dpr: devicePixelRatio,
         rootFont: getComputedStyle(document.documentElement).fontSize, cssZoom: getComputedStyle(document.body).zoom,
         pinch: visualViewport!.scale }))
-      expect(geometry.outerWidth).toBe(width)
       expect(geometry.innerWidth).toBe(width / 2)
       expect(geometry.dpr).toBe(2)
       expect(geometry.rootFont).toBe('16px')

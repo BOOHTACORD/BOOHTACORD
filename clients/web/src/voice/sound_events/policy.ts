@@ -4,7 +4,9 @@ export type { VoiceSoundEvent } from './types'
 
 type Pending = { event: VoiceSoundEvent; due: number }
 const settleMs = 1200
-const staleMs = 5000
+// A cue is deliverable only within this lifetime of its event time (accept() and emit() enforce it);
+// the adapter bounds any deferred ambiguous pair by the same window.
+export const staleMs = 5000
 
 export class VoiceSoundPolicy {
   private active = false
@@ -12,6 +14,7 @@ export class VoiceSoundPolicy {
   private readonly streams = new Map<string, Set<string>>()
   private readonly leaves = new Map<string, Pending>()
   private readonly stops = new Map<string, Pending>()
+  private readonly held = new Set<string>()
   private readonly seen = new Set<string>()
   private readonly limit = new SoundBurstLimit()
 
@@ -24,7 +27,7 @@ export class VoiceSoundPolicy {
     this.active = true
   }
   pause(): void {
-    this.active = false; this.members.clear(); this.streams.clear(); this.leaves.clear(); this.stops.clear(); this.seen.clear()
+    this.active = false; this.members.clear(); this.streams.clear(); this.leaves.clear(); this.stops.clear(); this.held.clear(); this.seen.clear()
   }
   accept(e: VoiceSoundEvent, now: number): void {
     if (!this.active || e.channel !== this.channel || !e.actor || e.actor === this.self || e.actor.startsWith('voice-lease:') || !e.session || !e.id || !Number.isFinite(e.time) || !Number.isFinite(now) || e.time < now - staleMs || e.time > now + 1000) return
@@ -45,10 +48,28 @@ export class VoiceSoundPolicy {
         break
     }
   }
+  relink(actor: string, from: string, to: string): void {
+    if (!this.active || from === to) return
+    const streams = this.streams.get(actor)
+    if (streams?.delete(from)) streams.add(to)
+    const key = `${actor}\0${from}`
+    const pending = this.stops.get(key)
+    if (pending) {
+      this.stops.delete(key)
+      const target = `${actor}\0${to}`
+      if (!this.stops.has(target)) this.stops.set(target, { due: pending.due, event: { ...pending.event, session: to } })
+    }
+  }
+  // A retained-capture republish and a genuinely new start behind a stale 'sharing' attribute look
+  // identical until fresh descriptor evidence lands. hold() keeps the pending stop from sounding
+  // during that window; release() lets it fire at its original bound, cancel() drops it for good.
+  hold(actor: string, session: string): void { this.held.add(`${actor}\0${session}`) }
+  release(actor: string, session: string): void { this.held.delete(`${actor}\0${session}`) }
+  cancel(actor: string, session: string): void { const key = `${actor}\0${session}`; this.stops.delete(key); this.held.delete(key) }
   flush(now: number): void {
     if (!this.active || !Number.isFinite(now)) return
     for (const [actor, item] of this.leaves) if (item.due <= now) this.finishLeave(actor, item.event, now)
-    for (const [key, item] of this.stops) if (item.due <= now) {
+    for (const [key, item] of this.stops) if (item.due <= now && !this.held.has(key)) {
       this.stops.delete(key)
       if (!this.leaves.has(item.event.actor) && this.members.has(item.event.actor)) {
         this.streams.get(item.event.actor)?.delete(item.event.session); this.emit(item.event, now)
@@ -71,7 +92,8 @@ export class VoiceSoundPolicy {
   }
   private finishLeave(actor: string, event: VoiceSoundEvent, now: number): void {
     this.leaves.delete(actor); this.members.delete(actor); this.streams.delete(actor)
-    for (const [key, item] of this.stops) if (item.event.actor === actor) this.stops.delete(key)
+    for (const [key, item] of this.stops) if (item.event.actor === actor) { this.stops.delete(key); this.held.delete(key) }
+    for (const key of this.held) if (key.startsWith(`${actor}\0`)) this.held.delete(key)
     this.emit(event, now)
   }
   private streamSet(actor: string): Set<string> {

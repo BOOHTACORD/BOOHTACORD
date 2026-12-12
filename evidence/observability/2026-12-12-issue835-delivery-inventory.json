@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "issue": 835,
+  "source_base": "9f48ab343c28c2776b9015ad1049d48ed92c1b0e",
+  "reviews": [
+    {
+      "pr": 921,
+      "merge_sha": "6ad787c6b303da5c8f3cd70d64f8c3e53cb04b97",
+      "capability": "Local Web delivery and recovery QA: lost-confirmation retry, two-tab session, WebSocket history resync",
+      "runtime_producer": "tools/qa/tracing_flow/message_retry/retry_flow.py",
+      "signal": "Receipt queries and committed rows after retry, single WebSocket delivery per receiver, cursor_expired resync via a history request, linked Grafana terminal spans",
+      "consumer": "Sender and receiver Chromium tabs; Grafana readback",
+      "evidence_path": "evidence/observability/2026-12-12-issue662-message-confirmation-retry.md",
+      "related_evidence": [
+        "evidence/observability/2026-12-12-issue662-two-tabs.md",
+        "evidence/observability/2026-12-12-issue662-websocket-resync.md"
+      ],
+      "verification": "Local owned stack: unittest graph tests plus flow harnesses under tools/qa/tracing_flow/message_retry, two_tabs and realtime_resync; committed rows render once per browser and tab; resync recovers through a history request after cursor_expired; recorded checks PASS on first and repeat runs, one resync outcome counter NOT_RUN then PASS",
+      "remaining": "Deployed readback, packaged native checks and DM response loss remain separate checks; same-trace coalescing stays open"
+    },
+    {
+      "pr": 922,
+      "merge_sha": "8a08273e8658899cc6a4688e2567d6d063c14531",
+      "capability": "Coalesced message hints preserve both causal links under burst delivery",
+      "runtime_producer": "tools/qa/tracing_flow/realtime_coalescing/burst_flow.py",
+      "signal": "Two distinct server events released as one unchanged burst; one receiver terminal linking both API causes; two committed rows with Grafana server-confirmed links",
+      "consumer": "Receiver Chromium context; Grafana readback",
+      "evidence_path": "evidence/observability/2026-12-12-issue662-coalesced-message-trace.md",
+      "verification": "Local isolated stack: unittest tools.qa.tracing_flow.realtime_coalescing.test_burst_graph plus burst_flow; both messages render exactly once; stored spans exclude message contents, row IDs and signed reference attributes; recorded checks PASS on first and repeat runs",
+      "remaining": "Production and packaged native checks remain open for #662"
+    },
+    {
+      "pr": 923,
+      "merge_sha": "1c6bfacdf8230bff49dc30589e71e4a3e86b6ee8",
+      "capability": "Direct-message recovery after a lost confirmation via the manual retry path",
+      "runtime_producer": "tools/qa/tracing_flow/message_retry/direct_retry.py",
+      "signal": "One 201 followed by two exact receipt queries; one committed DM row; delayed sender hint released after successful recovery; Grafana links failed confirmation, retry and receiver render",
+      "consumer": "Sender and recipient Chromium contexts; Grafana readback",
+      "evidence_path": "evidence/observability/2026-12-12-issue662-dm-confirmation-retry.md",
+      "verification": "Local isolated stack: unittest tools.qa.tracing_flow.message_retry.test_retry_graph plus direct_retry flow and contract tests under tools/contracts/dm_history_dto; committed result renders once per browser; sender history checked after releasing the delayed hint; recorded checks PASS on first and repeat runs",
+      "remaining": "Deployed readback and packaged native checks remain open for #662"
+    },
+    {
+      "pr": 924,
+      "merge_sha": "2ddbc7e1e3d56b06218f7c7d80de03fc033300b1",
+      "capability": "Web message trace sampling profiles and extended Tempo pause expiry",
+      "runtime_producer": "tools/qa/tracing_flow/sampling/mixed_flow.py",
+      "signal": "Wire sampling flags matching locked SDK decision rules; sampled terminals bound to API route, committed store and sender render; Collector expiry events during the pause; partial versus complete sender graphs per outage message",
+      "consumer": "Grafana readback; Chromium client contexts",
+      "evidence_path": "evidence/observability/2026-12-12-issue662-mixed-sampling.md",
+      "related_evidence": [
+        "evidence/observability/2026-12-12-issue662-tempo-retry-expiry.md"
+      ],
+      "verification": "Local owned stack: unittest tools.qa.tracing_flow.sampling.test_mixed_graph and tempo_outage expiry tests plus mixed_flow and expiry_flow; unsampled sender trace IDs require two Grafana 404 reads; bounded sample stops at six observations per flag class within a 32-send cap; per-trace classification added after recovery",
+      "remaining": "Collector queue saturation, long-outage expiry and deployed/native coverage remain separate checks"
+    },
+    {
+      "pr": 925,
+      "merge_sha": "1681888c93d7cf13fb90ca6de7a80c7d647b6095",
+      "capability": "Collector outage resilience and queue saturation",
+      "runtime_producer": "tools/qa/tracing_flow/collector_outage/flow.py",
+      "signal": "Bounded export attempts with aborted browser marks during the pause; duplicate terminal copies after restoration while the application message stays unique; queue reaching the configured batch limit with failed-enqueue counts",
+      "consumer": "Grafana readback; owned stack exporters and queues",
+      "evidence_path": "evidence/observability/2026-12-12-issue662-collector-resilience.md",
+      "verification": "Local owned stack: tools/qa/tracing_flow/collector_outage/flow.py and tools/qa/tracing_flow/queue_pressure/flow.py with control, read-window and metrics tests; 83.2-second Collector pause plus measured pressure cycle; pinned-runtime check observed the empty-to-full queue transition; both runs closed their stacks",
+      "remaining": "Deployed and packaged native acceptance remain open in #662"
+    },
+    {
+      "pr": 926,
+      "merge_sha": "1176a4d7768014e2fa923c1e4805861bd66543d5",
+      "capability": "Mixed Web relay compatibility: versioned v1 plus unversioned legacy OTLP records",
+      "runtime_producer": "backend/internal/observability/ingest_client_traces/compatibility_runtime_test.go",
+      "signal": "HTTP 202 partial-success receipt; Tempo holding exactly the v1 flow and the unversioned legacy record; source-specific relay counter series with scoped labels only",
+      "consumer": "Tempo storage readback; Collector metrics checks",
+      "evidence_path": "evidence/observability/2026-12-12-issue662-relay-compatibility.md",
+      "verification": "Local isolated runtime: backend/internal/observability/ingest_client_traces compatibility tests with the tracing_runtime tag against real Collector and Tempo; sanitized v1 and legacy records stored while canaries stayed absent; two existing Collector metrics checks passed",
+      "remaining": "Deployment, production dashboards and packaged-native acceptance remain open in #662"
+    }
+  ]
+}

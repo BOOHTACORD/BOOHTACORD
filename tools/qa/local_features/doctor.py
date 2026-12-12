@@ -1,6 +1,7 @@
 import json
 import shutil
 import subprocess
+import sys
 import time
 
 
@@ -45,7 +46,11 @@ def boot_android(log):
     return None
 
 
-def main():
+def main(argv=None):
+    argv=sys.argv[1:] if argv is None else list(argv)
+    if argv[:1]==['--plan']:
+        from .doctor_plan import main as plan_main
+        return plan_main(argv[1:])
     checks={name:bool(shutil.which(name)) for name in ['node','npm','flutter','docker','adb','xcrun']}
     checks['docker_runtime']=bool(probe(['docker','info','--format','{{.ServerVersion}}']))
     print(json.dumps({'tools':checks,'qa_devices':devices()},indent=2))

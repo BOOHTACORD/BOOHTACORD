@@ -2452,7 +2452,13 @@
       "buckets": "0.8, 1, 2, 4, 8, 16, 24, 30, 36",
       "frequency": "per bounded operation/sample; observable collection every15s or private scrape on demand",
       "storage": "private Prometheus when the declared delivery target is configured",
-      "consumers": [],
+      "consumers": [
+        {
+          "path": "docker/observability/dashboards/incidents.json",
+          "dashboard_uid": "boohtacord-incidents",
+          "panel": 25
+        }
+      ],
       "decision": "keep",
       "reason": "Existing bounded operational distribution/state; native and mirrored names are distinct delivery contracts and must not be added together.",
       "delivery": {
@@ -2462,10 +2468,10 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "consumer_needed",
-        "basis": "No declared repository consumer for a product outcome or unclassified scenario.",
-        "limitation": "The source scan cannot exclude external or ad hoc consumers.",
-        "next_action": "Review the outcome and add or document an appropriate consumer."
+        "category": "declared_consumer",
+        "basis": "A repository dashboard or alert has a source-level reference.",
+        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
+        "next_action": "Verify the query and stored signal in the intended environment."
       }
     },
     {
@@ -2492,7 +2498,13 @@
       "buckets": "1, 5, 15, 30, 60, 120, 300, 600, 900, 1800, 3600, 21600, 86400, 604800",
       "frequency": "per bounded operation/sample; observable collection every15s or private scrape on demand",
       "storage": "private Prometheus when the declared delivery target is configured",
-      "consumers": [],
+      "consumers": [
+        {
+          "path": "docker/observability/dashboards/incidents.json",
+          "dashboard_uid": "boohtacord-incidents",
+          "panel": 23
+        }
+      ],
       "decision": "keep",
       "reason": "Existing bounded operational distribution/state; native and mirrored names are distinct delivery contracts and must not be added together.",
       "delivery": {
@@ -2502,10 +2514,10 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "consumer_needed",
-        "basis": "No declared repository consumer for a product outcome or unclassified scenario.",
-        "limitation": "The source scan cannot exclude external or ad hoc consumers.",
-        "next_action": "Review the outcome and add or document an appropriate consumer."
+        "category": "declared_consumer",
+        "basis": "A repository dashboard or alert has a source-level reference.",
+        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
+        "next_action": "Verify the query and stored signal in the intended environment."
       }
     },
     {
@@ -3028,7 +3040,13 @@
       "buckets": "buckets...",
       "frequency": "per bounded operation/sample; observable collection every15s or private scrape on demand",
       "storage": "private Prometheus when the declared delivery target is configured",
-      "consumers": [],
+      "consumers": [
+        {
+          "path": "docker/observability/dashboards/media-qoe.json",
+          "dashboard_uid": "boohtacord-media-qoe",
+          "panel": 28
+        }
+      ],
       "decision": "keep",
       "reason": "Existing bounded operational distribution/state; native and mirrored names are distinct delivery contracts and must not be added together.",
       "delivery": {
@@ -3038,10 +3056,10 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "consumer_needed",
-        "basis": "No declared repository consumer for a product outcome or unclassified scenario.",
-        "limitation": "The source scan cannot exclude external or ad hoc consumers.",
-        "next_action": "Review the outcome and add or document an appropriate consumer."
+        "category": "declared_consumer",
+        "basis": "A repository dashboard or alert has a source-level reference.",
+        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
+        "next_action": "Verify the query and stored signal in the intended environment."
       }
     },
     {
@@ -3323,6 +3341,16 @@
           "path": "docker/observability/dashboards/incidents.json",
           "dashboard_uid": "boohtacord-incidents",
           "panel": 4
+        },
+        {
+          "path": "docker/observability/dashboards/incidents.json",
+          "dashboard_uid": "boohtacord-incidents",
+          "panel": 26
+        },
+        {
+          "path": "docker/observability/dashboards/incidents.json",
+          "dashboard_uid": "boohtacord-incidents",
+          "panel": 27
         },
         {
           "path": "docker/observability/dashboards/media-qoe.json",
@@ -7794,7 +7822,13 @@
       "buckets": "SDK default / explicit definition map",
       "frequency": "per bounded operation/sample; observable collection every15s or private scrape on demand",
       "storage": "private Prometheus when the declared delivery target is configured",
-      "consumers": [],
+      "consumers": [
+        {
+          "path": "docker/observability/dashboards/incidents.json",
+          "dashboard_uid": "boohtacord-incidents",
+          "panel": 22
+        }
+      ],
       "decision": "keep",
       "reason": "Existing bounded operational distribution/state; native and mirrored names are distinct delivery contracts and must not be added together.",
       "delivery": {
@@ -7804,10 +7838,10 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "consumer_needed",
-        "basis": "No declared repository consumer for a product outcome or unclassified scenario.",
-        "limitation": "The source scan cannot exclude external or ad hoc consumers.",
-        "next_action": "Review the outcome and add or document an appropriate consumer."
+        "category": "declared_consumer",
+        "basis": "A repository dashboard or alert has a source-level reference.",
+        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
+        "next_action": "Verify the query and stored signal in the intended environment."
       }
     },
     {
@@ -8078,12 +8112,20 @@
       "unit": "1",
       "declared_unit": "1",
       "unit_scope": "Declared SDK unit, or physical suffix semantics when SDK declares dimensionless; translator uses declared unit.",
-      "attributes_or_labels": [],
+      "attributes_or_labels": [
+        "capability"
+      ],
       "label_scope": "bounded per-instrument Add/Record/Observe keys; conditional applicability documented inline",
       "buckets": "SDK default / explicit definition map",
       "frequency": "per bounded operation/sample; observable collection every15s or private scrape on demand",
       "storage": "private Prometheus when the declared delivery target is configured",
-      "consumers": [],
+      "consumers": [
+        {
+          "path": "docker/observability/dashboards/incidents.json",
+          "dashboard_uid": "boohtacord-incidents",
+          "panel": 27
+        }
+      ],
       "decision": "keep",
       "reason": "Existing bounded operational distribution/state; native and mirrored names are distinct delivery contracts and must not be added together.",
       "delivery": {
@@ -8093,10 +8135,10 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "consumer_needed",
-        "basis": "No declared repository consumer for a product outcome or unclassified scenario.",
-        "limitation": "The source scan cannot exclude external or ad hoc consumers.",
-        "next_action": "Review the outcome and add or document an appropriate consumer."
+        "category": "declared_consumer",
+        "basis": "A repository dashboard or alert has a source-level reference.",
+        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
+        "next_action": "Verify the query and stored signal in the intended environment."
       }
     },
     {
@@ -8615,7 +8657,13 @@
       "buckets": "1, 2, 3, 5, 10, 20, 50, 100, 500, 1000, 10000",
       "frequency": "per bounded operation/sample; observable collection every15s or private scrape on demand",
       "storage": "private Prometheus when the declared delivery target is configured",
-      "consumers": [],
+      "consumers": [
+        {
+          "path": "docker/observability/dashboards/incidents.json",
+          "dashboard_uid": "boohtacord-incidents",
+          "panel": 24
+        }
+      ],
       "decision": "keep",
       "reason": "Existing bounded operational distribution/state; native and mirrored names are distinct delivery contracts and must not be added together.",
       "delivery": {
@@ -8625,10 +8673,10 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "consumer_needed",
-        "basis": "No declared repository consumer for a product outcome or unclassified scenario.",
-        "limitation": "The source scan cannot exclude external or ad hoc consumers.",
-        "next_action": "Review the outcome and add or document an appropriate consumer."
+        "category": "declared_consumer",
+        "basis": "A repository dashboard or alert has a source-level reference.",
+        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
+        "next_action": "Verify the query and stored signal in the intended environment."
       }
     },
     {
@@ -9415,12 +9463,20 @@
       "unit": "1",
       "declared_unit": "1",
       "unit_scope": "Declared SDK unit, or physical suffix semantics when SDK declares dimensionless; translator uses declared unit.",
-      "attributes_or_labels": [],
+      "attributes_or_labels": [
+        "capability"
+      ],
       "label_scope": "bounded per-instrument Add/Record/Observe keys; conditional applicability documented inline",
       "buckets": "SDK default / explicit definition map",
       "frequency": "per bounded operation/sample; observable collection every15s or private scrape on demand",
       "storage": "private Prometheus when the declared delivery target is configured",
-      "consumers": [],
+      "consumers": [
+        {
+          "path": "docker/observability/dashboards/incidents.json",
+          "dashboard_uid": "boohtacord-incidents",
+          "panel": 26
+        }
+      ],
       "decision": "keep",
       "reason": "Existing bounded operational distribution/state; native and mirrored names are distinct delivery contracts and must not be added together.",
       "delivery": {
@@ -9430,10 +9486,10 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "consumer_needed",
-        "basis": "No declared repository consumer for a product outcome or unclassified scenario.",
-        "limitation": "The source scan cannot exclude external or ad hoc consumers.",
-        "next_action": "Review the outcome and add or document an appropriate consumer."
+        "category": "declared_consumer",
+        "basis": "A repository dashboard or alert has a source-level reference.",
+        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
+        "next_action": "Verify the query and stored signal in the intended environment."
       }
     },
     {
@@ -9634,8 +9690,15 @@
       "type": "span/event",
       "unit": "duration/timestamp ns",
       "record_kind": "span",
-      "attributes_or_labels": [],
-      "attribute_scope": "Literal attribute keys in producer; flow/session metadata may additionally come from shared binding helpers. No metric labels.",
+      "attributes_or_labels": [
+        "app.flow.outcome",
+        "app.flow.reason",
+        "app.flow.record",
+        "app.flow.stage",
+        "app.provenance",
+        "app.schema.version"
+      ],
+      "attribute_scope": "Literal attribute keys in producer; app.flow.outcome, app.flow.reason, app.flow.record, app.flow.stage, app.provenance, app.schema.version declared by the shared flow_stage Begin and End SetAttributes helpers; flow/session metadata may additionally come from shared binding helpers. No metric labels.",
       "frequency": "per actual stage/attempt/state transition; no event per frame or regular heartbeat",
       "storage": "private Tempo",
       "consumers": [],
@@ -12409,8 +12472,15 @@
       "type": "span/event",
       "unit": "duration/timestamp ns",
       "record_kind": "span",
-      "attributes_or_labels": [],
-      "attribute_scope": "Literal attribute keys in producer; flow/session metadata may additionally come from shared binding helpers. No metric labels.",
+      "attributes_or_labels": [
+        "app.flow.outcome",
+        "app.flow.reason",
+        "app.flow.record",
+        "app.flow.stage",
+        "app.provenance",
+        "app.schema.version"
+      ],
+      "attribute_scope": "Literal attribute keys in producer; app.flow.outcome, app.flow.reason, app.flow.record, app.flow.stage, app.provenance, app.schema.version declared by the shared flow_stage Begin and End SetAttributes helpers; flow/session metadata may additionally come from shared binding helpers. No metric labels.",
       "frequency": "per actual stage/attempt/state transition; no event per frame or regular heartbeat",
       "storage": "private Tempo",
       "consumers": [],
@@ -12855,8 +12925,15 @@
       "type": "span/event",
       "unit": "duration/timestamp ns",
       "record_kind": "span",
-      "attributes_or_labels": [],
-      "attribute_scope": "Literal attribute keys in producer; flow/session metadata may additionally come from shared binding helpers. No metric labels.",
+      "attributes_or_labels": [
+        "app.flow.outcome",
+        "app.flow.reason",
+        "app.flow.record",
+        "app.flow.stage",
+        "app.provenance",
+        "app.schema.version"
+      ],
+      "attribute_scope": "Literal attribute keys in producer; app.flow.outcome, app.flow.reason, app.flow.record, app.flow.stage, app.provenance, app.schema.version declared by the shared flow_stage Begin and End SetAttributes helpers; flow/session metadata may additionally come from shared binding helpers. No metric labels.",
       "frequency": "per actual stage/attempt/state transition; no event per frame or regular heartbeat",
       "storage": "private Tempo",
       "consumers": [],
@@ -12889,8 +12966,15 @@
       "type": "span/event",
       "unit": "duration/timestamp ns",
       "record_kind": "span",
-      "attributes_or_labels": [],
-      "attribute_scope": "Literal attribute keys in producer; flow/session metadata may additionally come from shared binding helpers. No metric labels.",
+      "attributes_or_labels": [
+        "app.flow.outcome",
+        "app.flow.reason",
+        "app.flow.record",
+        "app.flow.stage",
+        "app.provenance",
+        "app.schema.version"
+      ],
+      "attribute_scope": "Literal attribute keys in producer; app.flow.outcome, app.flow.reason, app.flow.record, app.flow.stage, app.provenance, app.schema.version declared by the shared flow_stage Begin and End SetAttributes helpers; flow/session metadata may additionally come from shared binding helpers. No metric labels.",
       "frequency": "per actual stage/attempt/state transition; no event per frame or regular heartbeat",
       "storage": "private Tempo",
       "consumers": [],
@@ -12923,8 +13007,15 @@
       "type": "span/event",
       "unit": "duration/timestamp ns",
       "record_kind": "span",
-      "attributes_or_labels": [],
-      "attribute_scope": "Literal attribute keys in producer; flow/session metadata may additionally come from shared binding helpers. No metric labels.",
+      "attributes_or_labels": [
+        "app.flow.outcome",
+        "app.flow.reason",
+        "app.flow.record",
+        "app.flow.stage",
+        "app.provenance",
+        "app.schema.version"
+      ],
+      "attribute_scope": "Literal attribute keys in producer; app.flow.outcome, app.flow.reason, app.flow.record, app.flow.stage, app.provenance, app.schema.version declared by the shared flow_stage Begin and End SetAttributes helpers; flow/session metadata may additionally come from shared binding helpers. No metric labels.",
       "frequency": "per actual stage/attempt/state transition; no event per frame or regular heartbeat",
       "storage": "private Tempo",
       "consumers": [],
@@ -12957,8 +13048,15 @@
       "type": "span/event",
       "unit": "duration/timestamp ns",
       "record_kind": "span",
-      "attributes_or_labels": [],
-      "attribute_scope": "Literal attribute keys in producer; flow/session metadata may additionally come from shared binding helpers. No metric labels.",
+      "attributes_or_labels": [
+        "app.flow.outcome",
+        "app.flow.reason",
+        "app.flow.record",
+        "app.flow.stage",
+        "app.provenance",
+        "app.schema.version"
+      ],
+      "attribute_scope": "Literal attribute keys in producer; app.flow.outcome, app.flow.reason, app.flow.record, app.flow.stage, app.provenance, app.schema.version declared by the shared flow_stage Begin and End SetAttributes helpers; flow/session metadata may additionally come from shared binding helpers. No metric labels.",
       "frequency": "per actual stage/attempt/state transition; no event per frame or regular heartbeat",
       "storage": "private Tempo",
       "consumers": [],
@@ -13119,11 +13217,24 @@
       "type": "span/event",
       "unit": "duration/timestamp ns",
       "record_kind": "span",
-      "attributes_or_labels": [],
-      "attribute_scope": "Literal attribute keys in producer; flow/session metadata may additionally come from shared binding helpers. No metric labels.",
+      "attributes_or_labels": [
+        "app.flow.outcome",
+        "app.flow.reason",
+        "app.flow.record",
+        "app.flow.stage",
+        "app.provenance",
+        "app.schema.version"
+      ],
+      "attribute_scope": "Literal attribute keys in producer; app.flow.outcome, app.flow.reason, app.flow.record, app.flow.stage, app.provenance, app.schema.version declared by the shared flow_stage Begin and End SetAttributes helpers; flow/session metadata may additionally come from shared binding helpers. No metric labels.",
       "frequency": "per actual stage/attempt/state transition; no event per frame or regular heartbeat",
       "storage": "private Tempo",
-      "consumers": [],
+      "consumers": [
+        {
+          "path": "docker/observability/dashboards/traces.json",
+          "dashboard_uid": "boohtacord-traces",
+          "panel": 77
+        }
+      ],
       "decision": "keep",
       "reason": "Keep actual transition/worker outcome and causal links separate from polling and HTTP acknowledgement.",
       "delivery": {
@@ -13133,10 +13244,10 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "consumer_needed",
-        "basis": "No declared repository consumer for a product outcome or unclassified scenario.",
-        "limitation": "The source scan cannot exclude external or ad hoc consumers.",
-        "next_action": "Review the outcome and add or document an appropriate consumer."
+        "category": "declared_consumer",
+        "basis": "A repository dashboard or alert has a source-level reference.",
+        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
+        "next_action": "Verify the query and stored signal in the intended environment."
       }
     },
     {
@@ -13340,7 +13451,7 @@
         {
           "path": "clients/web/src/realtime/connection_lifecycle/session_recovery.ts",
           "line": 1,
-          "sha256": "a27f5d305310df6ad76a34356e30b643a394d8f8fc1033f8fdd6e1f5a67b2bc3"
+          "sha256": "a926c144610c4aa2f164905333babdb839f98effdf5b773742b4eb648d7a0acc"
         },
         {
           "path": "clients/web/src/telemetry/action_scope/scope.ts",
@@ -13656,7 +13767,7 @@
         {
           "path": "clients/web/src/telemetry/observe_render/screen.ts",
           "line": 1,
-          "sha256": "62c7f57e974a8793c6a720d38d8acbb20faab891f1509bb6d8b0d6f24f39b0f3"
+          "sha256": "f7d1458a5c0361eb5ae56143abd6df3c18f9b8a3a7786b31a9d1cb0d976539e6"
         }
       ],
       "source_name": "screen.view",
@@ -14195,8 +14306,15 @@
       "type": "span/event",
       "unit": "duration/timestamp ns",
       "record_kind": "span",
-      "attributes_or_labels": [],
-      "attribute_scope": "Literal attribute keys in producer; flow/session metadata may additionally come from shared binding helpers. No metric labels.",
+      "attributes_or_labels": [
+        "app.flow.outcome",
+        "app.flow.reason",
+        "app.flow.record",
+        "app.flow.stage",
+        "app.provenance",
+        "app.schema.version"
+      ],
+      "attribute_scope": "Literal attribute keys in producer; app.flow.outcome, app.flow.reason, app.flow.record, app.flow.stage, app.provenance, app.schema.version declared by the shared flow_stage Begin and End SetAttributes helpers; flow/session metadata may additionally come from shared binding helpers. No metric labels.",
       "frequency": "per actual stage/attempt/state transition; no event per frame or regular heartbeat",
       "storage": "private Tempo",
       "consumers": [],
@@ -14379,8 +14497,15 @@
       "type": "span/event",
       "unit": "duration/timestamp ns",
       "record_kind": "span",
-      "attributes_or_labels": [],
-      "attribute_scope": "Literal attribute keys in producer; flow/session metadata may additionally come from shared binding helpers. No metric labels.",
+      "attributes_or_labels": [
+        "app.flow.outcome",
+        "app.flow.reason",
+        "app.flow.record",
+        "app.flow.stage",
+        "app.provenance",
+        "app.schema.version"
+      ],
+      "attribute_scope": "Literal attribute keys in producer; app.flow.outcome, app.flow.reason, app.flow.record, app.flow.stage, app.provenance, app.schema.version declared by the shared flow_stage Begin and End SetAttributes helpers; flow/session metadata may additionally come from shared binding helpers. No metric labels.",
       "frequency": "per actual stage/attempt/state transition; no event per frame or regular heartbeat",
       "storage": "private Tempo",
       "consumers": [],
@@ -14637,8 +14762,15 @@
       "type": "span/event",
       "unit": "duration/timestamp ns",
       "record_kind": "span",
-      "attributes_or_labels": [],
-      "attribute_scope": "Literal attribute keys in producer; flow/session metadata may additionally come from shared binding helpers. No metric labels.",
+      "attributes_or_labels": [
+        "app.flow.outcome",
+        "app.flow.reason",
+        "app.flow.record",
+        "app.flow.stage",
+        "app.provenance",
+        "app.schema.version"
+      ],
+      "attribute_scope": "Literal attribute keys in producer; app.flow.outcome, app.flow.reason, app.flow.record, app.flow.stage, app.provenance, app.schema.version declared by the shared flow_stage Begin and End SetAttributes helpers; flow/session metadata may additionally come from shared binding helpers. No metric labels.",
       "frequency": "per actual stage/attempt/state transition; no event per frame or regular heartbeat",
       "storage": "private Tempo",
       "consumers": [],

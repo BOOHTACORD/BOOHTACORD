@@ -9,9 +9,10 @@ import hashlib
 import json
 import os
 import subprocess
-import urllib.request
 import uuid
 from pathlib import Path
+
+from .download_response import open_download_response
 
 ROOT = Path(__file__).resolve().parents[3]
 LOCK_PATH = Path(__file__).resolve().parent / 'lock.json'
@@ -64,7 +65,7 @@ def _download(generator, path):
     digest = hashlib.sha256()
     total = 0
     try:
-        with urllib.request.urlopen(generator['url'], timeout=_DOWNLOAD_TIMEOUT) as source, \
+        with open_download_response(generator['url'], _DOWNLOAD_TIMEOUT) as source, \
                 temp_path.open('wb') as target:
             while block := source.read(_DOWNLOAD_BLOCK):
                 total += len(block)
@@ -78,16 +79,9 @@ def _download(generator, path):
         try:
             os.link(temp_path, path)
         except FileExistsError:
-            # Windows: a concurrent cold caller can publish the verified JAR
-            # first, and a reader may still hold the final file open. The
-            # hard-link publish is atomic create-if-absent, so an already
-            # published destination is never replaced even when a replace would
-            # succeed; there is no second publish step to race on. Accept the
-            # race only when the existing final file carries the pinned SHA,
-            # i.e. a fully verified winner exists; drop this call's temporary
-            # file. Without a verified winner the original error stands, the
-            # existing file stays untouched, and the outer handler removes the
-            # temporary file.
+            # Accept a concurrent publisher only when the existing JAR has
+            # the pinned SHA. Hard-link create-if-absent preserves any winner
+            # and avoids replacing files still open on Windows.
             try:
                 winner = path.is_file() and hashlib.sha256(
                     path.read_bytes()).hexdigest() == generator['sha256']

@@ -11,14 +11,15 @@ from tools.product_map.catalog.enrich import enrich_projection
 from tools.product_map.catalog.curated import load_curated_catalog
 from tools.product_map.viewer.document import build_document, write_document
 from tools.verify.client_parity.policy import validate
+from tools.product_map.context.cli import add_context_parser, render_context
 
 
 def main():
     parser = argparse.ArgumentParser()
     sub = parser.add_subparsers(dest='command', required=True)
-    sub.add_parser('validate-parity')
-    sub.add_parser('show')
-    sub.add_parser('matrix')
+    for name in ('validate-parity', 'show', 'matrix'):
+        sub.add_parser(name)
+    add_context_parser(sub)
     impact = sub.add_parser('impact')
     impact.add_argument('--base', required=True, help='exact base commit SHA')
     transition = sub.add_parser('check-transition')
@@ -66,6 +67,8 @@ def main():
         run(root, args.platform, args.manifest)
         return
     path = root / 'tools/qa/local_features/features.json'
+    if args.command == 'scenario-context':
+        return render_context(root, path, args, parser)
     catalog = json.loads(path.read_text(encoding='utf-8'))
     validate(catalog, root)
     curated = load_curated_catalog(root, catalog)

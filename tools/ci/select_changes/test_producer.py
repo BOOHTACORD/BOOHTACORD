@@ -46,3 +46,19 @@ class ProducerTests(unittest.TestCase):
         output=self.produce(paths)
         self.assertEqual(json.loads(output['actual_profiles']),acceptance(paths)['profiles'])
         self.assertEqual(output['uncertain'],'false')
+
+    def test_policy_change_produces_full_fallback_matrix(self):
+        for paths in (['tools/ci/select_changes/selection.py'],
+                      ['docs/operations.md','clients/web/app.ts','tools/ci/actual_acceptance/plan-v1.json']):
+            with self.subTest(paths=paths):
+                self.assertTrue(classify(paths)['uncertain'])
+                output=self.produce(paths);fallback=acceptance(None)
+                self.assertEqual(json.loads(output['actual_profiles']),fallback['profiles'])
+                self.assertEqual(json.loads(output['actual_release_required']),fallback['release_required'])
+                self.assertEqual(json.loads(output['actual_physical_required']),fallback['physical_required'])
+                self.assertTrue(all(output[gate]=='true' for gate in ALL))
+                self.assertEqual(output['uncertain'],'true')
+                jobs={role:role for role in ('changes','contracts','backend','web','flutter','windows','actual')}
+                needs={name:{'result':'success'} for name in jobs.values()}
+                needs['changes']['outputs']=output
+                validate(needs,jobs,dependency_map()[1])

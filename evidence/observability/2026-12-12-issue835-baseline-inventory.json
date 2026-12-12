@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "issue": 835,
+  "source_base": "9f48ab343c28c2776b9015ad1049d48ed92c1b0e",
+  "reviews": [
+    {
+      "pr": 893,
+      "merge_sha": "f921b53d6a414db8eb405b133daa605055a024d1",
+      "capability": "Isolated WebSocket signal admission failure reproduction and one-shot reconnect boundary QA fixtures for issue 648.",
+      "runtime_producer": "Owned disposable QA fixtures only (tools/qa/ws_session/, tools/qa/dependency_outage/); application/SDK sources, server configuration, image versions and client recovery policies unchanged.",
+      "signal": "unknown; the supplied paths are QA tooling with no direct telemetry change",
+      "consumer": "unknown",
+      "evidence_path": "evidence/voice/issue648-ws-session-2026-12-04.md",
+      "verification": "Six isolated runs passed the six-case media controller after the reconnect reproduction was corrected in QA.",
+      "remaining": "The exact historical cause of the earlier hosted failure remains unprovable from its preserved archive, which did not retain a handshake status."
+    },
+    {
+      "pr": 894,
+      "merge_sha": "efa9a75d4a2a123bd0b86853c9aa1c64f53017fe",
+      "capability": "Mixed scope: read cursor unavailable runtime telemetry, screen telemetry relay metrics, RNNoise voice audio telemetry, ingest client traces runtime tests, and CI contracts.",
+      "runtime_producer": "Backend telemetry producers changed here: backend/internal/chat/advance_text_channel_read_cursor/api/unavailable_telemetry.go, backend/internal/media/screen_telemetry_relay/, backend/internal/observability/ingest_client_traces/voice_audio/; evidence shows synthetic RNNoise state emitted by real Web and native SDKs through local relay and Collector to Tempo.",
+      "signal": "RNNoise state, screen telemetry relay metrics, read cursor unavailable telemetry, and ingest client trace runtime spans, all on synthetic data.",
+      "consumer": "Local Grafana over local Tempo on synthetic data only; production dashboard execution, external consumers, and stored data unverified.",
+      "evidence_path": "evidence/observability/2026-12-04-issue835-continuation.md",
+      "verification": "Historical partial snapshot. Synthetic spans made it to Tempo and local component checks passed. The source-to-runtime audit and deployed Grafana readback remained incomplete.",
+      "remaining": "Individual source-to-runtime review not complete; 64 merged PRs are not direct ancestors of the source base; production delivery, rollback, and platform acceptance not attested; snapshots predate later consumer-test and evidence-only edits.",
+      "related_evidence": [
+        "evidence/observability/2026-12-04-issue835-local-progress.md",
+        "evidence/observability/2026-12-05-issue835-rnnoise.md"
+      ]
+    },
+    {
+      "pr": 896,
+      "merge_sha": "cbce04461ed9e220d05f92d39d6ee5b0be3f7712",
+      "capability": "DM history transport DTO generation and Flutter client wiring for listDirectMessageHistory (issue 877 packets).",
+      "runtime_producer": "No telemetry producer in the supplied paths; the changes are the listDirectMessageHistory transport DTOs, generated Dart models, and Flutter client wiring (backend/internal/chat/list_direct_message_history/transport/, clients/flutter/packages/dm_history_transport/, clients/flutter/lib/src/features/direct/history/).",
+      "signal": "unknown; no direct telemetry change in the supplied paths",
+      "consumer": "unknown",
+      "evidence_path": "evidence/dm-history-flutter-wiring-2026-12-08.md",
+      "verification": "Records document reproducible generator/tooling delivery and Dart-only wiring on uncommitted working trees on top of earlier #877 work; both state they are not releases and close no product gate. No telemetry acceptance is claimed.",
+      "remaining": "Runtime telemetry and an explicit Grafana consumer remain unverified for the generated-history route.",
+      "related_evidence": [
+        "evidence/dm-history-transport-dto-2026-12-08.md"
+      ]
+    },
+    {
+      "pr": 897,
+      "merge_sha": "c144037f4c43e367bda39a78e839b755452929b8",
+      "capability": "Issue 835 Grafana operator panel corrections and additions: microphone panel 70, ordinary RTP panel 73, realtime reconnect panels 74/75, plus signal catalog and dashboard verification tooling.",
+      "runtime_producer": "Synthetic spans through the local Go->Collector->Tempo relay on an isolated pinned stack (tools/qa/trace_queries/ fixtures); dashboard definitions under docker/observability/dashboards/.",
+      "signal": "audio.input.switch, voice.audio.sample, and realtime.reconnect (completed socket recoveries TTR) span projections on panels 70, 73, and 74/75.",
+      "consumer": "Local Grafana panels on a separately versioned dashboard stack; production delivery is not verified and carries no deployment implication.",
+      "evidence_path": "evidence/observability/2026-12-08-issue835-8-microphone-panel70.md",
+      "verification": "PASS for the panel-70 filter correction, the panel-73 filter correction, and the panels-74/75 acceptance, each on an isolated pinned stack; production delivery and GitHub not touched (read-only).",
+      "remaining": "No deployment implication; no client microphone audio, capacity profile, reconnect, or media claim is made; production consumers are unverified.",
+      "related_evidence": [
+        "evidence/observability/2026-12-08-issue835-rtp-panel73.md",
+        "evidence/observability/2026-12-08-issue835-wp4-realtime-panels74-75.md"
+      ]
+    },
+    {
+      "pr": 898,
+      "merge_sha": "fff7432ea3571ab2b0a79a0246c12a621d065801",
+      "capability": "Audio adapter recapture browser test fixtures and RNNoise quality tooling.",
+      "runtime_producer": "Browser test harness and audio tooling only (clients/web/tests/audio/, tools/audio/); no production producer in the supplied paths.",
+      "signal": "unknown",
+      "consumer": "unknown",
+      "evidence_path": null,
+      "verification": "Browser recapture fixtures and RNNoise asset tooling changed. This PR carries no versioned telemetry runtime receipt.",
+      "remaining": "Runtime acceptance unverified; the supplied paths are browser test fixtures and quality tooling, and no telemetry acceptance can be attributed from this packet."
+    }
+  ]
+}

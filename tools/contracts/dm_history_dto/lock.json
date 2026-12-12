@@ -15,7 +15,7 @@
   "extraction": "none: the shared canonical contracts/openapi.yaml is the only input; the model allowlist selects the four response schemas after generation, so no operation or schema graph is re-authored and the SessionCookie security scheme of the canonical document is untouched",
   "generator": {
     "version": "7.28.0",
-    "url": "https://repo1.maven.org/maven2/org/openapitools/openapi-generator-cli/7.28.0/openapi-generator-cli-7.28.0.jar",
+    "url": "https://repo.maven.apache.org/maven2/org/openapitools/openapi-generator-cli/7.28.0/openapi-generator-cli-7.28.0.jar",
     "sha256": "5790e99b92fb0d3c423aebe524222fbb7b835e7088bafcc4f241f93f73845b00",
     "jar_env": "BOOHTACORD_OPENAPI_GENERATOR_JAR",
     "jar_default": ".out/dm-history-dto/openapi-generator-cli-7.28.0.jar",
