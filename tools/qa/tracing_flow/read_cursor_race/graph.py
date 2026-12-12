@@ -40,8 +40,8 @@ def check_attempt(key, status, reader, private, data):
     return attributes['session.id']
 
 
-def verify_attempts(attempts, reader, private, password):
-    if [status for _, status in attempts] != [200, 404, 200]:
+def verify_attempts(attempts, reader, private, password, *, failure_status=404):
+    if [status for _, status in attempts] != [200, failure_status, 200]:
         raise RuntimeError('wrong-read-cursor-witness-statuses')
     matched = [PARENT.fullmatch(key) for key, _ in attempts]
     if any(item is None for item in matched) or len({item[1] for item in matched}) != 3:

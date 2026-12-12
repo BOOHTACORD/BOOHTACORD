@@ -25,9 +25,19 @@ def checkpoint(stack, path):
     return {name: witness[name] for name in FIELDS}
 
 
-def browser_journey(stack, markers, sync):
+def complete_deletion_checkpoint(stack, sync, child):
+    barrier = sync / 'after404.json'
+    wait_for_marker(barrier, 110, child)
+    witness = checkpoint(stack, barrier)
+    (sync / 'db-verified').touch(exist_ok=False)
+    print('PostgreSQL: actual 404 preserved the previous cursor after the real message delete', flush=True)
+    return witness
+
+
+def browser_journey(stack, markers, sync, *, checkpoints=complete_deletion_checkpoint, fault=False):
     script = Path(__file__).with_name('browser.mjs')
-    env = dict(os.environ, QA_ORIGIN=ORIGIN, QA_PRIVATE_PIPE='1', QA_CURSOR_SYNC=str(sync))
+    env = dict(os.environ, QA_ORIGIN=ORIGIN, QA_PRIVATE_PIPE='1', QA_CURSOR_SYNC=str(sync),
+               QA_CURSOR_FAULT='1' if fault else '0')
     with tempfile.TemporaryFile() as child_input:
         child_input.write(json.dumps(dict(password=stack.password, markers=markers)).encode('utf-8'))
         child_input.seek(0)
@@ -35,11 +45,7 @@ def browser_journey(stack, markers, sync):
                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, encoding='utf-8') as child:
             fixture_error = None
             try:
-                barrier = sync / 'after404.json'
-                wait_for_marker(barrier, 110, child)
-                witness = checkpoint(stack, barrier)
-                (sync / 'db-verified').touch(exist_ok=False)
-                print('PostgreSQL: actual 404 preserved the previous cursor after the real message delete', flush=True)
+                witness = checkpoints(stack, sync, child)
             except RuntimeError as error:
                 fixture_error = error
             finally:
@@ -57,7 +63,7 @@ def browser_journey(stack, markers, sync):
     if len(stdout) > 4096:
         raise RuntimeError('oversized-cursor-receipt')
     receipt = json.loads(stdout)
-    if {name: receipt[name] for name in FIELDS} != witness:
+    if {name: receipt[name] for name in witness} != witness:
         raise RuntimeError('changed-cursor-checkpoint')
     return receipt
 

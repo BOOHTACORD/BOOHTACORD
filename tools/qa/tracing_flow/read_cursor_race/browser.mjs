@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs'
-import { rename, stat, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
 import { watchCursorExports } from './exports.mjs'
+import { holdCursorFault, waitForSync, writeSync } from './fault.mjs'
 import { holdReadCursor, messageId } from './hold.mjs'
 import { api, channel, chromium, expect, login, origin, status } from '../../client_lifecycle/request.mjs'
 const TRACEPARENT = /^00-[0-9a-f]{32}-[0-9a-f]{16}-01$/
@@ -75,34 +74,33 @@ try {
   const candidateId = await send(markers[1])
   await expect(member.getByRole('log').getByText(markers[1], { exact: true })).toHaveCount(1)
   await expect.poll(() => control.request?.messageId, { timeout: 15000 }).toBe(candidateId)
-  stage = 'delete-race'
-  const removed = await api(sender, '/channels/' + id + '/messages/' + candidateId, 'DELETE')
-  if (![200, 204].includes(removed.status)) throw new Error('delete-failed')
-  control.release()
-  stage = 'cursor-404'
-  const rejectedTraceparent = control.request.traceparent
-  await expect.poll(() => control.reply?.status ?? null, { timeout: 15000 }).not.toBeNull()
-  if (control.reply.status !== 404 || control.reply.code !== 'NOT_FOUND') {
-    stage += '-status-' + control.reply.status
-    throw new Error('unexpected-cursor-reply')
+  const fault = process.env.QA_CURSOR_FAULT === '1'
+  stage = fault ? 'cursor-fault' : 'delete-race'
+  if (fault) await holdCursorFault(sync, { channel: id, reader, baseline, target: candidateId, control })
+  else {
+    const removed = await api(sender, '/channels/' + id + '/messages/' + candidateId, 'DELETE')
+    if (![200, 204].includes(removed.status)) throw new Error('delete-failed')
+    control.release()
+    stage = 'cursor-404'
+    await expect.poll(() => control.reply?.status ?? null, { timeout: 15000 }).not.toBeNull()
+    if (control.reply.status !== 404 || control.reply.code !== 'NOT_FOUND') {
+      stage += '-status-' + control.reply.status
+      throw new Error('unexpected-cursor-reply')
+    }
+    stage = 'cursor-sync'
+    await writeSync(sync, 'after404.json', { channel: id, reader, baseline, deleted: candidateId })
+    await waitForSync(sync, 'db-verified')
   }
-  stage = 'cursor-sync'
-  const pending = join(sync, 'after404.json.tmp')
-  await writeFile(pending, JSON.stringify({ channel: id, reader, baseline, deleted: candidateId }), { flag: 'wx' })
-  await rename(pending, join(sync, 'after404.json'))
-  await expect.poll(async () => stat(join(sync, 'db-verified')).then(file => file.isFile(), () => false), { timeout: 30000 }).toBe(true)
   stage = 'newer-message'
   const newer = await send(markers[2])
   await expect(member.getByRole('log').getByText(markers[2], { exact: true })).toHaveCount(1)
   await expect.poll(() => cursor.some(event => event.messageId === newer && event.status === 200 && event.bodyId === newer), { timeout: 75000 }).toBe(true)
   stage = 'final'
-  if (requested.filter(messageId => messageId === candidateId).length !== 1) throw new Error('deleted-cursor-retry')
-  const baselineAttempt = cursor.find(event => event.messageId === baseline && event.status === 200)
-  const nextAttempt = cursor.find(event => event.messageId === newer && event.status === 200)
-  const attempts = [baselineAttempt, { status: 404, traceparent: rejectedTraceparent }, nextAttempt]
+  if (!fault && requested.filter(messageId => messageId === candidateId).length !== 1) throw new Error('deleted-cursor-retry')
+  const attempts = [cursor.find(event => event.messageId === baseline && event.status === 200), { status: control.reply.status, traceparent: control.request.traceparent }, cursor.find(event => event.messageId === newer && event.status === 200)]
   stage = 'cursor-export'
   await confirmExport(attempts)
-  process.stdout.write(JSON.stringify({ channel: id, reader, writer, baseline, deleted: candidateId, newer,
+  process.stdout.write(JSON.stringify({ channel: id, reader, writer, baseline, [fault ? 'target' : 'deleted']: candidateId, newer,
     attempts: attempts.map(({ status, traceparent }) => ({ status, traceparent })) }))
 } catch {
   process.stderr.write(stage)
