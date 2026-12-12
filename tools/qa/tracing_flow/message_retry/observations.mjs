@@ -47,15 +47,16 @@ export function observeMessageExports(page) {
   }
 }
 
-export function observeMessageEvents(page) {
+export function observeMessageEvents(page, eventKind = 'message.created') {
   const delivered = new Map()
   page.on('websocket', socket => {
-    if (new URL(socket.url()).pathname !== '/api/v1/realtime') return
+    const url = new URL(socket.url())
+    if (url.origin !== origin?.replace('https:', 'wss:') || url.pathname !== '/api/v1/realtime') return
     socket.on('framereceived', ({ payload }) => {
       try {
         const { kind, payload: content, telemetry } = JSON.parse(payload.toString())
         const id = content?.message_id
-        if (kind !== 'message.created' || typeof id !== 'string' || delivered.size >= 32 && !delivered.has(id)) return
+        if (kind !== eventKind || typeof id !== 'string' || delivered.size >= 32 && !delivered.has(id)) return
         const seen = delivered.get(id) ?? { count: 0, cause: null }
         seen.count++
         if (seen.count === 1) seen.cause = telemetry

@@ -9,6 +9,8 @@ from ..kick_readback import read_trace
 
 POST = 'POST /api/v1/channels/{channelID}/messages'
 LOOKUP = 'GET /api/v1/channels/{channelID}/message-delivery/{clientMessageID}'
+DIRECT_POST = 'POST /api/v1/direct-messages/{directMessageID}/messages'
+DIRECT_LOOKUP = 'GET /api/v1/direct-messages/{directMessageID}/message-delivery/{clientMessageID}'
 
 
 def exact(doc, key, actor, name, outcome):
@@ -35,7 +37,7 @@ def check_request(spans, parent, route, status, actor):
     return found
 
 
-def validate(receipt, lookup, marker):
+def validate(receipt, lookup, marker, *, direct=False):
     r = receipt
     if not r['actor'] or not r['target'] or r['actor'] == r['target']:
         raise ValueError('distinct-principals')
@@ -50,16 +52,24 @@ def validate(receipt, lookup, marker):
     if not cause.get('reference'):
         raise ValueError('missing-causal-reference')
 
+    routes = (DIRECT_POST, DIRECT_LOOKUP) if direct else (POST, LOOKUP)
+    private = (marker, r['first']['clientId'], r['first']['messageId'], cause['reference'])
+    if direct:
+        conversation = r.get('directID', '')
+        if not re.fullmatch('[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}', conversation):
+            raise ValueError('bad-direct-conversation')
+        private += (conversation,)
+
     def read(key, foreign):
         doc = lookup(r[key]['trace'])
-        if any(secret in json.dumps(doc) for secret in (marker, foreign, r['first']['clientId'], r['first']['messageId'], cause['reference'])):
+        if any(secret in json.dumps(doc) for secret in (*private, foreign)):
             raise RuntimeError('private-content-in-trace')
         return doc
 
     _, first, before, attempted = exact(read('initial', r['target']), r['initial'], r['actor'], 'message.send', 'failed')
-    check_request(first, r['first']['traceparent'], POST, 201, r['actor'])
+    check_request(first, r['first']['traceparent'], routes[0], 201, r['actor'])
     _, repeat, after, checkpoints = exact(read('replay', r['target']), r['replay'], r['actor'], 'message.send', 'success')
-    check_request(repeat, r['recovery']['traceparent'], LOOKUP, 200, r['actor'])
+    check_request(repeat, r['recovery']['traceparent'], routes[1], 200, r['actor'])
     if 'request' not in attempted or before.get('app.flow.reason') != 'network':
         raise ValueError('wrong-confirmation-failure')
     if (not before.get('session.id') or before.get('session.id') != after.get('session.id')
@@ -80,12 +90,12 @@ def validate(receipt, lookup, marker):
           and _attrs(link).get('app.provenance') == 'server_confirmed'], 'missing-sanitized-link')
 
 
-def verify(receipt, password, marker):
+def verify(receipt, password, marker, *, direct=False):
     until = time.monotonic() + 55
     failure = 'readback-unavailable'
     while time.monotonic() < until:
         try:
-            validate(receipt, lambda trace: read_trace(trace, password), marker)
+            validate(receipt, lambda trace: read_trace(trace, password), marker, direct=direct)
             return
         except URLError:
             failure = 'grafana-unavailable'

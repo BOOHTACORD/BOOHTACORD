@@ -1,7 +1,9 @@
 """Regression cases for causality on sender retry and receiver render."""
+import hashlib
 import unittest
 
-from tools.qa.tracing_flow.message_retry.retry_graph import LOOKUP, POST, validate
+from tools.qa.tracing_flow.message_retry.direct_retry import check_rows
+from tools.qa.tracing_flow.message_retry.retry_graph import DIRECT_LOOKUP, DIRECT_POST, LOOKUP, POST, validate
 from tools.qa.tracing_flow.test_kick_graph import attrs, batch, encoded
 
 
@@ -71,3 +73,30 @@ class RetryGraphTests(unittest.TestCase):
         self.receiver['attributes'].extend(attrs(**{'test.private': 'private-causal-reference'}))
         with self.assertRaisesRegex(RuntimeError, 'private-content-in-trace'):
             self.verify()
+
+    def use_direct_conversation(self):
+        self.receipt['directID'] = '00aabbcc-ddee-4123-a567-001122334455'
+        self.docs[self.receipt['initial']['trace']]['batches'][1]['scopeSpans'][0]['spans'][0]['name'] = DIRECT_POST
+        self.docs[self.receipt['replay']['trace']]['batches'][1]['scopeSpans'][0]['spans'][0]['name'] = DIRECT_LOOKUP
+
+    def test_requires_direct_transport_routes(self):
+        self.use_direct_conversation()
+        validate(self.receipt, self.docs.__getitem__, 'private-message-canary', direct=True)
+        with self.assertRaisesRegex(ValueError, 'missing-http'):
+            self.verify()
+
+    def test_rejects_conversation_id_in_direct_trace(self):
+        self.use_direct_conversation()
+        self.receiver['attributes'].extend(attrs(**{'test.private': self.receipt['directID']}))
+        with self.assertRaisesRegex(RuntimeError, 'private-content-in-trace'):
+            validate(self.receipt, self.docs.__getitem__, 'private-message-canary', direct=True)
+
+    def test_direct_row_checks_both_participants(self):
+        self.use_direct_conversation()
+        marker = 'private-message-canary'
+        row = dict(actor=self.receipt['actor'], receiver=self.receipt['target'], conversation=self.receipt['directID'],
+                   id=self.receipt['first']['messageId'], client=self.receipt['first']['clientId'],
+                   digest=hashlib.sha256(marker.encode()).hexdigest())
+        check_rows([row], self.receipt, marker)
+        with self.assertRaisesRegex(RuntimeError, 'direct-message-receipt-mismatch'):
+            check_rows([dict(row, receiver='another-participant')], self.receipt, marker)
