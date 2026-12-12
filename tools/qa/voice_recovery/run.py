@@ -21,6 +21,8 @@ def main():
                        help='Two-minute SFU regression')
     modes.add_argument('--api-roster', dest='mode', action='store_const', const='api_roster',
                        help='Two-minute API restart with exact roster and UI readback')
+    modes.add_argument('--maintenance', dest='mode', action='store_const', const='maintenance',
+                       help='Owned maintenance admission and SFU recovery regression')
     parser.set_defaults(mode='outage_matrix')
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[3]
@@ -34,6 +36,7 @@ def main():
     outages = {
         'focused_smoke': [[['sfu'], 120]],
         'api_roster': [[['api'], 120]],
+        'maintenance': [],
         'outage_matrix': [[['api'], 120], [['sfu'], 120], [['api', 'sfu'], 300], [['api', 'sfu'], 900]],
     }[args.mode]
     with (destination/'build.log').open('w', encoding='utf-8') as log:
@@ -45,10 +48,11 @@ def main():
         try:
             stack.start(); signal = work/'signal.wav'; write_signal(signal)
             result['synthetic_signal_sha256'] = hashlib.sha256(signal.read_bytes()).hexdigest()
-            with outage_control(stack) as control:
+            with outage_control(stack, maintenance=args.mode == 'maintenance') as control:
                 private = work/'private.json'
                 private.write_text(json.dumps(dict(password=stack.password, control=control,
-                    directory=str(destination), signal=str(signal), outages=outages)), encoding='utf-8')
+                    directory=str(destination), signal=str(signal), outages=outages,
+                    maintenance=args.mode == 'maintenance')), encoding='utf-8')
                 private.chmod(0o600)
                 try:
                     with (destination/'private-run.log').open('w', encoding='utf-8') as log:

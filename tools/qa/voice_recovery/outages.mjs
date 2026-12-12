@@ -3,7 +3,7 @@ import {api,expect,status} from '../client_lifecycle/request.mjs'
 import {healthy,bodyFocus,mediaControl} from '../push_to_talk/setup.mjs'
 import {audio,sample} from '../push_to_talk/observe.mjs'
 
-async function backendRoster(page,room,ids){
+export async function backendRoster(page,room,ids){
   return page.evaluate(async({room,ids})=>{
     try{
       const response=await fetch('/api/v2/voice/participants',{credentials:'same-origin',cache:'no-store'})
