@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "issue": 835,
+  "source_base": "9f48ab343c28c2776b9015ad1049d48ed92c1b0e",
+  "reviews": [
+    {
+      "pr": 909,
+      "merge_sha": "2f72debdabc638eb1a2b0c9c6c86259cdf41e3d8",
+      "capability": "Browser relay and Grafana readback",
+      "runtime_producer": "clients/web/tests/tracing_flow/runtime.browser.spec.ts (Playwright) against the real browser SDK, Go relay, Collector, Tempo and Grafana",
+      "signal": [
+        "browser sender and receiver span records",
+        "Collector and Tempo outage responses"
+      ],
+      "consumer": "Grafana dashboard boohtacord-traces via datasource boohtacord_tempo",
+      "evidence_path": "evidence/observability/2026-12-11-issue662-browser-grafana.md",
+      "verification": "Isolated Grafana readback matched seven exact records from real browser SDK, relay, Collector and Tempo. Business requests, socket events and video were synthetic.",
+      "remaining": "Deployed end-to-end acceptance NOT_RUN: production roles, real login, cross-account isolation, alerts and rollback remain open"
+    },
+    {
+      "pr": 910,
+      "merge_sha": "38bd804d71d04f4df2f729fd9780b1272fc6bb33",
+      "capability": "Durable SFU revocation and worker restart",
+      "runtime_producer": "backend/internal/voice/kick_voice_participant/postgres/worker_restart_runtime_test.go; each child runs the production dispatcher once in a test binary",
+      "signal": [
+        "two-attempt kick graph with retry and participant_absent outcomes",
+        "durable lease and outbox state"
+      ],
+      "consumer": "Go postgres contract tests and Tempo readback via the Grafana datasource proxy",
+      "verification": "Cause and both attempts survived a clean child-process boundary linked to the original trace; isolated Compose run, no deployed restart",
+      "remaining": "Crash recovery mid-transaction, a deployed service restart and physical media.",
+      "evidence_path": "evidence/observability/2026-12-11-issue662-worker-restart.md"
+    },
+    {
+      "pr": 911,
+      "merge_sha": "a02b899c656cd6f1adb0f7340f9d52683729df6d",
+      "capability": "Authenticated browser voice removal through the outbox",
+      "runtime_producer": "tools/qa/tracing_flow/authenticated_kick.mjs with tools/qa/tracing_flow/authenticated_kick.py disposable-account runner",
+      "signal": [
+        "voice.sfu_revocation.attempt"
+      ],
+      "consumer": "tools/qa/tracing_flow/kick_readback.py with tools/qa/tracing_flow/kick_graph.py over the boohtacord_tempo proxy",
+      "verification": "Authenticated kick traced end to end by trace ID with 13 rejected mutation controls; disposable local accounts only",
+      "remaining": "Deployed and physical acceptance NOT_RUN; other flows, fault combinations, alerts and rollback open under #662",
+      "evidence_path": "evidence/observability/2026-12-11-issue662-authenticated-kick.md"
+    },
+    {
+      "pr": 912,
+      "merge_sha": "d953fdc6041c44a82172acfc2dd131d441ee6c68",
+      "capability": "Login, channel and direct message delivery",
+      "runtime_producer": "tools/qa/tracing_flow/message_delivery.mjs browser contexts with tools/qa/tracing_flow/message_delivery.py runner",
+      "signal": [
+        "message.store"
+      ],
+      "consumer": "tools/qa/tracing_flow/message_graph.py readback via the local Grafana proxy",
+      "verification": "Message traces matched server parents and PostgreSQL by trace ID; local disposable stack, no pre-auth browser span export claimed",
+      "remaining": "Packaged clients, production, full privacy and fault matrix, alerts and rollback remain open",
+      "evidence_path": "evidence/observability/2026-12-11-issue662-message-delivery.md"
+    },
+    {
+      "pr": 913,
+      "merge_sha": "bddbdc496fee517a511aa2b2ef80fc1666872a08",
+      "capability": "WebSocket replay during telemetry loss",
+      "runtime_producer": "tools/qa/tracing_flow/realtime_recovery.mjs with tools/qa/tracing_flow/recovery_socket.mjs observer",
+      "signal": [
+        "realtime.connect.ready",
+        "message.created"
+      ],
+      "consumer": "tools/qa/tracing_flow/recovery_graph.py via the Grafana boohtacord_tempo proxy",
+      "verification": "An isolated socket reconnected with the original after cursor and replayed the stored event without requesting a full resync.",
+      "remaining": "Production, physical devices, restart, voice, screen sharing and operational gates remain open",
+      "evidence_path": "evidence/observability/2026-12-11-issue662-realtime-recovery.md"
+    },
+    {
+      "pr": 914,
+      "merge_sha": "de110148bfc35826b1efd98ce28f10b0ca41ed90",
+      "capability": "Real LiveKit voice admission and two-client screen flow",
+      "runtime_producer": "tools/qa/tracing_flow/screen_media/screen_flow.mjs with tools/qa/tracing_flow/screen_media/screen_journey.mjs publisher",
+      "signal": [
+        "voice.lease.server",
+        "voice.credential.server",
+        "screen.share.start",
+        "screen.view"
+      ],
+      "consumer": "tools/qa/tracing_flow/screen_media/screen_export.mjs and tools/qa/tracing_flow/screen_media/screen_graph.py",
+      "verification": "Two browser contexts joined real LiveKit and the viewer decoded a first frame from a synthetic 640×360 canvas. The local Grafana proxy correlated source and viewer traces.",
+      "remaining": "Physical devices, production, sound, reconnect under share and alerts remain open",
+      "evidence_path": "evidence/observability/2026-12-11-issue662-screen-media.md"
+    }
+  ]
+}
