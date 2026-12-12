@@ -4,12 +4,14 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 const TRACEPARENT = /^00-[0-9a-f]{32}-[0-9a-f]{16}-01$/
 const ORIGIN = 'https://localhost:4810'
 
-export async function loseMessageConfirmation(page, channelID) {
-  if (process.env.QA_PRIVATE_PIPE !== '1' || new URL(page.url()).origin !== ORIGIN || !UUID.test(channelID)) {
+export async function loseMessageConfirmation(page, conversationID, { direct = false } = {}) {
+  if (process.env.QA_PRIVATE_PIPE !== '1' || new URL(page.url()).origin !== ORIGIN || !UUID.test(conversationID)) {
     throw new Error('private-loopback-only')
   }
-  const sendPath = `/api/v1/channels/${channelID}/messages`
-  const deliveryPath = `/api/v1/channels/${channelID}/message-delivery/`
+  const resource = direct ? 'direct-messages' : 'channels'
+  const conversationPath = `/api/v1/${resource}/${conversationID}`
+  const sendPath = `${conversationPath}/messages`
+  const deliveryPath = `${conversationPath}/message-delivery/`
   let clientId, messageId, sendTrace, retryTrace
   let posts = 0, lookups = 0, failed = false
   const matchSend = url => url.origin === ORIGIN && url.pathname === sendPath
