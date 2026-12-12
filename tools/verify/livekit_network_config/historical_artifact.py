@@ -15,12 +15,15 @@ REVIEWED_ACTIONS_ARTIFACTS = frozenset({
     'tools/ci/actual_acceptance/plan-v1.json',
     'tools/ci/select_changes/test_routing.py',
     'tools/ci/actual_acceptance/test_plan.py',
+    'tools/verify/action_pins/pins.json',
 })
 
 
 def configuration_evidence_content(root, revision, path):
     if path in REVIEWED_ACTIONS_ARTIFACTS:
         return content_at_revision(root, REVIEWED_ACTIONS_REVISION, path)
+    if path == '.github/workflows/ci-contracts.yaml':
+        return content_at_revision(root, '8918bc95a3fcf87f518d97aba62ff365c15d51a0', path)
     return evidence_content(root, revision, path)
 
 
