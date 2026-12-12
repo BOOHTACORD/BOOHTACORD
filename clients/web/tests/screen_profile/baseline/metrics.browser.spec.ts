@@ -42,3 +42,69 @@ test('LiveKit credentials are sent only to secure or loopback endpoints', () => 
   expect(isSafeLiveKitUrl('ws://livekit.example')).toBe(false)
   expect(isSafeLiveKitUrl('https://livekit.example')).toBe(false)
 })
+
+test('presentation metrics count a stall at either boundary of the observed window', () => {
+  expect(presentationMetrics([700, 716, 732], 0, 1500)).toEqual({
+    frameCallbacks: 3,
+    presentedFrameCallbackP05Fps: 3,
+    gapCountOver500Ms: 2,
+    maxGapMs: 768,
+    excessFreezeRatio: 0.312,
+  })
+})
+
+test('presentation metrics count the observed stall when no callbacks arrive', () => {
+  expect(presentationMetrics([], 100, 2100)).toEqual({
+    frameCallbacks: 0,
+    presentedFrameCallbackP05Fps: 0,
+    gapCountOver500Ms: 1,
+    maxGapMs: 2000,
+    excessFreezeRatio: 0.75,
+  })
+  expect(presentationMetrics([], 100, 100)).toEqual({
+    frameCallbacks: 0,
+    presentedFrameCallbackP05Fps: null,
+    gapCountOver500Ms: 0,
+    maxGapMs: null,
+    excessFreezeRatio: null,
+  })
+})
+
+test('Chromium presentation observes a stall after the last callback', async ({ page }) => {
+  const window = await page.evaluate(async () => {
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = 32
+    const context = canvas.getContext('2d')!
+    context.fillRect(0, 0, canvas.width, canvas.height)
+    const stream = canvas.captureStream(0)
+    const track = stream.getVideoTracks()[0] as CanvasCaptureMediaStreamTrack
+    const video = document.createElement('video')
+    video.muted = true
+    video.srcObject = stream
+    document.body.append(video)
+    const start = performance.now()
+    const first = new Promise<number>(resolve => video.requestVideoFrameCallback(resolve))
+    const play = video.play()
+    const emit = setInterval(() => {
+      context.fillStyle = context.fillStyle === '#00ff00' ? '#000000' : '#00ff00'
+      context.fillRect(0, 0, canvas.width, canvas.height)
+      track.requestFrame()
+    }, 16)
+    try {
+      await play
+      const callback = await first
+      clearInterval(emit)
+      video.pause()
+      await new Promise(resolve => setTimeout(resolve, 700))
+      return { start, callback, end: performance.now() }
+    } finally {
+      clearInterval(emit)
+      track.stop()
+      video.remove()
+    }
+  })
+  const observed = presentationMetrics([window.callback], window.start, window.end)
+  expect(observed.frameCallbacks).toBe(1)
+  expect(observed.gapCountOver500Ms).toBeGreaterThanOrEqual(1)
+  expect(observed.maxGapMs).toBeGreaterThanOrEqual(650)
+})
