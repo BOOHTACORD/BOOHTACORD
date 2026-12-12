@@ -8,7 +8,8 @@ TRACEABILITY = ['pwsh', '-NoProfile', '-File', 'tools/verify/spec_traceability/v
 def requirements_changed(paths):
     prefixes = ('backlog/', 'docs/requirements/', 'docs/adr/', 'docs/specs/spec-voice-platform/',
                 'tools/verify/spec_traceability/')
-    return any(path.startswith(prefixes) or path in ('AGENTS.md', 'START_AGENT.md') for path in paths)
+    return any(path.startswith(prefixes) or path in ('AGENTS.md', 'START_AGENT.md', 'PROJECT_MANIFEST.md')
+               for path in paths)
 
 
 def checks(root, paths):

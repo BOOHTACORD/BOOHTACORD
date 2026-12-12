@@ -1,8 +1,17 @@
 # ADR-033: Repository-contained current requirements authority
 
-Requirements-Status: accepted
-Status: accepted for #873; normative reconciliation, no runtime promotion.
+Requirements-Status: partially-superseded
+Status: accepted for #873; source-precedence prefix replaced by ADR-034 on 2026-12-02; other decisions remain accepted.
 Date: 2026-11-30.
+
+## Partial replacement — 2026-12-02
+
+[ADR-034](ADR-034-project-manifest-authority.md) places
+[PROJECT_MANIFEST.md](../../PROJECT_MANIFEST.md) above this requirements packet.
+Only the highest source-precedence level is replaced. The original decision
+below is retained as history; repository-contained requirements, narrow scope
+replacements, provenance, stable IDs and all acceptance limits remain in force
+under the manifesto. No runtime gate is promoted by this change.
 
 ## Decision
 

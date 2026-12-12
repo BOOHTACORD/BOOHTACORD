@@ -5,6 +5,11 @@ from . import plan
 
 
 class PlanTests(unittest.TestCase):
+    def test_project_manifest_uses_existing_global_policy_profiles(self):
+        result = plan.select(['PROJECT_MANIFEST.md'])
+        self.assertEqual(result, plan.select(['AGENTS.md']))
+        self.assertFalse(result['uncertain'])
+
     def test_critical_areas_and_explicit_non_runtime_documentation(self):
         for path in ('backend/internal/identity/login.go','backend/internal/authorization/acl.go',
                      'backend/internal/chat/dm.go','clients/web/src/voice/room.ts','clients/web/src/conversation/chat.ts',
