@@ -3,6 +3,7 @@ import {readFileSync,writeFileSync} from 'node:fs'
 import {chromium,origin} from '../client_lifecycle/request.mjs'
 import {setup} from '../push_to_talk/setup.mjs'
 import {outage} from './outages.mjs'
+import {maintenance} from './maintenance.mjs'
 import {lostResponse,cancelDelayed} from './intents.mjs'
 
 assert.equal(origin,'https://localhost:4910')
@@ -17,12 +18,17 @@ const result={status:'FAIL',cases:[],synthetic_microphone:true,actual_api:true,
 let stage='setup'
 try{
   const h=await setup(browser,input)
-  for(const [roles,seconds] of input.outages){
-    stage=roles.join('+')+'-'+seconds
-    await outage(h,input,result.cases,roles,seconds)
+  if (input.maintenance) {
+    stage = 'maintenance'
+    await maintenance(h, input, result.cases)
+  } else {
+    for(const [roles,seconds] of input.outages){
+      stage=roles.join('+')+'-'+seconds
+      await outage(h,input,result.cases,roles,seconds)
+    }
+    stage='lost-response';await lostResponse(h,input,result.cases)
+    stage='cancel-delayed';await cancelDelayed(h,input,result.cases)
   }
-  stage='lost-response';await lostResponse(h,input,result.cases)
-  stage='cancel-delayed';await cancelDelayed(h,input,result.cases)
   result.status='PASS'
 }catch(error){
   result.failure={stage,type:error.constructor.name,message:String(error.message).slice(0,500)}
