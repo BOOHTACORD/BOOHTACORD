@@ -14488,8 +14488,8 @@
       "producer": [
         {
           "path": "backend/internal/voice/acquire_voice_lease/service.go",
-          "line": 46,
-          "sha256": "13550aa8860208a4612fdf4a3db32f64f9ef648f992860dab83c2f757aceaa46"
+          "line": 49,
+          "sha256": "a573c226c8ebe1d3ce5ef27dfffecfff233b4d4fb27c530206ee4e7b02f6cd44"
         }
       ],
       "source_name": "voice.lease.server",

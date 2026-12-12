@@ -58,6 +58,19 @@ func TestHandlerRejectsUnknownFields(t *testing.T) {
 	}
 }
 
+func TestHandlerReportsFullVoiceRoom(t *testing.T) {
+	handler := NewHandler(acquirerFunc(func(context.Context, acquirevoicelease.Input) (acquirevoicelease.Result, error) {
+		return acquirevoicelease.Result{}, acquirevoicelease.ErrVoiceRoomFull
+	}))
+	request := httptest.NewRequest(http.MethodPost, "/", strings.NewReader(`{}`))
+	request = request.WithContext(sessionapi.WithPrincipal(request.Context(), authenticatesession.Principal{AccountID: "user-1", SessionDigest: sha256.Sum256([]byte("session"))}))
+	recorder := httptest.NewRecorder()
+	handler.ServeHTTP(recorder, request)
+	if recorder.Code != http.StatusConflict || !strings.Contains(recorder.Body.String(), `"code":"VOICE_ROOM_FULL"`) || !strings.Contains(recorder.Body.String(), "В голосовом канале уже 20 участников.") {
+		t.Fatalf("status = %d, body = %q", recorder.Code, recorder.Body.String())
+	}
+}
+
 type acquirerFunc func(context.Context, acquirevoicelease.Input) (acquirevoicelease.Result, error)
 
 func (function acquirerFunc) Acquire(context context.Context, input acquirevoicelease.Input) (acquirevoicelease.Result, error) {
