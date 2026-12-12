@@ -41,17 +41,20 @@ def verify_before_pause(stack, markers, sync, child):
             time.sleep(2)
     raise RuntimeError('pre-outage-trace-not-stored')
 
-def browser_journey(stack, markers, sync):
+def browser_journey(stack, markers, sync, *, outage=during_tempo_expiry, mode='tempo'):
     script = Path(__file__).with_suffix('.mjs')
-    env = dict(os.environ, QA_ORIGIN=ORIGIN, QA_PRIVATE_PIPE='1', QA_TEMPO_EXPIRY_SYNC=str(sync))
+    env = dict(os.environ, QA_ORIGIN=ORIGIN, QA_PRIVATE_PIPE='1', QA_TEMPO_EXPIRY_SYNC=str(sync), QA_OUTAGE_MODE=mode)
     with tempfile.TemporaryFile() as child_input:
         child_input.write(json.dumps(dict(password=stack.password, markers=markers)).encode('utf-8'))
         child_input.seek(0)
         with subprocess.Popen(['node', str(script)], stdin=child_input, env=env,
                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, encoding='utf-8') as child:
+            fixture_error = None
             try:
                 verify_before_pause(stack, markers, sync, child)
-                duration = during_tempo_expiry(stack, sync, child)
+                duration = outage(stack, sync, child)
+            except RuntimeError as error:
+                fixture_error = error
             finally:
                 try:
                     stdout, stderr = child.communicate(timeout=150)
@@ -59,9 +62,11 @@ def browser_journey(stack, markers, sync):
                     child.kill()
                     child.communicate()
                     raise RuntimeError('browser-timeout') from None
-    if child.returncode:
+    if child.returncode and (fixture_error is None or str(fixture_error) == 'chromium runner exited'):
         stage = stderr.strip()
-        raise RuntimeError(stage if re.fullmatch('[a-z-]{1,40}', stage) else 'browser-failure')
+        raise RuntimeError(stage if re.fullmatch('[a-z-]{1,40}', stage) else 'browser-failure') from fixture_error
+    if fixture_error is not None:
+        raise fixture_error
     try:
         return json.loads(stdout), duration
     except ValueError:

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { rename, stat, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { api, channel, chromium, expect, login, origin, status } from '../../client_lifecycle/request.mjs'
+import { observeUnavailableExports } from '../collector_outage/export_attempts.mjs'
 import { observeMessageEvents, observeMessageExports } from '../message_retry/observations.mjs'
 
 const TRACEPARENT = /^00-[0-9a-f]{32}-[0-9a-f]{16}-01$/
@@ -11,6 +12,7 @@ let stage = 'origin'
 let browser
 try {
   const sync = process.env.QA_TEMPO_EXPIRY_SYNC
+  const collectorOutage = process.env.QA_OUTAGE_MODE === 'collector'
   if (origin !== 'https://localhost:4810' || process.env.QA_PRIVATE_PIPE !== '1' || process.stdout.isTTY || !sync) {
     throw new Error('owned-loopback-only')
   }
@@ -52,7 +54,8 @@ try {
   }
   const endpoint = origin + '/api/v1/channels/' + id + '/messages'
   const observed = observeMessageExports(sender)
-  async function send(marker) {
+  const unavailable = collectorOutage ? observeUnavailableExports(sender) : null
+  async function send(marker, duringOutage = false) {
     await sender.getByRole('textbox', { name: 'Сообщение' }).fill(marker)
     const [response] = await Promise.all([
       sender.waitForResponse(r => r.url() === endpoint && r.request().method() === 'POST'),
@@ -68,8 +71,9 @@ try {
       await expect(page.getByRole('log').getByText(marker, { exact: true })).toHaveCount(1)
     }
     await expect.poll(() => delivered(message.id)?.count, { timeout: 15000 }).toBe(1)
-    const terminal = await observed(candidate => candidate.name === 'message.send' &&
-      candidate.trace === traceparent.split('-')[1] && candidate.outcome === 'success')
+    const trace = traceparent.split('-')[1]
+    const terminal = duringOutage && unavailable ? await unavailable(trace) :
+      await observed(candidate => candidate.trace === trace && candidate.name === 'message.send' && candidate.outcome === 'success')
     return { id: message.id, traceparent, terminal }
   }
 
@@ -78,13 +82,13 @@ try {
   stage = 'pause'
   await barrier('cut', 'paused', JSON.stringify({ actor, target, first: messages[0] }))
   stage = 'early-message'
-  messages.push(await send(markers[1]))
+  messages.push(await send(markers[1], true))
   stage = 'early-expiry'
-  await barrier('early', 'late-window')
+  await barrier('early', 'late-window', collectorOutage ? JSON.stringify(messages[1].terminal) : '')
   stage = 'late-message'
-  messages.push(await send(markers[2]))
+  messages.push(await send(markers[2], true))
   stage = 'late-expiry'
-  await barrier('late', 'restored')
+  await barrier('late', 'restored', collectorOutage ? JSON.stringify(messages[2].terminal) : '')
   stage = 'restored-control'
   messages.push(await send(markers[3]))
   expect(new Set(messages.map(item => item.id)).size).toBe(4)
