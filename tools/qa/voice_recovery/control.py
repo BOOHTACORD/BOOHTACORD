@@ -20,7 +20,7 @@ def inspect_owner(name, timeout=DOCKER_TIMEOUT_SECONDS):
 
 
 @contextmanager
-def outage_control(stack):
+def outage_control(stack, maintenance=False):
     if not re.fullmatch(r'qa-client-[0-9a-f]{16}', stack.owner):
         raise ValueError('Owned namespace required')
     token, lock = secrets.token_hex(32), Lock()
@@ -42,6 +42,8 @@ def outage_control(stack):
         def do_POST(self):
             actions = {f'/{action}-{role}': (action, role)
                        for action in ('stop', 'start') for role in ('api', 'sfu')}
+            if maintenance:
+                actions.update({f'/maintenance-{mode}': (mode, 'api') for mode in ('enable', 'disable')})
             if self.path not in actions or self.headers.get('Content-Length', '0') != '0':
                 self.send_error(404); return
             if not secrets.compare_digest(self.headers.get('Authorization', ''), 'Bearer '+token):
@@ -68,10 +70,13 @@ def outage_control(stack):
                     record('ownership', action, role, began, outcome)
                     self.send_error(500, 'Owned outage action failed'); return
                 record('ownership', action, role, began, 'ok')
-                command = ('stop', '--time=0') if action == 'stop' else ('start',)
+                if action in ('enable', 'disable'):
+                    command = ('exec', name, '/maintenance-admission', '--' + action)
+                else:
+                    command = ('stop', '--time=0', name) if action == 'stop' else ('start', name)
                 began = time.monotonic()
                 try:
-                    run('docker', *command, name, stdout=subprocess.DEVNULL,
+                    run('docker', *command, stdout=subprocess.DEVNULL,
                         timeout=DOCKER_TIMEOUT_SECONDS)
                 except subprocess.TimeoutExpired:
                     record('docker', action, role, began, 'timeout')
