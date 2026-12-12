@@ -12,6 +12,7 @@ from pathlib import Path
 from tools.ci.native.process import run
 from tools.load.provision.dataset import provision
 from tools.load.screen_share_matrix.l09_runtime.resources import watch_resources
+from tools.load.screen_share_matrix.l10_runtime.receipt import validate_result
 from tools.load.screen_share_matrix.l10_runtime.stack import Stack
 from tools.load.screen_share_matrix.l10_schedule import EXPECTED_PHASES, build_l10_schedule
 from tools.load.screen_share_matrix.planner import load_catalog, plan_profile
@@ -88,15 +89,9 @@ def main():
                                                capture_output=True, timeout=timeout, env={**os.environ, 'QA_ORIGIN': PUBLIC_ORIGIN})
                         child_elapsed = receipt['childElapsedSeconds'] = time.monotonic() - child_started
                     receipt['childExitCode'], result = child.returncode, json.loads(child.stdout) if child.returncode == 0 else None
-                    verified = (child_elapsed >= sum(executed.values()) and isinstance(result, dict)
-                                and result.get('outcome') == 'PASS' and result.get('graphVerified') is True and result.get('rosterEmpty') is True)
-                    completed, reported = (result.get('phasesCompleted'), result.get('faults')) if verified else (None, None)
-                    receipt['childResultValid'] = (
-                        verified and isinstance(completed, dict) and set(completed) == set(executed)
-                        and all(type(completed[key]) is int and completed[key] >= executed[key] for key in executed)
-                        and isinstance(reported, list) and len(reported) == len(schedule.faults)
-                        and all(isinstance(event, dict) and event.get('kind') == fault.kind and type(event.get('events')) is int
-                                and 1 <= event['events'] <= fault.max_events for event, fault in zip(reported, schedule.faults, strict=True)))
+                    receipt['childResultValid'] = validate_result(result, executed, schedule, child_elapsed)
+                    if receipt['childResultValid']:
+                        receipt['activity'] = result['activity']
                 except subprocess.TimeoutExpired: receipt['childTimedOut'] = True
                 except json.JSONDecodeError: receipt['childResultValid'] = False
                 rows = [json.loads(line) for line in resources.read_text(encoding='utf-8').splitlines()]

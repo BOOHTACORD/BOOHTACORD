@@ -97,3 +97,21 @@ export async function prepareActivity(pages, actors, textId, plan) {
     return { textMessages: ROOM_COUNT, dmMessages: ROOM_COUNT }
   }
 }
+
+export async function prepareRoomActivity(senderPage, listenerPage, sender, listener, textId) {
+  if (origin !== 'https://localhost:4810') fail('owned loopback required')
+  if (!senderPage || !listenerPage || senderPage === listenerPage) fail('two distinct pages required')
+  if ([senderPage, listenerPage].some(page => !page.url().startsWith(origin + '/'))) fail('owned pages required')
+  if (!sender || !listener || !usableId(sender.ID) || !usableId(listener.ID) || sender.ID === listener.ID) fail('distinct usable actors required')
+  if (!usableId(textId)) fail('text channel id required')
+  const created = await api(senderPage, '/direct-messages', 'POST', { participant_id: listener.ID })
+  status(created, 201)
+  if (!usableId(created.body?.id)) fail('dm id unusable')
+  const pages = new Map([[1, senderPage], [2, listenerPage]])
+  const actors = [sender, listener]
+  const room = { roomOrdinal: 1, senderOrdinal: 1, listenerOrdinal: 2, dmId: created.body.id }
+  return async function runRoomActivity() {
+    await runRoom(pages, actors, textId, room)
+    return { textMessages: 1, dmMessages: 1 }
+  }
+}

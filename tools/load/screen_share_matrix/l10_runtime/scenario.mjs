@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
-import { appendFileSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { readFileSync } from 'node:fs'
+import { scenarioEvidence } from './evidence.mjs'
 import { channel, chromium, expect, origin } from '../../../qa/client_lifecycle/request.mjs'
 import { connected } from '../../../qa/critical_client_acceptance/media_connected.mjs'
 import { openActorPages, joinActor, checkActorRoster, leaveActor } from './actors.mjs'
@@ -10,6 +10,7 @@ import { runSoak, until } from './soak_clock.mjs'
 import { joinSyntheticMicrophone, observeMediaWindows, sampleActor, verifyMediaWindow, verifyVoiceWindow, voiceCounters, writeSyntheticMicrophone } from './media_samples.mjs'
 import { preparePreviewOutage, runScheduledFault } from './faults.mjs'
 import { watchPreviewFlow } from './preview_flow.mjs'
+import { mixedSampling } from './activity_watch.mjs'
 const SAMPLE_INTERVAL_SECONDS = 15, startedAt = performance.now()
 const payload = JSON.parse(readFileSync(0, 'utf8')), { dataset, mode, plan, evidenceDirectory, schedule } = payload
 assert.ok(mode === 'soak' || mode === 'diagnostic', 'l10-scenario: unknown mode'); assert.equal(origin, 'https://localhost:4810')
@@ -33,15 +34,7 @@ const loginFor = member => dataset.Accounts[members.indexOf(member)].Login
 const selectedLogins = new Map(edges.map(([viewer, publisher]) => [viewer, loginFor(publisher)]))
 const previewViewers = edges.filter(([, publisher]) => publisher === firstPublisher).map(([viewer]) => members.indexOf(viewer))
 const previewViewerIndex = previewViewers.find(index => index !== targetIndex), previewControlIndex = previewViewers.find(index => index !== previewViewerIndex)
-const event = row => appendFileSync(join(evidenceDirectory, 'events.jsonl'), JSON.stringify({ at: new Date().toISOString(), tMs: Math.round(performance.now() - startedAt), ...row }) + '\n')
-console.log = line => appendFileSync(join(evidenceDirectory, 'stages.log'), String(line) + '\n')
-const record = (window, row) => {
-  const base = { kind: row.kind, window, observedAtMs: Math.round(row.observedAtMs) }
-  if (row.fault !== undefined) base.fault = row.fault
-  if (row.kind === 'fault-complete') base.receipt = row.data
-  event(base)
-  if (Array.isArray(row.data)) for (const [ordinal, data] of row.data.entries()) appendFileSync(join(evidenceDirectory, 'samples.jsonl'), JSON.stringify({ at: new Date().toISOString(), tMs: Math.round(performance.now() - startedAt), ...base, ordinal: ordinal + 1, ...data }) + '\n')
-}
+const { event, record } = scenarioEvidence(evidenceDirectory, startedAt)
 const verifySelection = async (page, login) => { await expect(page.locator('.screen-stage-label:visible')).toContainText(`Экран ${login}`); await expect(page.locator('video.screen-player:visible')).toHaveCount(1) }
 const phase = (name, scheduledSeconds, measuredMs) => event({ kind: 'phase', phase: name, scheduledSeconds, measuredSeconds: Math.round(measuredMs) / 1000 })
 event({ kind: 'start', mode, phases, faults: schedule.faults.map(({ kind, atSeconds, maxEvents }) => ({ kind, atSeconds, maxEvents })) })
@@ -81,16 +74,17 @@ try {
   const rampMeasured = performance.now() - rampStarted
   phase('ramp', phases.ramp, rampMeasured)
   const preview = await preparePreviewOutage(pages[previewViewerIndex], loginFor(firstPublisher), lease => ({ viewer: previewFlows.get(previewViewerIndex)(lease), sender: previewFlows.get(previewSenderIndex)(lease), publishers: publisherIndexes.map(index => previewFlows.get(index)().starts) }))
+  const mixed = await mixedSampling({ pages, dataset, targetIndex, sampleRoom, event })
   const observeSteady = observeMediaWindows(allIndexes, publisherIndexes)
   const steady = await runSoak({ durationSeconds: phases.steady, sampleIntervalSeconds: SAMPLE_INTERVAL_SECONDS, faults: [] }, {
-    sample: () => sampleRoom(), inject: async fault => assert.fail(`l10-scenario: unexpected steady fault ${fault.kind}`),
+    sample: mixed.sample('steady'), inject: async fault => assert.fail(`l10-scenario: unexpected steady fault ${fault.kind}`),
     record: row => { record('steady', row); observeSteady(row) },
   })
   phase('steady', phases.steady, steady.elapsedMs)
   const observeSoak = observeMediaWindows(allIndexes, publisherIndexes, targetIndex); const faultEvents = new Map()
   const soakContext = { witness: target, control, viewerPage: pages[previewViewerIndex], senderPage: pages[previewSenderIndex], controlPage: pages[previewControlIndex], preview, previewPublisherLogin: loginFor(firstPublisher), publisherLogin: loginFor(faultActors.reconnectPublisher) }
   const soak = await runSoak({ durationSeconds: phases.soak, sampleIntervalSeconds: SAMPLE_INTERVAL_SECONDS, faults: schedule.faults }, {
-    sample: () => sampleRoom(),
+    sample: mixed.sample('soak'),
     inject: async fault => { assert.ok(!faultEvents.has(fault.kind), 'l10-scenario: duplicate fault injection'); const receipt = await runScheduledFault(fault, soakContext); faultEvents.set(fault.kind, 1); return { kind: fault.kind, events: 1, ...receipt } },
     record: row => { record('soak', row); observeSoak(row) },
   })
@@ -107,7 +101,7 @@ try {
   const cooldownMeasured = performance.now() - cooldownStarted
   phase('cooldown', phases.cooldown, cooldownMeasured)
   assert.equal(faultEvents.size, schedule.faults.length)
-  process.stdout.write(JSON.stringify({ outcome: 'PASS', graphVerified: true, rosterEmpty: true, phasesCompleted: {
+  process.stdout.write(JSON.stringify({ outcome: 'PASS', graphVerified: true, rosterEmpty: true, activity: mixed.totals, phasesCompleted: {
     warmup: Math.ceil(warmupMeasured / 1000), ramp: Math.ceil(rampMeasured / 1000), steady: Math.ceil(steady.elapsedMs / 1000),
     soak: Math.ceil(soak.elapsedMs / 1000), cooldown: Math.ceil(cooldownMeasured / 1000) },
     faults: schedule.faults.map(fault => ({ kind: fault.kind, events: faultEvents.get(fault.kind) })) }) + '\n')
