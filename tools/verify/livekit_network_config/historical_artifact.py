@@ -8,16 +8,18 @@ HISTORICAL_ARTIFACTS = frozenset({
     'tools/verify/livekit_network_config/check.py',
 })
 
-# The 2026-11-30 reviewed-actions record pins these CI test fixtures.
+# The 2026-11-30 reviewed-actions record pins these CI files.
 REVIEWED_ACTIONS_REVISION = '5ba40c8e75b707cc8928e0094acd02f54c1c21dc'
-REVIEWED_ACTIONS_TESTS = frozenset({
+REVIEWED_ACTIONS_ARTIFACTS = frozenset({
+    'tools/ci/select_changes/dependencies.json',
+    'tools/ci/actual_acceptance/plan-v1.json',
     'tools/ci/select_changes/test_routing.py',
     'tools/ci/actual_acceptance/test_plan.py',
 })
 
 
 def configuration_evidence_content(root, revision, path):
-    if path in REVIEWED_ACTIONS_TESTS:
+    if path in REVIEWED_ACTIONS_ARTIFACTS:
         return content_at_revision(root, REVIEWED_ACTIONS_REVISION, path)
     return evidence_content(root, revision, path)
 
