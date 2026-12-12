@@ -69,6 +69,10 @@ def exercise(stack, outage):
         return
     duration = verify(receipt, markers, stack.password)
     print(f'Grafana: client and server ready verified, recovery {duration} ms', flush=True)
+    if os.environ.get('QA_SESSION_CHECK_WITNESS') == '1':
+        from .session_check.readback import verify_checks
+        count = verify_checks(receipt, markers, stack.password)
+        print(f'Grafana: {count} failed session checks and recovered connection on same session', flush=True)
 
 
 if __name__ == '__main__':

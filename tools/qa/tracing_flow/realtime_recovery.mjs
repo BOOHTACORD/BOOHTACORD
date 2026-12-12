@@ -71,6 +71,9 @@ try {
   }
   stage = 'tempo-pause'
   await barriers?.cut()
+  const sessionChecks = process.env.QA_SESSION_CHECK_WITNESS === '1'
+    ? (await import('./session_check/observe.mjs')).observeSessionChecks(admin)
+    : null
   stage = 'disconnect'
   await socket.cut()
   stage = 'offline-send'
@@ -106,7 +109,9 @@ try {
   for (const marker of markers) await expect(visible(marker)).toHaveCount(1)
   expect(navigated).toBe(false)
   expect(new Set(sent).size).toBe(3)
-  process.stdout.write(JSON.stringify({ actor, receiver, sent, recovery, rateLimit, samplingControl }))
+  stage = 'session-check-export'
+  const checks = await sessionChecks?.()
+  process.stdout.write(JSON.stringify({ actor, receiver, sent, recovery, rateLimit, samplingControl, sessionChecks: checks }))
 } catch (error) {
   process.stderr.write(/^rate-status-[0-9]{1,3}$/.test(error?.message) ? error.message : stage)
   process.exitCode = 1
