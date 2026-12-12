@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import re
 from tools.release.install.diagnostics import INSTALL_PHASES
+from .commands import MAX_COMMAND_TIMEOUT_SECONDS
 from .phases import LIMITS
 from .readback_contract import validate as acknowledgement, unique
 
@@ -13,6 +14,8 @@ STEPS = ('controller', 'producer', 'download', 'recheck', 'ssh', 'install')
 CODES = {'start', 'exit', 'timeout', 'output', 'cleanup', 'invalid_output', 'execution', 'interrupted'}
 INSTALL_FAILURE_CODES = {'installer_' + phase for phase in INSTALL_PHASES}
 BASE = {'schema_version', 'kind', 'source_revision', 'controller_revision', 'status', 'phases'}
+# Includes process cleanup and scheduling after a command's timeout.
+MAX_RECORDED_PHASE_SECONDS = MAX_COMMAND_TIMEOUT_SECONDS + 1800
 
 
 def checked(value):
@@ -30,7 +33,8 @@ def checked(value):
                 or row['phase'] != name or type(row['limit_seconds']) is not int or row['limit_seconds'] != LIMITS[name]
                 or failed or row['status'] not in ('PASS','FAIL')): raise ValueError
         elapsed=row['elapsed_seconds']
-        if type(elapsed) not in (int,float) or not math.isfinite(elapsed) or not 0<=elapsed<=1800: raise ValueError
+        maximum = min(MAX_RECORDED_PHASE_SECONDS, row['limit_seconds'] + 1800)
+        if type(elapsed) not in (int,float) or not math.isfinite(elapsed) or not 0<=elapsed<=maximum: raise ValueError
         if row['status']=='PASS':
             if row['failure_code'] is not None or row['exit_code'] is not None: raise ValueError
         else:

@@ -1,5 +1,10 @@
+import json
+import tempfile
 import unittest
+from pathlib import Path
+from unittest import mock
 
+from . import run
 from .run import catalog_capture_plan, viewport_profile
 
 
@@ -69,6 +74,39 @@ class CatalogCapturePlanTests(unittest.TestCase):
     def test_non_catalog_viewports_do_not_claim_source_sized_captures(self):
         self.assertEqual(catalog_capture_plan(390), [])
         self.assertEqual(catalog_capture_plan(1024), [])
+
+
+class HandoffJsonEncodingTests(unittest.TestCase):
+    def test_read_handoff_json_decodes_utf8_handoff_with_cyrillic(self):
+        payload = {'guild_name': 'Автономная гильдия', 'synthetic_member': 'Иван', 'initial': 'И'}
+        with tempfile.TemporaryDirectory() as temporary:
+            handoff = Path(temporary) / 'private.json'
+            handoff.write_bytes(json.dumps(payload, ensure_ascii=False).encode('utf-8'))
+            data = run.read_handoff_json(handoff)
+        self.assertEqual(data, payload)
+        self.assertEqual(data['initial'], 'И')
+
+    def test_read_handoff_json_selects_utf8_encoding_explicitly(self):
+        # A locale-dependent read also succeeds on UTF-8-default hosts, so the
+        # explicit encoding choice is pinned through the real Path.read_text.
+        real_read_text = Path.read_text
+        observed = []
+
+        def spying_read_text(path, *args, **kwargs):
+            observed.append((args, kwargs))
+            return real_read_text(path, *args, **kwargs)
+
+        payload = {'synthetic_member': 'Иван'}
+        with tempfile.TemporaryDirectory() as temporary:
+            handoff = Path(temporary) / 'handoff.json'
+            handoff.write_bytes(json.dumps(payload, ensure_ascii=False).encode('utf-8'))
+            with mock.patch.object(Path, 'read_text', spying_read_text):
+                data = run.read_handoff_json(handoff)
+        self.assertEqual(data['synthetic_member'], 'Иван')
+        self.assertTrue(observed, 'helper must read the handoff through Path.read_text')
+        for args, kwargs in observed:
+            encoding = kwargs.get('encoding', args[0] if args else None)
+            self.assertEqual(encoding, 'utf-8', 'handoff read must select UTF-8 explicitly')
 
 
 if __name__ == '__main__':

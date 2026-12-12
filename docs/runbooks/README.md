@@ -4,6 +4,7 @@
 - [Подписанный выпуск, установка и откат](releases.md).
 - [Администратор, recovery и maintenance](administrator.md).
 - [Трейсы](traces.md).
+- [Диагностика доставки телеметрии](telemetry-delivery-triage.md).
 - [On-call: интеграции, readiness и отказные режимы](../operations/oncall-integrations.md).
 - [Захват игры и звука](game-capture.md).
 - [Профили качества медиа](media-profiles.md).

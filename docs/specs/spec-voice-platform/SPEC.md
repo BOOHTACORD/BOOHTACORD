@@ -68,6 +68,7 @@ sources:
 - id: CAP-10
   intent: Разработчик интеграционного клиента может использовать версионированные backend-контракты без изобретения мобильной аутентификации или обхода ACL.
   success: HTTP-модели генерируются из OpenAPI, realtime из JSON Schema, а lifecycle cookie-сессии, voice lease и LiveKit credential описан в отдельном интеграционном контракте.
+  pilot: Степень внедрения — один реализованный пилот: `GET /api/v1/direct-messages/{directMessageID}/messages` (`listDirectMessageHistory`). Четыре response-модели (`DirectMessageMessagePage`, `DirectMessageMessageHistoryItem`, `DirectMessageReplyPreview`, `TextMessageAttachment`) сгенерированы из `contracts/openapi.yaml` (OpenAPI Generator 7.28.0, pinned JAR; revision источника закреплён в `contracts/direct-message-history.fixtures.json`) и реально подключены к живому ответу: Go-handler мапит домен через generated DTO, web `loadDirectMessageHistory` и Flutter `DirectHistoryApi` декодируют и мапят через generated модели поверх общего корпуса fixtures. Команды: обновление моделей — `task generate:dm-history-dto`, drift-проверка — `task check:dm-history-dto`; drift также встроен в `tools/verify/contracts/verify-contracts.ps1`. Путь следующего endpoint повторяет пилот: fixtures-кейсы с web/flutter клиентскими политиками, raw-проверки до generated-декодера, generated DTO в живом ответе. Целевая формулировка CAP-10 (все HTTP-модели из OpenAPI, realtime из JSON Schema) остаётся roadmap; пилот покрывает один endpoint.
 
 ## Constraints
 

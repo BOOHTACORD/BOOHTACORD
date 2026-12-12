@@ -18,6 +18,19 @@ import (
 )
 
 func TestNativeSDKExportsRenderedFlowToTempo(t *testing.T) {
+	runNativeSDK(t, "test/features/telemetry/runtime_export_test.dart")
+}
+
+func TestNativeSDKExportsRealtimeRecoveryToTempo(t *testing.T) {
+	runNativeSDK(t, "test/features/telemetry/runtime_realtime_recovery_test.dart")
+}
+
+func TestNativeSDKExportsRnnoiseToTempo(t *testing.T) {
+	runNativeSDK(t, "test/features/telemetry/runtime_native_noise_test.dart")
+}
+
+func runNativeSDK(t *testing.T, testFile string) {
+	t.Helper()
 	if os.Getenv("TRACE_QA_NATIVE") != "1" {
 		t.Skip("explicit native Flutter engine runtime profile required")
 	}
@@ -35,7 +48,7 @@ func TestNativeSDKExportsRenderedFlowToTempo(t *testing.T) {
 	defer server.Close()
 	ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
 	defer cancel()
-	args := []string{"test", "--no-pub", "test/features/telemetry/runtime_export_test.dart"}
+	args := []string{"test", "--no-pub", testFile}
 	if runtime.GOOS == "windows" {
 		args = append([]string{"/c", binary}, args...)
 		binary = "cmd"

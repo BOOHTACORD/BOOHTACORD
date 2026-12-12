@@ -8,13 +8,20 @@ Future<void> main() async {
   if (output == null) throw StateError('Owned native output required');
   await integrationDriver(
     responseDataCallback: (data) async {
-      if (data == null || data['status'] != 'PASS')
+      if (data == null || data['status'] != 'PASS') {
         throw StateError('Native recovery did not pass');
+      }
       final captures = data['screenshots'] as Map<String, dynamic>;
-      const expected = {
+      final roles = (data['outage_roles'] as List<dynamic>).cast<String>();
+      if (!{'api', 'sfu', 'api,sfu'}.contains(roles.join(','))) {
+        throw StateError('Actual native outage roles required');
+      }
+      final expected = {
         'populated',
         'native-before-outage',
-        'native-recovering',
+        roles.contains('sfu')
+            ? 'native-recovering'
+            : 'native-api-outage-media-connected',
         'native-recovered',
         'native-left',
       };

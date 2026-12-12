@@ -11,6 +11,7 @@ export interface LogoutPorts {
   disconnectRealtime(): void
   clearState(): void
   showGuest(): void
+  suspendRecovery?: () => (() => void) | undefined
 }
 
 export function useWorkspaceLogout(ports: LogoutPorts) {
@@ -24,7 +25,14 @@ export function useWorkspaceLogout(ports: LogoutPorts) {
     try {
       await ports.stopMedia()
       if (ports.mediaActive()) throw new Error('Не удалось остановить голосовое соединение. Повторите попытку.')
-      await ports.revoke()
+      const resumeRecovery = ports.suspendRecovery?.()
+      try {
+        await ports.revoke()
+      } catch (revokeCause) {
+        // Release only this sign-out's own suspension; a local media failure never reaches here.
+        resumeRecovery?.()
+        throw revokeCause
+      }
       ports.disconnectRealtime()
       ports.clearState()
       ports.showGuest()
@@ -41,13 +49,14 @@ export function useWorkspaceLogout(ports: LogoutPorts) {
 export function bindWorkspaceLogout(
   voice: { active: unknown | null; stopScreen(): Promise<void> },
   leaveVoice: () => Promise<void>,
-  realtime: { disconnect(): void },
+  realtime: { disconnect(): void; suspendSessionCheck(): (() => void) | undefined },
   showGuest: () => void,
   accountId: string,
 ) {
   return useWorkspaceLogout({
     stopMedia: async () => { await voice.stopScreen(); await leaveVoice() },
     mediaActive: () => Boolean(voice.active),
+    suspendRecovery: () => realtime.suspendSessionCheck(),
     revoke: async () => { try { await logout(undefined, accountId) } finally { await useServerNotifications().clearDevice() } },
     disconnectRealtime: () => realtime.disconnect(),
     clearState: clearAuthenticatedState,

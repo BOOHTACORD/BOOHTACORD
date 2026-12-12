@@ -45,6 +45,36 @@
     "valid": false
   },
   {
+    "key": "app.flow.name",
+    "value": "realtime.session_check",
+    "valid": true
+  },
+  {
+    "key": "app.flow.reason",
+    "value": "auth_revoked",
+    "valid": true
+  },
+  {
+    "key": "app.flow.reason",
+    "value": "session_check_inconclusive",
+    "valid": true
+  },
+  {
+    "key": "app.flow.reason",
+    "value": "private-session-detail",
+    "valid": false
+  },
+  {
+    "key": "app.realtime.recovery.duration_ms",
+    "value": 0,
+    "valid": true
+  },
+  {
+    "key": "app.realtime.recovery.duration_ms",
+    "value": 604800001,
+    "valid": false
+  },
+  {
     "key": "app.client.version",
     "value": "123456789012345678901234567890123",
     "valid": false

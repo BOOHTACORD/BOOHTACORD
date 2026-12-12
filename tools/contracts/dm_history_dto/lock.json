@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "spec": "contracts/openapi.yaml",
+  "route": {
+    "method": "get",
+    "path": "/api/v1/direct-messages/{directMessageID}/messages",
+    "operation_id": "listDirectMessageHistory"
+  },
+  "models": [
+    "DirectMessageMessagePage",
+    "DirectMessageMessageHistoryItem",
+    "DirectMessageReplyPreview",
+    "TextMessageAttachment"
+  ],
+  "extraction": "none: the shared canonical contracts/openapi.yaml is the only input; the model allowlist selects the four response schemas after generation, so no operation or schema graph is re-authored and the SessionCookie security scheme of the canonical document is untouched",
+  "generator": {
+    "version": "7.28.0",
+    "url": "https://repo.maven.apache.org/maven2/org/openapitools/openapi-generator-cli/7.28.0/openapi-generator-cli-7.28.0.jar",
+    "sha256": "5790e99b92fb0d3c423aebe524222fbb7b835e7088bafcc4f241f93f73845b00",
+    "jar_env": "BOOHTACORD_OPENAPI_GENERATOR_JAR",
+    "jar_default": ".out/dm-history-dto/openapi-generator-cli-7.28.0.jar",
+    "java_env": "BOOHTACORD_JAVA",
+    "java_default": "java"
+  },
+  "dart": {
+    "dart_env": "BOOHTACORD_DART",
+    "dart_default": "dart",
+    "json_annotation": "4.12.0",
+    "json_serializable": "6.15.2",
+    "build_runner": "2.16.2"
+  },
+  "outputs": {
+    "go": {
+      "generator": "go",
+      "arguments": ["--package-name", "transport", "--type-mappings", "integer=int64"],
+      "target": "backend/internal/chat/list_direct_message_history/transport",
+      "files": [
+        "model_direct_message_message_page.go",
+        "model_direct_message_message_history_item.go",
+        "model_direct_message_reply_preview.go",
+        "model_text_message_attachment.go",
+        "utils.go"
+      ]
+    },
+    "typescript": {
+      "generator": "typescript-fetch",
+      "arguments": ["--type-mappings", "DateTime=string"],
+      "target": "clients/web/src/direct_message/transport",
+      "files": [
+        "models/DirectMessageMessagePage.ts",
+        "models/DirectMessageMessageHistoryItem.ts",
+        "models/DirectMessageReplyPreview.ts",
+        "models/TextMessageAttachment.ts",
+        "runtime.ts"
+      ]
+    },
+    "dart": {
+      "generator": "dart-dio",
+      "arguments": [
+        "-p",
+        "pubName=dm_history_transport",
+        "-p",
+        "pubLibrary=dm_history_transport.api",
+        "-p",
+        "serializationLibrary=json_serializable",
+        "-p",
+        "skipCopyWith=true"
+      ],
+      "target": "clients/flutter/packages/dm_history_transport",
+      "build_with_build_runner": true,
+      "generator_files": [
+        "lib/src/model/direct_message_message_page.dart",
+        "lib/src/model/direct_message_message_history_item.dart",
+        "lib/src/model/direct_message_reply_preview.dart",
+        "lib/src/model/text_message_attachment.dart"
+      ],
+      "files": [
+        "lib/src/model/direct_message_message_page.dart",
+        "lib/src/model/direct_message_message_history_item.dart",
+        "lib/src/model/direct_message_reply_preview.dart",
+        "lib/src/model/text_message_attachment.dart",
+        "lib/src/model/direct_message_message_page.g.dart",
+        "lib/src/model/direct_message_message_history_item.g.dart",
+        "lib/src/model/direct_message_reply_preview.g.dart",
+        "lib/src/model/text_message_attachment.g.dart"
+      ]
+    }
+  }
+}

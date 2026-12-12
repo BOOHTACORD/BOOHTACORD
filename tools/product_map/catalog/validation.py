@@ -1,9 +1,11 @@
 """Validate curated product relationships without assigning runtime status."""
+import os
 import re
 from pathlib import PurePosixPath
 
 from tools.product_map.projection.importer import PLATFORMS
 from .graph import validate_dependencies
+from .scenario_references import validate_scenario_references
 from tools.product_map.ownership.scopes import validate_feature_scopes
 
 FEATURE = re.compile(r'[a-z][a-z0-9_-]*(?:\.[a-z0-9_-]+)*\Z')
@@ -16,19 +18,23 @@ def _positive(value):
     return type(value) is int and value > 0
 
 
-def _path(root, value):
+def _path(root, value, removed_paths=()):
     path = PurePosixPath(value)
     if (not value or path.is_absolute() or '..' in path.parts or
             '\\' in value or ':' in value):
         raise ValueError(f'unsafe component path: {value}')
-    candidate = root.joinpath(*path.parts).resolve()
-    if not candidate.is_relative_to(root.resolve()) or not candidate.is_file():
+    candidate = root.joinpath(*path.parts)
+    if not candidate.resolve().is_relative_to(root.resolve()):
+        raise ValueError(f'missing or external component path: {value}')
+    if not candidate.is_file():
+        if value in removed_paths and not os.path.lexists(candidate):
+            return
         raise ValueError(f'missing or external component path: {value}')
 
 
-def validate_catalog(catalog, root, parity_ids):
+def validate_catalog(catalog, root, parity_ids, *, removed_paths=()):
     components, features = catalog['components'], catalog['features']
-    validate_feature_scopes(features, root)
+    validate_feature_scopes(features, root, removed_paths=removed_paths)
     component_ids = set()
     for item in components:
         identifier = item['id']
@@ -38,7 +44,7 @@ def validate_catalog(catalog, root, parity_ids):
         if not item['paths']:
             raise ValueError(f'component without path: {identifier}')
         for path in item['paths']:
-            _path(root, path)
+            _path(root, path, removed_paths)
     validate_dependencies(components)
     ids = set()
     for item in features:
@@ -63,6 +69,7 @@ def validate_catalog(catalog, root, parity_ids):
     if covered != parity_ids:
         raise ValueError('existing parity IDs are not fully mapped')
     validate_dependencies(features)
+    validate_scenario_references(root, features)
 
 
 def _validate_feature(item):

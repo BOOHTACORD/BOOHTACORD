@@ -86,3 +86,15 @@ class CachedImageTests(unittest.TestCase):
             if ' go build ' in line:
                 self.assertIn('target=/go/pkg/mod,sharing=locked',line)
                 self.assertIn('target=/root/.cache/go-build,sharing=locked',line)
+
+    def test_api_release_binds_telemetry_version_to_verified_source(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            _, _, run = self.build(Path(tmp))
+        builds = [call.args[0] for call in run.call_args_list
+                  if call.args[0][:3] == ['docker', 'buildx', 'build']]
+        for command in builds[:2]:
+            self.assertIn(['--build-arg', 'SOURCE_REVISION=' + 'a' * 40],
+                          [command[i:i + 2] for i in range(len(command) - 1)])
+        dockerfile = (Path(__file__).resolve().parents[3] / 'backend/Dockerfile').read_text()
+        self.assertIn('ARG SOURCE_REVISION', dockerfile)
+        self.assertIn('ENV APP_VERSION=${SOURCE_REVISION}', dockerfile)

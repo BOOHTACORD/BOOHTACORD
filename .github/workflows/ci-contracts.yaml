@@ -132,6 +132,17 @@ jobs:
         run: python3 -m unittest tools.release.install.public_catalog.test_prepare tools.release.client_updates.test_permissions
       - name: Reject stale or rewritten Windows promotion intents in the actual test merge
         run: python3 -m tools.release.windows_promotion.check_source
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17.0.20+101'
+      - name: Verify selected java SDK
+        run: python -m tools.ci.toolchains.runtime java
+      - uses: ./.github/actions/flutter-setup
+        with:
+          channel: stable
+          flutter-version: 3.47.7
+          cache: true
       - name: Verify API and requirement traceability
         shell: pwsh
         run: |
@@ -155,8 +166,8 @@ jobs:
         run: ./tools/verify/otel_egress/verify-otel-egress.ps1
       - name: Verify trace dashboard correlation
         run: |
-          python3 -m unittest tools.verify.trace_dashboard.test_traces_dashboard tools.verify.trace_dashboard.test_flow_dashboard tools.verify.trace_dashboard.test_action_history tools.qa.trace_queries.test_query_checks
-          python3 -m unittest tools.verify.telemetry_delivery.test_config tools.verify.telemetry_delivery.test_remote tools.qa.telemetry_delivery.test_probe_metrics tools.observability.dashboard_delivery.test_publish tools.observability.private_link.test_render tools.observability.private_link.test_verify_binding tools.observability.signal_catalog.test_build
+          python3 -m unittest tools.verify.trace_dashboard.test_traces_dashboard tools.verify.trace_dashboard.test_flow_dashboard tools.verify.trace_dashboard.test_action_history tools.verify.trace_dashboard.test_read_cursor_dashboard tools.verify.trace_dashboard.test_afk_dashboard tools.verify.trace_dashboard.test_rnnoise_dashboard tools.verify.trace_dashboard.test_audio_input_dashboard tools.verify.trace_dashboard.test_voice_disconnect_dashboard tools.verify.trace_dashboard.test_volume_preference_dashboard tools.verify.trace_dashboard.test_rtp_dashboard tools.verify.trace_dashboard.test_realtime_reconnect_dashboard tools.qa.trace_queries.test_query_checks tools.qa.tracing_flow.test_metric_queries
+          python3 -m unittest tools.verify.telemetry_delivery.test_config tools.verify.telemetry_delivery.test_remote tools.qa.telemetry_delivery.test_probe_metrics tools.observability.dashboard_delivery.test_publish tools.observability.private_link.test_render tools.observability.private_link.test_verify_binding tools.observability.signal_catalog.test_build tools.observability.signal_catalog.test_relay_catalog tools.observability.signal_catalog.test_read_cursor_catalog tools.observability.signal_catalog.test_afk_catalog tools.observability.signal_catalog.test_span_inventory tools.observability.signal_catalog.test_consumer_review tools.observability.signal_catalog.test_scenarios
           python3 -m tools.observability.signal_catalog.build --check
       - name: Verify media QoE dashboard and rule semantics
         run: |

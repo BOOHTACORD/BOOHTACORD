@@ -1,6 +1,6 @@
 import type { RealtimeConnectOptions } from './realtime_connection_types'
 import type { RealtimeSocket } from './realtime_connection_types'
-import { createLivenessWatch } from './liveness'
+import { createLivenessWatch, type LivenessCause } from './liveness'
 export { HEARTBEAT_PROTOCOL } from './liveness'
 export { createProtocolFallback } from './protocol_fallback'
 
@@ -23,7 +23,7 @@ export function createSocketAttempt(options: RealtimeConnectOptions) {
   function clear(): void { if (deadline !== null) clearTimeout(deadline); deadline = null }
   return {
     begin(): void { if (!open) { open = true; options.onSocketStart?.() } },
-    watch(socket: RealtimeSocket, onTimeout: () => void): void { liveness?.stop(); liveness = createLivenessWatch(socket, onTimeout) },
+    watch(socket: RealtimeSocket, onTimeout: (reason: LivenessCause) => void): void { liveness?.stop(); liveness = createLivenessWatch(socket, onTimeout) },
     observe(kind: string): boolean { return liveness?.observe(kind) ?? kind !== 'connection.heartbeat' },
     arm(timeout: () => void): void { clear(); deadline = setTimeout(timeout, 15_000) },
     ready: clear,

@@ -1,23 +1,15 @@
 {
   "components": [
+    {"id":"cmp.backend.rnnoise_trace_sanitizer","paths":["backend/internal/observability/ingest_client_traces/voice_audio/noise.go"]},
+    {"id":"cmp.web.rnnoise_telemetry","paths":["clients/web/src/voice/noise_suppression/telemetry.ts"],"depends_on":["cmp.backend.rnnoise_trace_sanitizer"]},
+    {"id":"cmp.flutter.rnnoise_telemetry","paths":["clients/flutter/lib/src/services/native_noise_telemetry.dart"],"depends_on":["cmp.backend.rnnoise_trace_sanitizer"]},
     {"id":"cmp.web.voice_controls","source":{"parity_id":"voice.controls","platform":"web"}},
-    {"id":"cmp.web.voice_attempt_owner","source":{"parity_id":"voice.attempt_ownership","platform":"web"}},
-    {"id":"cmp.flutter.voice_attempt_owner","paths":["clients/flutter/lib/src/features/voice/attempt_owner/controller.dart","clients/flutter/lib/src/features/voice/attempt_owner/attempt_state.dart"]},
-    {"id":"cmp.flutter.voice_controller","source":{"parity_id":"voice.controls","platform":"android"}},
     {"id":"cmp.flutter.voice_background_playback","paths":["clients/flutter/lib/src/features/voice/background_playback/policy.dart","clients/flutter/lib/src/features/voice/background_playback/session.dart","clients/flutter/lib/src/features/voice/background_playback/status.dart","clients/flutter/lib/src/features/voice/background_playback/sync.dart"]},
     {"id":"cmp.flutter.native_auto_research","paths":["clients/flutter/lib/src/services/native_noise_auto_research.dart","clients/flutter/lib/src/services/native_noise_research_debug.dart"]},
     {"id":"cmp.flutter.deepfilter_preflight","paths":["clients/flutter/packages/flutter_webrtc/common/rnnoise/deepfilter/preflight/benchmark.h"]},
     {"id":"cmp.flutter.native_auto_preflight","paths":["clients/flutter/lib/src/services/native_noise_auto_preflight.dart","clients/flutter/packages/flutter_webrtc/common/rnnoise/preflight/worker.h","clients/flutter/packages/flutter_webrtc/common/rnnoise/preflight/warmup.h"]},
     {"id":"cmp.web.noise_distribution_notices","paths":["clients/web/public/audio/deepfilternet/research-d375b2d/LICENSE-WorkAdventure.txt"]},
     {"id":"cmp.web.auto_preflight","paths":["clients/web/src/voice/noise_suppression/auto_preflight/benchmark.ts","clients/web/src/voice/noise_suppression/auto_preflight/client.ts","clients/web/src/voice/noise_suppression/auto_preflight/probe.worker.ts","clients/web/src/voice/noise_suppression/auto_preflight/worker_runner.ts","clients/web/src/voice/noise_suppression/microphone_adapter/auto_fixture.ts"]},
-    {"id":"cmp.web.voice_recovery","source":{"parity_id":"voice.long_recovery","platform":"web"}},
-    {"id":"cmp.web.voice_admission_cleanup","paths":["clients/web/src/voice/admission_cleanup/cleanup.ts","clients/web/src/voice/room_admission/connect.ts","clients/web/src/voice/room_admission/disconnect.ts"]},
-    {"id":"cmp.web.browser_resume_lifecycle","paths":["clients/web/src/voice/browser_resume/lifecycle.ts","clients/web/src/voice/browser_resume/session_binding.ts"]},
-    {"id":"cmp.web.voice_signal_rejoin","paths":["clients/web/src/voice/room_admission/establish.ts","clients/web/src/voice/room_admission/intent.ts","clients/web/src/voice/room_admission/defaults.ts","clients/web/src/voice/room_admission/admission_context.ts"],"depends_on":["cmp.web.voice_admission_cleanup"]},
-    {"id":"cmp.web.voice_rejoin_fixtures","paths":["clients/web/src/voice/room_admission/session_fixture.ts","clients/web/src/voice/connection_state/join_fixture.ts"]},
-    {"id":"cmp.flutter.voice_recovery","source":{"parity_id":"voice.long_recovery","platform":"android"}},
-    {"id":"cmp.web.voice_roster_recovery","source":{"parity_id":"voice.roster_long_recovery","platform":"web"}},
-    {"id":"cmp.flutter.voice_roster_recovery","source":{"parity_id":"voice.roster_long_recovery","platform":"android"}},
     {"id":"cmp.web.voice_event_sounds","source":{"parity_id":"voice.room_event_sounds","platform":"web"}},
     {"id":"cmp.flutter.voice_event_sounds","source":{"parity_id":"voice.room_event_sounds","platform":"android"}},
     {"id":"cmp.web.voice_melody","source":{"parity_id":"voice.event-sounds-private-melody","platform":"web"},"depends_on":["cmp.web.voice_melody_client"]},
@@ -52,80 +44,9 @@
   ],
   "features": [
     {
-      "id": "voice.attempt_ownership",
-      "owned_roots": [{"path":"clients/web/src/voice/attempt_owner/","component":"cmp.web.voice_attempt_owner"},{"path":"clients/flutter/lib/src/features/voice/attempt_owner/","component":"cmp.flutter.voice_attempt_owner"}],
-      "title": "Ownership of voice admission and cancellation",
-      "domain": "voice",
-      "target_revision": null,
-      "behavior_revisions": [],
-      "parity_ids": [
-        "voice.attempt_ownership"
-      ],
-      "components": [
-        "cmp.web.voice_attempt_owner",
-        "cmp.flutter.voice_controller",
-        "cmp.flutter.voice_attempt_owner"
-      ],
-      "depends_on": [
-        "voice.controls",
-        "voice.long_recovery"
-      ],
-      "platforms": {
-        "web": {
-          "applicability": "PLANNED",
-          "state": "PARTIAL",
-          "revision": null
-        },
-        "windows": {
-          "applicability": "PLANNED",
-          "state": "PARTIAL",
-          "revision": null
-        },
-        "macos": {
-          "applicability": "PLANNED",
-          "state": "PARTIAL",
-          "revision": null
-        },
-        "android": {
-          "applicability": "PLANNED",
-          "state": "PARTIAL",
-          "revision": null
-        },
-        "ios": {
-          "applicability": "PLANNED",
-          "state": "PARTIAL",
-          "revision": null
-        }
-      }
-    },
-    {
       "id":"voice.controls", "title":"Управление голосом", "domain":"voice", "target_revision":null,
       "behavior_revisions":[], "parity_ids":["voice.controls"],
-      "components":["cmp.web.voice_controls","cmp.flutter.voice_controller","cmp.flutter.voice_background_playback","cmp.backend.voice_deafen_routes","cmp.backend.voice_deafen_api","cmp.backend.voice_deafen_service","cmp.backend.voice_deafen_repository","cmp.backend.voice_deafen_livekit_writer","cmp.flutter.voice_deafen_api","cmp.flutter.voice_deafen_status","cmp.web.voice_deafen_attribute","cmp.web.voice_deafen_publisher","cmp.flutter.native_auto_research","cmp.flutter.deepfilter_preflight","cmp.flutter.native_auto_preflight","cmp.web.auto_preflight","cmp.web.noise_distribution_notices"],
-      "platforms": {
-        "web":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null},
-        "windows":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null},
-        "macos":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null},
-        "android":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null},
-        "ios":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null}
-      }
-    },
-    {
-      "id":"voice.long_recovery", "title":"Восстановление голосового канала", "domain":"voice", "target_revision":null,
-      "behavior_revisions":[], "parity_ids":["voice.long_recovery"],
-      "components":["cmp.web.voice_recovery","cmp.web.voice_admission_cleanup","cmp.web.voice_signal_rejoin","cmp.web.voice_rejoin_fixtures","cmp.web.browser_resume_lifecycle","cmp.flutter.voice_recovery","cmp.backend.voice_recovery_intents","cmp.web.voice_recovery_http","cmp.web.voice_recovery_attempt","cmp.web.voice_recovery_telemetry","cmp.flutter.voice_recovery_admission","cmp.flutter.voice_recovery_close","cmp.flutter.voice_recovery_leases","cmp.flutter.voice_recovery_state","cmp.flutter.voice_recovery_telemetry","cmp.backend.voice_recovery_telemetry","cmp.observability.voice_recovery_dashboard"],
-      "platforms": {
-        "web":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null},
-        "windows":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null},
-        "macos":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null},
-        "android":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null},
-        "ios":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null}
-      }
-    },
-    {
-      "id":"voice.roster_long_recovery", "title":"Восстановление состава голосового канала", "domain":"voice", "target_revision":null,
-      "behavior_revisions":[], "parity_ids":["voice.roster_long_recovery"],
-      "components":["cmp.web.voice_roster_recovery","cmp.flutter.voice_roster_recovery"],
+      "components":["cmp.web.voice_controls","cmp.flutter.voice_controller","cmp.flutter.voice_background_playback","cmp.backend.voice_deafen_routes","cmp.backend.voice_deafen_api","cmp.backend.voice_deafen_service","cmp.backend.voice_deafen_repository","cmp.backend.voice_deafen_livekit_writer","cmp.flutter.voice_deafen_api","cmp.flutter.voice_deafen_status","cmp.web.voice_deafen_attribute","cmp.web.voice_deafen_publisher","cmp.flutter.native_auto_research","cmp.flutter.deepfilter_preflight","cmp.flutter.native_auto_preflight","cmp.web.auto_preflight","cmp.web.noise_distribution_notices","cmp.backend.rnnoise_trace_sanitizer","cmp.web.rnnoise_telemetry","cmp.flutter.rnnoise_telemetry","cmp.web.voice_media_binding"],
       "platforms": {
         "web":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null},
         "windows":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null},
@@ -137,7 +58,10 @@
     {
       "id":"voice.room_event_sounds", "title":"Звуки событий голосового канала", "domain":"voice", "target_revision":null,
       "behavior_revisions":[], "parity_ids":["voice.room_event_sounds"],
-      "owned_roots":[{"path":"backend/internal/voice/sound_preferences/","component":"cmp.backend.voice_sound_preferences_service"}],
+      "owned_roots":[
+        {"path":"clients/web/src/voice/sound_events/","component":"cmp.web.voice_event_sounds"},
+        {"path":"backend/internal/voice/sound_preferences/","component":"cmp.backend.voice_sound_preferences_service"}
+      ],
       "components":["cmp.web.voice_event_sounds","cmp.flutter.voice_event_sounds","cmp.backend.voice_sound_preferences_routes","cmp.backend.voice_sound_preferences_service"],
       "platforms": {
         "web":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null},

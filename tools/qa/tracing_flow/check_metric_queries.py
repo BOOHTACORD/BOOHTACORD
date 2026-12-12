@@ -7,6 +7,12 @@ import urllib.parse
 import urllib.request
 
 
+def panels(items):
+    for panel in items:
+        yield panel
+        yield from panels(panel.get('panels', []))
+
+
 def main():
     if len(sys.argv) != 3:
         raise SystemExit('usage: check_metric_queries.py PRIVATE_PROMETHEUS DASHBOARD_JSON')
@@ -18,7 +24,7 @@ def main():
     dashboard = json.loads(pathlib.Path(sys.argv[2]).read_text(encoding='utf-8'))
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     count = 0
-    for panel in dashboard['panels']:
+    for panel in panels(dashboard['panels']):
         for target in panel.get('targets', []):
             query = target.get('expr')
             if not query:

@@ -20,6 +20,23 @@ export async function captureZoomedPage(page: Page, path: string): Promise<Buffe
   } finally { await session.detach() }
 }
 
+// The outer window width includes the platform frame between window edge and
+// web content (measured 22 physical px on this Windows host; frameless
+// platforms measure 0), so --window-size alone leaves the content narrower
+// than requested at any zoom. Measure the real bounds-vs-content gap per
+// launch and correct the bounds via CDP so `width` always means the
+// content/capture width; the measured inset itself is never hard-coded.
+async function calibrateZoomWindow(page: Page, width: number) {
+  const session = await page.context().newCDPSession(page)
+  try {
+    const { windowId } = await session.send('Browser.getWindowForTarget')
+    const { bounds } = await session.send('Browser.getWindowBounds', { windowId })
+    const { contentSize } = await session.send('Page.getLayoutMetrics')
+    const frame = bounds.width - contentSize.width
+    if (frame > 0) await session.send('Browser.setWindowBounds', { windowId, bounds: { width: width + frame, height: bounds.height } })
+  } finally { await session.detach() }
+}
+
 // Actual browser page zoom, independently verified by layout viewport and DPR.
 // No CSS zoom, font scaling, pinch emulation or personal browser profile.
 // Chromium: chrome/browser/ui/zoom/chrome_zoom_level_prefs.cc and
@@ -36,9 +53,21 @@ export async function withBrowserZoom(browser: BrowserType, width: number, facto
       headless: true, viewport: null, args: [`--window-size=${width},1000`],
       ...(process.env.CHROMIUM_EXECUTABLE_PATH ? { executablePath: process.env.CHROMIUM_EXECUTABLE_PATH } : { channel: 'chromium' }),
     })
-    await run(context.pages()[0] ?? await context.newPage())
+    const page = context.pages()[0] ?? await context.newPage()
+    try {
+      await calibrateZoomWindow(page, width)
+      await run(page)
+    } finally {
+      // browserContext.close() can hang on the persistent profile unless the
+      // owned page is closed first (A/B: 2880px case hung; 5.3s pass after).
+      if (!page.isClosed()) await page.close({ runBeforeUnload: false })
+    }
   } finally {
-    await context?.close()
-    await rm(profile, { recursive: true, force: true })
+    // Profile removal must still be attempted when the context close rejects.
+    try {
+      await context?.close()
+    } finally {
+      await rm(profile, { recursive: true, force: true })
+    }
   }
 }

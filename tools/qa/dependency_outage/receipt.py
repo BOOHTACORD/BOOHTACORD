@@ -1,4 +1,5 @@
 """Finite fault matrix; omissions, late commits, false empty and weak recovery fail."""
+import math
 from .observe import require
 ORDER=['database-concurrent']+['database-cycle-'+str(i) for i in range(3)]+['database-connections-reset',
  'text-locked-write','dm-locked-write','database-baseline','media-connected','redis-pause','sfu-pause',
@@ -9,6 +10,10 @@ def validate(rows):
  require([r['case'] for r in rows]==ORDER)
  for r in rows:
   name=r['case']
+  if name in ('media-connected','redis-pause','sfu-pause'):
+   require(type(r.get('attempts')) is int and 1<=r['attempts']<=4)
+   elapsed=r.get('recovery_seconds')
+   require(type(elapsed) in (int,float) and math.isfinite(elapsed) and 0<=elapsed<25)
   if name=='database-concurrent':require(r['denied']==6 and r['cookie'] is False)
   elif name.startswith('database-cycle-'):
    require(r['status']==503 and 4.5<=r['seconds']<7 and r['close_code']==1013 and r['recovered']==200)

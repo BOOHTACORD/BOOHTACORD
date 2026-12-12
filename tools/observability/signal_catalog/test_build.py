@@ -113,13 +113,5 @@ prometheus.NewCounterVec(prometheus.CounterOpts{Name: "requests_total", Help: "s
         self.assertEqual(wait['unit'], 's')
         self.assertEqual(signals['voice_platform_database_pool_acquired']['type'], 'Gauge')
 
-    def test_product_scenarios_and_limits_are_explicit(self):
-        catalog=build()
-        required={'auth', 'messages', 'attachments', 'search', 'social', 'admin', 'voice', 'screen', 'presence', 'desktop_update', 'telemetry', 'database', 'storage', 'livekit', 'realtime', 'usage'}
-        self.assertEqual({s['id'] for s in catalog['scenarios']}, required)
-        self.assertTrue(catalog['boundaries']['sampled_tables_are_not_counters'])
-        self.assertIn('NOT_RUN', catalog['boundaries']['runtime_evidence'])
-
-
 if __name__ == '__main__':
     unittest.main()

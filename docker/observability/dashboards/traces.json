@@ -357,7 +357,7 @@
         {
           "refId": "A",
           "queryType": "traceql",
-          "query": "{ resource.service.name =~ `${producer:regex}` && .app.schema.version = 1 && .user.id =~ `${user:regex}` && .session.id =~ `${session:regex}` && .app.visit.id =~ `${visit:regex}` && .app.flow.id =~ `${flow:regex}` && .app.flow.name =~ `${operation:regex}` && .app.provenance = \"client_observed\" && .app.flow.record = \"terminal\" && .app.flow.outcome =~ `${outcome:regex}` } | ({ `${media:regex}` = \".*\" } || { .app.media.session.id =~ `${media:regex}` }) | ({ `${client_version:regex}` = \".*\" } || { .app.client.version =~ `${client_version:regex}` }) | ({ `${platform:regex}` = \".*\" } || { .client.platform =~ `${platform:regex}` || .service.name =~ `boohtacord-${platform:regex}` }) | select(.user.id,.session.id,.app.visit.id,.app.flow.id,.app.flow.name,.app.flow.attempt,.app.flow.stage,.app.flow.outcome,.app.flow.reason,.app.provenance,.client.platform,.app.client.version,.app.media.session.id,.service.name)",
+          "query": "{ resource.service.name =~ `${producer:regex}` && .app.schema.version = 1 && .user.id =~ `${user:regex}` && .session.id =~ `${session:regex}` && .app.visit.id =~ `${visit:regex}` && .app.flow.id =~ `${flow:regex}` && .app.flow.name =~ `${operation:regex}` && .app.provenance = \"client_observed\" && .app.flow.record = \"terminal\" && .app.flow.outcome =~ `${outcome:regex}` } | ({ `${media:regex}` = \".*\" } || { .app.media.session.id =~ `${media:regex}` }) | ({ `${client_version:regex}` = \".*\" } || { .app.client.version =~ `${client_version:regex}` }) | ({ `${platform:regex}` = \".*\" } || { .client.platform =~ `${platform:regex}` || .service.name =~ `boohtacord-${platform:regex}` }) | select(.user.id,.session.id,.app.visit.id,.app.flow.id,.app.flow.name,.app.flow.attempt,.app.flow.stage,.app.flow.outcome,.app.flow.reason,.app.realtime.trigger,.app.realtime.recovery.duration_ms,.app.provenance,.client.platform,.app.client.version,.app.media.session.id,.service.name)",
           "limit": 500,
           "spss": 20,
           "tableType": "spans"
@@ -403,6 +403,22 @@
                 ]
               }
             ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "app.realtime.recovery.duration_ms"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              },
+              {
+                "id": "displayName",
+                "value": "Ready recovery"
+              }
+            ]
           }
         ]
       },
@@ -410,7 +426,7 @@
         "showHeader": true,
         "cellHeight": "sm"
       },
-      "description": "One row per client terminal/attempt, including valid instantaneous single-span actions. Duration is this attempt, not the whole login session. HTTP acknowledgment, client render and physical media are different milestones; never a receiver read receipt. Scope: user/session/visit/flow/media/client platform/producer/client version/operation/outcome; API version is technical-only. Bounded sampled history, not exact counts.",
+      "description": "One row per client terminal/attempt, including valid instantaneous single-span actions. Duration is this attempt, not the whole login session. HTTP acknowledgment, client render and physical media are different milestones; never a receiver read receipt. Scope: user/session/visit/flow/media/client platform/producer/client version/operation/outcome; API version is technical-only. Bounded sampled history, not exact counts. Realtime trigger explains the preceding disruption; a successful recovery remains success. Realtime ready recovery is elapsed milliseconds from disruption until the next connection.ready; it does not prove application state or voice media recovery.",
       "transformations": [
         {
           "id": "sortBy",
@@ -439,14 +455,16 @@
               "Duration": 9,
               "app.flow.stage": 10,
               "app.flow.reason": 11,
-              "app.flow.id": 12,
-              "session.id": 13,
-              "app.media.session.id": 14,
-              "app.provenance": 15,
-              "Trace ID": 16,
-              "Span ID": 17,
-              "service.name": 18,
-              "service.version": 19
+              "app.realtime.trigger": 12,
+              "app.realtime.recovery.duration_ms": 13,
+              "app.flow.id": 14,
+              "session.id": 15,
+              "app.media.session.id": 16,
+              "app.provenance": 17,
+              "Trace ID": 18,
+              "Span ID": 19,
+              "service.name": 20,
+              "service.version": 21
             },
             "excludeByName": {
               "Trace Service": true,
@@ -474,7 +492,7 @@
         {
           "refId": "A",
           "queryType": "traceql",
-          "query": "{ resource.service.name =~ `${producer:regex}` && .app.schema.version = 1 && .user.id =~ `${user:regex}` && .session.id =~ `${session:regex}` && .app.visit.id =~ `${visit:regex}` && .app.flow.id =~ `${flow:regex}` && .app.flow.name =~ `${operation:regex}` && .app.provenance = \"client_observed\" && .app.flow.record = \"terminal\" && .app.flow.outcome =~ \"failed|timeout\" && .app.flow.outcome =~ `${outcome:regex}` } | ({ `${media:regex}` = \".*\" } || { .app.media.session.id =~ `${media:regex}` }) | ({ `${client_version:regex}` = \".*\" } || { .app.client.version =~ `${client_version:regex}` }) | ({ `${platform:regex}` = \".*\" } || { .client.platform =~ `${platform:regex}` || .service.name =~ `boohtacord-${platform:regex}` }) | select(.user.id,.session.id,.app.visit.id,.app.flow.id,.app.flow.name,.app.flow.attempt,.app.flow.stage,.app.flow.outcome,.app.flow.reason,.app.provenance,.client.platform,.app.client.version,.app.media.session.id,.service.name)",
+          "query": "{ resource.service.name =~ `${producer:regex}` && .app.schema.version = 1 && .user.id =~ `${user:regex}` && .session.id =~ `${session:regex}` && .app.visit.id =~ `${visit:regex}` && .app.flow.id =~ `${flow:regex}` && .app.flow.name =~ `${operation:regex}` && .app.provenance = \"client_observed\" && .app.flow.record = \"terminal\" && .app.flow.outcome =~ \"failed|timeout\" && .app.flow.outcome =~ `${outcome:regex}` } | ({ `${media:regex}` = \".*\" } || { .app.media.session.id =~ `${media:regex}` }) | ({ `${client_version:regex}` = \".*\" } || { .app.client.version =~ `${client_version:regex}` }) | ({ `${platform:regex}` = \".*\" } || { .client.platform =~ `${platform:regex}` || .service.name =~ `boohtacord-${platform:regex}` }) | select(.user.id,.session.id,.app.visit.id,.app.flow.id,.app.flow.name,.app.flow.attempt,.app.flow.stage,.app.flow.outcome,.app.flow.reason,.app.realtime.trigger,.app.provenance,.client.platform,.app.client.version,.app.media.session.id,.service.name)",
           "limit": 500,
           "spss": 20,
           "tableType": "spans"
@@ -527,7 +545,7 @@
         "showHeader": true,
         "cellHeight": "sm"
       },
-      "description": "Observed client failures/timeouts, not user cancellation or server policy denial. Inspect stage/reason and actual trace; missing terminal is shown separately. Same action filters as history.",
+      "description": "Observed client failures/timeouts, not user cancellation or server policy denial. Inspect stage/reason and actual trace; missing terminal is shown separately. Same action filters as history. Realtime trigger explains the preceding disruption; a successful recovery remains success.",
       "transformations": []
     },
     {
@@ -680,7 +698,7 @@
     },
     {
       "id": 51,
-      "title": "GLOBAL · ошибки и отказы API, включая вход",
+      "title": "GLOBAL · серверные ошибки и дедлайны API",
       "type": "table",
       "gridPos": {
         "h": 7,
@@ -696,7 +714,7 @@
         {
           "refId": "A",
           "queryType": "traceql",
-          "query": "{ resource.service.name = \"boohtacord-api\" && resource.service.name =~ `${producer:regex}` && (status = error || .http.response.status_code >= 400) } | ({ `${platform:regex}` = \".*\" } || { .client.platform =~ `${platform:regex}` }) | select(.user.id,.http.route,.http.response.status_code,.operation.failure_stage)",
+          "query": "{ resource.service.name = \"boohtacord-api\" && resource.service.name =~ `${producer:regex}` && (status = error || .http.response.status_code >= 500) } | ({ `${platform:regex}` = \".*\" } || { .client.platform =~ `${platform:regex}` }) | select(.user.id,.http.route,.http.response.status_code,.operation.failure_stage)",
           "limit": 500,
           "spss": 20,
           "tableType": "spans"
@@ -749,8 +767,339 @@
         "showHeader": true,
         "cellHeight": "sm"
       },
-      "description": "GLOBAL API errors and HTTP denials (>=400), including pre-auth 401/403 with unset span status: no fabricated user identity. Authenticated rows show the server-derived user.id; absent identity stays unknown. HTTP denials retain their response code and are not all classified as failed actions. This is separate from client action outcomes, not a private history filtered by the selected user. user/session/visit/flow/media/operation/outcome/client version filters intentionally do not apply; producer and known client platform apply (All includes unknown platform). Missing-attribute nil queries are not used to hide pre-login failures across Tempo head/completed blocks.",
+      "description": "GLOBAL API server errors and deadlines, including requests before login: no fabricated user identity. HTTP denials with unset span status are shown separately in panel 62; 429 is in panel 63. A deadline can independently mark a span as error even with a 4xx response. This is separate from client action outcomes, not a private history filtered by the selected user. user/session/visit/flow/media/operation/outcome/client version filters intentionally do not apply; producer and known client platform apply (All includes unknown platform). Missing-attribute nil queries are not used to hide pre-login failures across Tempo head/completed blocks.",
       "transformations": []
+    },
+    {
+      "id": 65,
+      "title": "GLOBAL · категории HTTP и серверных ошибок",
+      "type": "row",
+      "collapsed": true,
+      "panels": [
+        {
+          "id": 62,
+          "title": "GLOBAL · HTTP 4xx: отказы",
+          "type": "table",
+          "gridPos": {
+            "h": 7,
+            "w": 24,
+            "x": 0,
+            "y": 39
+          },
+          "datasource": {
+            "type": "tempo",
+            "uid": "boohtacord_tempo"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "queryType": "traceql",
+              "query": "{ resource.service.name = \"boohtacord-api\" && resource.service.name =~ `${producer:regex}` && (.http.response.status_code >= 400 && .http.response.status_code < 500 && .http.response.status_code != 429) } | ({ `${platform:regex}` = \".*\" } || { .client.platform =~ `${platform:regex}` }) | select(.user.id,.http.route,.http.response.status_code,.operation.failure_stage)",
+              "limit": 500,
+              "spss": 20,
+              "tableType": "spans"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "unknown"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "app.flow.id"
+                },
+                "properties": [
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Этапы и попытки этого flow",
+                        "url": "/d/boohtacord-traces/boohtacord-7c-traces?orgId=1&${__url_time_range}&${user:queryparam}&${session:queryparam}&${visit:queryparam}&${platform:queryparam}&${producer:queryparam}&${client_version:queryparam}&${operation:queryparam}&var-outcome=$__all&var-media=$__all&var-flow=${__value.raw}",
+                        "targetBlank": false
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Trace ID"
+                },
+                "properties": [
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "traceID: открыть настоящий трейс и Span Links",
+                        "url": "/explore?orgId=1&${__url_time_range}&left=%7B%22datasource%22%3A%22boohtacord_tempo%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22queryType%22%3A%22traceql%22%2C%22query%22%3A%22${__value.raw}%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D",
+                        "targetBlank": true
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "showHeader": true,
+            "cellHeight": "sm"
+          },
+          "description": "GLOBAL sampled trace results, not exact counts. 4xx may be expected or suspicious depending on the operation and contract; inspect route and trace. Missing identity and missing results remain unknown; inspect source availability and the full trace.",
+          "transformations": []
+        },
+        {
+          "id": 63,
+          "title": "GLOBAL · HTTP 429: ограничения",
+          "type": "table",
+          "gridPos": {
+            "h": 7,
+            "w": 24,
+            "x": 0,
+            "y": 46
+          },
+          "datasource": {
+            "type": "tempo",
+            "uid": "boohtacord_tempo"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "queryType": "traceql",
+              "query": "{ resource.service.name = \"boohtacord-api\" && resource.service.name =~ `${producer:regex}` && (.http.response.status_code = 429) } | ({ `${platform:regex}` = \".*\" } || { .client.platform =~ `${platform:regex}` }) | select(.user.id,.http.route,.http.response.status_code,.operation.failure_stage)",
+              "limit": 500,
+              "spss": 20,
+              "tableType": "spans"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "unknown"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "app.flow.id"
+                },
+                "properties": [
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Этапы и попытки этого flow",
+                        "url": "/d/boohtacord-traces/boohtacord-7c-traces?orgId=1&${__url_time_range}&${user:queryparam}&${session:queryparam}&${visit:queryparam}&${platform:queryparam}&${producer:queryparam}&${client_version:queryparam}&${operation:queryparam}&var-outcome=$__all&var-media=$__all&var-flow=${__value.raw}",
+                        "targetBlank": false
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Trace ID"
+                },
+                "properties": [
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "traceID: открыть настоящий трейс и Span Links",
+                        "url": "/explore?orgId=1&${__url_time_range}&left=%7B%22datasource%22%3A%22boohtacord_tempo%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22queryType%22%3A%22traceql%22%2C%22query%22%3A%22${__value.raw}%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D",
+                        "targetBlank": true
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "showHeader": true,
+            "cellHeight": "sm"
+          },
+          "description": "GLOBAL sampled trace results, not exact counts. Rate-limited responses are separate from other denials and server failures. Missing identity and missing results remain unknown; inspect source availability and the full trace.",
+          "transformations": []
+        },
+        {
+          "id": 64,
+          "title": "GLOBAL · ошибки и HTTP 5xx",
+          "type": "table",
+          "gridPos": {
+            "h": 7,
+            "w": 24,
+            "x": 0,
+            "y": 53
+          },
+          "datasource": {
+            "type": "tempo",
+            "uid": "boohtacord_tempo"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "queryType": "traceql",
+              "query": "{ resource.service.name = \"boohtacord-api\" && resource.service.name =~ `${producer:regex}` && (status = error || .http.response.status_code >= 500) } | ({ `${platform:regex}` = \".*\" } || { .client.platform =~ `${platform:regex}` }) | select(.user.id,.http.route,.http.response.status_code,.operation.failure_stage)",
+              "limit": 500,
+              "spss": 20,
+              "tableType": "spans"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "unknown"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "app.flow.id"
+                },
+                "properties": [
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Этапы и попытки этого flow",
+                        "url": "/d/boohtacord-traces/boohtacord-7c-traces?orgId=1&${__url_time_range}&${user:queryparam}&${session:queryparam}&${visit:queryparam}&${platform:queryparam}&${producer:queryparam}&${client_version:queryparam}&${operation:queryparam}&var-outcome=$__all&var-media=$__all&var-flow=${__value.raw}",
+                        "targetBlank": false
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Trace ID"
+                },
+                "properties": [
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "traceID: открыть настоящий трейс и Span Links",
+                        "url": "/explore?orgId=1&${__url_time_range}&left=%7B%22datasource%22%3A%22boohtacord_tempo%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22queryType%22%3A%22traceql%22%2C%22query%22%3A%22${__value.raw}%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22${__from}%22%2C%22to%22%3A%22${__to}%22%7D%7D",
+                        "targetBlank": true
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "showHeader": true,
+            "cellHeight": "sm"
+          },
+          "description": "GLOBAL sampled trace results, not exact counts. An error status may accompany a 4xx when another failure was observed; inspect the full trace. Missing identity and missing results remain unknown; inspect source availability and the full trace.",
+          "transformations": []
+        },
+        {
+          "id": 66,
+          "title": "GLOBAL · unavailable text read cursors / second",
+          "type": "timeseries",
+          "gridPos": {
+            "h": 8,
+            "w": 24,
+            "x": 0,
+            "y": 60
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "boohtacord_metrics"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum(rate(boohtacord_read_cursor_unavailable_total[5m]))",
+              "legendFormat": "unavailable"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "unknown"
+            },
+            "overrides": []
+          },
+          "description": "Global server counter for a domain-unavailable text cursor; not all 404 responses. No user or session filter applies. A missing series is unknown, not zero. A 404 may mean a deleted message, archived channel or unavailable access; it does not identify which."
+        },
+        {
+          "id": 67,
+          "title": "GLOBAL · unavailable text cursor traces",
+          "type": "table",
+          "gridPos": {
+            "h": 7,
+            "w": 24,
+            "x": 0,
+            "y": 68
+          },
+          "datasource": {
+            "type": "tempo",
+            "uid": "boohtacord_tempo"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "queryType": "traceql",
+              "query": "{ resource.service.name = \"boohtacord-api\" && event:name = \"app.channel.read_cursor.unavailable\" } | select(.http.route,.http.response.status_code)",
+              "limit": 500,
+              "spss": 20,
+              "tableType": "spans"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "unknown"
+            },
+            "overrides": []
+          },
+          "options": {
+            "showHeader": true,
+            "cellHeight": "sm"
+          },
+          "description": "Global sampled server traces for the domain-unavailable cursor event; not all 404 responses and not exact counts. No user or session filter applies; the event carries no resource identifiers.",
+          "transformations": []
+        },
+        {
+          "id": 68,
+          "title": "GLOBAL · AFK lease transitions / second",
+          "type": "timeseries",
+          "gridPos": {
+            "h": 8,
+            "w": 24,
+            "x": 0,
+            "y": 75
+          },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "boohtacord_metrics"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by (outcome) (rate(boohtacord_voice_afk_transitions_total[5m]))",
+              "legendFormat": "{{outcome}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "unknown"
+            },
+            "overrides": []
+          },
+          "description": "Global AFK routing outcomes by bounded result. lease_revoked means lease revocation and cleanup outbox committed, not arrival in the AFK channel. error means a candidate routing attempt failed. No user or session filter applies; a missing series is unknown."
+        }
+      ],
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 39
+      }
     },
     {
       "id": 52,
@@ -1063,7 +1412,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 39
+        "y": 40
       }
     },
     {
@@ -2595,13 +2944,381 @@
             }
           ],
           "description": "Historical client-reported samples; bitrate_kbps uses kbps, RTT/jitter/sample age uses ms. Each sample retains its trace and timestamp; no cross-publisher/visit/generation aggregation. If visit/media session/generation is missing, correlation is uncorrelated/unknown, never inferred from user/session/direction. All includes legacy missing fields; a selected visit/flow/media deliberately excludes records that cannot prove that scope. Capture/target settings are not measured FPS. Old timestamp is not current activity. Client platform is separate from API producer; terminal outcome/client version are unavailable in this legacy schema. API legacy reports carry no visit/flow, so those filters must be All; media session is applied only when selected. All uses an attribute-free spanset branch, not a nil/regex scalar OR."
+        },
+        {
+          "id": 69,
+          "title": "GLOBAL · RNNoise processing and fallback",
+          "type": "table",
+          "gridPos": {
+            "h": 7,
+            "w": 24,
+            "x": 0,
+            "y": 73
+          },
+          "datasource": {
+            "type": "tempo",
+            "uid": "boohtacord_tempo"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "queryType": "traceql",
+              "query": "{ resource.service.name =~ \"boohtacord-(web|android|ios|windows|macos)\" && name = \"voice.audio.sample\" && .noise.engine = \"rnnoise\" } | select(.client.platform,.noise.status,.noise.reason,.noise.processed,.noise.underrun,.noise.overrun,.noise.processor_error,.noise.fallback_frames)",
+              "limit": 500,
+              "spss": 20,
+              "tableType": "spans"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "unknown"
+            },
+            "overrides": []
+          },
+          "options": {
+            "showHeader": true,
+            "cellHeight": "sm"
+          },
+          "description": "Global sampled client diagnostics, not exact counts and not proof of audible audio. RNNoise flags describe cumulative local counters since processor creation; native platforms do not expose all Web counters. Missing fields remain unknown. Dashboard filters do not apply. An old relay may strip these attributes.",
+          "transformations": [
+            {
+              "id": "sortBy",
+              "options": {
+                "sort": [
+                  {
+                    "field": "Start time",
+                    "desc": true
+                  }
+                ]
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "indexByName": {
+                  "Start time": 0,
+                  "client.platform": 1,
+                  "noise.status": 2,
+                  "noise.reason": 3,
+                  "noise.processed": 4,
+                  "noise.underrun": 5,
+                  "noise.overrun": 6,
+                  "noise.processor_error": 7,
+                  "noise.fallback_frames": 8,
+                  "Span ID": 9
+                },
+                "excludeByName": {
+                  "Trace Service": true,
+                  "Trace Name": true,
+                  "Name": true,
+                  "noise.engine": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": 70,
+          "title": "GLOBAL · Переключение микрофона · audio.input.switch",
+          "type": "table",
+          "gridPos": {
+            "h": 7,
+            "w": 24,
+            "x": 0,
+            "y": 80
+          },
+          "datasource": {
+            "type": "tempo",
+            "uid": "boohtacord_tempo"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "queryType": "traceql",
+              "query": "{ resource.service.name =~ \"boohtacord-(web|android|ios|windows|macos)\" && name = \"audio.input.switch\" && span.phase =~ \"^(prejoin|active|reconnect)$\" && span.result =~ \"^(success|fallback|error)$\" } | select(.platform,.phase,.result)",
+              "limit": 500,
+              "spss": 20,
+              "tableType": "spans"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "unknown"
+            },
+            "overrides": []
+          },
+          "options": {
+            "showHeader": true,
+            "cellHeight": "sm"
+          },
+          "description": "Global sampled client diagnostics for microphone input switching; not exact counts and not proof of an audible or working device. result distinguishes success, fallback and error within the selected time range; a missing row, a missing field or an empty panel is unknown, never a measured zero. phase is prejoin, active or reconnect. A span stored with only one of the two closed strings, because the relay observed no valid phase or no valid result, is an incomplete observation: the query requires both closed vocabularies, so it yields no row and the panel stays unknown rather than showing a platform with a missing phase or result; the trace itself stays privately searchable in Tempo. The relay allowlist keeps only platform, phase and result; device IDs, device labels and audio are never exported. Dashboard filters do not apply. A relay older than this outcome may drop the span, so absence is not evidence of a failed switch.",
+          "transformations": [
+            {
+              "id": "sortBy",
+              "options": {
+                "sort": [
+                  {
+                    "field": "Start time",
+                    "desc": true
+                  }
+                ]
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "indexByName": {
+                  "Start time": 0,
+                  "platform": 1,
+                  "phase": 2,
+                  "result": 3,
+                  "Span ID": 4
+                },
+                "excludeByName": {
+                  "Trace Service": true,
+                  "Trace Name": true,
+                  "Name": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": 71,
+          "title": "GLOBAL · Отключение от голосового канала · voice.disconnect",
+          "type": "table",
+          "gridPos": {
+            "h": 7,
+            "w": 24,
+            "x": 0,
+            "y": 87
+          },
+          "datasource": {
+            "type": "tempo",
+            "uid": "boohtacord_tempo"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "queryType": "traceql",
+              "query": "{ resource.service.name =~ \"boohtacord-(web|android|ios|windows|macos)\" && name = \"voice.disconnect\" } | select(.client.platform,.voice.disconnect.reason,.voice.disconnect.source,.voice.reconnect_allowed)",
+              "limit": 500,
+              "spss": 20,
+              "tableType": "spans"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "unknown"
+            },
+            "overrides": []
+          },
+          "options": {
+            "showHeader": true,
+            "cellHeight": "sm"
+          },
+          "description": "Global sampled client diagnostics for voice channel disconnects on Web and the other allowed client platforms; not exact counts and not a complete disconnect inventory. source separates a voluntary/local departure, a server decision and transport loss; reason names the concrete cause; reconnect_allowed is a typed boolean telling whether the client may reconnect. A missing row, a missing field or an empty panel is unknown, never a measured zero. The relay allowlist keeps only client.platform, reason, source and reconnect_allowed; user, room, session and lease identifiers are never exported. Dashboard filters do not apply. A relay older than this outcome may drop the span, so absence is not evidence of a disconnect.",
+          "transformations": [
+            {
+              "id": "sortBy",
+              "options": {
+                "sort": [
+                  {
+                    "field": "Start time",
+                    "desc": true
+                  }
+                ]
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "indexByName": {
+                  "Start time": 0,
+                  "client.platform": 1,
+                  "voice.disconnect.reason": 2,
+                  "voice.disconnect.source": 3,
+                  "voice.reconnect_allowed": 4,
+                  "Span ID": 5
+                },
+                "excludeByName": {
+                  "Trace Service": true,
+                  "Trace Name": true,
+                  "Name": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": 72,
+          "title": "GLOBAL · Применение громкости · voice.volume.preference",
+          "type": "table",
+          "gridPos": {
+            "h": 7,
+            "w": 24,
+            "x": 0,
+            "y": 94
+          },
+          "datasource": {
+            "type": "tempo",
+            "uid": "boohtacord_tempo"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "queryType": "traceql",
+              "query": "{ resource.service.name =~ \"boohtacord-(web|android|ios|windows|macos)\" && name = \"voice.volume.preference\" && span.volume_preference_apply =~ \"^(success|fallback|error)$\" } | select(.client.platform,.volume_preference_apply)",
+              "limit": 500,
+              "spss": 20,
+              "tableType": "spans"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "unknown"
+            },
+            "overrides": []
+          },
+          "options": {
+            "showHeader": true,
+            "cellHeight": "sm"
+          },
+          "description": "Global sampled client diagnostics for voice volume preference application on Web and the other allowed client platforms; each client samples at most one span per outcome within a five-second window, so rows are not exact counts and not proof that a level change was heard. volume_preference_apply distinguishes success, fallback and error within the selected time range; a missing row, a missing field or an empty panel is unknown, never a measured zero. A span carrying only client.platform because the relay observed no valid outcome is an incomplete observation: the query requires one of the three closed outcome strings, so it yields no row and the panel stays unknown rather than showing a platform with a missing result. The relay allowlist keeps only client.platform and volume_preference_apply; account, participant, room, volume percentage and device fields are never exported. Dashboard filters do not apply. A relay older than this outcome may drop the span, so absence is not evidence of a failed apply.",
+          "transformations": [
+            {
+              "id": "sortBy",
+              "options": {
+                "sort": [
+                  {
+                    "field": "Start time",
+                    "desc": true
+                  }
+                ]
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "indexByName": {
+                  "Start time": 0,
+                  "client.platform": 1,
+                  "volume_preference_apply": 2,
+                  "Span ID": 3
+                },
+                "excludeByName": {
+                  "Trace Service": true,
+                  "Trace Name": true,
+                  "Name": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": 73,
+          "title": "GLOBAL · Обычный RTP · voice.audio.sample",
+          "type": "table",
+          "gridPos": {
+            "h": 7,
+            "w": 24,
+            "x": 0,
+            "y": 101
+          },
+          "datasource": {
+            "type": "tempo",
+            "uid": "boohtacord_tempo"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "queryType": "traceql",
+              "query": "{ resource.service.name =~ \"boohtacord-(web|android|ios|windows|macos)\" && name = \"voice.audio.sample\" && span.direction =~ \"^(sender|receiver)$\" } | select(span.client.platform,span.voice.audio.profile,span.direction,span.codec,span.channels,span.sample_rate,span.dtx,span.red,span.fec,span.stereo,span.bitrate_kbps,span.packets,span.jitter_ms,span.loss_percent,span.concealed_samples,span.concealment_events,span.noise.engine)",
+              "limit": 500,
+              "spss": 20,
+              "tableType": "spans"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "unknown"
+            },
+            "overrides": []
+          },
+          "options": {
+            "showHeader": true,
+            "cellHeight": "sm"
+          },
+          "description": "Global sampled client diagnostics for ordinary RTP voice.audio.sample on Web and the other allowed client platforms; each client samples at most one sender span and one worst-loss receiver span within a ten-second window, so rows are not exact counts and not proof of audible audio. direction is the closed sender/receiver pair and voice.audio.profile is the closed generated profile vocabulary; bitrate_kbps is kilobits per second, jitter_ms is milliseconds, loss_percent is percent, and packets, concealed_samples and concealment_events are quantized non-negative bucket counts, and every stored value is a string. A missing row, a missing field or an empty panel is unknown, never a measured zero. A stored sample without direction is an incomplete observation: the query requires the closed direction pair, so it yields no row and the panel stays unknown rather than showing a platform with a missing direction. RTP rows are selected by explicit span attributes, so a same-named resource attribute cannot replace the stored span value in a rendered row. The query keeps span.noise.engine as the sole classification helper and a table transformation excludes every row whose noise.engine is present, so pure and mixed RNNoise spans stay out of this table, an ordinary span without that field remains visible and a window holding only mixed RNNoise stays unknown; panel 69 remains their independent consumer. The relay allowlist keeps only these bounded RTP fields; participant, device, room and session identifiers, audio levels and raw audio are never exported. Dashboard filters do not apply. A relay older than this outcome may drop the span, so absence is not evidence of a working audio path.",
+          "transformations": [
+            {
+              "id": "sortBy",
+              "options": {
+                "sort": [
+                  {
+                    "field": "Start time",
+                    "desc": true
+                  }
+                ]
+              }
+            },
+            {
+              "id": "filterByValue",
+              "options": {
+                "type": "exclude",
+                "match": "any",
+                "missingField": "ignore",
+                "filters": [
+                  {
+                    "fieldName": "noise.engine",
+                    "config": {
+                      "id": "isNotNull",
+                      "options": {}
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "indexByName": {
+                  "Start time": 0,
+                  "client.platform": 1,
+                  "voice.audio.profile": 2,
+                  "direction": 3,
+                  "codec": 4,
+                  "channels": 5,
+                  "sample_rate": 6,
+                  "dtx": 7,
+                  "red": 8,
+                  "fec": 9,
+                  "stereo": 10,
+                  "bitrate_kbps": 11,
+                  "packets": 12,
+                  "jitter_ms": 13,
+                  "loss_percent": 14,
+                  "concealed_samples": 15,
+                  "concealment_events": 16,
+                  "Span ID": 17
+                },
+                "excludeByName": {
+                  "Trace Service": true,
+                  "Trace Name": true,
+                  "Name": true,
+                  "noise.engine": true,
+                  "span.noise.engine": true
+                }
+              }
+            }
+          ]
         }
       ],
       "gridPos": {
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 40
+        "y": 41
       }
     },
     {
@@ -2860,7 +3577,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 41
+        "y": 42
       }
     },
     {
@@ -2872,7 +3589,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 42
+        "y": 43
       },
       "panels": [
         {
@@ -3957,6 +4674,290 @@
           "description": "Bounded sampled technical search, not a complete audit journal. No user/session scope unless explicitly selected in another panel; narrow time and inspect actual trace."
         }
       ]
+    },
+    {
+      "id": 76,
+      "title": "GLOBAL · realtime reconnect · восстановление сокетов и отказы",
+      "type": "row",
+      "collapsed": true,
+      "panels": [
+        {
+          "id": 74,
+          "title": "GLOBAL · Восстановление realtime · completed socket recoveries (TTR)",
+          "type": "table",
+          "gridPos": {
+            "h": 7,
+            "w": 24,
+            "x": 0,
+            "y": 39
+          },
+          "datasource": {
+            "type": "tempo",
+            "uid": "boohtacord_tempo"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "queryType": "traceql",
+              "query": "{ resource.service.name =~ \"boohtacord-(web|android|ios|windows|macos)\" && name = \"realtime.reconnect\" && .app.schema.version = 1 && .app.flow.record = \"terminal\" && .app.flow.outcome = \"success\" } | select(.app.flow.outcome,.app.realtime.trigger,.app.flow.reason,.app.flow.stage,.app.flow.attempt,.app.realtime.recovery.duration_ms,.app.client.version,.client.platform)",
+              "limit": 500,
+              "spss": 20,
+              "tableType": "spans"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "unknown"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "app.realtime.recovery.duration_ms"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "ms"
+                  },
+                  {
+                    "id": "displayName",
+                    "value": "Ready recovery"
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "showHeader": true,
+            "cellHeight": "sm"
+          },
+          "description": "Global sampled client diagnostics for completed realtime socket recoveries on Web and the other allowed client platforms; one row per terminal successful realtime.reconnect attempt, not exact counts and not proof that application state or voice media was restored. app.realtime.trigger names the bounded preceding disruption: network, upgrade_timeout, ready_timeout, socket_error, socket_close, heartbeat_silence, offline, resume_recovery, malformed_envelope, processing_error or manual_reconnect. app.flow.reason names the terminal attempt cause, app.flow.stage is connect or ready and app.flow.attempt is the ordinal inside one app.flow.id chain. Ready recovery is elapsed milliseconds from disruption of a previously ready socket until the next connection.ready, across retry attempts; it is not application-state restoration or voice recovery, and an absent value means not measured, rendered as unknown, never a measured zero. A missing row, a missing field or an empty panel is unknown. Failed and timed out attempts are deliberately not rows here: panel 75 owns them, and panel 50 owns the expected rejections and cancellations per user, so a later successful recovery cannot hide the preceding failure. This view carries no user, session, visit or flow identifier, dashboard filters do not apply, and per-user drill-down remains panels 41, 43 and 50. The relay allowlist keeps only these bounded flow fields; message bodies, DM content and personal names are never exported. An older relay may drop the span or the duration attribute, so absence is not evidence of a recovery.",
+          "transformations": [
+            {
+              "id": "sortBy",
+              "options": {
+                "sort": [
+                  {
+                    "field": "Start time",
+                    "desc": true
+                  }
+                ]
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "indexByName": {
+                  "Start time": 0,
+                  "app.flow.outcome": 1,
+                  "client.platform": 2,
+                  "app.client.version": 3,
+                  "app.realtime.trigger": 4,
+                  "app.flow.reason": 5,
+                  "app.flow.stage": 6,
+                  "app.flow.attempt": 7,
+                  "app.realtime.recovery.duration_ms": 8,
+                  "Duration": 9,
+                  "Span ID": 10
+                },
+                "excludeByName": {
+                  "Trace Service": true,
+                  "Trace Name": true,
+                  "Name": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": 75,
+          "title": "GLOBAL · Восстановление realtime · failed / timeout attempts",
+          "type": "table",
+          "gridPos": {
+            "h": 7,
+            "w": 24,
+            "x": 0,
+            "y": 46
+          },
+          "datasource": {
+            "type": "tempo",
+            "uid": "boohtacord_tempo"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "queryType": "traceql",
+              "query": "{ resource.service.name =~ \"boohtacord-(web|android|ios|windows|macos)\" && name = \"realtime.reconnect\" && .app.schema.version = 1 && .app.flow.record = \"terminal\" && .app.flow.outcome =~ \"^(failed|timeout)$\" } | select(.app.flow.outcome,.app.realtime.trigger,.app.flow.reason,.app.flow.stage,.app.flow.attempt,.app.client.version,.client.platform)",
+              "limit": 500,
+              "spss": 20,
+              "tableType": "spans"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "unknown"
+            },
+            "overrides": []
+          },
+          "options": {
+            "showHeader": true,
+            "cellHeight": "sm"
+          },
+          "description": "Global sampled client diagnostics for failed and timed out realtime reconnect attempts on Web and the other allowed client platforms; one row per terminal attempt, not exact counts and not a complete failure inventory. app.flow.outcome separates a real failure from a bounded deadline: failed is a socket or delivery failure, timeout is the upgrade or ready deadline, and neither is an expected shutdown. app.realtime.trigger names the bounded preceding disruption and app.flow.reason names the terminal attempt cause, so a long loss is no longer one indistinct network row; app.flow.stage is connect or ready and app.flow.attempt is the ordinal inside one app.flow.id chain, which keeps earlier failed attempts visible next to a later successful recovery on panel 74. A failed attempt carries no recovery time: Ready recovery is measured only on the completed recovery row. A missing row, a missing field or an empty panel is unknown, never a measured zero. Cancelled, rejected and superseded outcomes are expected shutdowns or replacements and are deliberately absent here; panel 50 owns them per user. This view carries no user, session, visit or flow identifier and dashboard filters do not apply. The relay allowlist keeps only these bounded flow fields. An older relay may drop the span, so absence is not evidence of a healthy socket.",
+          "transformations": [
+            {
+              "id": "sortBy",
+              "options": {
+                "sort": [
+                  {
+                    "field": "Start time",
+                    "desc": true
+                  }
+                ]
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "indexByName": {
+                  "Start time": 0,
+                  "app.flow.outcome": 1,
+                  "client.platform": 2,
+                  "app.client.version": 3,
+                  "app.realtime.trigger": 4,
+                  "app.flow.reason": 5,
+                  "app.flow.stage": 6,
+                  "app.flow.attempt": 7,
+                  "Duration": 8,
+                  "Span ID": 9
+                },
+                "excludeByName": {
+                  "Trace Service": true,
+                  "Trace Name": true,
+                  "Name": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": 77,
+          "title": "GLOBAL · Готовность realtime · server-confirmed ready handshakes",
+          "type": "table",
+          "gridPos": {
+            "h": 7,
+            "w": 24,
+            "x": 0,
+            "y": 53
+          },
+          "datasource": {
+            "type": "tempo",
+            "uid": "boohtacord_tempo"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "queryType": "traceql",
+              "query": "{ resource.service.name = \"boohtacord-api\" && name = \"realtime.connect.ready\" && .app.schema.version = 1 && .app.flow.record = \"terminal\" && .app.flow.stage = \"ready\" && .app.provenance = \"server_confirmed\" } | select(.app.flow.outcome,.app.flow.reason,resource.service.version)",
+              "limit": 500,
+              "spss": 20,
+              "tableType": "spans"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "unknown"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "app.flow.outcome"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Outcome"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "app.flow.reason"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Reason"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "service.version"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Server version"
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "showHeader": true,
+            "cellHeight": "sm"
+          },
+          "description": "Global sampled server diagnostics for server-confirmed realtime readiness on boohtacord-api; one row per terminal realtime.connect.ready handshake span, not exact counts. app.provenance = server_confirmed means the server wrote the span itself, app.flow.stage is ready and app.schema.version is 1, so each row describes the server side of the handshake only. app.flow.outcome and app.flow.reason separate the bounded classes: success with reason none completes the server handshake after the connection.ready write and any applicable replay or presence writes, rejected with reason permission_denied is a session no longer valid before ready, and failed with reason dependency is a handshake write that failed or ended before the ready write completed. resource.service.version names the server build that emitted the span. This view is the server counterpart of the client tables: panel 74 owns completed client socket recoveries and panel 75 owns failed and timed out client attempts, and a server-confirmed ready write is not proof that the client received connection.ready, applied it or completed any recovery. Earlier handshake failures happen before this span exists: a failed websocket upgrade or an unavailable roster closes the request before the ready span starts, so those failures are deliberately absent here and their absence is not evidence of health. A missing row, a missing field or an empty panel is unknown, never a measured zero. This view carries no user, session, visit or flow identifier and no dashboard variable, dashboard filters do not apply, and per-user drill-down remains panels 41, 43 and 50. An older server may drop the span or the version attribute, so absence is not evidence of a ready socket.",
+          "transformations": [
+            {
+              "id": "sortBy",
+              "options": {
+                "sort": [
+                  {
+                    "field": "Start time",
+                    "desc": true
+                  }
+                ]
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "indexByName": {
+                  "Start time": 0,
+                  "app.flow.outcome": 1,
+                  "app.flow.reason": 2,
+                  "service.version": 3,
+                  "Duration": 4
+                },
+                "excludeByName": {
+                  "Trace Service": true,
+                  "Trace Name": true,
+                  "Name": true,
+                  "Span ID": true,
+                  "Trace ID": true,
+                  "service.name": true,
+                  "app.provenance": true,
+                  "app.flow.record": true,
+                  "app.flow.stage": true,
+                  "app.schema.version": true
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 44
+      }
     }
   ],
   "links": [

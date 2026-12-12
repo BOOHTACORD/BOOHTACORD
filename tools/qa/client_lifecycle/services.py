@@ -4,11 +4,13 @@ import socket
 import subprocess
 from pathlib import Path
 from urllib.parse import urlsplit
+from .host_command import command_for_host
 
 LABEL = 'boohtacord.qa.owner'
 
 
 def run(*args, **options):
+    args = command_for_host(args, options.get('env'))
     return subprocess.run(args, check=True, **options)
 
 
@@ -45,8 +47,12 @@ def local_docker():
         context = output('docker', 'context', 'show')
         endpoint = output('docker', 'context', 'inspect', context,
                           '--format', '{{.Endpoints.docker.Host}}')
-    if not endpoint.startswith('unix://'):
-        raise ValueError('A local Linux Docker daemon is required')
+    if endpoint.startswith('unix://'):
+        return
+    local_pipes = {'npipe:////./pipe/dockerdesktoplinuxengine', 'npipe:////./pipe/docker_engine'}
+    if os.name == 'nt' and endpoint.lower() in local_pipes and output('docker', 'info', '--format', '{{.OSType}}') == 'linux':
+        return
+    raise ValueError('A local Linux Docker daemon is required')
 
 
 def remove_owned(name, owner, kind='container'):

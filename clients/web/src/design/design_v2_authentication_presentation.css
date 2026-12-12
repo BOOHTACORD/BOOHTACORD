@@ -1,7 +1,6 @@
 /* R16–R17: branded login while preserving registration and recovery actions. */
 .authentication-page { background: radial-gradient(ellipse at 50% 10%, #21203D 0, transparent 48%), var(--gc-canvas); }
-.authentication-card { width: min(432px, 100%); height: 583px; min-height: 583px; padding: 32px; background: #101218; }
-.authentication-card:has(.authentication-hint), .authentication-card:has(.authentication-recovery-details) { height: auto; }
+.authentication-card { width: min(432px, 100%); min-height: 583px; padding: 32px; background: #101218; }
 .authentication-brand { display: flex; height: 36px; align-items: center; justify-content: center; gap: 10px; }
 .authentication-brand img { width: 32px; height: 32px; object-fit: contain; }
 .authentication-brand .eyebrow { margin: 0; color: var(--gc-text-primary); font-size: 1.125rem; font-weight: 700; letter-spacing: 0; }
@@ -15,19 +14,19 @@
 .authentication-password-toggle { position: absolute; top: 0; right: 0; display: grid; width: 44px; height: 44px; place-items: center; border: 0; color: #aab2c4; background: transparent; }
 .authentication-password-toggle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; }
 .authentication-password-generation { gap: 8px; margin-top: 8px; }
-.authentication-password-generate, .authentication-password-confirm-actions button { min-height: 36px; border-radius: 8px; padding: 0 12px; color: var(--gc-text-primary); background: #1b1f2a; }
+.authentication-password-generate, .authentication-password-confirm-actions button { min-height: 44px; border-radius: 8px; padding: 0 12px; color: var(--gc-text-primary); background: #1b1f2a; }
 .authentication-password-confirm, .authentication-password-status { color: #aab2c4; font-size: 0.75rem; line-height: 1rem; }
-.authentication-password-confirm-actions { display: flex; gap: 8px; }
-.authentication-submit { height: 44px; min-height: 44px; margin-top: 0; font-weight: 500; }
+.authentication-password-confirm-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.authentication-submit { min-height: 44px; margin-top: 0; font-weight: 500; }
 .authentication-account-help { display: flex; flex-direction: column; align-items: center; gap: 0; margin-top: 20px; border: 0; padding: 0; text-align: center; }
 .authentication-account-help .authentication-recovery-title { color: var(--gc-text-muted); font-size: 0.75rem; font-weight: 400; line-height: 1.125rem; }
-.authentication-recovery-toggle { min-height: 18px; margin-top: 2px; color: var(--gc-accent-text); font-size: 0.75rem; line-height: 1.125rem; text-decoration: underline; }
+.authentication-recovery-toggle { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; margin-top: 2px; color: var(--gc-accent-text); font-size: 0.75rem; line-height: 1.125rem; text-decoration: underline; }
 .authentication-recovery-details { max-width: 320px; margin-top: 8px !important; font-size: 0.75rem; }
 .authentication-registration-footer { display: grid; width: 100%; justify-items: center; margin-top: 20px; border-top: 1px solid var(--gc-border-subtle); padding-top: 20px; }
 .authentication-account-help .authentication-registration-note { margin: 0; color: var(--gc-text-muted); font-size: 0.75rem; line-height: 1.125rem; }
-.authentication-mode-toggle { width: auto; min-height: 20px; height: 20px; border: 0; padding: 0; color: var(--gc-accent-text); background: transparent; font-size: 0.75rem; text-decoration: underline; }
+.authentication-mode-toggle { display: inline-flex; width: auto; min-height: 44px; align-items: center; justify-content: center; border: 0; padding: 0; color: var(--gc-accent-text); background: transparent; font-size: 0.75rem; text-decoration: underline; }
 @media (max-width: 720px) {
-  .authentication-card { width: min(358px, 100%); height: 555px; min-height: 555px; padding: 24px; }
+  .authentication-card { width: min(358px, 100%); min-height: 555px; padding: 24px; }
   .authentication-brand .eyebrow { font-size: 1rem; }
   .authentication-card h1 { margin-top: 24px; }
   .authentication-form { margin-top: 24px; }

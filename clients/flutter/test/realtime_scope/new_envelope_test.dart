@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:boohtacord_desktop/src/core/session/scope.dart';
 import 'package:boohtacord_desktop/src/features/realtime/lifecycle/controller.dart';
-import 'package:boohtacord_desktop/src/features/realtime/lifecycle/new_envelope.dart';
+import 'package:boohtacord_desktop/src/features/realtime/lifecycle/event_validation/new_envelope.dart';
 import 'package:boohtacord_desktop/src/features/session/maintenance_socket/guest.dart';
 import 'package:boohtacord_desktop/src/features/session/maintenance_socket/state.dart';
 import 'package:flutter_test/flutter_test.dart';

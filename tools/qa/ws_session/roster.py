@@ -5,6 +5,7 @@ import subprocess
 import time
 from .client import Client
 from .measure import active, drain, healthy, require, until
+from .peer_failure import PeerOperationFailure
 
 
 class Peer:
@@ -20,8 +21,9 @@ class Peer:
             require(bool(selector.select(45)))
         value = json.loads(self.process.stdout.readline())
         if 'error' in value:
-            print('stage=ws-peer-'+value.get('kind', 'failed')+' flags='+json.dumps(value.get('flags', {})), flush=True)
-        require('error' not in value)
+            error = PeerOperationFailure(value)
+            print('stage=ws-peer-'+error.kind+' metadata='+json.dumps(vars(error)), flush=True)
+            raise error
         return value
 
     def close(self):

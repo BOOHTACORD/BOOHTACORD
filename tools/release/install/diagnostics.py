@@ -4,19 +4,9 @@ import json
 import os
 from pathlib import Path
 import stat
+from .phase_catalog import INSTALL_PHASES
 
 
-INSTALL_PHASES = frozenset({
-    'installer_start', 'argument_validation', 'bundle_checksum', 'release_lock',
-    'disk_budget', 'docker_preflight', 'bundle_extract', 'bundle_verification',
-    'running_release_check', 'compatibility_check', 'state_observation',
-    'runtime_extract', 'attachment_headroom', 'release_directory',
-    'environment_prepare', 'image_load', 'deployment', 'runtime_verification',
-    'readback', 'installation_receipt', 'remote_setup', 'remote_arguments',
-    'remote_stage', 'remote_files', 'remote_trust', 'remote_checksum',
-    'installer_workspace', 'driver_extract', 'installer_bootstrap',
-    'diagnostic_unavailable',
-})
 MAX_RESPONSE_BYTES = 1024
 BASE_RESPONSE = {'schema_version', 'kind', 'status'}
 

@@ -3,6 +3,8 @@ import { apiBaseUrl } from '../config/runtime'
 import { parseMentionIds } from '../conversation/mention_ids'
 import type { TextMessageAttachment } from '../conversation/message_client'
 import { parseDirectMessageAttachments } from './direct_message_attachment_metadata'
+import { DirectMessageMessagePageFromJSON, type DirectMessageMessagePage } from './transport/models/DirectMessageMessagePage'
+import type { DirectMessageMessageHistoryItem } from './transport/models/DirectMessageMessageHistoryItem'
 
 export { loadDirectMessages, type DirectMessageListItem } from './direct_message_navigation_client'
 
@@ -66,18 +68,39 @@ function replyPreview(value: unknown): DirectMessageReplyPreview | undefined {
   return { id: requiredText(source.id, invalidHistory), authorId: requiredText(source.author_id, invalidHistory), body: previewBody, deleted: previewDeleted }
 }
 
-function historyItem(value: unknown): DirectMessageHistoryItem {
+// The generated TypeScript mappers are structural pass-throughs, so the
+// contract checks below run on the raw JSON first and only validated items
+// reach DirectMessageMessagePageFromJSON. Missing attachments keep the
+// installed-client default of an empty array before the generated mapper.
+function historyItemSource(value: unknown): Record<string, unknown> {
   const source = record(value)
   if (!source) invalidHistory()
   const messageBody = body(source.body)
   const messageDeleted = deleted(source.deleted)
   if (messageDeleted && messageBody !== '') invalidHistory()
+  requiredText(source.id, invalidHistory)
+  requiredText(source.direct_message_id, invalidHistory)
+  requiredText(source.author_id, invalidHistory)
+  requiredText(source.client_message_id, invalidHistory)
+  optionalText(source.reply_to_id)
+  replyPreview(source.reply_preview)
+  date(source.created_at)
+  optionalDate(source.edited_at)
+  revision(source.revision)
+  parseDirectMessageAttachments(source.attachments, messageDeleted)
+  parseMentionIds(source.mention_user_ids)
+  return { ...source, attachments: source.attachments ?? [] }
+}
+
+function domainHistoryItem(item: DirectMessageMessageHistoryItem): DirectMessageHistoryItem {
+  const preview = item.replyPreview
   return {
-    id: requiredText(source.id, invalidHistory), directMessageId: requiredText(source.direct_message_id, invalidHistory),
-    authorId: requiredText(source.author_id, invalidHistory), clientMessageId: requiredText(source.client_message_id, invalidHistory),
-    body: messageBody, replyToId: optionalText(source.reply_to_id), replyPreview: replyPreview(source.reply_preview),
-    createdAt: date(source.created_at), editedAt: optionalDate(source.edited_at), revision: revision(source.revision), deleted: messageDeleted,
-    attachments: parseDirectMessageAttachments(source.attachments, messageDeleted), mentionUserIds: parseMentionIds(source.mention_user_ids),
+    id: item.id, directMessageId: item.directMessageId, authorId: item.authorId, clientMessageId: item.clientMessageId,
+    body: item.body, replyToId: item.replyToId,
+    replyPreview: preview === undefined ? undefined : { id: preview.id, authorId: preview.authorId, body: preview.body, deleted: preview.deleted },
+    createdAt: item.createdAt, editedAt: item.editedAt, revision: item.revision, deleted: item.deleted,
+    attachments: item.attachments.map((attachment) => ({ id: attachment.id, originalName: attachment.originalName, sizeBytes: attachment.byteSize })),
+    mentionUserIds: Array.from(item.mentionUserIds),
   }
 }
 
@@ -111,7 +134,10 @@ export async function loadDirectMessageHistory(directMessageId: string, before: 
   const query = after ? `?after=${encodeURIComponent(after)}&limit=20` : at ? `?at=${encodeURIComponent(at)}&limit=20` : before ? `?before=${encodeURIComponent(before)}` : ''
   const source = record(await checked(await request(`${apiBaseUrl}/direct-messages/${encodeURIComponent(directMessageId)}/messages${query}`, requestInit('GET'))))
   if (!source || !Array.isArray(source.messages)) invalidHistory()
-  return { messages: source.messages.map(historyItem), nextCursor: optionalText(source.next_cursor) }
+  const messages = source.messages.map(historyItemSource)
+  const nextCursor = optionalText(source.next_cursor)
+  const page: DirectMessageMessagePage = DirectMessageMessagePageFromJSON({ messages, next_cursor: nextCursor })
+  return { messages: page.messages.map(domainHistoryItem), nextCursor: page.nextCursor }
 }
 
 export async function advanceDirectMessageReadCursor(directMessageId: string, messageId: string, request: DirectMessageRequest = tracedFetch): Promise<DirectMessageReadCursor> {

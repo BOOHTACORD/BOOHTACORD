@@ -50,7 +50,7 @@ class RemoteMonitorTest(unittest.TestCase):
         self.assertFalse(any(net.get('external') for net in rendered['networks'].values()))
         mounts = services['prometheus']['volumes']
         self.assertEqual(len(mounts), 2)
-        self.assertTrue(next(m for m in mounts if m['type'] == 'bind')['source'].endswith('/prometheus.remote.yaml'))
+        self.assertTrue(next(m for m in mounts if m['type'] == 'bind')['source'].replace(os.sep, '/').endswith('/prometheus.remote.yaml'))
         self.assertTrue(next(m for m in mounts if m['type'] == 'bind')['read_only'])
         self.assertEqual(next(m for m in mounts if m['type'] == 'volume')['source'], 'prometheus-data')
         self.assertIn('--storage.tsdb.retention.time=7d', services['prometheus']['command'])

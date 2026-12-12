@@ -6,7 +6,7 @@ import signal
 import subprocess
 import time
 
-MAX_COMMAND_TIMEOUT_SECONDS = 1800
+MAX_COMMAND_TIMEOUT_SECONDS = 10800
 
 
 class ExecutionFailed(RuntimeError):

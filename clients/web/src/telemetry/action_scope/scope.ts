@@ -1,7 +1,7 @@
 import { context, createContextKey, ROOT_CONTEXT,SpanKind, SpanStatusCode, trace, type Context, type Span, type Tracer, type Link } from '@opentelemetry/api'
 import { diagnosticId, telemetrySession, type TelemetrySession, type SessionSnapshot } from './session'
 import { fields } from '../flow_contract/generated'
-export type FlowName = 'startup'|'session.restore'|'auth.login'|'message.send'|'message.render'|'voice.join'|'voice.leave'|'voice.reconnect'|'realtime.connect'|'realtime.reconnect'|'realtime.process'|'screen.share.start'|'screen.share.stop'|'screen.view'
+export type FlowName = 'startup'|'session.restore'|'auth.login'|'message.send'|'message.render'|'voice.join'|'voice.leave'|'voice.reconnect'|'voice.background'|'realtime.connect'|'realtime.reconnect'|'realtime.session_check'|'realtime.process'|'screen.share.start'|'screen.share.stop'|'screen.view'
 export type Outcome = 'success'|'failed'|'cancelled'|'rejected'|'timeout'|'superseded'
 export const actionKey=createContextKey('boohtacord/action')
 export class ActionScope {

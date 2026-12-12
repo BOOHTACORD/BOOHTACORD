@@ -44,7 +44,7 @@ From backend:
 
 ```sh
 go test -tags tracing_runtime ./internal/observability/ingest_client_traces -run 'TestRuntimeRelay|TestRelayHealth|TestBrowserComponents|TestNativeSDK' -v
-go test -tags tracing_runtime ./internal/voice/kick_voice_participant/postgres -run 'TestCommittedCause|TestFailedTransaction|TestDurableWorkerRetry' -v
+go test -count=1 -tags tracing_runtime ./internal/voice/kick_voice_participant/postgres -run 'TestCommittedCause|TestFailedTransaction|TestDurableWorkerRetry|TestStoredWorkerGraph|TestWorkerProcessRestart' -v
 go test ./internal/realtime/connect_session ./internal/realtime/replay_event/postgres -v
 ```
 
@@ -53,6 +53,13 @@ principal injection isolates telemetry; it does not test production login cookie
 Web uses actual Vue message components but synthetic business API responses/video.
 Flutter uses the native test engine and actual SDK/frame observer, not a packaged
 Windows/Android app. SFU confirms participant absence, not physical peer silence.
+
+The restart test uses two independent test processes with the production
+dispatcher. Allow the real 15-second database retry delay. The first call
+receives an injected 503. The second calls the pinned LiveKit API. Set
+`TRACE_QA_GRAFANA_URL` as below to require both direct Tempo (source 0) and
+Grafana (source 1) readback for the command and both linked attempts.
+A skipped runtime test is not a pass.
 
 For a bounded Tempo outage: stop only `tempo`, run TestRuntimeRelay with
 TRACE_QA_EXPECT_TEMPO_OUTAGE=1, wait for its unavailable observation, start `tempo`
@@ -78,5 +85,39 @@ from the Docker host. With WSL, execute the Python command inside that distribut
 Wait at least one 15s scrape after TestRelayHealth. Stop this owned service after QA.
 This verifies test-stack PromQL, not production Grafana datasource ACL or transformations.
 
+For isolated Grafana tests, `grafana-datasources.qa.yaml` defines synthetic Tempo
+and Prometheus endpoints and a bounded 24-hour Tempo tag lookup. Mount it only
+into a disposable QA Grafana with the local dashboard and Compose network. Check
+tag resource requests include `start` and `end`, and test multiple time ranges
+with fresh synthetic traces. Empty data remains unknown; this fixture does not
+describe or alter production datasource provisioning or credentials.
+
 Record PASS/FAIL/NOT_RUN separately for each matrix row. Units/mock exporter results
 cannot close device, production Grafana, full voice/media or load acceptance gates.
+
+## Browser records through Grafana
+
+For the optional browser readback, provision the two files above in a fresh
+Grafana on the isolated Compose network. Bind only an explicit loopback port,
+grant a disposable anonymous Viewer access to those QA sources, and set
+`TRACE_QA_GRAFANA_URL=http://127.0.0.1:24300` in the Go test environment.
+Do not use production URLs, cookies or credentials. Start with an empty store.
+
+With the browser profile above and dependencies installed, run from backend
+
+```sh
+go test -count=1 -tags tracing_runtime ./internal/observability/ingest_client_traces -run '^TestBrowserComponents' -v
+```
+
+Look for `grafanaChecks` in addition to the passing browser test. Two reads
+check the dashboard and Tempo datasource. The rest fetch each browser record
+through Grafana by trace ID and require the expected visit, flow, attempt and
+outcome on one span. Unset the variable to retain direct Tempo checks only.
+Run `npm test -- tests/tracing_flow` from clients/web for negative controls.
+Remove only the disposable stack created for this run.
+
+[Authenticated voice removal through Grafana](../../../evidence/observability/2026-12-11-issue662-authenticated-kick.md) and [two-client screen sharing](../../../evidence/observability/2026-12-11-issue662-screen-media.md) run on disposable LiveKit.
+[Login and two-client message delivery](../../../evidence/observability/2026-12-11-issue662-message-delivery.md) and [WebSocket recovery during Collector loss](../../../evidence/observability/2026-12-11-issue662-realtime-recovery.md) use the same local stack.
+See [viewer voice recovery during screen sharing](../../../evidence/observability/2026-12-11-issue662-voice-reconnect.md) for controlled LiveKit transport loss.
+See [Tempo outage and export retry](../../../evidence/observability/2026-12-11-issue662-tempo-outage.md) for chat replay during a brief pause of the owned Tempo process.
+See [trace rate limiting and chat recovery](../../../evidence/observability/2026-12-11-issue662-telemetry-429.md) for a bounded loopback HTTP 429 and export-health check.

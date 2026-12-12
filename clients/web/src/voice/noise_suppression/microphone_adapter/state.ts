@@ -4,9 +4,12 @@ import type { BrowserAudioProcessingSettings } from '../../audio_processing_diag
 import { type AudioProcessingOptions, type NoiseSuppressionFallbackReason, type NoiseSuppressionRuntimeState, type NoiseSuppressionMode } from '../types'
 import { type AudioInputPhase, type AudioInputSelection } from '../../audio_input_selection'
 import { reportAudioInputSwitch } from '../../audio_input_reporting'
+import { createRnnoiseTelemetry } from '../telemetry'
 
 import type { MicrophoneProcessor, MicrophoneAdapterDependencies } from './contracts'
 export abstract class MicrophoneAdapterState {
+  protected readonly reportRnnoise = createRnnoiseTelemetry()
+  protected rnnoiseAttempt = false
   protected queue: Promise<unknown> = Promise.resolve()
   protected generation = 0
   protected closed = false

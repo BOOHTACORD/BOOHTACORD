@@ -4,14 +4,12 @@ import json
 from pathlib import Path
 
 from .configuration import read, load_configs
-
 from .model import metrics_reachable_peers, validate
-from .historical_artifact import evidence_content
+from .historical_artifact import configuration_evidence_content
 from .review_history import REVIEWS, verify_review
 
-# The latest source-only evidence was recorded against this merged revision.
+# The latest historical source-only evidence was recorded against this revision.
 HISTORICAL_EVIDENCE_REVISION = 'c875c5d686f99d47ca28c511eecd5213c7a3319a'
-
 
 def main():
     root = Path(__file__).resolve().parents[3]
@@ -107,15 +105,20 @@ def main():
 
     flutter_attempt_owner = read(root, "evidence/media/livekit-network-flutter-attempt-owner-2026-12-01.json")
     expected_artifacts |= flutter_attempt_owner["repository_artifacts"]
+    issue835_ci = read(root, "evidence/media/livekit-network-issue835-ci-2026-12-04.json")
+    expected_artifacts |= issue835_ci["repository_artifacts"]
+    dm_history_ci = read(root, "evidence/media/livekit-network-dm-history-ci-2026-12-08.json")
+    expected_artifacts |= dm_history_ci["repository_artifacts"]
+    trace_dashboard_ci = read(root, "evidence/media/livekit-network-trace-dashboard-ci-2026-12-08.json")
+    expected_artifacts |= trace_dashboard_ci["repository_artifacts"]
     for path, expected in expected_artifacts.items():
-        content = evidence_content(root, HISTORICAL_EVIDENCE_REVISION, path)
+        content = configuration_evidence_content(root, HISTORICAL_EVIDENCE_REVISION, path)
         content = content.replace(b"\r\n", b"\n")
         actual = hashlib.sha256(content).hexdigest()
         if expected != f"sha256:{actual}":
             raise ValueError(f"repository artifact hash differs for {path}")
     print(f"LiveKit metrics peer set: {peers}")
     print("LiveKit ports, peer boundary, metric labels, allowlist, and alert are valid")
-
 
 if __name__ == "__main__":
     main()

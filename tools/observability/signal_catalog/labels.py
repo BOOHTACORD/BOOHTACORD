@@ -1,7 +1,30 @@
 """Per-instrument bounded OTel attributes, reviewed against Add/Record/Observe."""
+import re
+
+OTLP_JOB = 'boohtacord-otel-metrics'
+
+
+def private_target(target, name):
+    """Exclude only this metric's explicitly Collector-bound selectors."""
+    expr = target.get('expr') or ''
+    if name not in expr or OTLP_JOB not in expr:
+        return target
+    metric = r'(?<![a-zA-Z0-9_:])' + re.escape(name) + r'(?:_(?:bucket|sum|count))?'
+    # Quoted values may contain Grafana variables with braces or commas.
+    value = r'"(?:[^"\\]|\\.)*"'
+    label = r'\w+\s*(?:=~|!~|!=|=)\s*' + value
+    job = r'job\s*=\s*"' + re.escape(OTLP_JOB) + r'"'
+    selector = r'\{\s*(?:' + label + r'\s*,\s*)*' + job + r'(?:\s*,\s*' + label + r')*\s*,?\s*\}'
+    return {**target, 'expr': re.sub(metric + r'\s*' + selector, '', expr)}
 
 
 def otel_labels(name):
+    if name == 'boohtacord.read_cursor.unavailable':
+        return []
+    if name == 'boohtacord.voice.afk.transitions':
+        return ['outcome']
+    if name in ('boohtacord.screen.telemetry.relay.operations', 'boohtacord.screen.telemetry.relay.duration'):
+        return ['outcome']
     if name.startswith('boohtacord.voice.recovery.'):
         return ['platform', 'event', 'reason']
     if name.startswith('boohtacord.http.server.'):
@@ -69,5 +92,7 @@ def otel_labels(name):
             return ['reason']
         if name == 'voice_platform_voice_roster_failures_total':
             return ['stage']
+        if name in ('voice_platform_realtime_capability_connections_active', 'voice_platform_realtime_capability_connections_total'):
+            return ['capability']
         return []
     raise ValueError('new OTel label contract requires review: ' + name)

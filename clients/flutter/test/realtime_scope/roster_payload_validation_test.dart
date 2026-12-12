@@ -1,4 +1,4 @@
-import 'package:boohtacord_desktop/src/features/realtime/lifecycle/roster_payload.dart';
+import 'package:boohtacord_desktop/src/features/realtime/lifecycle/event_validation/roster_payload.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'roster_fixtures.dart';

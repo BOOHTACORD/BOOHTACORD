@@ -25,6 +25,7 @@ func newRouteFixture(t *testing.T) *pgxpool.Pool {
 
 func TestRouteInactiveRevokesLeaseAndStoresAFKDestination(t *testing.T) {
 	pool := newRouteFixture(t)
+	reader := afkMetricReader(t)
 	ctx := context.Background()
 	userID, categoryID := uuid.NewString(), uuid.NewString()
 	sourceID, afkID, leaseID := uuid.NewString(), uuid.NewString(), uuid.NewString()
@@ -47,10 +48,17 @@ func TestRouteInactiveRevokesLeaseAndStoresAFKDestination(t *testing.T) {
 	}
 
 	presence := eventhub.New(8)
+	active := presence.SubscribeAccountAt(userID, eventhub.Event{}, time.Now())
+	moved, err := New(pool, presence).RouteInactive(ctx)
+	if err != nil || moved != 0 {
+		t.Fatalf("active member routed = %d, err = %v", moved, err)
+	}
+	assertAFKMetric(t, reader, "lease_revoked", 0)
+	active.Close()
 	subscription := presence.SubscribeAccountAt(userID, eventhub.Event{}, time.Now().Add(-2*time.Minute))
 	defer subscription.Close()
 
-	moved, err := New(pool, presence).RouteInactive(ctx)
+	moved, err = New(pool, presence).RouteInactive(ctx)
 	if err != nil || moved != 1 {
 		t.Fatalf("routed members = %d, err = %v", moved, err)
 	}
@@ -61,4 +69,5 @@ func TestRouteInactiveRevokesLeaseAndStoresAFKDestination(t *testing.T) {
 	if reason != "AFK_MOVE" || channelID != sourceID || targetChannelID != afkID {
 		t.Fatalf("revocation = reason:%q source:%q target:%q", reason, channelID, targetChannelID)
 	}
+	assertAFKMetric(t, reader, "lease_revoked", 1)
 }

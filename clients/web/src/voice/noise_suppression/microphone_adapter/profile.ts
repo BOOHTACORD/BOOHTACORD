@@ -14,6 +14,7 @@ export abstract class MicrophoneAdapterProfile extends MicrophoneAdapterPublicat
       probe: this.dependencies.preflightAuto,
     }) : requested
     this.assertCurrent(generation)
+    this.rnnoiseAttempt = mode === 'rnnoise'
     const selected = mode === requested ? options : { ...options, noiseSuppressionMode: mode }
     if (mode === 'rnnoise' && !rnnoiseReleaseEnabled()) { await this.fallback(options, 'release-disabled', generation); return }
     if (mode === 'deepfilter' && !deepfilterReleaseEnabled()) { await this.fallback(options, 'release-disabled', generation); return }
@@ -44,7 +45,7 @@ export abstract class MicrophoneAdapterProfile extends MicrophoneAdapterPublicat
           this.state = { requestedMode: requested, effectiveMode: 'unknown', status: 'error', fallbackReason: reason }
         this.recoverProcessor(processor, reason, generation, mode)
       },
-      onState: (state) => { if (!this.closed && generation === this.generation && this.processor === processor) this.state = { ...state, requestedMode: requested, fallbackReason: state.fallbackReason ?? this.state.fallbackReason } },
+      onState: (state) => { if (!this.closed && generation === this.generation && this.processor === processor) { if (mode === 'rnnoise') this.reportRnnoise(state); this.state = { ...state, requestedMode: requested, fallbackReason: state.fallbackReason ?? this.state.fallbackReason } } },
     }, selected)
     this.processor = processor
     processor.mute()
@@ -83,15 +84,21 @@ export abstract class MicrophoneAdapterProfile extends MicrophoneAdapterPublicat
     this.state = { requestedMode: options.noiseSuppressionMode, effectiveMode: effective, status: reason ? 'fallback' : effective === expected ? 'active' : 'unsupported', ...(reason ? { fallbackReason: reason } : {}) }
   }
   protected async fallback(options: AudioProcessingOptions, reason: NoiseSuppressionFallbackReason, generation: number): Promise<void> {
-    this.silence()
-    await this.removeProcessor()
-    await this.track!.applyConstraints(browserProcessingConstraints({ ...options, noiseSuppressionMode: 'browser' }))
-    this.assertCurrent(generation)
-    if (this.readCaptureSettings()?.noiseSuppression !== true) {
-      await this.reacquire({ ...options, noiseSuppressionMode: 'browser' }, generation)
-      if (this.readCaptureSettings()?.noiseSuppression !== true) throw new Error('Браузер не подтвердил резервное шумоподавление. Отправка микрофона выключена.')
+    try {
+      this.silence()
+      await this.removeProcessor()
+      await this.track!.applyConstraints(browserProcessingConstraints({ ...options, noiseSuppressionMode: 'browser' }))
+      this.assertCurrent(generation)
+      if (this.readCaptureSettings()?.noiseSuppression !== true) {
+        await this.reacquire({ ...options, noiseSuppressionMode: 'browser' }, generation)
+        if (this.readCaptureSettings()?.noiseSuppression !== true) throw new Error('Браузер не подтвердил резервное шумоподавление. Отправка микрофона выключена.')
+      }
+      this.describeCapture(options, reason)
+      await this.attachControls(options, generation)
+      if (this.rnnoiseAttempt) this.reportRnnoise(this.state)
+    } catch (cause) {
+      if (this.rnnoiseAttempt && !this.closed && generation === this.generation) this.reportRnnoise({ ...this.state, status: 'error', fallbackReason: reason }, 'fallback_failed')
+      throw cause
     }
-    this.describeCapture(options, reason)
-    await this.attachControls(options, generation)
   }
 }

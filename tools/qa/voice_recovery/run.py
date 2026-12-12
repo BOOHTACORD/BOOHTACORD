@@ -16,7 +16,14 @@ from .control import outage_control
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--output', default='.out/recovery-'+time.strftime('%Y%m%d-%H%M%S'))
-    parser.add_argument('--smoke', action='store_true', help='Two-minute SFU regression; does not replace the full 2/5/15-minute matrix')
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--smoke', dest='mode', action='store_const', const='focused_smoke',
+                       help='Two-minute SFU regression')
+    modes.add_argument('--api-roster', dest='mode', action='store_const', const='api_roster',
+                       help='Two-minute API restart with exact roster and UI readback')
+    modes.add_argument('--maintenance', dest='mode', action='store_const', const='maintenance',
+                       help='Owned maintenance admission and SFU recovery regression')
+    parser.set_defaults(mode='outage_matrix')
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[3]
     destination = (root/args.output).resolve()
@@ -25,7 +32,13 @@ def main():
     destination.mkdir(parents=True, exist_ok=False)
     source = source_identity(root)
     result = dict(status='FAIL', source_before=source, platform='web',
-                  acceptance_scope='focused_smoke' if args.smoke else 'outage_matrix')
+                  acceptance_scope=args.mode)
+    outages = {
+        'focused_smoke': [[['sfu'], 120]],
+        'api_roster': [[['api'], 120]],
+        'maintenance': [],
+        'outage_matrix': [[['api'], 120], [['sfu'], 120], [['api', 'sfu'], 300], [['api', 'sfu'], 900]],
+    }[args.mode]
     with (destination/'build.log').open('w', encoding='utf-8') as log:
         subprocess.run(['npm.cmd' if os.name == 'nt' else 'npm', 'run', 'build'],
             cwd=root/'clients/web', check=True, timeout=240, stdout=log, stderr=subprocess.STDOUT,
@@ -35,16 +48,19 @@ def main():
         try:
             stack.start(); signal = work/'signal.wav'; write_signal(signal)
             result['synthetic_signal_sha256'] = hashlib.sha256(signal.read_bytes()).hexdigest()
-            with outage_control(stack) as control:
+            with outage_control(stack, maintenance=args.mode == 'maintenance') as control:
                 private = work/'private.json'
                 private.write_text(json.dumps(dict(password=stack.password, control=control,
-                    directory=str(destination), signal=str(signal), outages=([['sfu'],120],) if args.smoke else [
-                        [['api'],120], [['sfu'],120], [['api','sfu'],300], [['api','sfu'],900],
-                    ])), encoding='utf-8'); private.chmod(0o600)
-                with (destination/'private-run.log').open('w', encoding='utf-8') as log:
-                    subprocess.run(['node', str(Path(__file__).with_name('scenario.mjs'))], cwd=root,
-                        env=dict(os.environ, QA_ORIGIN='https://localhost:4910', QA_INPUT=str(private)),
-                        check=True, timeout=2100, stdout=log, stderr=subprocess.STDOUT)
+                    directory=str(destination), signal=str(signal), outages=outages,
+                    maintenance=args.mode == 'maintenance')), encoding='utf-8')
+                private.chmod(0o600)
+                try:
+                    with (destination/'private-run.log').open('w', encoding='utf-8') as log:
+                        subprocess.run(['node', str(Path(__file__).with_name('scenario.mjs'))], cwd=root,
+                            env=dict(os.environ, QA_ORIGIN='https://localhost:4910', QA_INPUT=str(private)),
+                            check=True, timeout=2100, stdout=log, stderr=subprocess.STDOUT)
+                finally:
+                    result['outage_control_diagnostics'] = control['diagnostics']
             result['scenario'] = json.loads((destination/'scenario.json').read_text())
             if result['scenario']['status'] != 'PASS':
                 raise ValueError('Voice recovery acceptance failed')

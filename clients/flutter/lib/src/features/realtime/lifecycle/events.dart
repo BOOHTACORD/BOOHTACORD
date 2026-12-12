@@ -3,10 +3,11 @@ import 'dart:convert';
 
 import 'controller.dart';
 import '../social_hints/hints.dart';
-import 'maintenance_payload.dart';
-import 'roster_payload.dart';
-import 'resync_payload.dart';
-import 'new_envelope.dart';
+import 'event_validation/maintenance_payload.dart';
+import 'event_validation/roster_payload.dart';
+import 'event_validation/resync_payload.dart';
+import 'event_validation/new_envelope.dart';
+import 'telemetry/recovery_duration.dart';
 
 extension RealtimeEvents on RealtimeController {
   void synchronizeDeliveryScope() {
@@ -24,12 +25,14 @@ extension RealtimeEvents on RealtimeController {
 
   Future<void> applyEvent(RealtimeEvent event) async {
     final active = admission();
-    if (!active() || deliveryTicket?.isActive != true ||
+    if (!active() ||
+        deliveryTicket?.isActive != true ||
         deliveryServer != api.transport.session.serverRevision ||
         deliveryInstallation != api.transport.session.telemetry.installation) {
       return;
     }
-    final consumed = await SocialHints.forTransport(api.transport).receiveAsync(event);
+    final consumed = await SocialHints.forTransport(api.transport)
+        .receiveAsync(event);
     if (!active() || consumed) {
       return;
     }
@@ -41,7 +44,7 @@ extension RealtimeEvents on RealtimeController {
     if (!admission()()) return;
     if (raw is! String) {
       delivery.reset();
-      handleClosed();
+      handleClosed(reason: 'malformed_envelope');
       return;
     }
     synchronizeDeliveryScope();
@@ -49,7 +52,7 @@ extension RealtimeEvents on RealtimeController {
       final source = jsonDecode(raw);
       if (source is! Map<String, dynamic>) {
         delivery.reset();
-        handleClosed();
+        handleClosed(reason: 'malformed_envelope');
         return;
       }
       final id = source['event_id'],
@@ -60,7 +63,7 @@ extension RealtimeEvents on RealtimeController {
           (isMaintenanceKind(kind) && !validMaintenancePayload(payload)) ||
           (isRosterKind(kind) && !validRosterPayload(kind, payload))) {
         delivery.reset();
-        handleClosed();
+        handleClosed(reason: 'malformed_envelope');
         return;
       }
       if (id is! String ||
@@ -79,7 +82,7 @@ extension RealtimeEvents on RealtimeController {
         return;
       }
       if (liveness?.observe(kind, source) == false) {
-        handleClosed();
+        handleClosed(reason: 'malformed_envelope');
         return;
       }
       if (kind == 'connection.heartbeat') return;
@@ -91,8 +94,10 @@ extension RealtimeEvents on RealtimeController {
         readyTimeout?.cancel();
         readyTimeout = null;
         handshake?.step('ready');
+        finishRealtimeRecoveryTiming(this);
         handshake?.finish('success');
         handshake = null;
+        previousHandshake = null;
         changed();
       }
       delivery.accept(
@@ -105,7 +110,7 @@ extension RealtimeEvents on RealtimeController {
       );
     } on FormatException {
       delivery.reset();
-      handleClosed();
+      handleClosed(reason: 'malformed_envelope');
     } catch (_) {
       // Malformed envelopes confer no authority and cannot become cursors.
     }

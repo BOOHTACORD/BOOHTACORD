@@ -25,7 +25,7 @@ func TestHandlerReadsPageForCurrentParticipantWithoutRoleBypass(t *testing.T) {
 
 	handler.ServeHTTP(recorder, request)
 
-	if recorder.Code != http.StatusOK || input.ActorID != "11111111-1111-4111-8111-111111111111" || input.Limit != 10 || input.Before == "" || !strings.Contains(recorder.Body.String(), `"direct_message_id":"22222222-2222-4222-8222-222222222222"`) || !strings.Contains(recorder.Body.String(), `"reply_to_id":"55555555-5555-4555-8555-555555555555"`) || !strings.Contains(recorder.Body.String(), `"reply_preview":{"id":"55555555-5555-4555-8555-555555555555"`) || !strings.Contains(recorder.Body.String(), `"deleted":true`) || !strings.Contains(recorder.Body.String(), `"attachments":[]`) {
+	if recorder.Code != http.StatusOK || input.ActorID != "11111111-1111-4111-8111-111111111111" || input.Limit != 10 || input.Before == "" || !strings.Contains(recorder.Body.String(), `"direct_message_id":"22222222-2222-4222-8222-222222222222"`) || !strings.Contains(recorder.Body.String(), `"reply_to_id":"55555555-5555-4555-8555-555555555555"`) || !strings.Contains(recorder.Body.String(), `"reply_preview":{"author_id":"66666666-6666-4666-8666-666666666666","body":"","deleted":true,"id":"55555555-5555-4555-8555-555555555555"`) || !strings.Contains(recorder.Body.String(), `"deleted":true`) || !strings.Contains(recorder.Body.String(), `"attachments":[]`) {
 		t.Fatalf("status=%d input=%#v body=%q", recorder.Code, input, recorder.Body.String())
 	}
 }
@@ -38,7 +38,7 @@ func TestHandlerIncludesOnlyAttachmentMetadata(t *testing.T) {
 	request = request.WithContext(sessionapi.WithPrincipal(request.Context(), authenticatesession.Principal{AccountID: "11111111-1111-4111-8111-111111111111"}))
 	response := httptest.NewRecorder()
 	handler.ServeHTTP(response, request)
-	if response.Code != 200 || !strings.Contains(response.Body.String(), `"attachments":[{"id":"file","original_name":"safe.txt","byte_size":3}]`) || strings.Contains(response.Body.String(), "storage_key") {
+	if response.Code != 200 || !strings.Contains(response.Body.String(), `"attachments":[{"byte_size":3,"id":"file","original_name":"safe.txt"}]`) || strings.Contains(response.Body.String(), "storage_key") {
 		t.Fatalf("status=%d body=%q", response.Code, response.Body.String())
 	}
 }

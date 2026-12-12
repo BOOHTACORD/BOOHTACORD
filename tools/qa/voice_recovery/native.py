@@ -15,6 +15,7 @@ from tools.qa.realtime_recovery.native.device import device_ports
 from tools.qa.realtime_recovery.native.process import run_native
 from tools.qa.realtime_recovery.native.prepare import remove_generated
 from .control import outage_control
+from .native_plan import outage_roles, validate_scenario
 from .native_source import native_alignment, remove_bridge_generated
 
 
@@ -27,7 +28,10 @@ def main():
     parser.add_argument('--native-source-root', help='Actual checkout used by a local Flutter bridge')
     parser.add_argument('--ice-address', default='127.0.0.1', help='Local private interface for native ICE across WSL')
     parser.add_argument('--output', default='.out/recovery-native-'+time.strftime('%Y%m%d-%H%M%S'))
+    parser.add_argument('--outage', choices=('api', 'sfu', 'both'), default='both',
+                        help='Owned service fault; each case lasts 120 real seconds')
     args = parser.parse_args()
+    roles = outage_roles(args.outage)
     root = Path(__file__).resolve().parents[3]
     destination = (root/args.output).resolve()
     if not destination.is_relative_to(root/'.out'): raise ValueError('Owned output required')
@@ -39,7 +43,8 @@ def main():
     source = source_identity(root)
     result = dict(status='FAIL', platform=args.platform, source_before=source,
                   native_sources_before=alignment,
-                  storage_adapters='test-only memory preferences/cookies', physical_audio='NOT_RUN')
+                  storage_adapters='test-only memory preferences/cookies', physical_audio='NOT_RUN',
+                  outage_roles=list(roles))
     with tempfile.TemporaryDirectory(prefix='recovery-native-', dir=root/'.out') as directory:
         work = Path(directory); stack = Stack(root, work, ice_address=args.ice_address)
         try:
@@ -52,7 +57,8 @@ def main():
                 defines = work/'defines.json'
                 defines.write_text(json.dumps(dict(QA_API_BASE='https://localhost:4910/api/v1',
                     QA_CERT_SHA256=pin, QA_PASSWORD=stack.password,
-                    QA_CONTROL_URL=control['base'], QA_CONTROL_TOKEN=control['token'])), encoding='utf-8')
+                    QA_CONTROL_URL=control['base'], QA_CONTROL_TOKEN=control['token'],
+                    QA_OUTAGE_ROLES=','.join(roles))), encoding='utf-8')
                 defines.chmod(0o600)
                 with (destination/'private-run.log').open('w', encoding='utf-8') as log:
                     run_native([args.flutter, 'drive', '--driver', 'test_driver/issue648_recovery.dart',
@@ -61,7 +67,7 @@ def main():
                         env=dict(os.environ, BOOHTACORD_NATIVE_CAPTURE_DIR=str(destination)),
                         stdout=log, stderr=subprocess.STDOUT)
             result['scenario'] = json.loads((destination/'scenario.json').read_text())
-            if result['scenario']['status'] != 'PASS': raise ValueError('Native recovery failed')
+            validate_scenario(result['scenario'], roles)
             result['status'] = 'PASS'
         finally:
             stack.close(); result['owned_resources_removed'] = True

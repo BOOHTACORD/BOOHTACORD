@@ -25,7 +25,7 @@ class SharedTransferTests(unittest.TestCase):
         raw=json.dumps(manifest).encode()
         with tarfile.open(bundle,'w:gz') as archive:
             member=tarfile.TarInfo('manifest.json');member.size=len(raw);archive.addfile(member,io.BytesIO(raw))
-        (incoming/(bundle.name+'.sha256')).write_text(hashlib.sha256(bundle.read_bytes()).hexdigest()+'  '+bundle.name+'\n')
+        (incoming/(bundle.name+'.sha256')).write_text(hashlib.sha256(bundle.read_bytes()).hexdigest()+'  '+bundle.name+'\n', newline='\n')
         calls=[]
         def executor(argv, timeout, **kwargs):
             calls.append((argv, timeout, kwargs))

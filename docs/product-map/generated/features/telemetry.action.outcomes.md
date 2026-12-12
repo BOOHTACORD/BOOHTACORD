@@ -21,4 +21,5 @@ ID: `telemetry.action.outcomes`
 - cmp.backend.trace\_central\_enrichment: [backend/internal/observability/ingest\_client\_traces/enrich\_central/attributes.go](../../../../backend/internal/observability/ingest_client_traces/enrich_central/attributes.go)
 - cmp.backend.trace\_collector\_destination: [backend/internal/observability/ingest\_client\_traces/collector\_destination/config.go](../../../../backend/internal/observability/ingest_client_traces/collector_destination/config.go)
 - cmp.flutter.tracing: [clients/flutter/lib/src/services/tracing\_http\_client.dart](../../../../clients/flutter/lib/src/services/tracing_http_client.dart)
+- cmp.web.journey\_intervals: [clients/web/src/telemetry/journey\_intervals/runtime.ts](../../../../clients/web/src/telemetry/journey_intervals/runtime.ts)
 - cmp.web.tracing: [clients/web/src/telemetry/client\_tracing.ts](../../../../clients/web/src/telemetry/client_tracing.ts)

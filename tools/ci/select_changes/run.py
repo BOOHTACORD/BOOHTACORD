@@ -41,8 +41,10 @@ def main():
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
         paths = None
     from tools.ci.actual_acceptance.plan import select as acceptance
-    risk=acceptance(paths)
     classification = classify(paths)
+    # Unknown component ownership requires the complete actual matrix, even if
+    # its independent risk map recognizes the path. Keep required_gate strict.
+    risk=acceptance(None if classification['uncertain'] else paths)
     chosen = classification.pop('gates')
     values = {name: name in chosen for name in sorted(ALL)}
     values.update(classification)

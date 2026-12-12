@@ -68,10 +68,31 @@ python3 -m tools.qa.local_features.baseline compare --before .out/local-features
 
 Baselines are immutable directories. The comparison gallery shows Before/After and SAME/CHANGED/NEW/MISSING. Hash equality is an exact screenshot check; changed pixels need visual assessment. Do not blindly update references to make a check pass. Native screen-reader/system permission/media-picker and paired receiver checks remain separately named scenarios until tested.
 
+## Reproducing a defect
+
+Start with the [defect report](../../../.github/ISSUE_TEMPLATE/defect.md). Keep the current result, hypothesis, next step and blocking resource at the top. Append each failed, blocked or successful attempt below it. Assign one owner to the stateful area and use separate worktrees for concurrent work. Recheck the integrated revision.
+
+For the [historical startup retry pilot](flutter-regression-pilot.md), use one test harness on both application revisions. For Web voice recovery, run the following from the repository root after installing the pinned Web dependencies and Chromium. Use a fresh output directory for every attempt.
+
+```sh
+python -m tools.product_map scenario-context --feature voice.long_recovery --format markdown
+base=$(git rev-parse origin/master)
+python -m tools.ci.select_changes.registry_advisory --base "$base" --source working --explain
+python -m tools.ci.preflight.run --base "$base" --json
+python -m tools.qa.local_features.doctor --plan web
+python -m tools.qa.voice_recovery.run --smoke --output .out/recovery-attempt-01
+```
+
+Resolve any missing prerequisites from the doctor plan. The [preflight review](../../../docs/development/codex-ci-readiness.md) determines the required checks. Use the [registry advisory](../../../docs/development/registry-advisory.md) to locate focused tests. A pending manual preflight review can be completed once the checks have run.
+
+An independent verifier should rerun the commands and compare the source identity, bundle digest and cleanup in `runtime.json` with the actual checkout and build. Confirm the original channel after 120 seconds offline, fresh PTT input before transmission, one lease after a lost reply and no late media after cancellation. This smoke uses two browser contexts and a synthetic microphone. Track the full outage matrix, physical audibility, installed clients and deployment separately.
+
+Record elapsed time for setup, reproduction and the first relevant check. Count CI reruns by distinct run attempt for the same SHA and count a returned defect when the same invariant fails again after verification. Link existing run IDs and keep private logs in the owned output directory.
+
 ## Validation of the harness
 
 ```sh
-python3 -m unittest tools.qa.local_features.test_policy tools.qa.local_features.test_baseline tools.qa.local_features.test_stack tools.qa.local_features.test_native tools.qa.local_features.test_doctor tools.qa.local_features.test_process
+python3 -m unittest tools.qa.local_features.test_policy tools.qa.local_features.test_baseline tools.qa.local_features.test_stack tools.qa.local_features.test_native tools.qa.local_features.test_doctor tools.qa.local_features.test_doctor_plan tools.qa.local_features.test_process
 ```
 
 No scheduled task, production deployment or GitHub push is configured by this setup. Use this same checked-out source for feature work and its QA run.

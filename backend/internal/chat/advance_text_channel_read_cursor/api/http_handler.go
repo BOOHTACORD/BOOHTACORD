@@ -17,6 +17,7 @@ type Advancer interface {
 }
 
 func NewHandler(advancer Advancer) http.Handler {
+	recordUnavailable := newUnavailableRecorder()
 	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
 		principal, ok := sessionapi.PrincipalFrom(request.Context())
 		if !ok {
@@ -38,6 +39,7 @@ func NewHandler(advancer Advancer) http.Handler {
 			return
 		}
 		if errors.Is(err, advancetextchannelreadcursor.ErrChannelUnavailable) {
+			recordUnavailable(request.Context())
 			writeError(writer, request, http.StatusNotFound, "NOT_FOUND", "Канал или сообщение недоступны")
 			return
 		}
