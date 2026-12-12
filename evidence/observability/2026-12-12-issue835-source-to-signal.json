@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "issue": 835,
+  "source_base": "1176a4d7768014e2fa923c1e4805861bd66543d5",
+  "reviews": [
+    {
+      "pr": 905,
+      "merge_sha": "ca5489af14f8ed1920d0f2006c6b2d4014431f5b",
+      "capability": "Web voice recovery event rates and distribution estimates",
+      "runtime_producer": "backend/internal/observability/ingest_client_traces/voice_recovery/metrics.go: Observe",
+      "signal": [
+        "boohtacord_voice_recovery_events_total",
+        "boohtacord_voice_recovery_duration_seconds_bucket",
+        "boohtacord_voice_recovery_attempts_bucket",
+        "boohtacord_voice_recovery_backoff_seconds_bucket"
+      ],
+      "consumer": "boohtacord-incidents panels 22–25",
+      "evidence_path": "evidence/observability/2026-12-11-issue835-voice-recovery.md",
+      "verification": "Synthetic Go observations passed through Collector and Prometheus. Chromium rendered the Web series, and empty windows yielded no series.",
+      "remaining": "Browser emission, deployed Grafana, alert behavior and physical voice recovery."
+    },
+    {
+      "pr": 906,
+      "merge_sha": "76fb1d656d13e1394e73f4333f6f5ec2aafab09d",
+      "capability": "Media sample age at receipt, using desktop_web controls",
+      "runtime_producer": "backend/internal/observability/report_client_screen/aggregate/observe.go",
+      "signal": [
+        "boohtacord_media_sample_age_milliseconds_bucket",
+        "boohtacord_media_sample_age_milliseconds_count"
+      ],
+      "consumer": "boohtacord-media-qoe panel 28",
+      "evidence_path": "evidence/observability/2026-12-11-issue835-sample-age.md",
+      "verification": "Prometheus held separate sender and receiver age distributions. Grafana rendered the two series and omitted absent or invalid samples.",
+      "remaining": "Client age accuracy, physical playback, deployed Grafana and retention."
+    },
+    {
+      "pr": 907,
+      "merge_sha": "8ae28bcb70db7fc606d6e67cae0b00aa6a62a889",
+      "capability": "Authenticated WebSocket claims of maintenance and roster capabilities",
+      "runtime_producer": "backend/internal/realtime/connect_session/capabilities.go: observeCapabilityConnection",
+      "signal": [
+        "voice_platform_realtime_capability_connections_active",
+        "voice_platform_realtime_capability_connections_total",
+        "boohtacord_incident_api_collection_timestamp_seconds"
+      ],
+      "consumer": "boohtacord-incidents panels 26 and 27",
+      "evidence_path": "evidence/observability/2026-12-11-issue835-realtime-capabilities.md",
+      "verification": "Loopback WebSockets populated the four expected classes in Prometheus. Grafana omitted the sources after their timestamp aged past 60 seconds.",
+      "remaining": "Deployed Grafana, release clients and multiple live API instances."
+    },
+    {
+      "pr": 908,
+      "merge_sha": "75771632ac8488d9066f798d98586e130e0d353f",
+      "capability": "Server-confirmed WebSocket ready outcomes",
+      "runtime_producer": "backend/internal/realtime/connect_session/handshake_trace.go",
+      "signal": [
+        "realtime.connect.ready"
+      ],
+      "consumer": "boohtacord-traces panel 77",
+      "evidence_path": "evidence/observability/2026-12-11-issue835-server-ready.md",
+      "verification": "A real Go WebSocket handler with a synthetic principal recorded success, replay denial and interrupted write. Grafana queries selected those outcomes from local Tempo and filtered six stored control variants.",
+      "remaining": "Client receipt and user-state restoration, deployed Grafana and rollback."
+    },
+    {
+      "pr": 927,
+      "merge_sha": "527901a213f6562af5939b197d3595a59e3acb7e",
+      "capability": "Web read cursor when the target message is deleted before the write",
+      "runtime_producer": "backend/internal/chat/advance_text_channel_read_cursor/api/unavailable_telemetry.go emits on the API span; clients/web/src/conversation/text_read_cursor_client.ts initiates the traced write",
+      "signal": [
+        "app.channel.read_cursor.unavailable",
+        "PUT /api/v1/channels/{channelID}/read-cursor"
+      ],
+      "consumer": "tools/qa/tracing_flow/read_cursor_race/graph.py through local Grafana and Tempo",
+      "evidence_path": "evidence/observability/2026-12-12-issue835-browser-read-cursor-race.md",
+      "verification": "Two Chromium contexts exercised 200 → 404 → 200. PostgreSQL preserved the baseline cursor during the 404 and advanced on a newer message. Grafana correlated each browser/API pair and found one bounded event on the 404.",
+      "remaining": "Deployed Grafana and packaged-client acceptance."
+    }
+  ]
+}
