@@ -1,18 +1,18 @@
 const appVersionName = String.fromEnvironment(
   'APP_VERSION',
-  defaultValue: '1.0.60',
+  defaultValue: '1.0.61',
 );
 const appBuildNumber = String.fromEnvironment(
   'APP_NATIVE_BUILD',
-  defaultValue: '96',
+  defaultValue: '97',
 );
 const appReleaseId = String.fromEnvironment(
   'APP_RELEASE_ID',
-  defaultValue: 'development-r75',
+  defaultValue: 'development-r76',
 );
 const appReleaseOrder = int.fromEnvironment(
   'APP_RELEASE_ORDER',
-  defaultValue: 75,
+  defaultValue: 76,
 );
 const appDistribution = String.fromEnvironment(
   'APP_DISTRIBUTION',
