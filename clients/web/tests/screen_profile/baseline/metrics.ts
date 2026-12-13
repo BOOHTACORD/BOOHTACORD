@@ -35,10 +35,18 @@ export function encodedP05Fps(samples: BaselineSample[]) { return p05CounterFps(
 export function decodedP05Fps(samples: BaselineSample[]) { return p05CounterFps(samples, 'inbound') }
 
 export function presentationMetrics(timestamps: number[], startMs: number, endMs: number) {
-  const times = timestamps.filter(value => Number.isFinite(value) && value >= startMs && value <= endMs)
-  const gaps = times.slice(1).map((time, index) => time - times[index]).filter(gap => gap >= 0)
-  const longGaps = gaps.filter(gap => gap > 500)
+  const times = timestamps.filter(value => Number.isFinite(value) && value >= startMs && value <= endMs).sort((left, right) => left - right)
   const duration = endMs - startMs
+  const gaps: number[] = []
+  if (duration > 0) {
+    let previous = startMs
+    for (const time of times) {
+      gaps.push(time - previous)
+      previous = time
+    }
+    gaps.push(endMs - previous)
+  }
+  const longGaps = gaps.filter(gap => gap > 500)
   const windowRates: number[] = []
   for (let start = startMs; start + 1000 <= endMs; start += 1000) {
     windowRates.push(times.filter(time => time >= start && time < start + 1000).length)
