@@ -382,15 +382,16 @@ export function createConnectionJoin(context: JoinContext) {
       if (generation !== terminal.generation)
         return;
       let joined: ActiveVoiceSession;
+      const retryOwner = {};
       try {
-        joined = await (intentId ? session.join(channelId, transferForJoin, joinMode, current, intentId) : session.join(channelId, transferForJoin, joinMode, current));
+        joined = await (intentId ? session.join(channelId, transferForJoin, joinMode, current, intentId, retryOwner) : session.join(channelId, transferForJoin, joinMode, current, undefined, retryOwner));
       }
       catch (cause) {
         if (transferForJoin || !allowTransfer || !requiresTransfer(cause))
           throw cause;
         transferForJoin = true;
         transferRequired.value = true;
-        joined = await session.join(channelId, true, joinMode, current);
+        joined = await session.join(channelId, true, joinMode, current, undefined, retryOwner);
       }
       transferRequired.value = false;
       if (generation !== terminal.generation) {

@@ -144,7 +144,7 @@ export async function defaultLiveKitRoomFactory(): Promise<VoiceRoom> {
   liveKitRoom.on(RoomEvent.Reconnected, metadata.reconnected)
   const screenPublisherEvents = screenPublisherEventHandlers(screenPublisher, Track.Source.ScreenShare, profileGuard)
   liveKitRoom.on(RoomEvent.LocalTrackPublished, screenPublisherEvents.published); liveKitRoom.on(RoomEvent.LocalTrackUnpublished, screenPublisherEvents.unpublished)
-  liveKitRoom.on(RoomEvent.Reconnecting, screenPublisherEvents.reconnecting); liveKitRoom.on(RoomEvent.SignalReconnecting, screenPublisherEvents.reconnecting)
+  liveKitRoom.on(RoomEvent.Reconnecting, screenPublisherEvents.mediaReconnecting); liveKitRoom.on(RoomEvent.SignalReconnecting, screenPublisherEvents.reconnecting)
   liveKitRoom.on(RoomEvent.Reconnected, screenPublisherEvents.reconnected); liveKitRoom.on(RoomEvent.Disconnected, screenPublisherEvents.disconnected)
   return room
 }

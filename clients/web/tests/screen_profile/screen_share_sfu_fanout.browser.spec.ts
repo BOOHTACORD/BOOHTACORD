@@ -33,6 +33,21 @@ async function roomToken(room: string, role: 'publisher' | 'viewer') {
 
 const snapshot = (page: Page): Promise<SmokeSnapshot> => page.evaluate(() => window.screenShareSfuSmoke.snapshot())
 
+// One fresh snapshot per poll attempt: both counters must strictly advance above the baseline while
+// the live subscription and track state stay healthy. Context is receiver index and phase, never identities.
+async function requireProgression(viewer: Page, index: number, phase: string, baseline: SmokeSnapshot) {
+  await expect.poll(async () => {
+    const state = await snapshot(viewer)
+    return {
+      subscriptionActive: state.subscriptionActive,
+      activeVideoTracks: state.activeVideoTracks,
+      presentedAdvanced: state.presentedFrameCallbacks > baseline.presentedFrameCallbacks,
+      decodedAdvanced: state.inboundFramesDecoded > baseline.inboundFramesDecoded,
+    }
+  }, { message: `viewer ${index} stalled during ${phase}` })
+    .toEqual({ subscriptionActive: true, activeVideoTracks: 1, presentedAdvanced: true, decodedAdvanced: true })
+}
+
 test('one publisher fans out synthetic canvas to three viewers that present, decode, and clean up', async ({ browser }) => {
   const target = process.env.SCREEN_SHARE_SFU_URL
   test.skip(!target, 'SCREEN_SHARE_SFU_URL not provided; the fanout pilot requires the dedicated loopback fixture')
@@ -75,12 +90,18 @@ test('one publisher fans out synthetic canvas to three viewers that present, dec
     }
     await expect.poll(async () => (await snapshot(publisher)).outboundFramesEncoded).toBeGreaterThan(0)
 
+    const initialBaselines = await Promise.all(viewers.map(snapshot))
+    for (const [index, baseline] of initialBaselines.entries()) {
+      await requireProgression(viewers[index], index, 'initial progression', baseline)
+    }
+
     const [dropped, ...kept] = viewers
     await dropped.evaluate(() => window.screenShareSfuSmoke.unselect())
     await expect.poll(async () => (await snapshot(dropped))).toMatchObject({ subscriptionActive: false, activeVideoTracks: 0 })
-    const baselines = await Promise.all(kept.map(snapshot))
-    for (const [index, viewer] of kept.entries()) {
-      await expect.poll(async () => (await snapshot(viewer)).presentedFrameCallbacks).toBeGreaterThan(baselines[index].presentedFrameCallbacks)
+    const keptBaselines = await Promise.all(kept.map(snapshot))
+    // Viewer 0 was dropped, so kept viewers carry original indices offset + 1.
+    for (const [offset, baseline] of keptBaselines.entries()) {
+      await requireProgression(kept[offset], offset + 1, 'post-deselect progression', baseline)
     }
 
     await publisher.evaluate(() => window.screenShareSfuSmoke.stop())

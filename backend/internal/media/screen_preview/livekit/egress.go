@@ -204,11 +204,6 @@ func (capture *Capturer) Stop(ctx context.Context, leaseID, generationID, trackS
 			}
 		}
 	}
-	if stopErr == nil {
-		capture.mu.Lock()
-		delete(capture.active, key)
-		capture.mu.Unlock()
-	}
 	directory := capture.directory(leaseID, generationID)
 	if err := os.RemoveAll(directory); err != nil {
 		stopErr = errors.Join(stopErr, err)
@@ -216,6 +211,9 @@ func (capture *Capturer) Stop(ctx context.Context, leaseID, generationID, trackS
 	if stopErr != nil {
 		return ErrUnavailable
 	}
+	capture.mu.Lock()
+	delete(capture.active, key)
+	capture.mu.Unlock()
 	return nil
 }
 
@@ -327,7 +325,7 @@ func (capture *Capturer) Reconcile(ctx context.Context, active []screenpreview.A
 		}
 		leaseID := strings.TrimPrefix(request.GetIdentity(), "voice-lease:")
 		if uuid.Validate(leaseID) != nil {
-			if err := capture.stopEgress(ctx, service, item.GetEgressId()); err != nil {
+			if err := capture.stopEgressForReconcile(ctx, service, item.GetEgressId()); err != nil {
 				return err
 			}
 			continue
@@ -344,13 +342,13 @@ func (capture *Capturer) Reconcile(ctx context.Context, active []screenpreview.A
 		key := captureKey(leaseID, generationID)
 		expected, keep := wanted[key]
 		if _, duplicate := seen[key]; duplicate {
-			if err := capture.stopEgress(ctx, service, item.GetEgressId()); err != nil {
+			if err := capture.stopEgressForReconcile(ctx, service, item.GetEgressId()); err != nil {
 				return err
 			}
 			continue
 		}
 		if !keep || !request.GetScreenShare() || expected.ChannelID == "" || item.GetRoomName() != "voice:"+expected.ChannelID {
-			if err := capture.stopEgress(ctx, service, item.GetEgressId()); err != nil {
+			if err := capture.stopEgressForReconcile(ctx, service, item.GetEgressId()); err != nil {
 				return err
 			}
 			capture.mu.Lock()

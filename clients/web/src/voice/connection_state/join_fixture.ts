@@ -5,6 +5,7 @@ import type { createControllerOwnership } from '../controller_ownership/state'
 import { createVoiceDisconnectState } from '../disconnect_notice/state'
 import type { VoiceJoinMode } from '../livekit_gateway'
 import type { ActiveVoiceSession, VoiceSession } from '../voice_session'
+import type { FlowRetryOwner } from '../../telemetry/client_tracing'
 import { createConnectionJoin } from './join'
 import type { VoiceConnectionState } from './types'
 
@@ -16,7 +17,7 @@ export const joinedSession = {
   screenProfile: null,
 } as unknown as ActiveVoiceSession
 
-export type SessionJoin = (channelId: string, transfer: boolean, mode: VoiceJoinMode, current?: () => boolean) => Promise<ActiveVoiceSession>
+export type SessionJoin = (channelId: string, transfer: boolean, mode: VoiceJoinMode, current?: () => boolean, intentId?: string, retryOwner?: FlowRetryOwner) => Promise<ActiveVoiceSession>
 
 export function setup(sessionJoin: SessionJoin, claim = vi.fn(async (_channel: string, transfer: boolean) => !transfer)) {
   const active = shallowRef<ActiveVoiceSession | null>(null)

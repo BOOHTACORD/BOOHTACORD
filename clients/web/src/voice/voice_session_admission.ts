@@ -3,7 +3,7 @@ import type { VoiceAdmissionState } from './room_admission/admission_context'
 import { assertJoinIntent } from './room_admission/intent'
 import type { VoiceJoinMode } from './livekit_gateway'
 import type { AudioInputSelection } from './audio_input_selection'
-import { tracedOperation } from '../telemetry/client_tracing'
+import { tracedOperation, type FlowRetryOwner } from '../telemetry/client_tracing'
 import { activeAction } from '../telemetry/action_scope/scope'
 import { beginVoiceMediaAttempt, endVoiceMedia } from './attempt_owner/media_context'
 import { cleanupFailedVoiceJoin } from './admission_cleanup/cleanup'
@@ -12,13 +12,13 @@ export class VoiceSessionAdmission {
   private readonly disconnectingRooms = new WeakSet<ActiveVoiceSession['room']>()
 
   constructor(private readonly state: VoiceAdmissionState) {}
-
   async join(
     channelId: string,
     transfer: boolean,
     joinMode: VoiceJoinMode,
     isCurrent?: () => boolean,
     intentId?: string,
+    retryOwner?: FlowRetryOwner,
   ): Promise<ActiveVoiceSession> {
     const media = this.state.current() ? null : beginVoiceMediaAttempt()
     return tracedOperation('voice.join', async (within) => {
@@ -96,7 +96,7 @@ export class VoiceSessionAdmission {
         await cleanupFailedVoiceJoin(this.state, joinedRoom, () => lease ? within(() => this.state.admission.release(lease!.id)) : Promise.resolve())
         throw cause
       }
-    })
+    }, retryOwner)
   }
 
   async handleDisconnected(room: ActiveVoiceSession['room'], reason?: number): Promise<void> {

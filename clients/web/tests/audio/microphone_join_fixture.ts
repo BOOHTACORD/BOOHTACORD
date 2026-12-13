@@ -62,6 +62,11 @@ const gate = {
   },
   readProcessing() { return { state: room?.readNoiseSuppressionState?.(), history: [...processingHistory] } },
   async mute() { await room?.setMicrophone?.(false, { autoGainControl: false, echoCancellation: false, noiseSuppressionMode: 'off' }) },
+  async unmute(mode: NoiseSuppressionMode) {
+    await room!.setMicrophone!(true, { autoGainControl: false, echoCancellation: false, noiseSuppressionMode: mode })
+    return { processing: room!.readNoiseSuppressionState!(),
+      publications: (room as unknown as Room).localParticipant.audioTrackPublications.size }
+  },
   async stop() {
     try { await room?.disconnect() }
     finally { room = undefined }

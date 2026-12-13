@@ -49,8 +49,11 @@ export function createTracedFetch(tracer: Tracer, transport: typeof fetch): type
   }
 }
 
-export async function traceOperation<T>(tracer: Tracer, name: OperationName, action: (within: <R>(call: () => R) => R) => Promise<T>): Promise<T> {
-  const actionScope = new ActionScope(name, tracer)
+export interface FlowRetryOwner { scope?: ActionScope }
+export async function traceOperation<T>(tracer: Tracer, name: OperationName, action: (within: <R>(call: () => R) => R) => Promise<T>, retryOwner?: FlowRetryOwner): Promise<T> {
+  const previous = retryOwner?.scope
+  const actionScope = previous?.name === name ? previous.retry() : new ActionScope(name, tracer)
+  if (retryOwner) retryOwner.scope = actionScope
   const span = actionScope.span
   const within = <R>(call: () => R): R => actionScope.within(call)
   span.addEvent(`app.client.${name}.started`)
@@ -68,9 +71,8 @@ export async function traceOperation<T>(tracer: Tracer, name: OperationName, act
     actionScope.finish('failed')
   }
 }
-
 export const tracedFetch: typeof fetch = (input, init) => createTracedFetch(trace.getTracer('boohtacord/web'), globalThis.fetch)(input, init)
-export const tracedOperation = <T>(name: OperationName, action: (within: <R>(call: () => R) => R) => Promise<T>): Promise<T> => traceOperation(trace.getTracer('boohtacord/web'), name, action)
+export const tracedOperation = <T>(name: OperationName, action: (within: <R>(call: () => R) => R) => Promise<T>, retryOwner?: FlowRetryOwner): Promise<T> => traceOperation(trace.getTracer('boohtacord/web'), name, action, retryOwner)
 const operations=new WeakMap<Span,ActionScope>()
 export function startTracedOperation(name: OperationName, previous?: ActionScope): Span {
   const scope=previous?.name===name?previous.retry():new ActionScope(name),span=scope.span

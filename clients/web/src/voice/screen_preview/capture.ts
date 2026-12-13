@@ -38,8 +38,10 @@ export function bindLiveKitScreenPreview(
   let leaseId: string | null = null
   let stopCapture: (() => void) | null = null
   let cleanup: Promise<void> | null = null
+  let previewEpoch = 0
   const localId = () => accountIdFromMetadata(room.localParticipant.metadata) ?? room.localParticipant.identity
   const stop = (): Promise<void> => {
+    previewEpoch++
     stopCapture?.()
     stopCapture = null
     if (cleanup) return cleanup
@@ -52,9 +54,10 @@ export function bindLiveKitScreenPreview(
   const start = async (track: LocalScreenThumbnailTrack, participantId: string) => {
     stopCapture?.()
     stopCapture = null
+    const epoch = ++previewEpoch
     const requestedLease = leaseId
     await cleanup
-    if (requestedLease !== leaseId) return
+    if (epoch !== previewEpoch || requestedLease !== leaseId) return
     stopCapture = captureLocalScreenThumbnails(track, (bytes) => {
       viewer.viewer.setThumbnail(participantId, bytes)
     })
