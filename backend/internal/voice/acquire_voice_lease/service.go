@@ -17,7 +17,10 @@ var (
 	ErrActiveLease             = errors.New("active voice lease exists")
 	ErrIntentCancelled         = errors.New("voice recovery intent was cancelled")
 	ErrVoiceTimeout            = errors.New("voice temporarily restricted")
+	ErrVoiceRoomFull           = errors.New("voice room is full")
 )
+
+const VoiceRoomCapacity = 20
 
 type Input struct {
 	ActorID, ChannelID, IntentID string
@@ -45,7 +48,7 @@ func New(store Store) Service { return Service{store: store, newID: newLeaseID} 
 func (service Service) Acquire(context context.Context, input Input) (result Result, err error) {
 	context, span := flowstage.Begin(context, "voice.lease.server", "lease")
 	defer func() {
-		flowstage.End(span, err, flowstage.Reject(ErrInvalidInput, "invalid"), flowstage.Reject(ErrActiveLease, "conflict"), flowstage.Reject(ErrSessionUnavailable, "revoked"), flowstage.Reject(ErrVoiceChannelUnavailable, "permission_denied"))
+		flowstage.End(span, err, flowstage.Reject(ErrInvalidInput, "invalid"), flowstage.Reject(ErrActiveLease, "conflict"), flowstage.Reject(ErrVoiceRoomFull, "conflict"), flowstage.Reject(ErrSessionUnavailable, "revoked"), flowstage.Reject(ErrVoiceChannelUnavailable, "permission_denied"))
 	}()
 	if input.ActorID == "" || input.ChannelID == "" || input.SessionDigest == [sha256.Size]byte{} {
 		return Result{}, ErrInvalidInput
@@ -67,7 +70,7 @@ func (service Service) Acquire(context context.Context, input Input) (result Res
 	if errors.Is(err, ErrActiveLease) {
 		return result, ErrActiveLease
 	}
-	if errors.Is(err, ErrVoiceChannelUnavailable) || errors.Is(err, ErrSessionUnavailable) || errors.Is(err, ErrVoiceTimeout) {
+	if errors.Is(err, ErrVoiceChannelUnavailable) || errors.Is(err, ErrSessionUnavailable) || errors.Is(err, ErrVoiceTimeout) || errors.Is(err, ErrVoiceRoomFull) {
 		return Result{}, err
 	}
 	if err != nil {

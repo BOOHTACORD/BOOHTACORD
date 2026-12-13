@@ -60,6 +60,10 @@ func NewHandler(acquirer Acquirer) http.Handler {
 			writeError(writer, request, http.StatusConflict, "VOICE_TIMEOUT", "Вход в голос временно ограничен администратором")
 			return
 		}
+		if errors.Is(err, acquirevoicelease.ErrVoiceRoomFull) {
+			writeError(writer, request, http.StatusConflict, "VOICE_ROOM_FULL", "В голосовом канале уже 20 участников.")
+			return
+		}
 		if err != nil {
 			writeError(writer, request, http.StatusInternalServerError, "INTERNAL", "Не удалось подготовить подключение к голосу")
 			return
