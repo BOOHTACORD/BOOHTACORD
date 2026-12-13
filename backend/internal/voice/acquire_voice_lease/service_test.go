@@ -33,6 +33,15 @@ func TestAcquireRejectsMissingSessionDigestBeforePersistence(t *testing.T) {
 	}
 }
 
+func TestAcquirePreservesRoomFullSentinel(t *testing.T) {
+	digest := sha256.Sum256([]byte("session"))
+	store := &fakeStore{err: ErrVoiceRoomFull}
+	_, err := New(store).Acquire(context.Background(), Input{ActorID: "user-1", ChannelID: "voice-1", SessionDigest: digest})
+	if !errors.Is(err, ErrVoiceRoomFull) {
+		t.Fatalf("error = %v", err)
+	}
+}
+
 type fakeStore struct {
 	request Request
 	result  Result
