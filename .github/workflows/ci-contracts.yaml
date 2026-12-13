@@ -99,6 +99,7 @@ jobs:
           python -m tools.product_map validate-parity
           python -m tools.product_map generate --check
       - name: Verify product-map viewer at mobile widths
+        timeout-minutes: 5
         run: |
           npm ci --prefix clients/web --ignore-scripts
           clients/web/node_modules/.bin/playwright install --with-deps chromium
