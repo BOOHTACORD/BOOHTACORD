@@ -18,5 +18,6 @@ ID: `screen.viewer.compact_participants`
 
 ## Компоненты
 
+- cmp.backend.screen\_preview\_egress: [backend/internal/media/screen\_preview/livekit/egress.go](../../../../backend/internal/media/screen_preview/livekit/egress.go), [backend/internal/media/screen\_preview/livekit/egress\_reconcile\_stop.go](../../../../backend/internal/media/screen_preview/livekit/egress_reconcile_stop.go)
 - cmp.flutter.screen\_participants: [clients/flutter/lib/src/screens/workspace\_ui/voice\_viewer\_participants\_menu.dart](../../../../clients/flutter/lib/src/screens/workspace_ui/voice_viewer_participants_menu.dart)
 - cmp.web.screen\_participants: [clients/web/src/voice/ScreenViewerParticipantStrip.vue](../../../../clients/web/src/voice/ScreenViewerParticipantStrip.vue)
