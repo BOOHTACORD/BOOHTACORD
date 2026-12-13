@@ -16,7 +16,7 @@ it('explains a full room and lets the listener retry without transfer', async ()
 
   await join('voice-target', false, 'listener')
 
-  expect(sessionJoin).toHaveBeenNthCalledWith(2, 'voice-target', false, 'listener', expect.any(Function))
+  expect(sessionJoin).toHaveBeenNthCalledWith(2, 'voice-target', false, 'listener', expect.any(Function), undefined, expect.any(Object))
   expect(active.value).toBe(joinedSession)
   expect(state.value).toBe('LISTENER')
 })

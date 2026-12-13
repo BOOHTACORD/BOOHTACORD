@@ -100,7 +100,8 @@ func Run(ctx context.Context) (result error) {
 	if err != nil {
 		return err
 	}
-	resources.Add(screenPreviewService.Start(ctx))
+	// WithoutCancel keeps context values but prevents parent cancellation from stopping the preview worker before lifecycle.Serve drains HTTP.
+	resources.Add(screenPreviewService.Start(context.WithoutCancel(ctx)))
 	startSupport(ctx, database, configuration.AttachmentRoot, events, &resources)
 	space, err := reserve.NewFilesystem(configuration.AttachmentRoot)
 	if err != nil {

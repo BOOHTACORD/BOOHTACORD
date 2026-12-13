@@ -17,9 +17,10 @@ describe('automatic voice handoff on an explicit channel join', () => {
 
     await join('voice-target', false, 'listener')
 
-    expect(sessionJoin).toHaveBeenNthCalledWith(1, 'voice-target', false, 'listener', expect.any(Function))
-    expect(sessionJoin).toHaveBeenNthCalledWith(2, 'voice-target', true, 'listener', expect.any(Function))
+    expect(sessionJoin).toHaveBeenNthCalledWith(1, 'voice-target', false, 'listener', expect.any(Function), undefined, expect.any(Object))
+    expect(sessionJoin).toHaveBeenNthCalledWith(2, 'voice-target', true, 'listener', expect.any(Function), undefined, expect.any(Object))
     expect(sessionJoin).toHaveBeenCalledTimes(2)
+    expect(sessionJoin.mock.calls[1][5]).toBe(sessionJoin.mock.calls[0][5])
     expect(claim).toHaveBeenCalledOnce()
     expect(active.value).toBe(joinedSession)
     expect(state.value).toBe('LISTENER')
@@ -35,7 +36,7 @@ describe('automatic voice handoff on an explicit channel join', () => {
     await vi.waitFor(() => expect(sessionJoin).toHaveBeenCalledOnce())
     expect(claim).toHaveBeenNthCalledWith(1, 'voice-target', false)
     expect(claim).toHaveBeenNthCalledWith(2, 'voice-target', true)
-    expect(sessionJoin).toHaveBeenCalledWith('voice-target', true, 'listener', expect.any(Function))
+    expect(sessionJoin).toHaveBeenCalledWith('voice-target', true, 'listener', expect.any(Function), undefined, expect.any(Object))
     expect(transferRequired.value).toBe(true)
     complete(joinedSession)
     await joining
@@ -85,7 +86,7 @@ it('never transfers another active server lease during automatic recovery', asyn
   await join('voice-target', false, 'listener', false, true)
 
   expect(sessionJoin).toHaveBeenCalledTimes(1)
-  expect(sessionJoin).toHaveBeenCalledWith('voice-target', false, 'listener', expect.any(Function))
+  expect(sessionJoin).toHaveBeenCalledWith('voice-target', false, 'listener', expect.any(Function), undefined, expect.any(Object))
   expect(active.value).toBeNull()
   expect(state.value).toBe('ERROR')
   expect(error.value).toContain('ACTIVE_VOICE_LEASE')

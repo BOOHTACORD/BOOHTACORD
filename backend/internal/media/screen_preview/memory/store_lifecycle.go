@@ -58,14 +58,16 @@ func (store *Store) expireAfter(leaseID string, current *entry) {
 	if current.timer != nil {
 		current.timer.Stop()
 	}
-	current.timer = time.AfterFunc(store.ttl, func() {
+	var timer *time.Timer
+	timer = time.AfterFunc(store.ttl, func() {
 		store.mu.Lock()
 		defer store.mu.Unlock()
-		if store.entries[leaseID] == current {
+		if store.entries[leaseID] == current && current.timer == timer {
 			store.clearEntry(current)
 			delete(store.entries, leaseID)
 		}
 	})
+	current.timer = timer
 }
 
 func (store *Store) clearEntry(current *entry) {

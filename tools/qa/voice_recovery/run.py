@@ -23,6 +23,8 @@ def main():
                        help='Two-minute API restart with exact roster and UI readback')
     modes.add_argument('--maintenance', dest='mode', action='store_const', const='maintenance',
                        help='Owned maintenance admission and SFU recovery regression')
+    modes.add_argument('--screen-recovery', dest='mode', action='store_const', const='screen_recovery',
+                       help='Issue 648 owned SFU restart with screen stopped until explicit start')
     parser.set_defaults(mode='outage_matrix')
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[3]
@@ -37,6 +39,7 @@ def main():
         'focused_smoke': [[['sfu'], 120]],
         'api_roster': [[['api'], 120]],
         'maintenance': [],
+        'screen_recovery': [],
         'outage_matrix': [[['api'], 120], [['sfu'], 120], [['api', 'sfu'], 300], [['api', 'sfu'], 900]],
     }[args.mode]
     with (destination/'build.log').open('w', encoding='utf-8') as log:
@@ -52,7 +55,8 @@ def main():
                 private = work/'private.json'
                 private.write_text(json.dumps(dict(password=stack.password, control=control,
                     directory=str(destination), signal=str(signal), outages=outages,
-                    maintenance=args.mode == 'maintenance')), encoding='utf-8')
+                    maintenance=args.mode == 'maintenance',
+                    screen_recovery=args.mode == 'screen_recovery')), encoding='utf-8')
                 private.chmod(0o600)
                 try:
                     with (destination/'private-run.log').open('w', encoding='utf-8') as log:

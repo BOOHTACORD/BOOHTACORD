@@ -9728,7 +9728,7 @@
         {
           "path": "clients/web/src/telemetry/client_tracing.ts",
           "line": 1,
-          "sha256": "5aeb085403615e966b514d539ba437dbdf3453a71a107ec035bbcbd9f5e046f9"
+          "sha256": "4d46e460be148e22a443269f324ff1933adc41ecafbe2cce67550f51a9f9641c"
         },
         {
           "path": "clients/web/src/telemetry/routine_request.ts",
@@ -13134,7 +13134,7 @@
         {
           "path": "clients/web/src/telemetry/client_tracing.ts",
           "line": 1,
-          "sha256": "5aeb085403615e966b514d539ba437dbdf3453a71a107ec035bbcbd9f5e046f9"
+          "sha256": "4d46e460be148e22a443269f324ff1933adc41ecafbe2cce67550f51a9f9641c"
         }
       ],
       "source_name": "realtime.connect",
@@ -13360,7 +13360,7 @@
         {
           "path": "clients/web/src/telemetry/client_tracing.ts",
           "line": 1,
-          "sha256": "5aeb085403615e966b514d539ba437dbdf3453a71a107ec035bbcbd9f5e046f9"
+          "sha256": "4d46e460be148e22a443269f324ff1933adc41ecafbe2cce67550f51a9f9641c"
         }
       ],
       "source_name": "realtime.reconnect",
@@ -13584,7 +13584,7 @@
         {
           "path": "clients/web/src/telemetry/client_tracing.ts",
           "line": 1,
-          "sha256": "5aeb085403615e966b514d539ba437dbdf3453a71a107ec035bbcbd9f5e046f9"
+          "sha256": "4d46e460be148e22a443269f324ff1933adc41ecafbe2cce67550f51a9f9641c"
         },
         {
           "path": "clients/web/src/voice/voice_screen_session.ts",
@@ -13673,7 +13673,7 @@
         {
           "path": "clients/web/src/telemetry/client_tracing.ts",
           "line": 1,
-          "sha256": "5aeb085403615e966b514d539ba437dbdf3453a71a107ec035bbcbd9f5e046f9"
+          "sha256": "4d46e460be148e22a443269f324ff1933adc41ecafbe2cce67550f51a9f9641c"
         },
         {
           "path": "clients/web/src/voice/voice_screen_session.ts",
@@ -13762,7 +13762,7 @@
         {
           "path": "clients/web/src/telemetry/client_tracing.ts",
           "line": 1,
-          "sha256": "5aeb085403615e966b514d539ba437dbdf3453a71a107ec035bbcbd9f5e046f9"
+          "sha256": "4d46e460be148e22a443269f324ff1933adc41ecafbe2cce67550f51a9f9641c"
         },
         {
           "path": "clients/web/src/telemetry/observe_render/screen.ts",
@@ -14405,7 +14405,7 @@
         {
           "path": "clients/web/src/telemetry/client_tracing.ts",
           "line": 1,
-          "sha256": "5aeb085403615e966b514d539ba437dbdf3453a71a107ec035bbcbd9f5e046f9"
+          "sha256": "4d46e460be148e22a443269f324ff1933adc41ecafbe2cce67550f51a9f9641c"
         },
         {
           "path": "clients/web/src/telemetry/media_sample/record.ts",
@@ -14415,7 +14415,7 @@
         {
           "path": "clients/web/src/voice/voice_session_admission.ts",
           "line": 1,
-          "sha256": "db7c50fae84c530495b3aab934bbba3981631150d9ecb5d0c7a6f1a8ae34ad4d"
+          "sha256": "85efed546b894e9bfb7fefc54626e962cb47a0dac887ce315efe011dfe96b6c3"
         }
       ],
       "source_name": "voice.join",
@@ -14576,7 +14576,7 @@
         {
           "path": "clients/web/src/telemetry/client_tracing.ts",
           "line": 1,
-          "sha256": "5aeb085403615e966b514d539ba437dbdf3453a71a107ec035bbcbd9f5e046f9"
+          "sha256": "4d46e460be148e22a443269f324ff1933adc41ecafbe2cce67550f51a9f9641c"
         },
         {
           "path": "clients/web/src/voice/voice_session_shutdown.ts",
@@ -14670,7 +14670,7 @@
         {
           "path": "clients/web/src/telemetry/client_tracing.ts",
           "line": 1,
-          "sha256": "5aeb085403615e966b514d539ba437dbdf3453a71a107ec035bbcbd9f5e046f9"
+          "sha256": "4d46e460be148e22a443269f324ff1933adc41ecafbe2cce67550f51a9f9641c"
         },
         {
           "path": "clients/web/src/voice/recovery_telemetry/submit.ts",

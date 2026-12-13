@@ -54,6 +54,11 @@ export function bindLiveKitScreenPublisher(participant: LocalParticipant, diagno
     }, current),
     onEnded: listener => { ended.add(listener); return () => ended.delete(listener) },
     onPublished: listener => { published.add(listener); return () => published.delete(listener) },
+    stopForMediaReconnect: () => {
+      const track = currentTrack()
+      if (!track || track.mediaStreamTrack.readyState !== 'live') return
+      for (const listener of ended) listener()
+    },
     trackPublished: track => { ++generation; published.forEach(listener => listener(track)) },
     trackUnpublished: track => {
       ++generation

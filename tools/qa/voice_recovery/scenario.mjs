@@ -4,6 +4,7 @@ import {chromium,origin} from '../client_lifecycle/request.mjs'
 import {setup} from '../push_to_talk/setup.mjs'
 import {outage} from './outages.mjs'
 import {maintenance} from './maintenance.mjs'
+import {screenRecovery} from './screen_recovery.mjs'
 import {lostResponse,cancelDelayed} from './intents.mjs'
 
 assert.equal(origin,'https://localhost:4910')
@@ -21,6 +22,9 @@ try{
   if (input.maintenance) {
     stage = 'maintenance'
     await maintenance(h, input, result.cases)
+  } else if (input.screen_recovery) {
+    stage = 'screen-recovery'
+    await screenRecovery(h, input, result.cases)
   } else {
     for(const [roles,seconds] of input.outages){
       stage=roles.join('+')+'-'+seconds

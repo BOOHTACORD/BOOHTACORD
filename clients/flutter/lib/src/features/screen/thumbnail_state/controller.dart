@@ -101,7 +101,7 @@ class ScreenThumbnailController {
     }
     leaseId = value;
     await _invalidatePreview();
-    if (value != null && track != null && isSharing()) {
+    if (leaseId == value && value != null && track != null && isSharing()) {
       await previewUploader.start(value);
     }
   }

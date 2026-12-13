@@ -16,6 +16,7 @@ from .signal import write_signal
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--output', default='.out/ptt-'+time.strftime('%Y%m%d-%H%M%S'))
+    parser.add_argument('--screen-audio', action='store_true', help='Opt-in issue 663 screen-audio isolation scope')
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[3]
     destination = (root/args.output).resolve()
@@ -36,7 +37,7 @@ def main():
             with media_control(stack) as control:
                 private = work/'private.json'
                 private.write_text(json.dumps(dict(password=stack.password, control=control,
-                    directory=str(destination), signal=str(signal))), encoding='utf-8'); private.chmod(0o600)
+                    directory=str(destination), signal=str(signal), screen_audio=args.screen_audio)), encoding='utf-8'); private.chmod(0o600)
                 with (destination/'private-run.log').open('w', encoding='utf-8') as log:
                     subprocess.run(['node', str(Path(__file__).with_name('scenario.mjs'))], cwd=root,
                         env=dict(os.environ, QA_ORIGIN='https://localhost:4910', QA_INPUT=str(private)),

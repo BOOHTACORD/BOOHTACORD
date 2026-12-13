@@ -1588,6 +1588,8 @@
       }
     ],
     "parity_review": {
+      "issue835_web_voice_transfer_flow": "Web correlates the rejected voice lease and successful explicit handoff as attempts 1 and 2 of one flow. Listener mode, cancellation and no-transfer automatic recovery keep their existing behavior. Focused Vitest and owned Chromium/LiveKit/Tempo confirmed the local scenario. Flutter and physical media remain outside this check.",
+      "issue835_preview_integrated": "Issue #835: Web voice-room preview binding cancels obsolete publication work. The local browser pair retains its voice connection through preview stop. Native voice transport and admission are outside this preview change.",
       "issue665_room_limit": "Issue #665 enforces room admission in the shared API and gives Web a dedicated VOICE_ROOM_FULL message. Existing voice join, recovery and ACL regressions remain required. Shared Flutter sources are unchanged; native full-room UI and physical acceptance were not run.",
       "issue662_web_first_frame_timeout": "The Web screen viewer records the first-frame timeout before automatic retry and retains the selection flow. Two real Chromium/LiveKit runs verified timeout, retry and first-frame success in Grafana. Manual retry and cancellation keep their existing behavior. Flutter source is untouched. Native and production runtime remain NOT_RUN for this change.",
       "issue665_web_screen_reconnect": "Web reconnect handling pauses the selected remote screen during a full room restart. Signal-only reconnect retains its existing participant sound behavior. LiveKit adapter and screen viewer tests cover this boundary. Microphone recovery, iOS and Android are unchanged. Device audio acceptance remains open in #663.",
@@ -2044,13 +2046,15 @@
           "backend/internal/media/screen_preview/api/upload_test.go",
           "backend/internal/media/screen_preview/jpeg_test.go",
           "tools/qa/critical_client_acceptance/screen_share_ui.mjs",
+          "clients/web/src/voice/screen_preview/capture_event_order.spec.ts",
           "clients/web/src/voice/screen_preview/uploader_shutdown.spec.ts",
           "clients/web/src/voice/screen_preview/client.spec.ts",
           "clients/flutter/test/screen_preview_client_test.dart",
           "clients/flutter/test/screen_preview_sender_stop_test.dart",
+          "clients/flutter/test/screen_scope/thumbnail_lease_order_test.dart",
           "clients/flutter/test/screen_scope/thumbnail_test.dart"
         ],
-        "scope": "LiveKit Egress captures the active screen-share track on the server every 30 seconds into an isolated private volume. Flutter desktop and mobile clients allow a slow Egress start and retry transient publication-not-ready responses with bounded backoff; stopping sharing cancels pending retries. The API exposes only the current bounded JPEG through the existing session, lease and channel ACL; clients never upload screenshot bytes. Stop/revoke and lease expiry stop Egress and remove ephemeral snapshots. The pinned real-stack browser scenario verifies two-client initial delivery, a refreshed server thumbnail after the 30-second capture interval, and thumbnail cleanup after unpublish; backend tests verify denied reads and Egress stop/lease-expiry cleanup. Unit tests and synthetic frames do not prove Egress runtime or capture capacity; Android/macOS publisher-to-Web acceptance and publisher/load evidence remain NOT_RUN until measured."
+        "scope": "LiveKit Egress captures the active screen-share track on the server every 30 seconds into an isolated private volume. Flutter desktop and mobile clients allow a slow Egress start and retry transient publication-not-ready responses with bounded backoff. Stopping sharing cancels pending retries, and superseded voice leases cannot start a preview after cleanup. The API exposes only the current bounded JPEG through the existing session, lease and channel ACL; clients never upload screenshot bytes. Stop/revoke and lease expiry stop Egress and remove ephemeral snapshots. Web unpublish or disconnect cancels an event whose thumbnail and server preview have not started. The pinned real-stack browser scenario verifies two-client initial delivery, a refreshed server thumbnail after the 30-second capture interval, and thumbnail cleanup after unpublish; backend tests verify denied reads and Egress stop/lease-expiry cleanup. Unit tests and synthetic frames do not prove Egress runtime or capture capacity; Android/macOS publisher-to-Web acceptance and publisher/load evidence remain NOT_RUN until measured."
       },
       "issue579_pending_recovery": {
         "focused": [
@@ -2214,6 +2218,7 @@
       }
     ],
     "parity_review": {
+      "issue835_preview_integrated": "Issue #835: Web cancels deferred preview attachment after unpublish; Flutter cancels obsolete preview starts after a newer lease. Go preview ownership and Egress terminal cleanup are independently tested. Physical Android/macOS Flutter sender to Web remains unverified.",
       "issue662_web_first_frame_timeout": "Web automatic screen retry records the first attempt as a deadline timeout and keeps the existing selection identity. Two local Chromium/LiveKit runs verified first-frame recovery and exact readback. Native and production checks remain NOT_RUN for this change.",
       "issue665_web_screen_reconnect": "Web keeps the selected remote screen across a full LiveKit reconnect only for the same participant, account, owner lease and video track SID. Regression tests cover restored and replaced publication objects, changes in identity, cancellation and element replacement. iOS and Android use separate native bindings and are unchanged. Physical screen acceptance remains open in #664.",
       "issue785_ice_credential_fidelity": "Shared Flutter LiveKit SDP transformation preserves opaque ICE credentials across Android, iOS, Windows and macOS; Web uses a separate SDK and is unchanged. Synthetic regression is source-only; native media and physical acceptance remain separate.",
@@ -2396,6 +2401,7 @@
       }
     ],
     "parity_review": {
+      "issue648_web_full_room_recovery": "Web stops local screen capture during a full LiveKit media reconnect. Signal-only reconnect keeps the current publication. Focused publisher tests and the local Chromium/API/LiveKit recovery scenario cover both branches. The Flutter change in this integration concerns thumbnail lease ordering; physical and production media remain unverified.",
       "issue790_bounded_voice_cleanup": "Web voice admission now bounds failed-room SDK teardown and preserves the original error; screen telemetry behavior is unchanged. Focused voice tests and Web build pass; registered Web and Android regressions are recorded separately, with physical media acceptance still NOT_RUN.",
       "issue": 518,
       "decisions": {
@@ -3840,6 +3846,7 @@
       }
     ],
     "parity_review": {
+      "issue835_web_voice_transfer_flow": "The Web voice.join retry retains one bounded flow ID across distinct terminal outcomes. Owned Tempo readback proved rejected/conflict at lease and success/none at ready. Flutter instrumentation and deployed telemetry were not changed or verified.",
       "issue662_web_first_frame_timeout": "Web screen.view reports deadline timeout separately from superseded or cancelled viewing and links the next attempt to the same flow. Focused Vitest and exact Tempo readback passed for Web. Native and production telemetry were outside this change.",
       "issue689_follow_up": "Issue 689 changes shared realtime paths selected by this feature registry. Existing telemetry regression suites remain required; current-source Android/iOS runtime and telemetry evidence are not established.",
       "issue": 532,
@@ -4245,6 +4252,8 @@
       }
     },
     "parity_review": {
+      "issue835_web_voice_transfer_flow": "The shared Web voice admission owner passes a local trace context for explicit handoff. The idle/AFK policy and automatic recovery transfer guard retain their existing decisions. Focused recovery Vitest passed; native and physical idle/AFK were not exercised.",
+      "issue835_preview_integrated": "Issue #835: The Web voice path prefix also selects idle AFK. The change is confined to preview attachment and does not change idle detection, heartbeat or AFK routing. The local browser pair retains voice through preview stop; physical AFK checks were not run.",
       "issue665_room_limit": "Issue #665 updates the shared Web join error mapping for a full voice room. Preserve the existing AFK transition policy and keep the idle/AFK regressions in scope. No native or physical AFK result is asserted by this change.",
       "issue662_web_first_frame_timeout": "The shared Web voice controller records an earlier timeout for first-frame recovery. Idle and AFK logic, native logic, and recovery timing are untouched. Focused Web regressions passed.",
       "issue665_web_screen_reconnect": "The Web voice directory also owns the screen viewer touched by #665. Its subscription recovery does not change idle inputs, AFK rules, channel moves or native clients. Web idle and roster regressions remain required. No new iOS or Android runtime result is claimed.",

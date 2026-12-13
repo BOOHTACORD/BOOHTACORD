@@ -1,0 +1,19 @@
+{
+  "kind": "source-only-livekit-network-revalidation",
+  "observed_at": "2026-12-13",
+  "tested_base_commit": "0703ae58db20f7aa7e21e67691114867b3c81c94",
+  "worktree_changes_present": true,
+  "scope": "Issue #835 Web explicit voice handoff: the rejected lease and successful retry share one bounded flow ID. Retry and recovery policy, endpoint behavior and LiveKit wiring retain their existing contract.",
+  "static_review": "Source review only. Existing historical evidence is unchanged. No production, physical audio or network capacity acceptance is inferred.",
+  "local_verification": {
+    "focused_vitest_passed": 42,
+    "owned_browser_tempo": "Chromium observed exactly 409 then 201, the old peer disconnected, and both terminal spans were read in Tempo as attempts 1 and 2 under one flow.",
+    "browser_receipt_sha256": "e9d7e4b923f962830b9bc03ef2b4f495635051e425ed0cbdae9327a5fc252f61"
+  },
+  "repository_artifacts": {
+    "clients/web/src/telemetry/client_tracing.ts": "sha256:4d46e460be148e22a443269f324ff1933adc41ecafbe2cce67550f51a9f9641c",
+    "clients/web/src/voice/attempt_owner/controller.ts": "sha256:cbee9591f293687cf087d8ec391e5ef95e658e7d19cabc7659e2b175dad27fa6",
+    "clients/web/src/voice/voice_session.ts": "sha256:bfdd2eb72afbcbf194f6c5c6d3518df51dfd3f9bcc788bcb173f835f814cb789",
+    "clients/web/src/voice/voice_session_admission.ts": "sha256:85efed546b894e9bfb7fefc54626e962cb47a0dac887ce315efe011dfe96b6c3"
+  }
+}

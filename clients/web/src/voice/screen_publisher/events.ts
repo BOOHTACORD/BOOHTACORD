@@ -12,6 +12,7 @@ export function screenPublisherEventHandlers<T, S>(port: ScreenPublisherPort<T>,
       if (!port.trackUnpublished?.(publication.videoTrack)) guard.stop()
     },
     reconnecting: () => guard.suspend(),
+    mediaReconnecting: () => { guard.suspend(); port.stopForMediaReconnect?.() },
     reconnected: () => guard.resume(),
     disconnected: () => guard.stop(),
   }

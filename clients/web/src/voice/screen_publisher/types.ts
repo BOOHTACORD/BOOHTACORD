@@ -18,6 +18,7 @@ export interface ScreenPublisherPort<T> {
   adopt?(profile: ScreenProfile): void
   onEnded?(listener: () => void): () => void
   onPublished?(listener: (track: T) => void): () => void
+  stopForMediaReconnect?(): void
   trackPublished?(track: T): void; trackUnpublished?(track?: T): boolean | void
 }
 export interface ScreenPublisherScope<T> { owner: object; room: object; port: ScreenPublisherPort<T> }
