@@ -1,7 +1,8 @@
 import { ScreenBaselineSession } from './session'
 import { isSafeLiveKitUrl } from './target'
-import { decodedP05Fps, encodedP05Fps, frameSequenceMetrics, presentationMetrics } from './metrics'
-import { measurementPlan } from './settings'
+import { decodedP05Fps, encodedP05Fps, frameSequenceMetrics } from './metrics'
+import { summarizePresentation } from './frame_submission'
+import { extendedMeasurementPlan, measurementPlan } from './settings'
 
 const session = new ScreenBaselineSession()
 ;(window as any).screenBaseline = session
@@ -36,14 +37,31 @@ element<HTMLButtonElement>('#connect').onclick = () => {
 element<HTMLButtonElement>('#synthetic').onclick = () => void session.startSynthetic(Number(element<HTMLSelectElement>('#synthetic-fps').value)).catch(() => undefined)
 element<HTMLButtonElement>('#display').onclick = () => void session.startDisplayCapture().catch(() => undefined)
 element<HTMLButtonElement>('#stop').onclick = () => void session.stop()
-element<HTMLButtonElement>('#report').onclick = async () => {
+const reportButton = element<HTMLButtonElement>('#report')
+const extendedReportButton = element<HTMLButtonElement>('#report-extended')
+reportButton.onclick = () => void runReport(measurementPlan)
+extendedReportButton.onclick = () => void runReport(extendedMeasurementPlan)
+
+async function runReport(plan: typeof measurementPlan) {
+  if (reportButton.disabled) return
+  reportButton.disabled = extendedReportButton.disabled = true
+  try {
+    await downloadReport(plan)
+    element<HTMLElement>('#status').textContent = 'report-downloaded'
+  } catch {
+    element<HTMLElement>('#status').textContent = 'report-failed'
+  } finally {
+    reportButton.disabled = extendedReportButton.disabled = false
+  }
+}
+
+async function downloadReport(plan: typeof measurementPlan) {
   const status = element<HTMLElement>('#status')
   status.textContent = 'warmup-30s'
-  await new Promise(resolve => setTimeout(resolve, measurementPlan.warmupMs))
-  status.textContent = 'sampling-180s'
-  const samples = await session.collectSamples(measurementPlan.sampleMs, measurementPlan.windowMs)
+  await new Promise(resolve => setTimeout(resolve, plan.warmupMs))
+  status.textContent = `sampling-${plan.sampleMs / 1000}s`
+  const samples = await session.collectSamples(plan.sampleMs, plan.windowMs)
   const start = samples[0], end = samples.at(-1)!
-  const timestamps = samples.slice(1).flatMap(sample => sample.presentationTimestamps)
   const report = {
     schemaVersion: 1,
     sourceRevision: element<HTMLInputElement>('#source-sha').value || 'unavailable',
@@ -55,10 +73,11 @@ element<HTMLButtonElement>('#report').onclick = async () => {
     source: end.source,
     baselineProfileId: end.baselineProfileId,
     role: end.role,
-    warmupSeconds: measurementPlan.warmupMs / 1000,
-    sampleWindowSeconds: measurementPlan.sampleMs / 1000,
-    sampleIntervalSeconds: measurementPlan.windowMs / 1000,
-    plannedRepeats: measurementPlan.repeats,
+    warmupSeconds: plan.warmupMs / 1000,
+    sampleWindowSeconds: plan.sampleMs / 1000,
+    observedWindowSeconds: (end.monotonicMs - start.monotonicMs) / 1000,
+    sampleIntervalSeconds: plan.windowMs / 1000,
+    plannedRepeats: plan.repeats,
     captureSettings: end.captureSettings,
     captureSettingsProvenance: 'MediaStreamTrack.getSettings; not capture-throughput evidence',
     syntheticSourceFramesDelta: end.source === 'synthetic-moving-canvas' ? end.generatedFrames - start.generatedFrames : null,
@@ -68,7 +87,8 @@ element<HTMLButtonElement>('#report').onclick = async () => {
     decodedP05Fps: decodedP05Fps(samples),
     firstFrameLatencyMs: end.firstFrameLatencyMs,
     sourceSwitchLatencyMs: null,
-    presentation: presentationMetrics(timestamps, start.monotonicMs, end.monotonicMs),
+    presentation: summarizePresentation(samples),
+    presentationProvenance: 'Browser frame callbacks and compositor submissions; physical scanout was not measured',
     syntheticFrameSequence: frameSequenceMetrics(samples.slice(1).flatMap(sample => sample.presentedFrameIds)),
     statsProvenance: 'LiveKit Track.getRTCStatsReport; only whitelisted RTP/candidate numeric fields are included',
     samples,

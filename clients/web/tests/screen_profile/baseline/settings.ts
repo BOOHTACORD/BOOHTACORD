@@ -15,3 +15,5 @@ export const baselinePlan = {
 }
 
 export const measurementPlan = { warmupMs: 30000, sampleMs: 180000, windowMs: 1000, repeats: 5 }
+
+export const extendedMeasurementPlan = { ...measurementPlan, sampleMs: 300000, repeats: 3 }

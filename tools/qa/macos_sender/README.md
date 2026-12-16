@@ -55,6 +55,19 @@ BOOHTACORD_QA_RUN_NAME=qa329332-20261013 python3 -m tools.qa.macos_sender.stage_
 
 Each case archives previous readiness, measurements and negotiation receipts before preflight. Existing bounded viewer accounts are re-used only when a prior same-case owned readiness record proves creation/login; the next session still authenticates through the real API. This avoids needless registration retries and honors server login/registration limits. Never reset the limiter or rotate identities/IPs to evade it.
 
+For a five-minute #666 stage sample, build the private QA app from this revision
+and add `--soak` to `stage_baseline`. This runs 30 seconds of warmup and at least
+300 seconds of steady browser observations while the Mac publisher remains live.
+Archive each repeat before comparing it with the next. Run lifecycle, metadata
+and fault cases separately. The co-hosted headless viewer reports browser
+callbacks and decoding; physical paired presentation and audio require their
+own runs with independent viewers.
+
+For the explicit moving-scene matrix use `--profile 720p30`, `720p60`,
+`1080p30`, or `1080p60`. Use a free owned case index for each run and include
+`--display` for the reviewed fullscreen monitor case. Omitting `--profile`
+retains the original index-based motion and static scenarios.
+
 `--metadata` reads the native publisher account once through the authenticated API, binds its private cache to the owned configuration, derives the authorized room independently from API topology and imports the current production descriptor parser. It checks foreign origin/account/room rejection, one video subscription, then disconnects/reconnects the same viewer with a refreshed credential and validates a late-viewer attribute. The old baseline Web scaffold and current parser have separate source manifests. Current independent motion30/text60 behavior requires the current API image; the historical baseline API rejected those pairs.
 
 `--display` is permitted only for an opaque fullscreen synthetic scene on the single enumerated display. The native entry pauses at `verify_fullscreen_display`; review an original through documented Computer Use before continuing the matching case. Inline-only originals have byte length/digest receipts, never an invented exported PNG. A nominal profile ID does not prove actual dimensions: capture longer-edge limits and encoder both-axis bounds are distinct and are measured separately.

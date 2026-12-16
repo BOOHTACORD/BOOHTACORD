@@ -1,8 +1,11 @@
 import type { LocalVideoTrack, RemoteTrack } from 'livekit-client'
+import { continuityForTrack, type createRtpContinuity } from './stats_continuity'
+import { extendedMeasurementPlan } from './settings'
 
 type Direction = 'outbound' | 'inbound'
 type SafeLayer = {
   rid: string
+  streamRevision: number | null
   codec: string | null
   active: boolean | null
   frameWidth: number | null
@@ -33,7 +36,7 @@ function safeCandidateType(value: unknown) {
   return ['host', 'srflx', 'prflx', 'relay'].includes(String(value)) ? String(value) : null
 }
 
-export function sanitizeTrackStats(report: RTCStatsReport | undefined, direction: Direction) {
+export function sanitizeTrackStats(report: RTCStatsReport | undefined, direction: Direction, tracker?: ReturnType<typeof createRtpContinuity>) {
   const rows: any[] = []
   report?.forEach(row => rows.push(row))
   const codecs = new Map<string, string>(rows.filter(row => row.type === 'codec' && typeof row.id === 'string')
@@ -42,7 +45,9 @@ export function sanitizeTrackStats(report: RTCStatsReport | undefined, direction
   const local = rows.find(row => row.type === 'local-candidate' && row.id === pair?.localCandidateId)
   const remote = rows.find(row => row.type === 'remote-candidate' && row.id === pair?.remoteCandidateId)
   const candidateProtocol = ['udp', 'tcp'].includes(String(local?.protocol).toLowerCase()) ? String(local.protocol).toLowerCase() : null
-  const layers = rows.filter(row => row.type === `${direction}-rtp` && (row.kind === 'video' || row.mediaType === 'video')).map((row): SafeLayer => {
+  const mediaRows = rows.filter(row => row.type === `${direction}-rtp` && (row.kind === 'video' || row.mediaType === 'video'))
+  const revisions = tracker?.revisions(mediaRows) ?? mediaRows.map(() => null)
+  const layers = mediaRows.map((row, index): SafeLayer => {
     const encoded = direction === 'outbound' ? numberOrNull(row.framesEncoded) : null
     const decoded = direction === 'inbound' ? numberOrNull(row.framesDecoded) : null
     const frames = encoded ?? decoded
@@ -51,6 +56,7 @@ export function sanitizeTrackStats(report: RTCStatsReport | undefined, direction
     const codec = typeof row.codecId === 'string' ? codecs.get(row.codecId) || null : null
     return {
       rid: typeof row.rid === 'string' && /^[a-z0-9_-]{1,8}$/i.test(row.rid) ? row.rid : 'single',
+      streamRevision: revisions[index],
       codec, active: frames === null ? null : frames > 0,
       frameWidth: numberOrNull(row.frameWidth), frameHeight: numberOrNull(row.frameHeight), frames,
       framesEncoded: encoded, framesDecoded: decoded, framesDropped: numberOrNull(row.framesDropped),
@@ -72,15 +78,18 @@ export function sanitizeTrackStats(report: RTCStatsReport | undefined, direction
 }
 
 export async function sampleSender(track: LocalVideoTrack | null) {
-  return sanitizeTrackStats(await track?.getRTCStatsReport(), 'outbound')
+  return sanitizeTrackStats(await track?.getRTCStatsReport(), 'outbound', track ? continuityForTrack(track) : undefined)
 }
 
 export async function sampleReceiver(track: RemoteTrack | null) {
-  return sanitizeTrackStats(await track?.getRTCStatsReport(), 'inbound')
+  return sanitizeTrackStats(await track?.getRTCStatsReport(), 'inbound', track ? continuityForTrack(track) : undefined)
 }
 
 export async function collectSamples<T>(sample: () => Promise<T>, durationMs: number, intervalMs: number) {
-  if (durationMs < intervalMs || durationMs > 180_000 || intervalMs < 250) throw new Error('invalid bounded sample window')
+  if (!Number.isSafeInteger(durationMs) || !Number.isSafeInteger(intervalMs) ||
+      durationMs < intervalMs || durationMs > extendedMeasurementPlan.sampleMs || intervalMs < 250) {
+    throw new Error('invalid bounded sample window')
+  }
   const samples = [await sample()]
   const deadline = performance.now() + durationMs
   while (performance.now() < deadline) {

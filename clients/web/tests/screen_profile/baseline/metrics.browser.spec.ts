@@ -9,19 +9,19 @@ test('encoded FPS uses valid counter deltas and skips missing, reset, hidden, an
   expect(counterRate(null, 3, 1000)).toBeNull()
   expect(counterRate(1, 2, 0)).toBeNull()
   const samples = [
-    { monotonicMs: 0, visibilityState: 'visible', outbound: { layers: [{ rid: 'single', framesEncoded: 0 }] } },
-    { monotonicMs: 1000, visibilityState: 'visible', outbound: { layers: [{ rid: 'single', framesEncoded: 60 }] } },
-    { monotonicMs: 2000, visibilityState: 'visible', outbound: { layers: [{ rid: 'single', framesEncoded: 4 }] } },
-    { monotonicMs: 3000, visibilityState: 'hidden', outbound: { layers: [{ rid: 'single', framesEncoded: 60 }] } },
+    { monotonicMs: 0, visibilityState: 'visible', outbound: { layers: [{ rid: 'single', streamRevision: 1, framesEncoded: 0 }] } },
+    { monotonicMs: 1000, visibilityState: 'visible', outbound: { layers: [{ rid: 'single', streamRevision: 1, framesEncoded: 60 }] } },
+    { monotonicMs: 2000, visibilityState: 'visible', outbound: { layers: [{ rid: 'single', streamRevision: 1, framesEncoded: 4 }] } },
+    { monotonicMs: 3000, visibilityState: 'hidden', outbound: { layers: [{ rid: 'single', streamRevision: 1, framesEncoded: 60 }] } },
   ]
   expect(encodedP05Fps(samples)).toBe(60)
   expect(encodedP05Fps([
     { ...samples[0], visibilityRevision: 1 },
     { ...samples[1], visibilityRevision: 2 },
   ])).toBeNull()
-  const capped = samples.map((sample, index) => ({ ...sample, monotonicMs: index * 1000, outbound: { layers: [{ rid: 'single', framesEncoded: index * 15 }] } }))
+  const capped = samples.map((sample, index) => ({ ...sample, monotonicMs: index * 1000, outbound: { layers: [{ rid: 'single', streamRevision: 1, framesEncoded: index * 15 }] } }))
   expect(encodedP05Fps(capped)).toBe(15)
-  const decoded = capped.map(sample => ({ ...sample, inbound: { layers: [{ rid: 'single', framesDecoded: sample.monotonicMs * 30 / 1000 }] } }))
+  const decoded = capped.map(sample => ({ ...sample, inbound: { layers: [{ rid: 'single', streamRevision: 1, framesDecoded: sample.monotonicMs * 30 / 1000 }] } }))
   expect(decodedP05Fps(decoded)).toBe(30)
   expect(baselinePlan).toMatchObject({ profileId: 'motion-1080p60-v1', width: 1920, height: 1080, frameRate: 60, bitrateBps: 8000000, codec: 'vp8', layers: 1 })
 })

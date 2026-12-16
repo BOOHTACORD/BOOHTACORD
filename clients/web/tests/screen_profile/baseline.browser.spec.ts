@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
-import { decodedP05Fps, encodedP05Fps, frameSequenceMetrics, presentationMetrics } from './baseline/metrics'
+import { decodedP05Fps, encodedP05Fps, frameSequenceMetrics } from './baseline/metrics'
+import { summarizePresentation } from './baseline/frame_submission'
 import { isSafeLiveKitUrl } from './baseline/target'
 import { baselinePlan, measurementPlan } from './baseline/settings'
 
@@ -50,10 +51,8 @@ test('minimal publisher/viewer produces numeric baseline evidence', async ({ bro
       viewer.evaluate(plan => (window as any).screenBaseline.collectSamples(plan.sampleMs, plan.windowMs), measurementPlan),
     ])
     const publisherStart = publisherSamples[0], publisherEnd = publisherSamples.at(-1)
-    const viewerStart = viewerSamples[0], viewerEnd = viewerSamples.at(-1)
+    const viewerEnd = viewerSamples.at(-1)
     const elapsedSeconds = (publisherEnd.monotonicMs - publisherStart.monotonicMs) / 1000
-    const sampleStart = viewerStart.monotonicMs, sampleEnd = viewerEnd.monotonicMs
-    const presentationTimes = viewerSamples.slice(1).flatMap((sample: any) => sample.presentationTimestamps)
     const report = {
       schemaVersion: 1, sourceRevision: process.env.SCREEN_BASELINE_SOURCE_SHA ?? 'unknown',
       workingTreeState: process.env.SCREEN_BASELINE_WORKTREE_STATE ?? 'unknown',
@@ -73,9 +72,9 @@ test('minimal publisher/viewer produces numeric baseline evidence', async ({ bro
       decodedP05Fps: decodedP05Fps(viewerSamples),
       inboundAndOutboundTrackStats: { publisher: publisherSamples, viewer: viewerSamples },
       statsProvenance: 'LiveKit Track.getRTCStatsReport; whitelisted RTP counters and selected candidate protocol; missing fields are null',
-      presentation: presentationMetrics(presentationTimes, sampleStart, sampleEnd),
+      presentation: summarizePresentation(viewerSamples),
       syntheticFrameSequence: frameSequenceMetrics(viewerSamples.slice(1).flatMap((sample: any) => sample.presentedFrameIds)),
-      presentationProvenance: 'HTMLVideoElement.requestVideoFrameCallback plus numbered synthetic pixel marker; neither proves monitor scanout',
+      presentationProvenance: 'Browser frame callbacks, compositor submissions, and numbered synthetic markers; physical scanout was not measured',
       sourceSwitchLatencyMs: null,
       thresholdClaims: false,
     }
