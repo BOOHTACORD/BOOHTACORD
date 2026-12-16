@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 from urllib.parse import urlsplit
 from tools.verify.oci.verify_oci import verify
+from .docker_import import loaded_config_digest
 from .layer_cache import LayerCache, namespace
 from .oci_import import oci_root_identity
 from tools.release.bundle.manifest import require
@@ -85,7 +86,7 @@ def build(source, output, revision, source_hash, environment, *, metrics=None):
                                env=environment, check=True)
             with measure(service+'_oci_verify'):
                 index_digest = oci_root_identity(archive)
-                verify(archive, revision, source_hash, index_digest)
+                attested = verify(archive, revision, source_hash, index_digest)
             with measure(service+'_docker_build_export'):
                 subprocess.run([*build_args, "--sbom=false", "--provenance=false",
                                 "--output", f"type=docker,name={tag},dest={docker_archive}",
@@ -98,8 +99,10 @@ def build(source, output, revision, source_hash, environment, *, metrics=None):
                     text=True, env=environment).splitlines()
                 require(len(identity) == 2, 'Docker image inspection returned an invalid identity')
                 image_id, rootfs_layers = identity
-                receipts[service] = verify(archive, revision, source_hash, index_digest,
-                                           docker_image_id=image_id, docker_rootfs_layers=json.loads(rootfs_layers))
+                config_digest = loaded_config_digest(docker_archive, image_id, attested['image_id'])
+                receipt = verify(archive, revision, source_hash, index_digest,
+                                 docker_image_id=config_digest, docker_rootfs_layers=json.loads(rootfs_layers))
+                receipts[service] = dict(receipt, loaded_image_id=image_id)
             with measure(service+'_cache_publish'):
                 if cache:cache.publish(service,key)
     return receipts
