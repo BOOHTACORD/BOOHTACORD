@@ -1,0 +1,98 @@
+{
+  "features": [
+    {
+      "id": "voice.windows_local_recording",
+      "title": "Локальная запись голосового канала в Windows",
+      "domain": "voice",
+      "target_revision": null,
+      "behavior_revisions": [],
+      "parity_ids": [],
+      "components": [
+        "cmp.windows.voice_recording_contract"
+      ],
+      "depends_on": [
+        "voice.controls",
+        "voice.long_recovery"
+      ],
+      "scenario_context": {
+        "requirement_ids": [
+          "REQ-PLATFORM-01",
+          "REQ-VOICE-01",
+          "REQ-VOICE-02",
+          "REQ-VOICE-03"
+        ],
+        "decision_paths": [
+          "docs/adr/ADR-036-windows-local-voice-recording.md"
+        ],
+        "contract_paths": [],
+        "evidence_paths": [],
+        "state_flow": [
+          "Запись начинается по REC при готовой собственной дорожке в действующем голосовом канале.",
+          "Mute, отпускание PTT, deafen и потеря медиасессии приостанавливают приём всех источников.",
+          "Восстановление того же канала допускает продолжение после подтверждённой привязки и готовности микрофона.",
+          "Stop, выход, отзыв доступа и выключение завершают запись."
+        ]
+      },
+      "platforms": {
+        "web": {
+          "applicability": "NOT_APPLICABLE",
+          "state": "NOT_STARTED",
+          "revision": null,
+          "reason": "ADR-036 ограничивает локальную запись нативным Windows-клиентом.",
+          "owner": "Команда голосового клиента",
+          "alternative": "Обычное голосовое подключение",
+          "review_date": "2026-12-17",
+          "tracking_issue": 849
+        },
+        "macos": {
+          "applicability": "NOT_APPLICABLE",
+          "state": "NOT_STARTED",
+          "revision": null,
+          "reason": "ADR-036 ограничивает локальную запись нативным Windows-клиентом.",
+          "owner": "Команда голосового клиента",
+          "alternative": "Обычное голосовое подключение",
+          "review_date": "2026-12-17",
+          "tracking_issue": 849
+        },
+        "android": {
+          "applicability": "NOT_APPLICABLE",
+          "state": "NOT_STARTED",
+          "revision": null,
+          "reason": "ADR-036 ограничивает локальную запись нативным Windows-клиентом.",
+          "owner": "Команда голосового клиента",
+          "alternative": "Обычное голосовое подключение",
+          "review_date": "2026-12-17",
+          "tracking_issue": 849
+        },
+        "ios": {
+          "applicability": "NOT_APPLICABLE",
+          "state": "NOT_STARTED",
+          "revision": null,
+          "reason": "ADR-036 ограничивает локальную запись нативным Windows-клиентом.",
+          "owner": "Команда голосового клиента",
+          "alternative": "Обычное голосовое подключение",
+          "review_date": "2026-12-17",
+          "tracking_issue": 849
+        },
+        "windows": {
+          "applicability": "PLANNED",
+          "state": "NOT_STARTED",
+          "revision": null,
+          "tracking_issue": 849
+        }
+      },
+      "description": "Запланированная запись микрофонных дорожек текущего канала и локальный таймлайн говорящих."
+    }
+  ],
+  "components": [
+    {
+      "id": "cmp.windows.voice_recording_contract",
+      "paths": [
+        "docs/adr/ADR-036-windows-local-voice-recording.md"
+      ],
+      "depends_on": [
+        "cmp.flutter.voice_attempt_owner"
+      ]
+    }
+  ]
+}
