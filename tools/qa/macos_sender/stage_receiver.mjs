@@ -9,6 +9,8 @@ const {chromium,expect}=require('@playwright/test')
 const input=JSON.parse(readFileSync(process.env.QA_STAGE_INPUT,'utf8'))
 const index=Number(process.env.QA_STAGE_INDEX),out=process.env.QA_STAGE_OUT
 assert.ok(index>=1&&index<=20)
+const steadyMs = Number(process.env.QA_STAGE_STEADY_MS ?? '60000')
+assert.ok([60000, 300000].includes(steadyMs), 'Bounded stage duration required')
 const report={status:'RUNNING',case:index,scope:'Co-hosted physical native publisher + headless Chromium viewer using existing pinnedSDK baseline',browser_TLS_validation:'Test context ignoreHTTPSErrors, NOT valid-browser-chain acceptance; native exactCA chain separately verified',physical_presentation:'NOT_RUN',thresholdClaims:false}
 const browser=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required','--explicitly-allowed-ports=5060']}),context=await browser.newContext({ignoreHTTPSErrors:true,viewport:{width:1440,height:900}})
 let page,lease,phase='authenticate'
@@ -60,7 +62,8 @@ try{
  }else{
  phase='warmup';
  if(process.env.QA_METADATA_ISOLATED_FAULT==='1'){report.faultVideoProgress=[];for(let second=0;second<30;second++){const observation=await page.evaluate(async()=>{const sample=await window.nativeStage.sample();return {callbacks:sample.presentedFrameCallbacks,attachment:sample.videoAttachmentRevision}});report.faultVideoProgress.push(observation);await page.waitForTimeout(1000)}requireFaultVideoProgress(report.faultVideoProgress)}else await page.waitForTimeout(30000)
- phase='steady';report.measurement=await page.evaluate(()=>window.nativeStage.collect(60000))
+ phase='steady';report.measurement=await page.evaluate(duration=>window.nativeStage.collect(duration),steadyMs)
+ assert.ok(report.measurement.sampleDurationMs>=steadyMs,'Viewer did not measure the full steady window')
  await page.screenshot({path:out+'/receiver-'+index+'-synthetic.png'})
  requireReceiverEvidence(report,process.env.BOOHTACORD_QA_STATIC==='1')
  }
@@ -74,6 +77,6 @@ try{
   report.metadataParserProvenance='Actual current production module with origin/account/room independently obtained from authenticated API session and authorized topology; no additional subscription'
  }
  phase='own stop';await page.evaluate(()=>window.nativeStage.stop());await api(`/voice/leases/${lease.id}`,'DELETE');lease=null
- report.status='PASS';report.flowOnly=true;report.markerCheck=report.functionalLifecycle?'FUNCTIONAL_NUMBERED_OUTPUT':report.measurement.sequence.markerFrames>0?'AVAILABLE':'UNAVAILABLE';report.warmupSeconds=report.functionalLifecycle?null:30;report.steadySeconds=report.functionalLifecycle?null:60
+ report.status='PASS';report.flowOnly=true;report.markerCheck=report.functionalLifecycle?'FUNCTIONAL_NUMBERED_OUTPUT':report.measurement.sequence.markerFrames>0?'AVAILABLE':'UNAVAILABLE';report.warmupSeconds=report.functionalLifecycle?null:30;report.steadySeconds=report.functionalLifecycle?null:steadyMs/1000
 }catch(error){report.status='FAIL';report.failed_phase=phase;report.error_type=error.name;throw error}
 finally{await closeOwned()}

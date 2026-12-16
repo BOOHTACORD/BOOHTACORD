@@ -1,4 +1,4 @@
-type CounterLayer = { rid?: string; framesEncoded?: number | null; framesDecoded?: number | null }
+type CounterLayer = { rid?: string; streamRevision?: number | null; framesEncoded?: number | null; framesDecoded?: number | null }
 export type BaselineSample = {
   monotonicMs: number
   visibilityState: string
@@ -20,15 +20,30 @@ function p05CounterFps(samples: BaselineSample[], direction: 'outbound' | 'inbou
     if (start.visibilityState !== 'visible' || end.visibilityState !== 'visible' || start.visibilityRevision !== end.visibilityRevision) continue
     const priorLayers = direction === 'outbound' ? start.outbound.layers : start.inbound?.layers ?? []
     const currentLayers = direction === 'outbound' ? end.outbound.layers : end.inbound?.layers ?? []
-    const previous = new Map(priorLayers.map(layer => [layer.rid ?? 'single', direction === 'outbound' ? layer.framesEncoded : layer.framesDecoded]))
-    for (const layer of currentLayers) {
+    const previous = uniqueStreams(priorLayers)
+    const current = uniqueStreams(currentLayers)
+    for (const [revision, layer] of current) {
       const count = direction === 'outbound' ? layer.framesEncoded : layer.framesDecoded
-      const rate = counterRate(previous.get(layer.rid ?? 'single') ?? null, count ?? null, end.monotonicMs - start.monotonicMs)
+      const prior = previous.get(revision)
+      const priorCount = direction === 'outbound' ? prior?.framesEncoded : prior?.framesDecoded
+      const rate = counterRate(priorCount ?? null, count ?? null, end.monotonicMs - start.monotonicMs)
       if (rate !== null) rates.push(rate)
     }
   }
   rates.sort((left, right) => left - right)
   return rates.length ? rates[Math.max(0, Math.ceil(rates.length * 0.05) - 1)] : null
+}
+
+function uniqueStreams(layers: CounterLayer[]) {
+  const streams = new Map<number, CounterLayer>()
+  const duplicates = new Set<number>()
+  for (const layer of layers) {
+    const revision = layer.streamRevision
+    if (typeof revision !== 'number' || !Number.isSafeInteger(revision) || revision < 1 || duplicates.has(revision)) continue
+    if (streams.has(revision)) { streams.delete(revision); duplicates.add(revision) }
+    else streams.set(revision, layer)
+  }
+  return streams
 }
 
 export function encodedP05Fps(samples: BaselineSample[]) { return p05CounterFps(samples, 'outbound') }
