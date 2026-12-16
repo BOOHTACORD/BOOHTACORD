@@ -1,0 +1,13 @@
+{
+  "name": "boohtacord-electron-windows-research-880",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Opt-in isolated #880 research shell; not a production client",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test *.test.cjs",
+    "package": "node package.cjs"
+  },
+  "devDependencies": { "electron": "45.7.0" }
+}
