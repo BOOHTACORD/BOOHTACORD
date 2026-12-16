@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
-import { decodedP05Fps, encodedP05Fps, presentationMetrics } from './baseline/metrics'
+import { decodedP05Fps, encodedP05Fps } from './baseline/metrics'
+import { summarizePresentation } from './baseline/frame_submission'
 import { extendedMeasurementPlan } from './baseline/settings'
 import { isSafeLiveKitUrl } from './baseline/target'
 
@@ -44,8 +45,9 @@ test('isolated SFU reports measured stream counters', async ({ browser }, testIn
     expect(decodedRates.length).toBeGreaterThan(0)
     expect(encoded).toBeCloseTo(encodedRates[Math.ceil(encodedRates.length * 0.05) - 1], 6)
     expect(decoded).toBeCloseTo(decodedRates[Math.ceil(decodedRates.length * 0.05) - 1], 6)
-    const presentation = presentationMetrics(received.slice(1).flatMap((sample: any) => sample.presentationTimestamps), received[0].monotonicMs, received.at(-1).monotonicMs)
+    const presentation = summarizePresentation(received)
     expect(presentation.frameCallbacks).toBeGreaterThan(0)
+    expect(presentation.compositorSubmissionWindows).toBeGreaterThan(0)
     expect(received.at(-1).monotonicMs - received[0].monotonicMs).toBeGreaterThanOrEqual(durationMs)
     const report = { requestedFps, durationSeconds: (received.at(-1).monotonicMs - received[0].monotonicMs) / 1000,
       captureSettings: sent.at(-1).captureSettings, encodedP05Fps: encoded, decodedP05Fps: decoded, presentation,

@@ -1,6 +1,7 @@
 import { ScreenBaselineSession } from './session'
 import { isSafeLiveKitUrl } from './target'
-import { decodedP05Fps, encodedP05Fps, frameSequenceMetrics, presentationMetrics } from './metrics'
+import { decodedP05Fps, encodedP05Fps, frameSequenceMetrics } from './metrics'
+import { summarizePresentation } from './frame_submission'
 import { extendedMeasurementPlan, measurementPlan } from './settings'
 
 const session = new ScreenBaselineSession()
@@ -61,7 +62,6 @@ async function downloadReport(plan: typeof measurementPlan) {
   status.textContent = `sampling-${plan.sampleMs / 1000}s`
   const samples = await session.collectSamples(plan.sampleMs, plan.windowMs)
   const start = samples[0], end = samples.at(-1)!
-  const timestamps = samples.slice(1).flatMap(sample => sample.presentationTimestamps)
   const report = {
     schemaVersion: 1,
     sourceRevision: element<HTMLInputElement>('#source-sha').value || 'unavailable',
@@ -87,7 +87,8 @@ async function downloadReport(plan: typeof measurementPlan) {
     decodedP05Fps: decodedP05Fps(samples),
     firstFrameLatencyMs: end.firstFrameLatencyMs,
     sourceSwitchLatencyMs: null,
-    presentation: presentationMetrics(timestamps, start.monotonicMs, end.monotonicMs),
+    presentation: summarizePresentation(samples),
+    presentationProvenance: 'Browser frame callbacks and compositor submissions; physical scanout was not measured',
     syntheticFrameSequence: frameSequenceMetrics(samples.slice(1).flatMap(sample => sample.presentedFrameIds)),
     statsProvenance: 'LiveKit Track.getRTCStatsReport; only whitelisted RTP/candidate numeric fields are included',
     samples,

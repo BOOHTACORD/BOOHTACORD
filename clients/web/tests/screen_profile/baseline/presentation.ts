@@ -1,5 +1,6 @@
 import { Track, type RemoteTrack } from 'livekit-client'
 import { readFrameMarker } from './frame_marker'
+import { FrameSubmissionCounter } from './frame_submission'
 
 export class BaselinePresentation {
   private connectedAt = 0
@@ -7,6 +8,7 @@ export class BaselinePresentation {
   private firstFrameLatencyMs: number | null = null
   private firstFrameResolver: ((value: number) => void) | null = null
   private presentedFrameCallbacks = 0
+  private readonly frameSubmission = new FrameSubmissionCounter()
   private presentationTimestamps: number[] = []
   private callbackId: number | null = null
   private remoteTrack: RemoteTrack | null = null
@@ -36,8 +38,9 @@ export class BaselinePresentation {
   private observe(video: HTMLVideoElement) {
     const next = () => {
       if (typeof video.requestVideoFrameCallback !== 'function') return
-      this.callbackId = video.requestVideoFrameCallback(() => {
+      this.callbackId = video.requestVideoFrameCallback((_now, metadata) => {
         const now = performance.now()
+        this.frameSubmission.observe(metadata?.presentedFrames)
         this.presentedFrameCallbacks++
         this.presentationTimestamps.push(now)
         if (this.presentationTimestamps.length > 50000) {
@@ -82,6 +85,7 @@ export class BaselinePresentation {
       videoAttachmentRevision: this.videoAttachmentRevision,
       firstFrameLatencyMs: this.firstFrameLatencyMs,
       presentedFrameCallbacks: this.presentedFrameCallbacks,
+      frameSubmission: this.frameSubmission.snapshot(),
       presentationTimestamps: timestamps,
       presentedFrameIds: frameIds,
       playbackQuality: quality ? { totalVideoFrames: quality.totalVideoFrames, droppedVideoFrames: quality.droppedVideoFrames } : null,
@@ -98,6 +102,7 @@ export class BaselinePresentation {
     this.firstFrameLatencyMs = null
     this.firstFrameResolver = null
     this.presentedFrameCallbacks = 0
+    this.frameSubmission.reset()
     this.presentationTimestamps = []
     this.presentedFrameIds = []
     this.timestampCursor = 0

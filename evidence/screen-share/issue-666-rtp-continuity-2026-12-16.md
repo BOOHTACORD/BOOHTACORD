@@ -106,3 +106,6 @@ The legacy indexed cases stay unchanged. Twenty-one near-scope Python tests
 and the full Linux Contracts command passed for this follow-up, including the
 new profile regression. The native Python suite ran 2,426 tests with 44 skips.
 Receipt-level physical coverage for those profiles remains NOT_RUN.
+
+See [browser compositor submission measurements](issue-666-compositor-submissions-2026-12-16.md)
+for the separate Windows browser tab capture comparison.
