@@ -1,0 +1,442 @@
+{
+  "issue": 880,
+  "date": "2026-12-16",
+  "source_base": "c8c08a3316871a5e8d8e4eaa4409378468e34d5e",
+  "decision": "NO_GO",
+  "scope": "completed research, not production migration or media/release acceptance",
+  "environment": {
+    "os": {
+      "Caption": "Майкрософт Windows 11 Pro",
+      "Version": "10.0.26300",
+      "BuildNumber": "26300"
+    },
+    "cpu": {
+      "Name": "12th Gen Intel(R) Core(TM) i7-12700",
+      "NumberOfLogicalProcessors": 20
+    },
+    "gpu": [
+      {
+        "Name": "Intel(R) UHD Graphics 770",
+        "DriverVersion": "32.0.101.7085"
+      },
+      {
+        "Name": "NVIDIA GeForce RTX 5080",
+        "DriverVersion": "32.0.16.2140"
+      }
+    ],
+    "screens": {
+      "height": 1440,
+      "primary": true,
+      "width": 2560
+    }
+  },
+  "physical_display_wmi": {
+    "width": 3840,
+    "height": 2160,
+    "refresh_hz": 119
+  },
+  "toolchains": {
+    "flutter": "3.47.7",
+    "dart": "3.13.5",
+    "go": "1.26.4",
+    "host_node": "24.18.0",
+    "python": "3.12.10"
+  },
+  "flutter_build": "1.0.61+97 Debug, unchanged production controllers, QA entrypoint and in-memory session/preferences",
+  "flutter_payload_sha256": {
+    "boohtacord_desktop.exe": "67cd5039dfdf45a7ed2f6c3e022576700d4ab1f2e16f0ad4ee6d08f7a6ffc63c",
+    "flutter_windows.dll": "b60f6940fdabeca7ea9688448852c705e76dbe6513902651dfb1e92bc1db9fd2",
+    "libwebrtc.dll": "5c9c21dd84091f6d2ca826201bc8e9226e17c0b336f08be634331745584fbb44",
+    "data/flutter_assets/kernel_blob.bin": "209e1cdeea8706544e145446b9a55d9f76a65f88d3771fa963810dab400d85ee"
+  },
+  "installed_flutter_exe_sha256_at_intake": "0b9ac60c0df5df3f454821073c0ec8c57f37c6b798a8adad36acd553b725394a",
+  "electron_runtime": {
+    "electron": "45.7.0",
+    "chrome": "156.0.8078.129",
+    "node": "24.23.0",
+    "v8": "15.6.75.95-electron.18c05e8c3054c304"
+  },
+  "electron_exe_sha256": "ec4ab5bd768c11b5aa5768faabe122ccd007ebb17718c8280cff4b5c608bbe7e",
+  "electron_manifest_sha256": "4a24650825518f574758b20a04d7cbaa414be552ab98c3ff5f7017d5e4796146",
+  "source_sha256": {
+    "clients/flutter/integration_test/issue880_baseline_test.dart": "b87390efc67500193521d184fe9946d9648f37425417cad1b5c31b5e3fd0281a",
+    "clients/flutter/test_driver/issue880_baseline.dart": "0506753394ee050381c3dbd8ce9c4366ccf07b93cbf91347c54cfbed560175bb",
+    "tools/qa/electron_windows/baseline_receiver.cjs": "7e38ee67a5b6be76b4c0bc202f088967995af8b42f55a795deee730d280bde4d",
+    "tools/qa/electron_windows/candidate.cjs": "a7d8986b0abc3eb4e8f2fad2ee114aefe4e28cf4f63cc77dad6dc0a332658d92",
+    "tools/qa/electron_windows/fixture.py": "54b791c52a25d698bf6c398ec90ab1b4e2c34a784c2b55405b1f3e1eae52e6d6",
+    "tools/qa/electron_windows/measurement.cjs": "00660be12f648c388c2606ce9fcbe8375a1d05fe4ae8417a1bf463e93cd84b0c",
+    "tools/qa/electron_windows/measurement.test.cjs": "140e3728ea96dc617d1795b7bba608fc7614f40d234bedf050fe07350c796579",
+    "tools/qa/electron_windows/pattern.html": "4bede7ec5b1c97b97d915c08ed1fcd5d624aa7b24aece6ec4023c76e6c163e00",
+    "tools/qa/electron_windows/receiver.cjs": "d83c64d0a949fab63addfcaadadf675c888b52f04eabdb9a8758b7d913f57b31",
+    "tools/qa/electron_windows/resources.cjs": "b3a9468df4b198729e0f8068748bdfe56a00fb709ba065b274b8dd8c78c6e29a",
+    "tools/qa/electron_windows/resources.test.cjs": "650d3b8910e106738bef66720984b50b86f865e81a6ef46bb0344efa4521d354",
+    "tools/qa/electron_windows/serve.py": "a9e66a961f01900cebca91546e1667f81dbbd433c986d232f28c2c1d5dc3b083",
+    "tools/qa/electron_windows/test_resources.py": "741be904c1e51110177911b3d226a2d04d88c6765a9251c70ad62740db8f6d2c",
+    "tools/research/electron_windows/capture.cjs": "047340be3c5d602730bfde8468412e07f8af555792329ad82657aa0cc503fb0d",
+    "tools/research/electron_windows/capture.test.cjs": "7809afca316918d28e673340139e56ea7224c9404b03b27e813b8dda81222680",
+    "tools/research/electron_windows/main.cjs": "0ddc590755706547cd42f1be19aad8d3ca2814a9879c44239e2068ac1e296b78",
+    "tools/research/electron_windows/package-lock.json": "18b04d8db6c08400dcdfaad46b5b83820a5aea4bb82e044b2a1dc20f828c2f44",
+    "tools/research/electron_windows/package.cjs": "3725329f2720b17a077d11ae5a1e764db2afbad5e447f0e36bb918732fc2509e",
+    "tools/research/electron_windows/package.json": "bb3a702aaeb0d9b074dcd697adee1421c637c5cdd0f0456cd09c05ea411e9494",
+    "tools/research/electron_windows/policy.cjs": "1fb007b6e95e47854f43647162ff075539ac703edbd421442a41bfcb8c484ed5",
+    "tools/research/electron_windows/policy.test.cjs": "c157596893047920f28ddad8f59dad52eff892560c1835a13623ad5e1cb54f8e",
+    "tools/research/electron_windows/profile.cjs": "5e3ec259de1cfabee7cbbaab0e39c7ec686b12722a95086f27e5d47a3270430f",
+    "tools/research/electron_windows/profile.test.cjs": "3404aa0ff7993a1eac763ddaeb9ac9e8e1a8048a9268777af0e4a352110c8a4a",
+    "tools/research/electron_windows/test_policy.py": "bbd3dc0eb879fe074cbf9cf0272b288d966f872a7f593b93a4457935c0065b20"
+  },
+  "flutter_controller_cases": [
+    {
+      "case": "voice-connect",
+      "status": "PASS",
+      "milliseconds": 126,
+      "microphone_capture": false,
+      "physical_audio": "NOT_RUN"
+    },
+    {
+      "case": "window-capture",
+      "status": "PUBLISHED",
+      "requested_fps": 60,
+      "requested_resolution": 1080,
+      "capture_audio": false,
+      "independent_receiver_required": true
+    },
+    {
+      "case": "screen-capture",
+      "status": "PUBLISHED",
+      "requested_fps": 60,
+      "requested_resolution": 1080,
+      "capture_audio": false,
+      "independent_receiver_required": true
+    },
+    {
+      "case": "restart-api",
+      "status": "PASS",
+      "same_channel": true,
+      "microphone_muted": true
+    },
+    {
+      "case": "restart-sfu",
+      "status": "PASS",
+      "same_channel": true,
+      "microphone_muted": true
+    },
+    {
+      "case": "explicit-leave",
+      "status": "PASS",
+      "late_rejoin": false
+    }
+  ],
+  "flutter_independent_receiver": [
+    {
+      "case": "window",
+      "status": "PASS",
+      "seconds": 20.0555,
+      "frames_decoded": 654,
+      "packets_received": 5731,
+      "fps": 32.60950861359727,
+      "width": 2560,
+      "height": 1440,
+      "video_element_total_frames": 654,
+      "video_element_dropped_frames": 654,
+      "requested_fps": 60,
+      "motion_source_frames": 14316,
+      "physical_audio": "NOT_RUN",
+      "capture_audio": false
+    },
+    {
+      "case": "screen",
+      "status": "PASS",
+      "seconds": 20.01319999998808,
+      "frames_decoded": 840,
+      "packets_received": 3385,
+      "fps": 41.97229828315813,
+      "width": 3840,
+      "height": 2160,
+      "video_element_total_frames": 840,
+      "video_element_dropped_frames": 840,
+      "requested_fps": 60,
+      "motion_source_frames": 22852,
+      "physical_audio": "NOT_RUN",
+      "capture_audio": false
+    }
+  ],
+  "electron_cases": [
+    {
+      "case": "sandbox-runtime",
+      "status": "PASS",
+      "node": "undefined",
+      "process": "undefined",
+      "origin": "https://localhost:4910"
+    },
+    {
+      "case": "secure-cookie",
+      "status": "PASS",
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "lax"
+    },
+    {
+      "case": "foreign-origin",
+      "status": "PASS",
+      "http_status": 403
+    },
+    {
+      "case": "member-admin-acl",
+      "status": "PASS",
+      "http_status": 403
+    },
+    {
+      "case": "camera-denied",
+      "status": "NOT_RUN",
+      "error": "NotFoundError"
+    },
+    {
+      "case": "voice-connect",
+      "status": "PASS",
+      "milliseconds": 740,
+      "physical_audio": "NOT_RUN"
+    },
+    {
+      "case": "window-capture",
+      "status": "PASS",
+      "seconds": 20.046900000035762,
+      "frames_decoded": 768,
+      "packets_received": 5525,
+      "fps": 38.31016266847393,
+      "width": 1920,
+      "height": 1080,
+      "video_element_total_frames": 768,
+      "video_element_dropped_frames": 768,
+      "requested_fps": 60,
+      "motion_source_frames": 7111,
+      "physical_audio": "NOT_RUN",
+      "capture_audio": false
+    },
+    {
+      "case": "screen-capture",
+      "status": "PASS",
+      "seconds": 20.017599999964236,
+      "frames_decoded": 722,
+      "packets_received": 1543,
+      "fps": 36.06825993132493,
+      "width": 1920,
+      "height": 1080,
+      "video_element_total_frames": 722,
+      "video_element_dropped_frames": 722,
+      "requested_fps": 60,
+      "motion_source_frames": 11173,
+      "physical_audio": "NOT_RUN",
+      "capture_audio": false
+    },
+    {
+      "case": "listener-deafen-restore",
+      "status": "PASS"
+    },
+    {
+      "case": "restart-api",
+      "status": "PASS",
+      "same_channel": true
+    },
+    {
+      "case": "restart-sfu",
+      "status": "PASS",
+      "same_channel": true
+    },
+    {
+      "case": "observer-rejoin",
+      "status": "PASS"
+    },
+    {
+      "case": "explicit-leave",
+      "status": "PASS",
+      "late_rejoin": false
+    },
+    {
+      "case": "profile-session-restart",
+      "status": "PASS",
+      "http_status": 200
+    }
+  ],
+  "electron_native_isolation": {
+    "sandbox": true,
+    "contextIsolation": true,
+    "nodeIntegration": false,
+    "webviewTag": false
+  },
+  "resources": {
+    "flutter": [
+      {
+        "case": "voice",
+        "sample_count": 20,
+        "last_sample": {
+          "seconds": 30.827,
+          "cpu_percent_normalized": 0.2306216952671359,
+          "working_set_mib_sum": 442.375,
+          "private_mib_sum": 593.96875,
+          "processes": 1,
+          "logical_processors": 20
+        },
+        "peak_working_set_mib_sum": 453.0234375,
+        "peak_private_mib_sum": 606.48046875
+      },
+      {
+        "case": "window",
+        "sample_count": 18,
+        "last_sample": {
+          "seconds": 30.528,
+          "cpu_percent_normalized": 5.80409787735849,
+          "working_set_mib_sum": 1123.8359375,
+          "private_mib_sum": 1343.828125,
+          "processes": 1,
+          "logical_processors": 20
+        },
+        "peak_working_set_mib_sum": 1123.8359375,
+        "peak_private_mib_sum": 1343.828125
+      },
+      {
+        "case": "screen",
+        "sample_count": 15,
+        "last_sample": {
+          "seconds": 30.46,
+          "cpu_percent_normalized": 13.450016414970452,
+          "working_set_mib_sum": 1670.80859375,
+          "private_mib_sum": 1947.44140625,
+          "processes": 1,
+          "logical_processors": 20
+        },
+        "peak_working_set_mib_sum": 1670.80859375,
+        "peak_private_mib_sum": 1947.44140625
+      }
+    ],
+    "electron": [
+      {
+        "case": "voice",
+        "sample_count": 19,
+        "last_sample": {
+          "seconds": 30.799,
+          "cpu_percent_normalized": 0.11922059157764864,
+          "working_set_mib_sum": 664.24609375,
+          "private_mib_sum": 365.15234375,
+          "processes": 7,
+          "logical_processors": 20
+        },
+        "peak_working_set_mib_sum": 666.34375,
+        "peak_private_mib_sum": 404.24609375
+      },
+      {
+        "case": "window",
+        "sample_count": 18,
+        "last_sample": {
+          "seconds": 31.115,
+          "cpu_percent_normalized": 5.215028924955809,
+          "working_set_mib_sum": 947.328125,
+          "private_mib_sum": 654.30859375,
+          "processes": 7,
+          "logical_processors": 20
+        },
+        "peak_working_set_mib_sum": 947.7109375,
+        "peak_private_mib_sum": 655.06640625
+      },
+      {
+        "case": "screen",
+        "sample_count": 18,
+        "last_sample": {
+          "seconds": 31.047,
+          "cpu_percent_normalized": 4.2702394756337165,
+          "working_set_mib_sum": 1048.546875,
+          "private_mib_sum": 780.88671875,
+          "processes": 7,
+          "logical_processors": 20
+        },
+        "peak_working_set_mib_sum": 1048.546875,
+        "peak_private_mib_sum": 782.00390625
+      }
+    ]
+  },
+  "synthetic_window_captures": {
+    "flutter/window-receiver-before.png": {
+      "sha256": "39baf80a69d9d84e3be9106b730fc7a45a832d32b4f4669cd6a78398cb7ea3e7",
+      "width": 1920,
+      "height": 1080
+    },
+    "flutter/window-receiver-after.png": {
+      "sha256": "0857cacf1003247d07f5fae794c22a26dda23ed58c374ce950b6a6d8376516a4",
+      "width": 2560,
+      "height": 1440
+    },
+    "electron/window-receiver-before.png": {
+      "sha256": "74738eec9b1fcee0e37be4684682485336b47ff391cbe22bfc3f57e1ea95f769",
+      "width": 1920,
+      "height": 1080
+    },
+    "electron/window-receiver-after.png": {
+      "sha256": "851738cb2b801df25225f6cbc82fa44c60f721834b44b89c6f7ca3aeb1dd9496",
+      "width": 1920,
+      "height": 1080
+    }
+  },
+  "limitations": [
+    "Flutter Debug QA is not installed release performance acceptance",
+    "Foreground scene automation BLOCKED by UI owner-binding error",
+    "Headless framesDecoded and PNGs prove receipt/decoding, not viewer presentation or physical scanout",
+    "No full desktop captures retained",
+    "Physical audio, background PTT, hotplug, long call, logout/revoke/kick/ban/cancel and installed update are NOT_RUN",
+    "Process-tree resource sums may double-count shared pages; CPU deltas omit newly appearing/restarted processes",
+    "Background applications remained running; actual media dimensions differ; no framework efficiency claim"
+  ],
+  "production_release": false,
+  "server_deployed": false,
+  "source_hash_bytes": "Measured Windows working-tree bytes; canonical LF hashes also supplied for Git checkout comparison",
+  "source_sha256_lf": {
+    "clients/flutter/integration_test/issue880_baseline_test.dart": "ea7e56566f3babcb17897335117410e99d6517a195d68c3b0f6cbff14c904141",
+    "clients/flutter/test_driver/issue880_baseline.dart": "0506753394ee050381c3dbd8ce9c4366ccf07b93cbf91347c54cfbed560175bb",
+    "tools/qa/electron_windows/baseline_receiver.cjs": "9a554702c3a3c6ed4813677d3466f9768c011bd3aad1e497a60bced6c4848931",
+    "tools/qa/electron_windows/candidate.cjs": "ae0cb2cfb0db775b6d4e99b5adeb086a61478eb925aa907734ce0bb4a83d0712",
+    "tools/qa/electron_windows/fixture.py": "54b791c52a25d698bf6c398ec90ab1b4e2c34a784c2b55405b1f3e1eae52e6d6",
+    "tools/qa/electron_windows/measurement.cjs": "deac77c15a0c2e8869b036a52c672c09539a61385aff44fea41a18a1f7979281",
+    "tools/qa/electron_windows/measurement.test.cjs": "886702b9917db4fa45bd36d483bcc74a03d3b781fb7e497a74e6090f4f431b9d",
+    "tools/qa/electron_windows/pattern.html": "4bede7ec5b1c97b97d915c08ed1fcd5d624aa7b24aece6ec4023c76e6c163e00",
+    "tools/qa/electron_windows/receiver.cjs": "63873827f4e7eb17665678fcf2c588c7ccab9e6896d157f24e1bfee271f0da73",
+    "tools/qa/electron_windows/resources.cjs": "81d38b9bcc0be6286ed414c9354fc0272e5e559ec81992ec340ca1cc7ca53dc6",
+    "tools/qa/electron_windows/resources.test.cjs": "0036650c43f667e505f6ae40f33e742ea60024d1e77433e7b03d2314f623e7a9",
+    "tools/qa/electron_windows/serve.py": "68843370358963fef11a4fbe8f7df97e0e0e59737c837f2af8a43d13a5ec28d6",
+    "tools/qa/electron_windows/test_resources.py": "3f8441ade81fa2917c71869548f18d9e7656745d4196d5582bc02d5405d25fc4",
+    "tools/research/electron_windows/capture.cjs": "bb74328c11c93b517f81c93d209e4eb2bb4bc4dee0ceeb7e27902efd356bcaef",
+    "tools/research/electron_windows/capture.test.cjs": "c79e2075a59c6708aa467113b3a5ee4e07eb093944a95d64ef1373d98332043b",
+    "tools/research/electron_windows/main.cjs": "44c47688cca74f169336b7d5e445808a8ef758c400ab69e8a4cd2426f1cb1b28",
+    "tools/research/electron_windows/package-lock.json": "18b04d8db6c08400dcdfaad46b5b83820a5aea4bb82e044b2a1dc20f828c2f44",
+    "tools/research/electron_windows/package.cjs": "3725329f2720b17a077d11ae5a1e764db2afbad5e447f0e36bb918732fc2509e",
+    "tools/research/electron_windows/package.json": "bb3a702aaeb0d9b074dcd697adee1421c637c5cdd0f0456cd09c05ea411e9494",
+    "tools/research/electron_windows/policy.cjs": "dfa7bb2c9b0b53ea8fa7b89fb105680ed951195e08bdcf1ab77e7e246aa8fe55",
+    "tools/research/electron_windows/policy.test.cjs": "78c423b6d7340f787c86f23432ae091664b0709e3514438a1f7fd97bfadebd46",
+    "tools/research/electron_windows/profile.cjs": "5e3ec259de1cfabee7cbbaab0e39c7ec686b12722a95086f27e5d47a3270430f",
+    "tools/research/electron_windows/profile.test.cjs": "3404aa0ff7993a1eac763ddaeb9ac9e8e1a8048a9268777af0e4a352110c8a4a",
+    "tools/research/electron_windows/test_policy.py": "67036af0c2a25de0aedf57c9e8e5a1493326ab4a3e5b76c9e91a42c74d0592c6"
+  },
+  "local_validation": {
+    "focused_node_cases": 18,
+    "focused_wrappers": "PASS",
+    "dart_format": "PASS; 2 files unchanged",
+    "native_windows_runtime": "PASS bounded controller and decoder scenarios",
+    "linux_native_contracts": {
+      "status": "PASS",
+      "command": "python -m tools.ci.native.contracts",
+      "tools_suite_tests": 2423,
+      "seconds": 99.683,
+      "suite_qualifier": "skipped=44",
+      "python": "3.12.15",
+      "node": "24.18.0",
+      "go": "1.26.4",
+      "dart": "3.13.5",
+      "pwsh": "7.6.6",
+      "java": "21; pinned hosted CI Java17 remains a separate required check"
+    },
+    "windows_full_native_contracts": {
+      "status": "FAIL",
+      "failures": 14,
+      "errors": 147,
+      "skipped": 56,
+      "reason": "Broader tools suite contains POSIX-only imports/modes, unavailable OpenSSL and temporary-Git environment assumptions. Repeated in an independent Linux clone without changing tests; full native command PASS there."
+    }
+  }
+}
