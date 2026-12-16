@@ -100,3 +100,9 @@ Node 24.18.0, and Dart 3.13.5. Its Python suite ran 2,425 tests with 44 skips;
 contract generation, traceability, workflow, SBOM, and Compose checks passed.
 This verifies the local native Contracts command on Linux. Hosted CI and paired
 physical device acceptance require their own evidence.
+
+A follow-up makes all four moving profiles explicit in the Mac coordinator.
+The legacy indexed cases stay unchanged. Twenty-one near-scope Python tests
+and the full Linux Contracts command passed for this follow-up, including the
+new profile regression. The native Python suite ran 2,426 tests with 44 skips.
+Receipt-level physical coverage for those profiles remains NOT_RUN.

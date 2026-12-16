@@ -12,6 +12,15 @@ class StagePlanTests(unittest.TestCase):
   self.assertTrue(case_plan(11)['static'])
   for index in (0,21,99):
    with self.assertRaises(ValueError):case_plan(index)
+
+ def test_explicit_moving_profiles_cover_both_resolutions_and_frame_rates(self):
+  for resolution in (720,1080):
+   for fps in (30,60):
+    with self.subTest(resolution=resolution,fps=fps):
+     plan=case_plan(6,profile=f'{resolution}p{fps}')
+     self.assertEqual(plan,{'resolution':resolution,'fps':fps,'static':False})
+  for index,profile in ((0,'720p30'),(1,'1080p120'),(1,'720p')):
+   with self.assertRaises(ValueError):case_plan(index,profile=profile)
  def test_archive_removes_stale_ready_and_result(self):
   with tempfile.TemporaryDirectory() as directory:
    out=Path(directory)
