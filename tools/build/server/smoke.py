@@ -54,12 +54,12 @@ def wait_database(database, *, attempts=30, environment=None):
 def run_smoke(receipts, output, *, environment=None):
     if 'join-sound-processor' in receipts:
         subprocess.run(['bash', str(Path(__file__).resolve().parents[3]/'tools/qa/join_sounds/container_smoke.sh'),
-                        receipts['join-sound-processor']['image_id']], env=environment, check=True)
+                        receipts['join-sound-processor']['loaded_image_id']], env=environment, check=True)
     client=partial(docker,environment=environment)
     suffix = uuid.uuid4().hex[:12]
     network, database = "release-smoke-" + suffix, "db-" + suffix
     containers = []
-    api, web = [receipts[name]["image_id"] for name in ("api", "web")]
+    api, web = [receipts[name]["loaded_image_id"] for name in ("api", "web")]
     client("network", "create", network)
     try:
         containers.append(client("run", "-d", "--rm", "--name", database, "--network", network,
