@@ -47,7 +47,8 @@
     "docs/adr/ADR-032-idle-presence-and-afk-voice.md",
     "docs/adr/ADR-032-product-map-authority.md",
     "docs/adr/ADR-033-repository-requirements-authority.md",
-    "docs/adr/ADR-034-project-manifest-authority.md"
+    "docs/adr/ADR-034-project-manifest-authority.md",
+    "docs/adr/ADR-036-windows-local-voice-recording.md"
   ],
   "decisions": [
     {
@@ -314,6 +315,12 @@
       "supersedes": [
         "docs/adr/ADR-033-repository-requirements-authority.md"
       ],
+      "superseded_by": []
+    },
+    {
+      "path": "docs/adr/ADR-036-windows-local-voice-recording.md",
+      "status": "accepted",
+      "supersedes": [],
       "superseded_by": []
     }
   ]

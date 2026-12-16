@@ -39,7 +39,7 @@ class VoiceSliceTests(unittest.TestCase):
         self.assertEqual({f['id'] for f in result['features']}, {
             'voice.controls', 'voice.attempt_ownership', 'voice.long_recovery', 'voice.roster_long_recovery',
             'voice.room_event_sounds',
-            'voice.event-sounds-private-melody', 'voice.idle-afk'})
+            'voice.event-sounds-private-melody', 'voice.idle-afk', 'voice.windows_local_recording'})
         self.assertTrue({'cmp.backend.voice_join_sound_routes',
                          'cmp.backend.voice_join_sound_service',
                          'cmp.web.voice_controls', 'cmp.web.voice_attempt_owner', 'cmp.flutter.voice_controller', 'cmp.flutter.voice_attempt_owner',
@@ -49,10 +49,20 @@ class VoiceSliceTests(unittest.TestCase):
                         {component['id'] for component in result['components']})
         for feature in result['features']:
             self.assertIsNone(feature['target_revision'])
-            planned = feature['id'] == 'voice.attempt_ownership'
-            self.assertTrue(all(p['state'] == ('PARTIAL' if planned else 'UNKNOWN')
+            expected_state = {
+                'voice.attempt_ownership': 'PARTIAL',
+                'voice.windows_local_recording': 'NOT_STARTED',
+            }.get(feature['id'], 'UNKNOWN')
+            self.assertTrue(all(p['state'] == expected_state
                                 for p in feature['platforms'].values()))
-            if planned:
+            if feature['id'] == 'voice.windows_local_recording':
+                self.assertEqual(feature['parity_ids'], [])
+                self.assertEqual(
+                    {name: platform['applicability'] for name, platform in feature['platforms'].items()},
+                    {'windows': 'PLANNED', 'web': 'NOT_APPLICABLE', 'macos': 'NOT_APPLICABLE',
+                     'android': 'NOT_APPLICABLE', 'ios': 'NOT_APPLICABLE'},
+                )
+            if feature['id'] == 'voice.attempt_ownership':
                 self.assertTrue(all(p['applicability'] == 'PLANNED'
                                     for p in feature['platforms'].values()))
                 row = next(item for item in registry['voice']['parity']

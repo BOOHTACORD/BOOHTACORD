@@ -8,6 +8,46 @@ action_catalog:
   verification: backlog/VERIFICATION_TODO.md
   completed: DONE.md
 tasks:
+  - id: WREC-01
+    title: Specify the Windows-local recording contract (GitHub #849)
+    requirements: [REQ-PLATFORM-01, REQ-VOICE-01, REQ-VOICE-02, REQ-VOICE-03]
+    depends_on: [T-022]
+    evidence: [docs/adr/ADR-036-windows-local-voice-recording.md]
+  - id: WREC-02
+    title: Verify processed local and two remote microphone tracks on Windows
+    requirements: [REQ-VOICE-01, REQ-VOICE-02, REQ-AUDIO-01]
+    depends_on: [WREC-01]
+    evidence: []
+  - id: WREC-03
+    title: Bound microphone mixing and stream Ogg Opus output
+    requirements: [REQ-VOICE-02, REQ-AUDIO-01, REQ-QUALITY-02]
+    depends_on: [WREC-02]
+    evidence: []
+  - id: WREC-04
+    title: Fence recording admission pauses and teardown by media generation
+    requirements: [REQ-VOICE-01, REQ-VOICE-02, REQ-VOICE-03]
+    depends_on: [WREC-02]
+    evidence: []
+  - id: WREC-05
+    title: Persist speaker timeline and recover the checkpointed local recording
+    requirements: [REQ-VOICE-01, REQ-SECURITY-01]
+    depends_on: [WREC-03]
+    evidence: []
+  - id: WREC-06
+    title: Show recording controls and the streaming timeline player on Windows
+    requirements: [REQ-UI-01, REQ-UI-02, REQ-PLATFORM-01]
+    depends_on: [WREC-04, WREC-05]
+    evidence: []
+  - id: WREC-07
+    title: Verify decoded audio privacy and installed Windows recording runtime
+    requirements: [REQ-VOICE-02, REQ-QUALITY-01, REQ-QUALITY-02]
+    depends_on: [WREC-06]
+    evidence: []
+  - id: WREC-08
+    title: Deliver the verified Windows recording package and product evidence
+    requirements: [REQ-DEPLOY-01, REQ-PLATFORM-01]
+    depends_on: [WREC-07]
+    evidence: []
   - id: FE-55
     title: Complete Web DM image clipboard and participant-only upload acceptance
     requirements: [REQ-DM-01, REQ-STORAGE-01, REQ-STORAGE-02, REQ-STORAGE-03, REQ-UI-01, REQ-UI-02]
