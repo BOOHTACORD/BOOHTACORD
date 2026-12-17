@@ -80,3 +80,25 @@ class AcceptanceTests(unittest.TestCase):
             if mode == 'missing': value['running'].pop()
             if mode == 'duplicate': value['running'][1] = copy.deepcopy(value['running'][0])
             with self.subTest(mode=mode), self.assertRaises(ValueError): validate(value)
+
+    def test_current_topology_requires_each_component_and_preview_storage(self):
+        value = receipt()
+        for row in value['running']:
+            row['images']['join-sound-processor'] = {
+                'configured': 'voice-platform-join-sound-processor@sha256:' + 'f' * 64,
+                'running': 'sha256:' + 'f' * 64,
+            }
+        for row in value['storage']:
+            row['volumes']['screen-previews-data'] = 'c' * 64
+            row['networks']['join-sound-processing'] = 'd' * 64
+        topology = {'components': sorted(value['running'][0]['images']),
+                    'volumes': sorted(value['storage'][0]['volumes']),
+                    'networks': sorted(value['storage'][0]['networks'])}
+        validate(value, topology)
+        for section, item in [('images', 'join-sound-processor'), ('volumes', 'screen-previews-data'),
+                              ('networks', 'join-sound-processing')]:
+            changed = copy.deepcopy(value)
+            rows = changed['running' if section == 'images' else 'storage']
+            del rows[1][section][item]
+            with self.subTest(section=section), self.assertRaises(ValueError):
+                validate(changed, topology)

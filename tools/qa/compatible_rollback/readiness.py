@@ -37,3 +37,25 @@ def wait_roomservice(command, budget=60, runner=subprocess.run, clock=time.monot
         if remaining <= 0:
             raise TimeoutError('Owned authenticated RoomService did not become ready within its startup budget')
         sleep(min(1, remaining))
+
+
+def start_auxiliary(compose, services, *, run=subprocess.run):
+    if 'screen-preview-storage-init' in services:
+        run([*compose, 'run', '--rm', '--no-deps', 'screen-preview-storage-init'], check=True)
+    if 'egress' in services:
+        run([*compose, 'up', '-d', '--wait', 'egress'], check=True)
+    if 'join-sound-processor' in services:
+        run([*compose, 'up', '-d', '--no-deps', '--no-build', 'join-sound-processor'], check=True)
+
+
+def runtime_topology(configuration, components):
+    topology = {'components': sorted(components)}
+    for section in ('volumes', 'networks'):
+        resources = configuration[section]
+        if any(not re.fullmatch('[a-z0-9-]+', name)
+               or definition.get('name') != 'voice-platform_' + name
+               for name, definition in resources.items()):
+            raise ValueError('Retained rollback topology must use its owned Compose resources')
+        topology[section] = sorted(resources)
+    topology['networks'] = sorted([*topology['networks'], 'sfu-egress'])
+    return topology
