@@ -911,6 +911,7 @@
       "test/voice_scope/reconnect_new_attempt_test.dart",
       "test/features/background_microphone/app_resume_frames_test.dart",
       "test/voice_recovery_intent_api_test.dart",
+      "test/voice_recovery_deafen_order_test.dart",
       "test/voice_recovery_intent_lifecycle_test.dart",
       "test/voice_acquire_deadline_test.dart",
       "test/voice_release_deadline_test.dart",
@@ -1333,12 +1334,13 @@
           "clients/web/src/voice/connection_recovery_release_denied.spec.ts",
           "clients/web/src/voice/connection_state/recovery_intent.spec.ts",
           "clients/flutter/test/voice_recovery_intent_lifecycle_test.dart",
+          "clients/flutter/test/voice_recovery_deafen_order_test.dart",
           "clients/flutter/test/voice_recovery_credential_cleanup_test.dart",
           "backend/internal/voice/acquire_voice_lease/postgres/intent_integration_test.go",
           "clients/web/src/voice/connection_recovery_stale_event.spec.ts"
         ],
         "runtime": "python -m tools.qa.voice_recovery.run",
-        "scope": "Owned API/SFU, independent browser accounts, real 2/5/15 minute outage durations, decoded synthetic remote audio and PTT fresh-key gating. Lost committed HTTP response and durable cancellation are separate cases. No production faults; human/physical native audio remains separate. Native API-only explicitly retains both connected Rooms and the exact lease; SFU/combined cases verify fresh lease/Room, original channel, ten-second populated stability and no late rejoin after Leave. Native same-process listener peers do not establish microphone, physical-device or human-audibility acceptance.",
+        "scope": "Owned API/SFU, independent browser accounts, real 2/5/15 minute outage durations, decoded synthetic remote audio and PTT fresh-key gating. Lost committed HTTP response and durable cancellation are separate cases. Native API-only retains both Rooms and the exact lease; SFU/combined verify fresh lease/Room, original channel, deafen at readiness, ten-second populated stability, mute after undeafen and no late rejoin after Leave. Native listener peers do not establish microphone or human audibility. Production and physical-device acceptance remain separate.",
         "runtime_native": "python -m tools.qa.voice_recovery.native --platform windows --device windows --outage api; repeat --outage sfu and --outage both; repeat all three on the dedicated Android emulator"
       }
     },
@@ -1588,6 +1590,7 @@
       }
     ],
     "parity_review": {
+      "issue648_deafen_recovery_order": "Shared Flutter restores deafen before recovery admission reaches listener readiness and retains mute. A rejected lease update retries recovery; explicit Leave fences the late acknowledgement. Web already restores this intent in its own admission path. Focused delayed-ack and native real-outage regressions are registered. Physical audibility and deployed restart acceptance remain separate.",
       "issue835_web_voice_transfer_flow": "Web correlates the rejected voice lease and successful explicit handoff as attempts 1 and 2 of one flow. Listener mode, cancellation and no-transfer automatic recovery keep their existing behavior. Focused Vitest and owned Chromium/LiveKit/Tempo confirmed the local scenario. Flutter and physical media remain outside this check.",
       "issue835_preview_integrated": "Issue #835: Web voice-room preview binding cancels obsolete publication work. The local browser pair retains its voice connection through preview stop. Native voice transport and admission are outside this preview change.",
       "issue665_room_limit": "Issue #665 enforces room admission in the shared API and gives Web a dedicated VOICE_ROOM_FULL message. Existing voice join, recovery and ACL regressions remain required. Shared Flutter sources are unchanged; native full-room UI and physical acceptance were not run.",
@@ -2218,6 +2221,7 @@
       }
     ],
     "parity_review": {
+      "issue648_deafen_recovery_order": "Shared Flutter voice recovery retains deafen before acknowledging listener readiness. The established screen-audio exception and selected-screen subscription behavior are unchanged. Existing screen regressions remain required; physical screen and released clients have their own acceptance.",
       "issue835_preview_integrated": "Issue #835: Web cancels deferred preview attachment after unpublish; Flutter cancels obsolete preview starts after a newer lease. Go preview ownership and Egress terminal cleanup are independently tested. Physical Android/macOS Flutter sender to Web remains unverified.",
       "issue662_web_first_frame_timeout": "Web automatic screen retry records the first attempt as a deadline timeout and keeps the existing selection identity. Two local Chromium/LiveKit runs verified first-frame recovery and exact readback. Native and production checks remain NOT_RUN for this change.",
       "issue665_web_screen_reconnect": "Web keeps the selected remote screen across a full LiveKit reconnect only for the same participant, account, owner lease and video track SID. Regression tests cover restored and replaced publication objects, changes in identity, cancellation and element replacement. iOS and Android use separate native bindings and are unchanged. Physical screen acceptance remains open in #664.",
@@ -4253,6 +4257,7 @@
       }
     },
     "parity_review": {
+      "issue648_deafen_recovery_order": "Shared Flutter recovery waits for the retained deafen acknowledgement on the new lease. Idle/AFK timers, eligibility and channels are unchanged; recovery cancellation and no-transfer ownership stay covered by their existing regressions.",
       "issue835_web_voice_transfer_flow": "The shared Web voice admission owner passes a local trace context for explicit handoff. The idle/AFK policy and automatic recovery transfer guard retain their existing decisions. Focused recovery Vitest passed; native and physical idle/AFK were not exercised.",
       "issue835_preview_integrated": "Issue #835: The Web voice path prefix also selects idle AFK. The change is confined to preview attachment and does not change idle detection, heartbeat or AFK routing. The local browser pair retains voice through preview stop; physical AFK checks were not run.",
       "issue665_room_limit": "Issue #665 updates the shared Web join error mapping for a full voice room. Preserve the existing AFK transition policy and keep the idle/AFK regressions in scope. No native or physical AFK result is asserted by this change.",

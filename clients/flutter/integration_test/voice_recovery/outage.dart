@@ -33,7 +33,7 @@ extension NativeVoiceOutage on R1Harness {
     }
   }
 
-  Future<void> waitRecovered() async {
+  Future<void> waitRecovered({bool expectedDeafen = false}) async {
     bool recovered() =>
         fresh &&
         app.room != null &&
@@ -52,6 +52,7 @@ extension NativeVoiceOutage on R1Harness {
       await tester.pump();
     }
     expect(recovered(), isTrue);
+    expect(app.deafened, expectedDeafen);
     for (var i = 0; i < 20; i++) {
       await real(() => Future<void>.delayed(const Duration(milliseconds: 500)));
       await tester.pump();
@@ -60,6 +61,7 @@ extension NativeVoiceOutage on R1Harness {
         isTrue,
         reason: 'Both real rooms and the fresh roster must remain stable',
       );
+      expect(app.deafened, expectedDeafen);
     }
     report['stable_pair_seconds'] = 10;
   }

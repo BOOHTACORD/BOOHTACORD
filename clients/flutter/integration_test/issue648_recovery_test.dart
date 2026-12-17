@@ -42,6 +42,8 @@ void main() {
       () => run.app.room != null && run.app.voicePhase == VoicePhase.listener,
     );
     await run.waitRecovered();
+    await run.real(run.app.toggleDeafen);
+    expect(run.app.deafened && run.app.microphoneMuted, isTrue);
     final oldLease = run.app.voice.leaseId;
     final oldRoom = run.app.room, oldPeerRoom = run.peer.room;
     await run.capture('native-before-outage');
@@ -59,6 +61,7 @@ void main() {
         expect(run.peer.room!.connectionState, lk.ConnectionState.connected);
         expect(run.app.voice.leaseId, oldLease);
         expect(run.app.voice.voiceRecoveryActive, isFalse);
+        expect(run.app.deafened && run.app.microphoneMuted, isTrue);
       }
     }
     elapsed.stop();
@@ -71,7 +74,7 @@ void main() {
     for (final role in roles.reversed) {
       await run.real(() => run.control('start', role));
     }
-    await run.waitRecovered();
+    await run.waitRecovered(expectedDeafen: true);
     expect(run.app.voice.leaseId, losesMedia ? isNot(oldLease) : oldLease);
     final sameRoom =
         identical(run.app.room, oldRoom) &&
@@ -80,6 +83,9 @@ void main() {
     expect(run.app.voice.voiceRecoveryActive, isFalse);
     expect(run.app.voice.microphoneMuted, isTrue);
     await run.capture('native-recovered');
+    await run.real(run.app.toggleDeafen);
+    expect(run.app.deafened, isFalse);
+    expect(run.app.microphoneMuted, isTrue);
     final newLease = run.app.voice.leaseId != oldLease;
     await run.real(run.app.leaveVoice);
     await run.wait(
@@ -97,6 +103,8 @@ void main() {
       'new_lease': newLease,
       'same_room': sameRoom,
       'listener_preserved': true,
+      'deafen_preserved': true,
+      'mute_after_undeafen': true,
       'no_late_rejoin_after_leave': true,
       'microphone_capture': false,
       'human_audibility': 'NOT_RUN',

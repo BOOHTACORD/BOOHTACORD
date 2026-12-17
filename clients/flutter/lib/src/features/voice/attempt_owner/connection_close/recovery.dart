@@ -16,6 +16,9 @@ extension VoiceAutomaticRecovery on VoiceController {
       return;
     }
     _voiceRecoveryActive = true;
+    microphoneMuted = listen || audioActivationMode == AudioActivationMode.ptt;
+    deafened = restoreDeafen;
+    mutedBeforeDeafen = restoreDeafen;
     voiceRecoveryTelemetry.start();
     final generation = voiceRecoveryGeneration;
     final ticket = scope.capture();
@@ -60,7 +63,12 @@ extension VoiceAutomaticRecovery on VoiceController {
       if (previousLeaseReleased) {
         _voiceRecoveryIntentId ??= const Uuid().v4();
         _voiceRecoveryIntentChannelId = channel.id;
-        await admitVoice(channel, listenerOnly: listen, transfer: false);
+        await admitVoice(
+          channel,
+          listenerOnly: listen,
+          transfer: false,
+          restoreDeafen: restoreDeafen,
+        );
         if (!current()) return;
         if (voiceRecoveryUnreleasedLease != null) {
           leaseToRelease = voiceRecoveryUnreleasedLease;
@@ -73,7 +81,7 @@ extension VoiceAutomaticRecovery on VoiceController {
             voiceChannel?.id == channel.id &&
             (voicePhase == VoicePhase.connected ||
                 voicePhase == VoicePhase.listener)) {
-          await completeVoiceRecovery(restoreDeafen);
+          completeVoiceRecovery();
           return;
         }
         final terminalReason = recoveryAdmissionTerminalReason(

@@ -5,6 +5,7 @@ extension VoiceAdmissionJoin on VoiceController {
     GuildChannel channel, {
     bool listenerOnly = false,
     bool transfer = true,
+    bool restoreDeafen = false,
   }) async {
     final ticket = scope.capture();
     final admitted = operationRevision;
@@ -74,6 +75,7 @@ extension VoiceAdmissionJoin on VoiceController {
         ticket,
         revision,
         check,
+        restoreDeafen: restoreDeafen,
       );
       markVoiceAdmissionReady(candidate);
       connected = true;
