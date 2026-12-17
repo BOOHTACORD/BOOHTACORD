@@ -14,6 +14,7 @@ import (
 type Store struct {
 	path         string
 	allowedHosts []string
+	reloadMu     sync.Mutex
 	mutex        sync.RWMutex
 	snapshot     *Catalog
 	snapshotHash [sha256.Size]byte
@@ -34,6 +35,10 @@ func NewStore(path string, allowedHosts []string, observers ...Observer) *Store 
 }
 
 func (store *Store) Reload() error {
+	// Serialize file validation and its observed outcome while policy readers
+	// continue to use the last accepted snapshot.
+	store.reloadMu.Lock()
+	defer store.reloadMu.Unlock()
 	payload, err := os.ReadFile(store.path)
 	if err != nil {
 		store.observeReload("failure", 0)
@@ -58,6 +63,7 @@ func (store *Store) Reload() error {
 			return fmt.Errorf("client update catalog revision reused with different bytes")
 		}
 		store.mutex.Unlock()
+		store.observeReload("success", catalog.Revision)
 		return nil
 	}
 	store.snapshot = catalog

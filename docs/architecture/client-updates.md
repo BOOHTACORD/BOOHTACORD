@@ -25,3 +25,15 @@ python -m tools.release.client_updates.catalog validate --path deploy/client-upd
 
 Promotion and withdrawal additionally require the expected catalog revision and
 the exact four-part selector. The command writes through an atomic replacement.
+
+The private API Prometheus registry exposes catalog validation health. The
+`voice_platform_client_release_catalog_reload_total` counter records successful
+and failed validation attempts, including successful validation of unchanged
+bytes. `voice_platform_client_release_catalog_valid` reflects the latest
+attempt. The last successful validation refreshes
+`voice_platform_client_release_catalog_last_load_success_timestamp_seconds`
+and `voice_platform_client_release_catalog_revision` identifies the retained
+accepted snapshot. A zero timestamp means the process has never validated a
+catalog successfully. During a failure the public update endpoint can still
+serve the retained snapshot. Read these metrics through an authorized private
+scrape; absent series are unknown and the API metrics route remains private.
