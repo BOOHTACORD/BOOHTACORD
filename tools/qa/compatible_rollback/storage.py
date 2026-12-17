@@ -64,9 +64,17 @@ def content():
                 FROM pg_trigger t JOIN pg_class r ON r.oid=t.tgrelid JOIN pg_namespace n ON n.oid=r.relnamespace WHERE n.nspname='public' AND NOT t.tgisinternal));"""))}
 
 
-def observe(phase):
+def observe(phase, topology):
     from tools.release.rollback.identity import identities
     observed = identities()
+    for kind, names, fmt in (
+        ('volume', topology['volumes'], '{{.Name}}|{{.Driver}}|{{.Mountpoint}}|{{.CreatedAt}}'),
+        ('network', set(topology['networks']) - {'sfu-egress'}, '{{.Name}}|{{.Id}}'),
+    ):
+        for name in names:
+            key = kind + ':' + name
+            if key not in observed:
+                observed[key] = output(kind, 'inspect', '--format', fmt, 'voice-platform_' + name, text=True).strip()
     from pathlib import Path
     from isolation import LABEL, egress_name, require_owner
     owner = Path('/qa/owner').read_text()
@@ -78,12 +86,12 @@ def observe(phase):
             'content': content()}
 
 
-def running(phase):
+def running(phase, services):
     images, revisions = {}, []
-    for name in ('api', 'web'):
+    for name in services:
         result = json.loads(output('inspect', container(name)))[0]
         images[name] = {'configured': result['Config']['Image'], 'running': result['Image']}
         revisions.append(result['Config']['Labels']['org.opencontainers.image.revision'])
-    if revisions[0] != revisions[1]:
+    if len(set(revisions)) != 1:
         raise ValueError('Component source revisions differ')
     return {'phase': phase, 'revision': revisions[0], 'images': images}

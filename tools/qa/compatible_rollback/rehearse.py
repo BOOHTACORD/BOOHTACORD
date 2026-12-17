@@ -29,9 +29,11 @@ def rehearse(work):
     current, previous = configuration['current'], configuration['previous']
     root = work / 'releases'
     os.environ['CURL_CA_BUNDLE'] = str(work / 'ca.crt')
-    baseline, before = observe('baseline'), running('baseline')
+    topology = json.loads((work / 'environment.json').read_text())['topology']
+    services = topology['components']
+    baseline, before = observe('baseline', topology), running('baseline', services)
     preflight(root, current, previous, work / 'trusted-signing.pub.pem')
-    if observe('baseline') != baseline or running('baseline') != before:
+    if observe('baseline', topology) != baseline or running('baseline', services) != before:
         raise RuntimeError('Read-only preflight changed live resources')
     report = {'status': 'RUNNING', 'current': current, 'previous': previous,
               'preflight': dict.fromkeys(('read_only', 'signed_bundles', 'digest_only', 'compatible'), True),
@@ -51,7 +53,7 @@ def rehearse(work):
             while time.monotonic() < deadline:
                 active = sql('SELECT active FROM maintenance_admission WHERE singleton=TRUE;') == b't'
                 try:
-                    state = running('probe')
+                    state = running('probe', services)
                 except (ValueError, KeyError, subprocess.CalledProcessError):
                     state = None
                 phase, revision = None, None
@@ -66,15 +68,15 @@ def rehearse(work):
                 if phase:
                     report['observations'].extend(exchange(work, phase, revision))
                     if phase in ('previous', 'restored'):
-                        report['storage'].append(observe(phase))
-                        report['running'].append(running(phase))
+                        report['storage'].append(observe(phase, topology))
+                        report['running'].append(running(phase, services))
                     seen.add(phase)
                     save()
                 if process.poll() is not None:
                     if process.returncode != 0 or 'restored' not in seen:
                         raise RuntimeError('Canonical rollback command did not complete the observed rehearsal')
                     report['status'] = 'PASS'
-                    validate(report)
+                    validate(report, topology)
                     save()
                     return
                 time.sleep(.2)

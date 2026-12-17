@@ -75,7 +75,7 @@ def main():
                     if node.wait(timeout=20):
                         raise RuntimeError('Actual browser observers failed')
                 receipt = json.loads((work / 'runtime.json').read_text())
-                validate(receipt)
+                validate(receipt, report['environment']['topology'])
                 if source_hashes() != report['harness_sha256'] or builder_hashes(root) != report['builder_sha256']:
                     raise RuntimeError('Harness source changed during the accepted run')
                 report['acceptance'] = receipt

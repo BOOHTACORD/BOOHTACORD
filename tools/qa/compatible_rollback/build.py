@@ -10,7 +10,6 @@ from receipt_projection import write_receipts
 
 def build(work):
     from tools.release.bundle.verify import verify_bundle
-    from tools.release.bundle.manifest import FILES
     cache = Path('/qa-cache')
     proof = json.loads((work / 'ci-proof.json').read_text())
     expected = {role: proof[role]['head'] for role in ('current', 'previous')}
@@ -47,9 +46,9 @@ def build(work):
         # anchor. No application data, volumes or signing private key are cached.
         for revision in expected.values():
             source, target = work / 'releases' / revision, cache / revision
-            verify_bundle(source, public, revision)
+            manifest = verify_bundle(source, public, revision)
             target.mkdir(exist_ok=False)
-            for name in FILES | {'manifest.json', 'manifest.json.sig'}:
+            for name in set(manifest['files']) | {'manifest.json', 'manifest.json.sig'}:
                 shutil.copyfile(source / name, target / name)
         shutil.copyfile(public, cache / 'trusted-signing.pub.pem')
         (cache / 'complete.json').write_text(json.dumps(identity))

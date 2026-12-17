@@ -1,0 +1,9 @@
+# QA-12 fixture for the retained screen-preview and worker topology
+
+17 December 2026. A local repeat of the [failed hosted rollback preparation](https://github.com/BOOHTACORD/BOOHTACORD/actions/runs/49927889957) used the corrected containerd image verifier from [#976](https://github.com/BOOHTACORD/BOOHTACORD/pull/976). In isolated nested Docker 29.5.2, the canonical builder built, smoked and signed both exact source releases ([current](https://github.com/BOOHTACORD/BOOHTACORD/actions/runs/49868948850), [previous](https://github.com/BOOHTACORD/BOOHTACORD/actions/runs/49165968501)). Both verified API, Web and join-sound-processor components.
+
+The fixture still started the former service list. API exited with `configure private screen preview Egress: screen publication check unavailable` during initial startup. The old setup omitted the shipping screen-preview storage initializer and Egress start, and the worker image reference was missing. The associated retained `NewCapturer` requires a writable preview directory. The sole owned health probe was stopped after confirming the exited API. The run remains FAIL and its cleanup completed.
+
+The updated fixture takes the services and resource identities from the retained Compose configuration. It runs the shipping screen-preview initializer before Egress and applies the verified worker image pin when that component exists. It checks all declared image, volume and network identities during every stable phase. The immutable cache copies every file listed in the signed manifest. Startup health retries now have a finite 35-second retry budget.
+
+The new regression checks reject missing worker components, missing preview storage or processing networks, and an external resource name. They enforce the auxiliary startup order while retaining the legacy service case. Both local QA bundles are retained with their QA public anchor. No credentials, real accounts or production changes are part of these runs.

@@ -43,3 +43,31 @@ class ReadinessTests(unittest.TestCase):
             with self.subTest(budget=budget),self.assertRaises(ValueError): wait_roomservice([],budget=budget)
         def broken(*a,**k): raise OSError('controlled')
         with self.assertRaises(OSError): wait_roomservice(['owned-probe'],runner=broken)
+
+    def test_retained_auxiliary_services_start_in_shipping_order(self):
+        from .readiness import start_auxiliary
+        commands = []
+        def run(command, **options):
+            commands.append(command)
+            self.assertTrue(options['check'])
+        compose = ['docker', 'compose']
+        start_auxiliary(compose, {'egress', 'screen-preview-storage-init', 'join-sound-processor'}, run=run)
+        self.assertEqual(commands, [
+            compose + ['run', '--rm', '--no-deps', 'screen-preview-storage-init'],
+            compose + ['up', '-d', '--wait', 'egress'],
+            compose + ['up', '-d', '--no-deps', '--no-build', 'join-sound-processor'],
+        ])
+        commands.clear()
+        start_auxiliary(compose, {'api', 'web'}, run=run)
+        self.assertEqual(commands, [])
+
+    def test_topology_preserves_declared_private_resources(self):
+        from .readiness import runtime_topology
+        config = {section: {name: {'name': 'voice-platform_' + name} for name in names}
+                  for section, names in [('volumes', ['screen-previews-data']), ('networks', ['private'])]}
+        actual = runtime_topology(config, {'api', 'web', 'join-sound-processor'})
+        self.assertEqual(actual, {'components': ['api', 'join-sound-processor', 'web'],
+                                  'volumes': ['screen-previews-data'], 'networks': ['private', 'sfu-egress']})
+        config['volumes']['screen-previews-data']['name'] = 'another-project_data'
+        with self.assertRaises(ValueError):
+            runtime_topology(config, {'api', 'web'})

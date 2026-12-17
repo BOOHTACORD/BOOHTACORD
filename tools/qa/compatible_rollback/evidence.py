@@ -15,14 +15,33 @@ def digest(value, size=64):
     return isinstance(value, str) and re.fullmatch('[0-9a-f]{%d}' % size, value) is not None
 
 
-def validate(value):
+def validate(value, topology=None):
     try:
-        _validate(value)
+        _validate(value, topology)
     except (KeyError, TypeError, AttributeError, IndexError) as error:
         raise ValueError('Incomplete real rollback evidence') from error
 
 
-def _validate(value):
+def required_resources(topology):
+    baseline = {'components': {'api', 'web'},
+                'volumes': {'postgres-data', 'attachments-data', 'caddy-data', 'caddy-config'},
+                'networks': {'edge', 'private', 'sfu-egress'}}
+    if topology is None:
+        return baseline
+    require(set(topology) == set(baseline))
+    result = {}
+    for key, names in topology.items():
+        require(isinstance(names, list) and all(isinstance(name, str) and re.fullmatch('[a-z0-9-]+', name) for name in names))
+        result[key] = set(names)
+        require(len(result[key]) == len(names) and baseline[key] <= result[key])
+    require(result['components'] in ({'api', 'web'}, {'api', 'web', 'join-sound-processor'}))
+    if 'join-sound-processor' in result['components']:
+        require('join-sound-processing' in result['networks'])
+    return result
+
+
+def _validate(value, topology):
+    expected_resources = required_resources(topology)
     require(set(value) == {'status', 'current', 'previous', 'preflight', 'observations', 'storage', 'running', 'observer_seconds'})
     require(value['status'] == 'PASS' and digest(value['current'], 40) and digest(value['previous'], 40)
             and value['current'] != value['previous'])
@@ -44,8 +63,8 @@ def _validate(value):
     require(len(storage) == 3 and {r['phase'] for r in storage} == set(STABLE))
     for row in storage:
         require(set(row) == {'phase', 'volumes', 'networks', 'content'})
-        for key, expected in [('volumes', {'postgres-data', 'attachments-data', 'caddy-data', 'caddy-config'}),
-                              ('networks', {'edge', 'private', 'sfu-egress'}),
+        for key, expected in [('volumes', expected_resources['volumes']),
+                              ('networks', expected_resources['networks']),
                               ('content', {'database', 'attachments', 'tls', 'proxy_config', 'schema'})]:
             require(set(row[key]) == expected and all(digest(v) for v in row[key].values()))
             require(row[key] == storage[0][key])
@@ -53,7 +72,7 @@ def _validate(value):
     for row in value['running']:
         require(set(row) == {'phase', 'revision', 'images'})
         require(row['revision'] == value['previous' if row['phase'] == 'previous' else 'current'])
-        require(set(row['images']) == {'api', 'web'})
+        require(set(row['images']) == expected_resources['components'])
         for service, image in row['images'].items():
             require(set(image) == {'configured', 'running'})
             require(isinstance(image['running'], str) and image['running'].startswith('sha256:') and digest(image['running'][7:]))

@@ -42,15 +42,18 @@ def prepare(work):
         # outside the few dynamically allocated service addresses, using the
         # existing Compose configuration inputs and the exact API trust pin.
         'PRIVATE_PROXY_IP': '172.30.254.250', 'TRUSTED_PROXY_CIDRS': '172.30.254.250/32',
-        'API_IMAGE': 'voice-platform-api@' + current['components']['api']['index_digest'],
-        'WEB_IMAGE': 'voice-platform-web@' + current['components']['web']['index_digest'],
     }
+    values.update({service.upper().replace('-', '_') + '_IMAGE': 'voice-platform-' + service + '@' + component['index_digest']
+                   for service, component in current['components'].items()})
     environment = work / 'private' / 'deployment.env'
     environment.write_text(''.join(k + '=' + v + '\n' for k, v in values.items()))
     environment.chmod(0o600)
     prepare_environment(directory, environment)
     load_images(directory, current)
     compose = ['docker', 'compose', *compose_arguments(directory)]
+    from readiness import start_auxiliary, runtime_topology, wait_roomservice
+    configuration = json.loads(subprocess.check_output([*compose, 'config', '--format', 'json']))
+    topology = runtime_topology(configuration, current['components'])
     # Retained SFU configuration performs real public STUN discovery. Provide
     # that owned fixture dependency before its process starts; management ports
     # stay unpublished and API/proxy networks are the signed topology's networks.
@@ -64,6 +67,7 @@ def prepare(work):
     subprocess.run(['docker', 'network', 'connect', egress, sfu], check=True)
     subprocess.run([*compose, 'up', '-d', '--wait', '--no-recreate', 'postgres', 'livekit', 'web'], check=True)
     subprocess.run([*compose, 'run', '--rm', '--no-deps', 'migrate'], check=True)
+    start_auxiliary(compose, configuration['services'])
     subprocess.run([*compose, '--profile', 'operator', 'run', '--rm', '-T', '--no-deps', 'bootstrap-admin',
                     '--login', 'qa_admin', '--password-stdin'], input=password + '\n', text=True, check=True, stdout=subprocess.DEVNULL)
     # New named attachment volumes need the shipping nonroot API's ownership.
@@ -81,15 +85,16 @@ def prepare(work):
     else:
         raise RuntimeError('Owned Caddy CA did not become available')
     os.environ['CURL_CA_BUNDLE'] = str(work / 'ca.crt')
-    subprocess.run(['curl', '-fsS', '--retry', '30', '--retry-connrefused', 'https://qa60.localhost/api/v1/health'], check=True)
+    subprocess.run(['curl', '-fsS', '--max-time', '5', '--retry', '5', '--retry-max-time', '35', '--retry-connrefused', 'https://qa60.localhost/api/v1/health'], check=True)
     verify_running(directory, current)
     write_receipt(directory, current)
     probe = directory / 'tools/release/rollout/livekit_private_path.py'
-    from readiness import wait_roomservice
     roomservice_readiness = wait_roomservice(['python3', str(probe), str(directory)])
     from storage import container
     supporting = {}
-    for service in ('postgres', 'livekit', 'proxy'):
+    for service in ('postgres', 'livekit', 'proxy', 'redis', 'egress'):
+        if service not in configuration['services']:
+            continue
         observed = json.loads(subprocess.check_output(['docker', 'inspect', container(service)]))[0]
         if service == 'livekit':
             bindings = observed['HostConfig'].get('PortBindings') or {}
@@ -98,6 +103,7 @@ def prepare(work):
         supporting[service] = {'reference': observed['Config']['Image'], 'image_id': observed['Image']}
     metadata = {
         'fixture_roomservice_readiness': roomservice_readiness,
+        'topology': topology,
         'kernel': platform.release(), 'machine': platform.machine(), 'python': platform.python_version(),
         'docker': subprocess.check_output(['docker', 'version', '--format', '{{.Server.Version}}'], text=True).strip(),
         'compose': subprocess.check_output(['docker', 'compose', 'version', '--short'], text=True).strip(),
