@@ -48,7 +48,15 @@ func New(store Store) Service { return Service{store: store, newID: newLeaseID} 
 func (service Service) Acquire(context context.Context, input Input) (result Result, err error) {
 	context, span := flowstage.Begin(context, "voice.lease.server", "lease")
 	defer func() {
-		flowstage.End(span, err, flowstage.Reject(ErrInvalidInput, "invalid"), flowstage.Reject(ErrActiveLease, "conflict"), flowstage.Reject(ErrVoiceRoomFull, "conflict"), flowstage.Reject(ErrSessionUnavailable, "revoked"), flowstage.Reject(ErrVoiceChannelUnavailable, "permission_denied"))
+		flowstage.End(span, err,
+			flowstage.Reject(ErrInvalidInput, "invalid"),
+			flowstage.Reject(ErrActiveLease, "conflict"),
+			flowstage.Reject(ErrVoiceRoomFull, "conflict"),
+			flowstage.Reject(ErrSessionUnavailable, "revoked"),
+			flowstage.Reject(ErrVoiceChannelUnavailable, "permission_denied"),
+			flowstage.Reject(ErrVoiceTimeout, "permission_denied"),
+			flowstage.Reject(ErrIntentCancelled, "superseded"),
+		)
 	}()
 	if input.ActorID == "" || input.ChannelID == "" || input.SessionDigest == [sha256.Size]byte{} {
 		return Result{}, ErrInvalidInput

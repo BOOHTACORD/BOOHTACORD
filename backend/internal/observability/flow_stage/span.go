@@ -34,7 +34,6 @@ func End(span trace.Span, err error, rejections ...Rejection) {
 	outcome, reason := "success", "none"
 	if err != nil {
 		outcome, reason = "failed", "dependency"
-		span.SetStatus(codes.Error, "operation_failed")
 		if errors.Is(err, context.DeadlineExceeded) {
 			outcome, reason = "timeout", "deadline"
 		}
@@ -47,6 +46,9 @@ func End(span trace.Span, err error, rejections ...Rejection) {
 				break
 			}
 		}
+	}
+	if outcome == "failed" || outcome == "timeout" {
+		span.SetStatus(codes.Error, "operation_failed")
 	}
 	span.SetAttributes(attribute.String("app.flow.outcome", outcome), attribute.String("app.flow.reason", reason))
 	span.End()
