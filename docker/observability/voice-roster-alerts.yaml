@@ -23,7 +23,12 @@ groups:
           summary: Every observed roster WS delivery failed or was unavailable
           description: Check recipient authorization, WebSocket delivery and database health using docs/operations/voice-roster.md.
       - alert: VoiceRosterTelemetryMissing
-        expr: voice_platform_incident_enabled{service_name="boohtacord-api",operation="metric_export"} == 1 unless on(service_name) voice_platform_voice_roster_ws_observation_enabled{service_name="boohtacord-api"}
+        expr: |
+          (boohtacord_incident_enabled{service_name="boohtacord-api",operation="metric_export"} == 1
+            and on(service_name,service_version,service_instance_id)
+              (time() - boohtacord_incident_api_collection_timestamp_seconds{service_name="boohtacord-api"} < 45))
+          unless on(service_name,service_version,service_instance_id)
+            voice_platform_voice_roster_ws_observation_enabled{service_name="boohtacord-api"}
         for: 5m
         labels: {severity: warning}
         annotations:

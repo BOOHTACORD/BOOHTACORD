@@ -53,7 +53,7 @@ class RosterObservabilityTest(unittest.TestCase):
         for private_label in ('user_id', 'channel_id', 'lease_id', 'session_id', 'room_id'):
             self.assertNotIn(private_label, query)
 
-    def test_alerts_are_wired_private_and_sustained(self):
+    def test_alerts_are_wired_in_both_profiles_and_sustained(self):
         rules = (ROOT / 'docker/observability/voice-roster-alerts.yaml').read_text()
         self.assertEqual(rules.count('      - alert:'), 4)
         self.assertEqual(rules.count('        for: 5m'), 4)
@@ -62,9 +62,12 @@ class RosterObservabilityTest(unittest.TestCase):
         self.assertIn('voice_roster_ws_delivery_total', rules)
         self.assertIn('voice_roster_ws_observation_enabled', rules)
         self.assertNotIn('voice_roster_streams_active', rules)
-        self.assertIn('unless on(service_name)', rules)
+        self.assertIn('boohtacord_incident_enabled', rules)
+        self.assertIn('boohtacord_incident_api_collection_timestamp_seconds', rules)
+        self.assertNotIn('voice_platform_incident_enabled', rules)
+        self.assertIn('unless on(service_name,service_version,service_instance_id)', rules)
         self.assertNotIn('or vector(0)', rules)
-        for file in ('compose.yaml', 'prometheus.yaml'):
+        for file in ('compose.yaml', 'prometheus.yaml', 'compose.remote.yaml', 'prometheus.remote.yaml'):
             self.assertIn('voice-roster-alerts.yaml', (ROOT / 'docker/observability' / file).read_text())
         runbook = (ROOT / 'docs/operations/voice-roster.md').read_text()
         for stage in ('visibility_initial', 'presence_room_list', 'visibility_recheck',

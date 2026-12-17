@@ -46,9 +46,11 @@ observed failed or unavailable frames without successful frames. Refresh blackou
 requires active subscribers, 60 seconds without a successful authoritative
 refresh, then a sustained five-minute window.
 This conservative budget is twelve regular five-second refresh intervals,
-not a production capacity claim. Telemetry missing requires API export enabled
-but absent roster observation marker. If all API telemetry is missing, use the
-existing exporter/freshness incident panels as well; this rule cannot invent data.
+not a production capacity claim. Telemetry missing requires the OTLP API export-enabled marker and a collection
+timestamp younger than 45 seconds. The roster observation marker must be absent
+for the same service, version and instance. This group is loaded in both
+monitor profiles. If all API telemetry is missing or stale, use the existing
+exporter/freshness incident panels.
 Tune additional ratio/p95/calls-per-watcher warnings only after recording a real
 baseline and watcher count distribution. Do not set arbitrary capacity thresholds.
 
