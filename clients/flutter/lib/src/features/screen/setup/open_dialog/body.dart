@@ -81,9 +81,7 @@ class _SetupState extends State<SetupBody> {
     );
     final canStart =
         capability.captureConfigured &&
-        (!widget.allowSourceSelection ||
-            (inventory.selected != null &&
-                (platform != TargetPlatform.windows || dimensions != null)));
+        (!widget.allowSourceSelection || inventory.selected != null);
     final picker = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
