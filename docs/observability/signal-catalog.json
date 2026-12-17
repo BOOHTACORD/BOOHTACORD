@@ -142,7 +142,9 @@
         "app.channel.readonly_archive.restored",
         "app.channel.renamed",
         "app.channel.reordered",
+        "app.guild.afk_settings.updated",
         "app.guild.name.updated",
+        "app.guild.welcome_settings.updated",
         "app.registration.welcome.failed",
         "app.registration.welcome.published",
         "app.registration.welcome.skipped",
@@ -11214,6 +11216,58 @@
           "path": "backend/internal/observability/trace_http/application_events.go",
           "line": 1,
           "sha256": "dc638d59ce6a5ac5377f128ebccab7be8053b52fec65c0f816eb45d7167e907d"
+        },
+        {
+          "path": "backend/internal/observability/trace_http/guild_actions.go",
+          "line": 1,
+          "sha256": "6a25cc104ca4426cd4e428240ec16f409be21a1e3304cbc2e7cdb3dd040c5305"
+        }
+      ],
+      "source_name": "app.guild.afk_settings.updated",
+      "exported_name": [
+        "app.guild.afk_settings.updated",
+        "app.guild.afk_settings.updated.rejected",
+        "app.guild.afk_settings.updated.failed"
+      ],
+      "type": "span/event",
+      "unit": "event timestamp ns",
+      "attributes_or_labels": [
+        "fixed event name; no event body",
+        "http.route",
+        "http.request.method",
+        "http.response.status_code"
+      ],
+      "frequency": "once per selected field-presence flag on HTTP completion (2xx /4xx /5xx); name flag defaults when the handler has not set flags",
+      "route": "PATCH /api/v1/admin/guild-settings",
+      "storage": "private Tempo",
+      "consumers": [],
+      "decision": "keep",
+      "reason": "Normalized business acceptance/outcome without raw URL, message/search text or recipient fan-out.",
+      "delivery": {
+        "transport": "OTLP-trace",
+        "runtime_status": "NOT_RUN",
+        "boundary": "Server HTTP span -> bounded OTel exporter -> Collector -> private Tempo",
+        "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
+      },
+      "consumer_review": {
+        "category": "consumer_needed",
+        "basis": "No declared repository consumer for a product outcome or unclassified scenario.",
+        "limitation": "The source scan cannot exclude external or ad hoc consumers.",
+        "next_action": "Review the outcome and add or document an appropriate consumer."
+      }
+    },
+    {
+      "scenario": "admin",
+      "producer": [
+        {
+          "path": "backend/internal/observability/trace_http/application_events.go",
+          "line": 1,
+          "sha256": "dc638d59ce6a5ac5377f128ebccab7be8053b52fec65c0f816eb45d7167e907d"
+        },
+        {
+          "path": "backend/internal/observability/trace_http/guild_actions.go",
+          "line": 1,
+          "sha256": "6a25cc104ca4426cd4e428240ec16f409be21a1e3304cbc2e7cdb3dd040c5305"
         }
       ],
       "source_name": "app.guild.name.updated",
@@ -11230,7 +11284,54 @@
         "http.request.method",
         "http.response.status_code"
       ],
-      "frequency": "once on mapped HTTP completion (2xx /4xx /5xx), including idempotent acceptance",
+      "frequency": "once per selected field-presence flag on HTTP completion (2xx /4xx /5xx); name flag defaults when the handler has not set flags",
+      "route": "PATCH /api/v1/admin/guild-settings",
+      "storage": "private Tempo",
+      "consumers": [],
+      "decision": "keep",
+      "reason": "Normalized business acceptance/outcome without raw URL, message/search text or recipient fan-out.",
+      "delivery": {
+        "transport": "OTLP-trace",
+        "runtime_status": "NOT_RUN",
+        "boundary": "Server HTTP span -> bounded OTel exporter -> Collector -> private Tempo",
+        "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
+      },
+      "consumer_review": {
+        "category": "consumer_needed",
+        "basis": "No declared repository consumer for a product outcome or unclassified scenario.",
+        "limitation": "The source scan cannot exclude external or ad hoc consumers.",
+        "next_action": "Review the outcome and add or document an appropriate consumer."
+      }
+    },
+    {
+      "scenario": "admin",
+      "producer": [
+        {
+          "path": "backend/internal/observability/trace_http/application_events.go",
+          "line": 1,
+          "sha256": "dc638d59ce6a5ac5377f128ebccab7be8053b52fec65c0f816eb45d7167e907d"
+        },
+        {
+          "path": "backend/internal/observability/trace_http/guild_actions.go",
+          "line": 1,
+          "sha256": "6a25cc104ca4426cd4e428240ec16f409be21a1e3304cbc2e7cdb3dd040c5305"
+        }
+      ],
+      "source_name": "app.guild.welcome_settings.updated",
+      "exported_name": [
+        "app.guild.welcome_settings.updated",
+        "app.guild.welcome_settings.updated.rejected",
+        "app.guild.welcome_settings.updated.failed"
+      ],
+      "type": "span/event",
+      "unit": "event timestamp ns",
+      "attributes_or_labels": [
+        "fixed event name; no event body",
+        "http.route",
+        "http.request.method",
+        "http.response.status_code"
+      ],
+      "frequency": "once per selected field-presence flag on HTTP completion (2xx /4xx /5xx); name flag defaults when the handler has not set flags",
       "route": "PATCH /api/v1/admin/guild-settings",
       "storage": "private Tempo",
       "consumers": [],
