@@ -18,7 +18,7 @@ ID: `screen.publisher.quality`
 
 ## Компоненты
 
-- cmp.flutter.screen\_quality: [clients/flutter/lib/src/features/screen/quality/update.dart](../../../../clients/flutter/lib/src/features/screen/quality/update.dart), [clients/flutter/lib/src/features/screen/quality/capture\_change.dart](../../../../clients/flutter/lib/src/features/screen/quality/capture_change.dart), [clients/flutter/lib/src/features/screen/quality/drain.dart](../../../../clients/flutter/lib/src/features/screen/quality/drain.dart), [clients/flutter/lib/src/features/screen/quality/guard.dart](../../../../clients/flutter/lib/src/features/screen/quality/guard.dart)
+- cmp.flutter.screen\_quality: [clients/flutter/lib/src/features/screen/capture/windows\_frame\_dimensions.dart](../../../../clients/flutter/lib/src/features/screen/capture/windows_frame_dimensions.dart), [clients/flutter/lib/src/features/screen/quality/update.dart](../../../../clients/flutter/lib/src/features/screen/quality/update.dart), [clients/flutter/lib/src/features/screen/quality/capture\_change.dart](../../../../clients/flutter/lib/src/features/screen/quality/capture_change.dart), [clients/flutter/lib/src/features/screen/quality/drain.dart](../../../../clients/flutter/lib/src/features/screen/quality/drain.dart), [clients/flutter/lib/src/features/screen/quality/guard.dart](../../../../clients/flutter/lib/src/features/screen/quality/guard.dart)
 
 ## Зависимости функций
 
