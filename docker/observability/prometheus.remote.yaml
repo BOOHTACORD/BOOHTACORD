@@ -3,6 +3,11 @@
 global:
   scrape_interval: 15s
 
+# These groups use OTLP-exported metrics available on the Collector scrape.
+rule_files:
+  - /etc/prometheus/guild-lifecycle-alerts.yaml
+  - /etc/prometheus/media-qoe-alerts.yaml
+
 scrape_configs:
   - job_name: boohtacord-otel-metrics
     static_configs:

@@ -2,6 +2,7 @@
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import unittest
@@ -9,18 +10,41 @@ import unittest
 import yaml
 
 ROOT = Path(__file__).resolve().parents[3]
+REMOTE_RULE_FILES = {'guild-lifecycle-alerts.yaml', 'media-qoe-alerts.yaml'}
 
 
 class RemoteMonitorTest(unittest.TestCase):
     def test_remote_scrapes_only_existing_private_monitor_services(self):
         config = yaml.safe_load((ROOT / 'docker/observability/prometheus.remote.yaml').read_text())
-        self.assertNotIn('rule_files', config)
+        self.assertEqual(set(config.get('rule_files', [])), {
+            '/etc/prometheus/' + name for name in REMOTE_RULE_FILES})
         jobs = {job['job_name']: job for job in config['scrape_configs']}
         self.assertEqual(set(jobs), {'boohtacord-otel-metrics', 'boohtacord-collector', 'boohtacord-tempo', 'boohtacord-prometheus'})
         targets = [target for job in jobs.values() for group in job['static_configs'] for target in group['targets']]
         self.assertEqual(set(targets), {'collector:8889', 'collector:8888', 'tempo:3200', 'localhost:9090'})
         self.assertEqual(config['global']['scrape_interval'], '15s')
         self.assertFalse(any('livekit' in target or 'api' in target for target in targets))
+
+    def test_remote_rule_metrics_are_exported_over_otlp(self):
+        catalog = json.loads((ROOT / 'docs/observability/signal-catalog.json').read_text(encoding='utf-8'))
+        exported = set()
+        for signal in catalog['signals']:
+            if signal['delivery']['transport'] != 'OTLP':
+                continue
+            name = signal['exported_name']
+            exported.add(name)
+            if signal['type'].endswith('Histogram'):
+                exported.update(name + suffix for suffix in ('_sum', '_count', '_bucket'))
+        for name in REMOTE_RULE_FILES:
+            groups = yaml.safe_load((ROOT / 'docker/observability' / name).read_text())['groups']
+            for group in groups:
+                for rule in group['rules']:
+                    with self.subTest(alert=rule['alert']):
+                        expression = rule['expr']
+                        metrics = set(re.findall(r'\b(?:boohtacord|voice_platform)_[a-zA-Z0-9_]+\b', expression))
+                        self.assertTrue(metrics)
+                        self.assertLessEqual(metrics, exported)
+                        self.assertNotRegex(expression, r'\bup\s*\{')
 
     def test_application_exporter_privacy_filter_matches_colocated_profile(self):
         remote = yaml.safe_load((ROOT / 'docker/observability/prometheus.remote.yaml').read_text())
@@ -49,9 +73,14 @@ class RemoteMonitorTest(unittest.TestCase):
             self.assertEqual(set(config['networks']), {'default'})
         self.assertFalse(any(net.get('external') for net in rendered['networks'].values()))
         mounts = services['prometheus']['volumes']
-        self.assertEqual(len(mounts), 2)
-        self.assertTrue(next(m for m in mounts if m['type'] == 'bind')['source'].replace(os.sep, '/').endswith('/prometheus.remote.yaml'))
-        self.assertTrue(next(m for m in mounts if m['type'] == 'bind')['read_only'])
+        self.assertEqual(len(mounts), 2 + len(REMOTE_RULE_FILES))
+        binds = {m['target']: m for m in mounts if m['type'] == 'bind'}
+        self.assertEqual(set(binds), {'/etc/prometheus/prometheus.yaml'} | {
+            '/etc/prometheus/' + name for name in REMOTE_RULE_FILES})
+        self.assertTrue(binds['/etc/prometheus/prometheus.yaml']['source'].replace(os.sep, '/').endswith('/prometheus.remote.yaml'))
+        for name in REMOTE_RULE_FILES:
+            self.assertTrue(binds['/etc/prometheus/' + name]['source'].replace(os.sep, '/').endswith('/' + name))
+        self.assertTrue(all(mount['read_only'] for mount in binds.values()))
         self.assertEqual(next(m for m in mounts if m['type'] == 'volume')['source'], 'prometheus-data')
         self.assertIn('--storage.tsdb.retention.time=7d', services['prometheus']['command'])
         self.assertIn('--storage.tsdb.retention.size=2GB', services['prometheus']['command'])
