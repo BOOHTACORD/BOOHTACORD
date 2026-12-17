@@ -26,7 +26,7 @@ export async function preparePreviewOutage(viewer, senderLogin, flow) {
   try {
     await card.scrollIntoViewIfNeeded()
     console.log('stage=l10-preview-baseline-card-visible')
-    await expect.poll(async () => await image.isVisible() && health.observations.some(item => item.status === 200 && item.authenticated && item.jpeg),
+    await expect.poll(async () => await image.isVisible() && health.latestHealthy !== null,
       { timeout: 45000 }).toBe(true)
     console.log(JSON.stringify({ stage: 'l10-preview-baseline-authenticated-jpeg', flow: flow?.(leaseId) }))
     return { image, health }

@@ -1,0 +1,17 @@
+# #665 — bounded screen preview observation during L10
+
+Date: 2026-12-17. Exact original master `35e58e103ce2ea2a7f62246afbb470c950b68b87`. The full local L10 run was stopped at the owner's request after the last complete soak sample at 5,985.006 seconds. Both scheduled faults completed, every recorded non-exempt media/voice window advanced, source stability and exact owned-resource cleanup passed, and 551 complete Docker resource observations had no retry or error. Native receipt outcome remains FAIL because the full soak and cooldown were not completed (user stop; child exit 15), SHA-256 `e9e164f0cd228a7ef4e69b4cbd929dece889af4ee9323eca06fbc2ddf044cfbd`. A separate partial analysis reported host Chromium working-set sum growth. Its cause is still undetermined; this is a shared-host synthetic load test.
+
+## Reproduced defect
+
+The existing preview health observer appended each matching HTTP response to an unbounded array from setup through the scheduled outage. Its consumers need one latest healthy baseline, one first 503 timestamp, an exact fault-window 503 count, a later healthy generation revision, and recent bounded diagnostic observations. Synthetic focused regression sent one healthy and 5,000 further responses, reproducing retention of all 5,001 records. The defect is in the load/acceptance observer. It does not by itself establish the cause of the observed Chromium working-set growth.
+
+## Correction and candidate evidence
+
+The observer retains 64 recent diagnostic observations, separately keeping the latest healthy baseline and exact fault-window state. It preserves the exact lease/generation witness, time boundaries of the 503 counter and subsequent healthy revision, ignores unrelated lease responses, and drops late asynchronous results after close. The existing L10 and screen-preview acceptance routes use this observer. Focused Node test suite passed four new checks (bounded history under 5000 responses, exact 500 fault responses despite history turnover, target scope, close during asynchronous response); three existing roster-outage tests and 15 L10 schedule/resource Python tests also passed.
+
+Actual project-native L10 `--diagnostic` candidate PASS, run `c2f96e807223`, worktree fingerprint `a0eb3fbf0a2569e52e79e4d1e2b58577c18eb7818d3fcf8cbddd7450dd39dbb2`. Disposable deployment with 20 browser actors, 10 screen publishers, complete selected media and synthetic voice. Steady 30.023 s, diagnostic soak 120.043 s, cooldown 5.004 s. One controlled reconnect restored the same lease and selected stream in 2692 ms; one preview fault activation injected two actual 503 GETs and the observer counted exactly two. Healthy revision recovered from 3 to 4, while the control viewer decoded/rendered four more frames. All 22 seven-service resource samples valid, exact source stable and owned containers/networks/volumes/images independently zero. Receipt SHA-256 `9b44e1d90628f472f486fd8843af151341df284356880e764edb9abf25657843`.
+
+This short diagnostic verifies the changed observation implementation and existing fault path. The full two-hour soak, dedicated capacity profile and physical quality gates remain open.
+
+The new regression is now explicitly included in the existing actual lifecycle Node gate inventory; the inventory assertion failed before registration and passed after it. The isolated runtime diagnostic above predates only this CI test registration and the evidence-only file, with identical changed runtime sources.
