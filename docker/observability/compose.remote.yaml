@@ -8,6 +8,7 @@ services:
       - ./prometheus.remote.yaml:/etc/prometheus/prometheus.yaml:ro
       - ./guild-lifecycle-alerts.yaml:/etc/prometheus/guild-lifecycle-alerts.yaml:ro
       - ./media-qoe-alerts.yaml:/etc/prometheus/media-qoe-alerts.yaml:ro
+      - ./voice-roster-alerts.yaml:/etc/prometheus/voice-roster-alerts.yaml:ro
       - prometheus-data:/prometheus
 
 # Do not require the application's host-local external SFU metrics network.

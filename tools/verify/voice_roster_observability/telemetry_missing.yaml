@@ -4,7 +4,27 @@ evaluation_interval: 1m
 tests:
 - interval: 1m
   input_series:
-  - series: voice_platform_incident_enabled{service_name="boohtacord-api",operation="metric_export"}
+  - series: boohtacord_incident_enabled{service_name="boohtacord-api",operation="metric_export",service_instance_id="missing",service_version="v2"}
+    values: 1+0x15
+  - series: boohtacord_incident_api_collection_timestamp_seconds{service_name="boohtacord-api",service_instance_id="missing",service_version="v2"}
+    values: 0+60x15
+  - series: voice_platform_voice_roster_ws_observation_enabled{service_name="boohtacord-api",service_instance_id="missing",service_version="v1"}
+    values: 1+0x15
+  - series: boohtacord_incident_enabled{service_name="boohtacord-api",operation="metric_export",service_instance_id="healthy",service_version="v2"}
+    values: 1+0x15
+  - series: boohtacord_incident_api_collection_timestamp_seconds{service_name="boohtacord-api",service_instance_id="healthy",service_version="v2"}
+    values: 0+60x15
+  - series: voice_platform_voice_roster_ws_observation_enabled{service_name="boohtacord-api",service_instance_id="healthy",service_version="v2"}
+    values: 1+0x15
+  - series: boohtacord_incident_enabled{service_name="boohtacord-api",operation="metric_export",service_instance_id="stale",service_version="v2"}
+    values: 1+0x15
+  - series: boohtacord_incident_api_collection_timestamp_seconds{service_name="boohtacord-api",service_instance_id="stale",service_version="v2"}
+    values: 0+0x15
+  - series: boohtacord_incident_enabled{service_name="boohtacord-api",operation="metric_export",service_instance_id="disabled",service_version="v2"}
+    values: 0+0x15
+  - series: boohtacord_incident_api_collection_timestamp_seconds{service_name="boohtacord-api",service_instance_id="disabled",service_version="v2"}
+    values: 0+60x15
+  - series: boohtacord_incident_enabled{service_name="boohtacord-api",operation="metric_export",service_instance_id="no_collection",service_version="v2"}
     values: 1+0x15
   alert_rule_test:
   - eval_time: 10m
@@ -13,6 +33,9 @@ tests:
   - eval_time: 10m
     alertname: VoiceRosterRefreshBlackout
     exp_alerts: []
+  - eval_time: 4m
+    alertname: VoiceRosterTelemetryMissing
+    exp_alerts: []
   - eval_time: 10m
     alertname: VoiceRosterTelemetryMissing
     exp_alerts:
@@ -20,6 +43,8 @@ tests:
         severity: warning
         service_name: boohtacord-api
         operation: metric_export
+        service_instance_id: missing
+        service_version: v2
       exp_annotations:
         summary: API exports metrics but roster instruments are absent
         description: Verify deployed SHA, authenticated OTLP export and Collector

@@ -81,37 +81,25 @@ def main():
     for name, revision in REVIEWS.items():
         review = read(root, f"evidence/media/{name}")
         verify_review(root, revision, review["repository_artifacts"])
-    speaker_activity = read(root, "evidence/media/livekit-network-speaker-activity-2026-11-10.json")
-    expected_artifacts |= speaker_activity["repository_artifacts"]
-    product_map_source = read(root, "evidence/media/livekit-network-product-map-2026-11-10.json")
-    expected_artifacts |= product_map_source["repository_artifacts"]
-    afk_source = read(root, "evidence/media/livekit-network-afk-source-2026-11-14.json")
-    expected_artifacts |= afk_source["repository_artifacts"]
-    deafen_source = read(root, "evidence/media/livekit-network-voice-deafen-source-2026-11-14.json")
-    expected_artifacts |= deafen_source["repository_artifacts"]
-    ci_routing = read(root, "evidence/media/livekit-network-config-ci-routing-2026-11-30-reviewed-actions.json")
-    expected_artifacts |= ci_routing["repository_artifacts"]
-    background_playback_source = read(
-        root,
+    for supplement in (
+        "evidence/media/livekit-network-speaker-activity-2026-11-10.json",
+        "evidence/media/livekit-network-product-map-2026-11-10.json",
+        "evidence/media/livekit-network-afk-source-2026-11-14.json",
+        "evidence/media/livekit-network-voice-deafen-source-2026-11-14.json",
+        "evidence/media/livekit-network-config-ci-routing-2026-11-30-reviewed-actions.json",
         "evidence/media/livekit-network-android-background-playback-2026-11-21.json",
-    )
-    expected_artifacts |= background_playback_source["repository_artifacts"]
-    recovery_sources = read(root, "evidence/media/livekit-network-recovery-source-2026-11-30.json")
-    expected_artifacts |= recovery_sources["repository_artifacts"]
-    reconnect_source = read(root, "evidence/media/livekit-network-reconnect-fence-2026-11-30.json")
-    expected_artifacts |= reconnect_source["repository_artifacts"]
-    web_attempt_owner = read(root, "evidence/media/livekit-network-web-attempt-owner-2026-12-01.json")
-    expected_artifacts |= web_attempt_owner["repository_artifacts"]
-    flutter_attempt_owner = read(root, "evidence/media/livekit-network-flutter-attempt-owner-2026-12-01.json")
-    expected_artifacts |= flutter_attempt_owner["repository_artifacts"]
-    issue835_ci = read(root, "evidence/media/livekit-network-issue835-ci-2026-12-04.json")
-    expected_artifacts |= issue835_ci["repository_artifacts"]
-    dm_history_ci = read(root, "evidence/media/livekit-network-dm-history-ci-2026-12-08.json")
-    expected_artifacts |= dm_history_ci["repository_artifacts"]
-    trace_dashboard_ci = read(root, "evidence/media/livekit-network-trace-dashboard-ci-2026-12-08.json")
-    expected_artifacts |= trace_dashboard_ci["repository_artifacts"]
-    expected_artifacts |= read(root, "evidence/media/livekit-network-web-voice-transfer-flow-2026-12-13.json")["repository_artifacts"]
-    expected_artifacts |= read(root, "evidence/media/livekit-network-native-deafen-recovery-2026-12-17.json")["repository_artifacts"]
+        "evidence/media/livekit-network-recovery-source-2026-11-30.json",
+        "evidence/media/livekit-network-reconnect-fence-2026-11-30.json",
+        "evidence/media/livekit-network-web-attempt-owner-2026-12-01.json",
+        "evidence/media/livekit-network-flutter-attempt-owner-2026-12-01.json",
+        "evidence/media/livekit-network-issue835-ci-2026-12-04.json",
+        "evidence/media/livekit-network-dm-history-ci-2026-12-08.json",
+        "evidence/media/livekit-network-trace-dashboard-ci-2026-12-08.json",
+        "evidence/media/livekit-network-web-voice-transfer-flow-2026-12-13.json",
+        "evidence/media/livekit-network-native-deafen-recovery-2026-12-17.json",
+        "evidence/media/livekit-network-roster-alerts-2026-12-17.json",
+    ):
+        expected_artifacts |= read(root, supplement)["repository_artifacts"]
     for path, expected in expected_artifacts.items():
         content = configuration_evidence_content(root, HISTORICAL_EVIDENCE_REVISION, path)
         content = content.replace(b"\r\n", b"\n")

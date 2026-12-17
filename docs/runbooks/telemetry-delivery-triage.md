@@ -12,10 +12,12 @@ Collector и Tempo. Дашборд `boohtacord-traces` и запросы опи�
 
 ## Правила remote monitor
 
-Профиль `docker/observability/compose.remote.yaml` загружает две группы
+Профиль `docker/observability/compose.remote.yaml` загружает три группы
 Prometheus через `prometheus.remote.yaml`. `guild-lifecycle` использует
 зеркалируемые OTLP-счётчики, `media-qoe-diagnostics` — OTLP-измерения качества
-и их свежести. Остальные группы требуют private scrape или отсутствующих
+и их свежести. `voice-roster` использует OTLP-сигналы доставки снимков и
+проверяет наличие маркера наблюдения для свежего источника API. Остальные
+группы требуют private scrape или отсутствующих
 в этом профиле метрик. Проверяйте состав правил в `/api/v1/rules` и доставку
 в соответствующее хранилище; отсутствие ряда оставляет результат неизвестным.
 Срабатывание правила в Prometheus требует отдельной проверки маршрутизации

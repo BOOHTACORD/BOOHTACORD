@@ -1,0 +1,17 @@
+{
+  "kind": "source-only-livekit-network-revalidation",
+  "observed_at": "2026-12-17",
+  "tested_base_commit": "920aef92a42de91d1612149f33fc05d6b59d4718",
+  "scope": "Issue #835 resolves the roster alert OTLP metric name, source isolation and freshness, and loads the roster rule group in the remote monitor. The LiveKit ports and metrics peer boundary are unchanged.",
+  "local_verification": {
+    "monitor": "Actual isolated remote overlay, four healthy scrape jobs, ten healthy rules, pending only for synthetic missing source; six promtool fixtures passed.",
+    "evidence": "evidence/observability/2026-12-17-issue835-remote-roster-alerts.md",
+    "runtime_receipt_sha256": "06dd67172964fcfc6826c7093dafa4be597a4963f857eb64e91fbfd4110eeadc"
+  },
+  "physical_acceptance": "NOT_RUN for this monitor-only change; production rule publication remains open.",
+  "repository_artifacts": {
+    "docker/observability/voice-roster-alerts.yaml": "sha256:a1fa39e2b53c61e6038b5a6560c315538f685019e0913549f7771574002cdc4e",
+    "docker/observability/compose.remote.yaml": "sha256:6502ee3057878ff0ddd6d96739748fad10477b24f8b3dfb17966a9828e88a96f",
+    "docker/observability/prometheus.remote.yaml": "sha256:60d4e5f3528c4a976db05726c094c1ee66046011cab0f1a7a03d446e9c8f16a4"
+  }
+}

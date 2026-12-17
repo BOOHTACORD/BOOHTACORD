@@ -3396,6 +3396,10 @@
         {
           "path": "docker/observability/media-qoe-alerts.yaml",
           "kind": "alert-rule"
+        },
+        {
+          "path": "docker/observability/voice-roster-alerts.yaml",
+          "kind": "alert-rule"
         }
       ],
       "decision": "keep",
@@ -3576,6 +3580,10 @@
           "path": "docker/observability/dashboards/incidents.json",
           "dashboard_uid": "boohtacord-incidents",
           "panel": 21
+        },
+        {
+          "path": "docker/observability/voice-roster-alerts.yaml",
+          "kind": "alert-rule"
         }
       ],
       "decision": "keep",
@@ -5461,12 +5469,7 @@
       "buckets": "prometheus defaults",
       "frequency": "per bounded operation/sample; observable collection every15s or private scrape on demand",
       "storage": "private Prometheus when the declared delivery target is configured",
-      "consumers": [
-        {
-          "path": "docker/observability/voice-roster-alerts.yaml",
-          "kind": "alert-rule"
-        }
-      ],
+      "consumers": [],
       "decision": "keep",
       "reason": "Existing bounded operational distribution/state; native and mirrored names are distinct delivery contracts and must not be added together.",
       "delivery": {
@@ -5476,10 +5479,10 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "declared_consumer",
-        "basis": "A repository dashboard or alert has a source-level reference.",
-        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
-        "next_action": "Verify the query and stored signal in the intended environment."
+        "category": "potentially_unused",
+        "basis": "No declared repository consumer for this operational signal.",
+        "limitation": "External consumers may exist; this is not evidence for deletion.",
+        "next_action": "Check operator use and either document the consumer or assess retirement."
       }
     },
     {
