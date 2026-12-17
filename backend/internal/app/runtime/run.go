@@ -11,7 +11,6 @@ import (
 	"time"
 	"voice-platform/backend/internal/app/lifecycle"
 	screenviewerpresenceapp "voice-platform/backend/internal/app/media_routes/screen_viewer_presence"
-	"voice-platform/backend/internal/app/telemetry"
 	workerruntime "voice-platform/backend/internal/app/worker_runtime"
 	clientupdates "voice-platform/backend/internal/client_updates/catalog"
 	runtimeconfig "voice-platform/backend/internal/config/runtime"
@@ -42,10 +41,7 @@ func Run(ctx context.Context) (result error) {
 		return err
 	}
 	resources.Add(func(context.Context) error { return writer.Close() })
-	metrics, poolMetrics, err := configureMetrics(configuration)
-	if err != nil {
-		return err
-	}
+	poolMetrics := pool.NewMetrics()
 	database, sessionDatabase, err := pool.OpenPartitionedObserved(ctx, configuration.DatabaseURL, poolMetrics)
 	if err != nil {
 		return err
@@ -66,16 +62,13 @@ func Run(ctx context.Context) (result error) {
 	configuration.CausalKey = identity.ProofKey()
 	resources.Add(central.Start(ctx))
 	ctx = centralexport.Context(ctx, central)
-	stopTelemetry, err := telemetry.Start(ctx)
+	metrics, err := configureObservability(ctx, configuration, poolMetrics, &resources)
 	if err != nil {
-		slog.Warn("telemetry provider unavailable; application continues")
-	} else {
-		resources.Add(stopTelemetry)
+		return err
 	}
 	if identityErr == nil {
 		slog.SetDefault(slog.Default().With("installation_id", identity.ID, "service_instance_id", central.Instance()))
 	}
-	resources.Add(func(context.Context) error { return poolMetrics.StopExport() })
 	usageStore := observeusage.NewPostgres(database)
 	usage := observeusage.NewTracker(usageStore, time.Now)
 	previews := previewmemory.New()
