@@ -25,3 +25,8 @@ class GuildSettingsCatalogTest(unittest.TestCase):
                 self.assertIn('field-presence', row['frequency'])
                 self.assertIn('fixed event name; no event body', row['attributes_or_labels'])
                 self.assertEqual(row['delivery']['runtime_status'], 'NOT_RUN')
+                panels = {'app.guild.name.updated': 78, 'app.guild.welcome_settings.updated': 79,
+                          'app.guild.afk_settings.updated': 80}
+                self.assertEqual(row['consumer_review']['category'], 'declared_consumer')
+                self.assertIn(panels[name], [c.get('panel') for c in row['consumers']
+                                             if c.get('dashboard_uid') == 'boohtacord-traces'])
