@@ -1,0 +1,24 @@
+{
+  "kind": "source-only-livekit-network-revalidation",
+  "observed_at": "2026-12-17",
+  "tested_base_commit": "c7e4d438e2a5ddfc1c32624b8a24d8808f4ab988",
+  "scope": "Issue #835 propagates the accepted AFK_MOVE trigger into the existing client voice.join terminal. LiveKit transport, ports, ACL, microphone and lease rules retain their existing ownership.",
+  "local_verification": {
+    "actual_web": "Owned two-browser AFK arrival, new connected peer, database source/outbox/destination and Grafana history panel41 stored trigger PASS. Native SDK controlled admission terminal regression PASS.",
+    "evidence": "evidence/observability/2026-12-17-issue835-afk-join-trigger.md",
+    "runtime_receipt_sha256": "5845eae133d387ff8ffa68ec13136dfa8b4cab498cbb286f3300820640e451b8"
+  },
+  "physical_acceptance": "NOT_RUN for this diagnostic change; installed native, current production and independent physical media remain open.",
+  "repository_artifacts": {
+    "clients/web/src/voice/attempt_owner/controller.ts": "sha256:95a864f2aaf68ebc0ced0098bef1d6b0b7a2dd04d8bb480f45b5be02ea94dde6",
+    "clients/web/src/voice/voice_session.ts": "sha256:025eab84c86825062c07c75e1a0eaa9a1d22efd62c241a5ec92e2bc5e66afcc7",
+    "clients/web/src/voice/voice_session_admission.ts": "sha256:1fc1e0c2d7da91252cd920a9c1dc9f359cb15f32ae27dbc89d708eb85df857ab",
+    "clients/web/src/voice/voice_session_types.ts": "sha256:79c9be2bec7846be26a130533093118747b96edf860473f83d498675a5ff4d55",
+    "clients/web/src/workspace/voice_join/action.ts": "sha256:356a975154639ca829e02d9cbabb8bb745e657c822e172f1fd030a87c540f6ca",
+    "clients/web/src/workspace/composition/setup.ts": "sha256:ec08d4f5b7ae457f37008aacfaa09c3fe3723db4c53a741baebdd4ddb3d1c737",
+    "clients/flutter/lib/src/features/voice/admission/join_user.dart": "sha256:d461d2c77515688d5fe8aeea9df05a28e71d76181242b780df94a14179f40c3c",
+    "clients/flutter/lib/src/features/voice/admission/observe.dart": "sha256:7edf1cda3fd775ddd5e3c1437661f1713e5dd2cbc36dbf6d5d6d3b4b81208b66",
+    "clients/flutter/lib/src/features/voice/lifecycle/types.dart": "sha256:74534bf8de6a827d2ba1a1b83f0d7fb4ab5df23661e6e6bbeaa04bbf4588bc50",
+    "clients/flutter/lib/src/app/composition/realtime.dart": "sha256:9666541c6777daea028e712a35d9e7085d38323f9acaf94331780a3492b99446"
+  }
+}

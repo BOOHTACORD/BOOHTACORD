@@ -108,6 +108,16 @@
     "key": "app.media.source",
     "value": "webrtc",
     "valid": true
+  },
+  {
+    "key": "app.voice.join.trigger",
+    "value": "afk_move",
+    "valid": true
+  },
+  {
+    "key": "app.voice.join.trigger",
+    "value": "private-channel-id",
+    "valid": false
   }
 ]
 

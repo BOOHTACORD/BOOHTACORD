@@ -10,13 +10,12 @@ import { VoiceReconnectMonitor } from './voice_reconnect_monitor'
 import { VoiceDeafen } from './voice_deafen'
 import { VoiceAudioProcessing } from './voice_audio_processing'
 import { VoiceScreenSession } from './voice_screen_session'
-import type { ActiveVoiceSession, RoomJoiner, VoiceAdmission, VoiceConnectionObserver } from './voice_session_types'
+import type { ActiveVoiceSession, RoomJoiner, VoiceAdmission, VoiceConnectionObserver, VoiceJoinRetryOwner } from './voice_session_types'
 import { BrowserVoiceSessionResume } from './browser_resume/session_binding'
 import type { AudioInputSelection } from './audio_input_selection'
 import { VoiceSessionControls } from './voice_session_controls'
 import { VoiceSessionAdmission } from './voice_session_admission'
 import { VoiceSessionShutdown } from './voice_session_shutdown'
-import type { FlowRetryOwner } from '../telemetry/client_tracing'
 export type { ActiveVoiceSession, RoomJoiner, VoiceAdmission, VoiceConnectionObserver } from './voice_session_types'
 export class VoiceSession {
   private current: ActiveVoiceSession | null = null
@@ -77,7 +76,7 @@ export class VoiceSession {
   screenViewer(): ScreenViewerController | null { return this.current?.room.screenViewer ?? null }
   remoteVoices() { return this.current?.room.remoteVoices ?? null }
   participantCards() { return this.current?.room.participantCards ?? null }
-  async join(channelId: string, transfer = false, joinMode: VoiceJoinMode = 'with-microphone', current?: () => boolean, intentId?: string, retryOwner?: FlowRetryOwner): Promise<ActiveVoiceSession> {
+  async join(channelId: string, transfer = false, joinMode: VoiceJoinMode = 'with-microphone', current?: () => boolean, intentId?: string, retryOwner?: VoiceJoinRetryOwner): Promise<ActiveVoiceSession> {
     const joined = await (intentId ? this.admissionFlow.join(channelId, transfer, joinMode, current, intentId, retryOwner) : this.admissionFlow.join(channelId, transfer, joinMode, current, undefined, retryOwner))
     this.browserResume.bind(joined, () => this.current === joined,
       () => this.connectionObserver, () => this.admissionFlow.handleDisconnected(joined.room))

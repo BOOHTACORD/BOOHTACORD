@@ -7,8 +7,9 @@ Future<void> observeVoiceAdmission(
   VoiceController voice,
   GuildChannel channel,
   bool listen,
-  Future<void> Function() join,
-) async {
+  Future<void> Function() join, {
+  VoiceJoinTrigger? trigger,
+}) async {
   if (voice.room != null && voice.voiceChannel?.id == channel.id ||
       voice.voiceAdmissionPending) {
     return;
@@ -21,6 +22,9 @@ Future<void> observeVoiceAdmission(
     enabled: ClientTelemetry.enabled,
   );
   telemetry.mediaFlow = action.id;
+  if (trigger == VoiceJoinTrigger.afkMove) {
+    action.span?.setStringAttribute('app.voice.join.trigger', 'afk_move');
+  }
   try {
     await action.run(join);
     action.span?.setStringAttribute(

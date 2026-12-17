@@ -24,3 +24,12 @@ it('an ordinary VAD listener join never arms PTT', async () => {
   expect(activation.setMode).not.toHaveBeenCalled()
   expect(voice.join).toHaveBeenCalledExactlyOnceWith('room',false,'listener')
 })
+
+it('passes only an explicit AFK trigger through the workspace listener join', async () => {
+  const activation={mode:'VAD',setMode:vi.fn()}
+  const voice={active:{channelId:'room'},join:vi.fn()}
+  const audio={loadInput:vi.fn(),loadProcessing:vi.fn()}
+  const join=createWorkspaceVoiceJoin(audio as never,activation as never,voice as never,{confirmVoiceConnected:vi.fn()} as never,vi.fn())
+  await join('room',true,'listener','afk_move')
+  expect(voice.join).toHaveBeenCalledExactlyOnceWith('room',true,'listener','afk_move')
+})

@@ -53,10 +53,26 @@ void configureRealtime(AppOwners app) {
       app.workspace,
       app.conversation,
       captureCurrent: () => app.realtime.admission(),
-      voiceRevoked: (payload) => app.voice.dispatchVoiceRevocation(payload, moveToAfk: (channelId) async {
-        final channel = app.workspace.topology?.categories.expand((category) => category.channels).where((channel) => channel.id == channelId && channel.kind == ChannelKind.voice).firstOrNull;
-        if (channel != null) await app.voice.joinVoice(channel, listenerOnly: true);
-      }),
+      voiceRevoked: (payload) => app.voice.dispatchVoiceRevocation(
+        payload,
+        moveToAfk: (channelId) async {
+          final channel = app.workspace.topology?.categories
+              .expand((category) => category.channels)
+              .where(
+                (channel) =>
+                    channel.id == channelId &&
+                    channel.kind == ChannelKind.voice,
+              )
+              .firstOrNull;
+          if (channel != null) {
+            await app.voice.joinVoice(
+              channel,
+              listenerOnly: true,
+              trigger: VoiceJoinTrigger.afkMove,
+            );
+          }
+        },
+      ),
       permissionsChanged: app.permissions.refreshStrict,
       notifyMessage: notifications.call,
       notificationHint: app.remoteNotifications.realtime,

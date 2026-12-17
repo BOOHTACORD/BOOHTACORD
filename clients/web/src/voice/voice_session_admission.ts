@@ -1,9 +1,9 @@
-import type { ActiveVoiceSession, VoiceAdmission } from './voice_session_types'
+import type { ActiveVoiceSession, VoiceAdmission, VoiceJoinRetryOwner } from './voice_session_types'
 import type { VoiceAdmissionState } from './room_admission/admission_context'
 import { assertJoinIntent } from './room_admission/intent'
 import type { VoiceJoinMode } from './livekit_gateway'
 import type { AudioInputSelection } from './audio_input_selection'
-import { tracedOperation, type FlowRetryOwner } from '../telemetry/client_tracing'
+import { tracedOperation } from '../telemetry/client_tracing'
 import { activeAction } from '../telemetry/action_scope/scope'
 import { beginVoiceMediaAttempt, endVoiceMedia } from './attempt_owner/media_context'
 import { cleanupFailedVoiceJoin } from './admission_cleanup/cleanup'
@@ -18,15 +18,16 @@ export class VoiceSessionAdmission {
     joinMode: VoiceJoinMode,
     isCurrent?: () => boolean,
     intentId?: string,
-    retryOwner?: FlowRetryOwner,
+    retryOwner?: VoiceJoinRetryOwner,
   ): Promise<ActiveVoiceSession> {
     const media = this.state.current() ? null : beginVoiceMediaAttempt()
     return tracedOperation('voice.join', async (within) => {
+      const action = activeAction()
+      if (retryOwner?.trigger) action?.span.setAttribute('app.voice.join.trigger', retryOwner.trigger)
       if (this.state.current()) throw new Error('Сначала завершите текущее голосовое подключение.')
       let lease: Awaited<ReturnType<VoiceAdmission['acquire']>> | null = null
       let joinedRoom: ActiveVoiceSession['room'] | null = null
       try {
-        const action = activeAction()
         if (action) media?.bindFlow(action.id)
         action?.step('lease')
         const acquired = await within(() => intentId

@@ -98,6 +98,7 @@ def main():
         "evidence/media/livekit-network-web-voice-transfer-flow-2026-12-13.json",
         "evidence/media/livekit-network-native-deafen-recovery-2026-12-17.json",
         "evidence/media/livekit-network-roster-alerts-2026-12-17.json",
+        "evidence/media/livekit-network-afk-join-trigger-2026-12-17.json",
     ):
         expected_artifacts |= read(root, supplement)["repository_artifacts"]
     for path, expected in expected_artifacts.items():

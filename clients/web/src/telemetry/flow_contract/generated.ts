@@ -42,6 +42,7 @@ export const fields: Record<string, {type: string; min?: number; max?: number; m
 "app.media.adaptation_reason": {"type":"enum","values":["none","cpu","bandwidth","other"],"owner":"client","required":false,"minLength":1,"maxLength":9},
 "app.cause.truncated": {"type":"integer","min":0,"max":1000,"owner":"observer","required":false},
 "app.voice.mode": {"type":"enum","values":["participant","listener","microphone_unavailable"],"owner":"client","required":false,"minLength":1,"maxLength":22},
+"app.voice.join.trigger": {"type":"enum","values":["afk_move"],"owner":"client","required":false,"minLength":1,"maxLength":8},
 "app.export.queued": {"type":"integer","min":0,"max":128,"owner":"client","required":false},
 "app.export.accepted": {"type":"integer","min":0,"max":1000000000000,"owner":"client","required":false},
 "app.export.rejected": {"type":"integer","min":0,"max":1000000000000,"owner":"client","required":false},

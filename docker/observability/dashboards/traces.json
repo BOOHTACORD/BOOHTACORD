@@ -357,7 +357,7 @@
         {
           "refId": "A",
           "queryType": "traceql",
-          "query": "{ resource.service.name =~ `${producer:regex}` && .app.schema.version = 1 && .user.id =~ `${user:regex}` && .session.id =~ `${session:regex}` && .app.visit.id =~ `${visit:regex}` && .app.flow.id =~ `${flow:regex}` && .app.flow.name =~ `${operation:regex}` && .app.provenance = \"client_observed\" && .app.flow.record = \"terminal\" && .app.flow.outcome =~ `${outcome:regex}` } | ({ `${media:regex}` = \".*\" } || { .app.media.session.id =~ `${media:regex}` }) | ({ `${client_version:regex}` = \".*\" } || { .app.client.version =~ `${client_version:regex}` }) | ({ `${platform:regex}` = \".*\" } || { .client.platform =~ `${platform:regex}` || .service.name =~ `boohtacord-${platform:regex}` }) | select(.user.id,.session.id,.app.visit.id,.app.flow.id,.app.flow.name,.app.flow.attempt,.app.flow.stage,.app.flow.outcome,.app.flow.reason,.app.realtime.trigger,.app.realtime.recovery.duration_ms,.app.provenance,.client.platform,.app.client.version,.app.media.session.id,.service.name)",
+          "query": "{ resource.service.name =~ `${producer:regex}` && .app.schema.version = 1 && .user.id =~ `${user:regex}` && .session.id =~ `${session:regex}` && .app.visit.id =~ `${visit:regex}` && .app.flow.id =~ `${flow:regex}` && .app.flow.name =~ `${operation:regex}` && .app.provenance = \"client_observed\" && .app.flow.record = \"terminal\" && .app.flow.outcome =~ `${outcome:regex}` } | ({ `${media:regex}` = \".*\" } || { .app.media.session.id =~ `${media:regex}` }) | ({ `${client_version:regex}` = \".*\" } || { .app.client.version =~ `${client_version:regex}` }) | ({ `${platform:regex}` = \".*\" } || { .client.platform =~ `${platform:regex}` || .service.name =~ `boohtacord-${platform:regex}` }) | select(.user.id,.session.id,.app.visit.id,.app.flow.id,.app.flow.name,.app.flow.attempt,.app.flow.stage,.app.flow.outcome,.app.flow.reason,.app.realtime.trigger,.app.voice.join.trigger,.app.realtime.recovery.duration_ms,.app.provenance,.client.platform,.app.client.version,.app.media.session.id,.service.name)",
           "limit": 500,
           "spss": 20,
           "tableType": "spans"
@@ -419,6 +419,18 @@
                 "value": "Ready recovery"
               }
             ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "app.voice.join.trigger"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Voice join trigger"
+              }
+            ]
           }
         ]
       },
@@ -426,7 +438,7 @@
         "showHeader": true,
         "cellHeight": "sm"
       },
-      "description": "One row per client terminal/attempt, including valid instantaneous single-span actions. Duration is this attempt, not the whole login session. HTTP acknowledgment, client render and physical media are different milestones; never a receiver read receipt. Scope: user/session/visit/flow/media/client platform/producer/client version/operation/outcome; API version is technical-only. Bounded sampled history, not exact counts. Realtime trigger explains the preceding disruption; a successful recovery remains success. Realtime ready recovery is elapsed milliseconds from disruption until the next connection.ready; it does not prove application state or voice media recovery.",
+      "description": "One row per client terminal/attempt, including valid instantaneous single-span actions. Duration is this attempt, not the whole login session. HTTP acknowledgment, client render and physical media are different milestones; never a receiver read receipt. Scope: user/session/visit/flow/media/client platform/producer/client version/operation/outcome; API version is technical-only. Bounded sampled history, not exact counts. Realtime trigger explains the preceding disruption; a successful recovery remains success. Realtime ready recovery is elapsed milliseconds from disruption until the next connection.ready; it does not prove application state or voice media recovery. A voice.join terminal with app.voice.join.trigger=afk_move identifies an automatic AFK join attempt. The outcome reports the client-observed result; a missing trigger is unknown.",
       "transformations": [
         {
           "id": "sortBy",
@@ -456,15 +468,16 @@
               "app.flow.stage": 10,
               "app.flow.reason": 11,
               "app.realtime.trigger": 12,
-              "app.realtime.recovery.duration_ms": 13,
-              "app.flow.id": 14,
-              "session.id": 15,
-              "app.media.session.id": 16,
-              "app.provenance": 17,
-              "Trace ID": 18,
-              "Span ID": 19,
-              "service.name": 20,
-              "service.version": 21
+              "app.voice.join.trigger": 13,
+              "app.realtime.recovery.duration_ms": 14,
+              "app.flow.id": 15,
+              "session.id": 16,
+              "app.media.session.id": 17,
+              "app.provenance": 18,
+              "Trace ID": 19,
+              "Span ID": 20,
+              "service.name": 21,
+              "service.version": 22
             },
             "excludeByName": {
               "Trace Service": true,
@@ -492,7 +505,7 @@
         {
           "refId": "A",
           "queryType": "traceql",
-          "query": "{ resource.service.name =~ `${producer:regex}` && .app.schema.version = 1 && .user.id =~ `${user:regex}` && .session.id =~ `${session:regex}` && .app.visit.id =~ `${visit:regex}` && .app.flow.id =~ `${flow:regex}` && .app.flow.name =~ `${operation:regex}` && .app.provenance = \"client_observed\" && .app.flow.record = \"terminal\" && .app.flow.outcome =~ \"failed|timeout\" && .app.flow.outcome =~ `${outcome:regex}` } | ({ `${media:regex}` = \".*\" } || { .app.media.session.id =~ `${media:regex}` }) | ({ `${client_version:regex}` = \".*\" } || { .app.client.version =~ `${client_version:regex}` }) | ({ `${platform:regex}` = \".*\" } || { .client.platform =~ `${platform:regex}` || .service.name =~ `boohtacord-${platform:regex}` }) | select(.user.id,.session.id,.app.visit.id,.app.flow.id,.app.flow.name,.app.flow.attempt,.app.flow.stage,.app.flow.outcome,.app.flow.reason,.app.realtime.trigger,.app.provenance,.client.platform,.app.client.version,.app.media.session.id,.service.name)",
+          "query": "{ resource.service.name =~ `${producer:regex}` && .app.schema.version = 1 && .user.id =~ `${user:regex}` && .session.id =~ `${session:regex}` && .app.visit.id =~ `${visit:regex}` && .app.flow.id =~ `${flow:regex}` && .app.flow.name =~ `${operation:regex}` && .app.provenance = \"client_observed\" && .app.flow.record = \"terminal\" && .app.flow.outcome =~ \"failed|timeout\" && .app.flow.outcome =~ `${outcome:regex}` } | ({ `${media:regex}` = \".*\" } || { .app.media.session.id =~ `${media:regex}` }) | ({ `${client_version:regex}` = \".*\" } || { .app.client.version =~ `${client_version:regex}` }) | ({ `${platform:regex}` = \".*\" } || { .client.platform =~ `${platform:regex}` || .service.name =~ `boohtacord-${platform:regex}` }) | select(.user.id,.session.id,.app.visit.id,.app.flow.id,.app.flow.name,.app.flow.attempt,.app.flow.stage,.app.flow.outcome,.app.flow.reason,.app.realtime.trigger,.app.voice.join.trigger,.app.provenance,.client.platform,.app.client.version,.app.media.session.id,.service.name)",
           "limit": 500,
           "spss": 20,
           "tableType": "spans"
@@ -538,6 +551,18 @@
                 ]
               }
             ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "app.voice.join.trigger"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Voice join trigger"
+              }
+            ]
           }
         ]
       },
@@ -545,7 +570,7 @@
         "showHeader": true,
         "cellHeight": "sm"
       },
-      "description": "Observed client failures/timeouts, not user cancellation or server policy denial. Inspect stage/reason and actual trace; missing terminal is shown separately. Same action filters as history. Realtime trigger explains the preceding disruption; a successful recovery remains success.",
+      "description": "Observed client failures/timeouts, not user cancellation or server policy denial. Inspect stage/reason and actual trace; missing terminal is shown separately. Same action filters as history. Realtime trigger explains the preceding disruption; a successful recovery remains success. A voice.join terminal with app.voice.join.trigger=afk_move identifies an automatic AFK join attempt. The outcome reports the client-observed result; a missing trigger is unknown.",
       "transformations": []
     },
     {
@@ -566,7 +591,7 @@
         {
           "refId": "A",
           "queryType": "traceql",
-          "query": "{ resource.service.name =~ `${producer:regex}` && .app.schema.version = 1 && .user.id =~ `${user:regex}` && .session.id =~ `${session:regex}` && .app.visit.id =~ `${visit:regex}` && .app.flow.id =~ `${flow:regex}` && .app.flow.name =~ `${operation:regex}` && .app.provenance = \"client_observed\" && .app.flow.record = \"terminal\" && .app.flow.outcome =~ \"rejected|cancelled|superseded\" && .app.flow.outcome =~ `${outcome:regex}` } | ({ `${media:regex}` = \".*\" } || { .app.media.session.id =~ `${media:regex}` }) | ({ `${client_version:regex}` = \".*\" } || { .app.client.version =~ `${client_version:regex}` }) | ({ `${platform:regex}` = \".*\" } || { .client.platform =~ `${platform:regex}` || .service.name =~ `boohtacord-${platform:regex}` }) | select(.user.id,.session.id,.app.visit.id,.app.flow.id,.app.flow.name,.app.flow.attempt,.app.flow.stage,.app.flow.outcome,.app.flow.reason,.app.provenance,.client.platform,.app.client.version,.app.media.session.id,.service.name)",
+          "query": "{ resource.service.name =~ `${producer:regex}` && .app.schema.version = 1 && .user.id =~ `${user:regex}` && .session.id =~ `${session:regex}` && .app.visit.id =~ `${visit:regex}` && .app.flow.id =~ `${flow:regex}` && .app.flow.name =~ `${operation:regex}` && .app.provenance = \"client_observed\" && .app.flow.record = \"terminal\" && .app.flow.outcome =~ \"rejected|cancelled|superseded\" && .app.flow.outcome =~ `${outcome:regex}` } | ({ `${media:regex}` = \".*\" } || { .app.media.session.id =~ `${media:regex}` }) | ({ `${client_version:regex}` = \".*\" } || { .app.client.version =~ `${client_version:regex}` }) | ({ `${platform:regex}` = \".*\" } || { .client.platform =~ `${platform:regex}` || .service.name =~ `boohtacord-${platform:regex}` }) | select(.user.id,.session.id,.app.visit.id,.app.flow.id,.app.flow.name,.app.flow.attempt,.app.flow.stage,.app.flow.outcome,.app.flow.reason,.app.voice.join.trigger,.app.provenance,.client.platform,.app.client.version,.app.media.session.id,.service.name)",
           "limit": 500,
           "spss": 20,
           "tableType": "spans"
@@ -612,6 +637,18 @@
                 ]
               }
             ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "app.voice.join.trigger"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Voice join trigger"
+              }
+            ]
           }
         ]
       },
@@ -619,7 +656,7 @@
         "showHeader": true,
         "cellHeight": "sm"
       },
-      "description": "Policy denial, user cancellation and generation supersession remain distinct outcomes; they are not automatically a product malfunction. Same action filters as history.",
+      "description": "Policy denial, user cancellation and generation supersession remain distinct outcomes; they are not automatically a product malfunction. Same action filters as history. A voice.join terminal with app.voice.join.trigger=afk_move identifies an automatic AFK join attempt. The outcome reports the client-observed result; a missing trigger is unknown.",
       "transformations": []
     },
     {
@@ -1091,7 +1128,7 @@
             },
             "overrides": []
           },
-          "description": "Global AFK routing outcomes by bounded result. lease_revoked means lease revocation and cleanup outbox committed, not arrival in the AFK channel. error means a candidate routing attempt failed. No user or session filter applies; a missing series is unknown."
+          "description": "Global AFK routing outcomes by bounded result. lease_revoked means lease revocation and cleanup outbox committed, not arrival in the AFK channel. error means a candidate routing attempt failed. No user or session filter applies; a missing series is unknown. For client-observed destination arrival or failure, inspect voice.join terminals with app.voice.join.trigger=afk_move in panels 41, 43 and 50; this sampled history is separate from the counter."
         }
       ],
       "gridPos": {
@@ -1277,7 +1314,7 @@
             {
               "refId": "A",
               "queryType": "traceql",
-              "query": "{ resource.service.name =~ `${producer:regex}` && .app.schema.version = 1 && .user.id =~ `${user:regex}` && .session.id =~ `${session:regex}` && .app.visit.id =~ `${visit:regex}` && .app.flow.id =~ `${flow:regex}` && .app.flow.name =~ `${operation:regex}` && name != \"telemetry.export.health\" && name != \"media.sample\" && .app.flow.outcome =~ `${outcome:regex}` } | ({ `${media:regex}` = \".*\" } || { .app.media.session.id =~ `${media:regex}` }) | ({ `${client_version:regex}` = \".*\" } || { .app.client.version =~ `${client_version:regex}` }) | ({ `${platform:regex}` = \".*\" } || { .client.platform =~ `${platform:regex}` || .service.name =~ `boohtacord-${platform:regex}` }) | select(.user.id,.session.id,.app.visit.id,.app.flow.id,.app.flow.name,.app.flow.attempt,.app.flow.stage,.app.flow.outcome,.app.flow.reason,.app.provenance,.client.platform,.app.client.version,.app.media.session.id,.service.name,.app.flow.record)",
+              "query": "{ resource.service.name =~ `${producer:regex}` && .app.schema.version = 1 && .user.id =~ `${user:regex}` && .session.id =~ `${session:regex}` && .app.visit.id =~ `${visit:regex}` && .app.flow.id =~ `${flow:regex}` && .app.flow.name =~ `${operation:regex}` && name != \"telemetry.export.health\" && name != \"media.sample\" && .app.flow.outcome =~ `${outcome:regex}` } | ({ `${media:regex}` = \".*\" } || { .app.media.session.id =~ `${media:regex}` }) | ({ `${client_version:regex}` = \".*\" } || { .app.client.version =~ `${client_version:regex}` }) | ({ `${platform:regex}` = \".*\" } || { .client.platform =~ `${platform:regex}` || .service.name =~ `boohtacord-${platform:regex}` }) | select(.user.id,.session.id,.app.visit.id,.app.flow.id,.app.flow.name,.app.flow.attempt,.app.flow.stage,.app.flow.outcome,.app.flow.reason,.app.voice.join.trigger,.app.provenance,.client.platform,.app.client.version,.app.media.session.id,.service.name,.app.flow.record)",
               "limit": 500,
               "spss": 20,
               "tableType": "spans"
@@ -1323,6 +1360,18 @@
                     ]
                   }
                 ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "app.voice.join.trigger"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Voice join trigger"
+                  }
+                ]
               }
             ]
           },
@@ -1330,7 +1379,7 @@
             "showHeader": true,
             "cellHeight": "sm"
           },
-          "description": "Each row is an observed stage/attempt, not a fabricated cross-trace waterfall. Open actual Tempo trace and Span Links for server/worker causes. Same scope as action history; unknown checkpoints require outcome All/unknown. Cross-host clock differences are not measured latency. API stages with unknown client platform are available with platform All or in the full linked trace; backend service name never invents client platform. Client version and platform filters require an actually observed client value; use All or the full trace to inspect API stages lacking those values.",
+          "description": "Each row is an observed stage/attempt, not a fabricated cross-trace waterfall. Open actual Tempo trace and Span Links for server/worker causes. Same scope as action history; unknown checkpoints require outcome All/unknown. Cross-host clock differences are not measured latency. API stages with unknown client platform are available with platform All or in the full linked trace; backend service name never invents client platform. Client version and platform filters require an actually observed client value; use All or the full trace to inspect API stages lacking those values. A voice.join terminal with app.voice.join.trigger=afk_move identifies an automatic AFK join attempt. The outcome reports the client-observed result; a missing trigger is unknown.",
           "transformations": []
         },
         {

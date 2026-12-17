@@ -1,4 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
+import { context, trace } from '@opentelemetry/api'
+import { ZoneContextManager } from '@opentelemetry/context-zone'
+import { BasicTracerProvider, InMemorySpanExporter, SimpleSpanProcessor } from '@opentelemetry/sdk-trace-base'
 
 import { connectLiveKitRoom, type VoiceRoom } from './livekit_gateway'
 import { VoiceSession, type RoomJoiner, type VoiceAdmission } from './voice_session'
@@ -46,4 +49,32 @@ describe('listener-only voice join', () => {
     expect(joinRoom).toHaveBeenCalledWith(credential, expect.any(Object), 'listener', 'default', expect.objectContaining({ refreshCredential: expect.any(Function) }))
     expect(admission.release).not.toHaveBeenCalled()
   })
+})
+
+it('keeps the AFK trigger on actual admission terminals and leaves ordinary listener joins untagged', async () => {
+  context.setGlobalContextManager(new ZoneContextManager().enable())
+  const exporter = new InMemorySpanExporter()
+  const provider = new BasicTracerProvider({ spanProcessors: [new SimpleSpanProcessor(exporter)] })
+  trace.setGlobalTracerProvider(provider)
+  const admission = makeAdmission()
+  vi.mocked(admission.acquire).mockRejectedValueOnce(new Error('unavailable'))
+  const afk = new VoiceSession(admission, vi.fn().mockResolvedValue({ room: makeRoom(), microphone: 'MUTED' }))
+  const normal = new VoiceSession(makeAdmission(), vi.fn().mockResolvedValue({ room: makeRoom(), microphone: 'MUTED' }))
+  const retryOwner = { trigger: 'afk_move' as const }
+  try {
+    await expect(afk.join('voice-1', true, 'listener', undefined, undefined, retryOwner)).rejects.toThrow('unavailable')
+    await afk.join('voice-1', true, 'listener', undefined, undefined, retryOwner)
+    await normal.join('voice-1', false, 'listener')
+    const terminals = exporter.getFinishedSpans().filter(span => span.name === 'voice.join' && span.attributes['app.flow.record'] === 'terminal')
+    expect(terminals.map(span => span.attributes['app.voice.join.trigger'])).toEqual(['afk_move', 'afk_move', undefined])
+    expect(terminals.map(span => span.attributes['app.flow.outcome'])).toEqual(['failed', 'success', 'success'])
+    expect(terminals[0].attributes['app.flow.id']).toBe(terminals[1].attributes['app.flow.id'])
+    expect(terminals.map(span => span.attributes['app.flow.attempt'])).toEqual([1, 2, 1])
+  } finally {
+    await afk.leave()
+    await normal.leave()
+    await provider.shutdown()
+    trace.disable()
+    context.disable()
+  }
 })
