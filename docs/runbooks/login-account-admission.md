@@ -78,3 +78,13 @@ request/session ID, credential or token labels. The former
 this policy; network limiter operation series remain unchanged. These metrics
 are process-local and are not automatically exported over OTLP. Source catalog
 coverage is not proof of storage, alerting or deployed capacity; see #513.
+
+The independent failure-budget reservation counters are also private:
+`voice_platform_login_failure_admission_total{decision}` records `admitted`,
+`limited`, `saturated` or `cancelled`; `voice_platform_login_failure_completion_total{outcome}`
+records `charged` or `released`. Inspect each counter's windowed increase by
+its own finite label on an authorized, fresh private API scrape. A charge
+includes invalid, blocked or ambiguous started work. A release covers successful
+or proven-not-started work. Compare the two budgets separately and correlate with
+bounded HTTP status and dependency signals before attributing a login failure.
+Missing series remain unknown, including before the first matching outcome.
