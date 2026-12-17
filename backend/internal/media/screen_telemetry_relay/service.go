@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	presence "voice-platform/backend/internal/media/screen_viewer_presence"
 	eventhub "voice-platform/backend/internal/realtime/event_hub"
 )
 
@@ -42,7 +43,7 @@ func (service Service) Publish(ctx context.Context, principal Principal, ownerLe
 		return ErrInvalid
 	}
 	channelID, ownerAccountID, err := service.dependencies.Authority.AuthorizeOwner(ctx, principal, ownerLeaseID)
-	if errors.Is(err, ErrDenied) || err == nil && ownerAccountID != principal.AccountID {
+	if errors.Is(err, ErrDenied) || errors.Is(err, presence.ErrDenied) || err == nil && ownerAccountID != principal.AccountID {
 		return ErrDenied
 	}
 	if err != nil {
