@@ -88,3 +88,22 @@ includes invalid, blocked or ambiguous started work. A release covers successful
 or proven-not-started work. Compare the two budgets separately and correlate with
 bounded HTTP status and dependency signals before attributing a login failure.
 Missing series remain unknown, including before the first matching outcome.
+
+## Разбор отдельной попытки входа
+
+В закрытом техническом разделе Grafana `boohtacord-traces` таблица 81
+«GLOBAL · Вход · HTTP-результат» выбирает серверные HTTP-трассы входа,
+включая отказы до проверки credentials. Она охватывает все попытки при
+выборе пользователя или сессии. Для точных частот используйте HTTP и
+admission metrics, а для причины отдельной попытки откройте связанный
+trace. HTTP 400 может завершиться на разборе тела, 429 — на допуске к
+работе, 401 — после проверки credentials. Различайте эти случаи по
+фактически доступным spans и событиям.
+
+Таблица 82 «Вход · обработка и выданная сессия» показывает сервисный span
+`auth.login.server` с outcome и reason. При All доступны обработанные
+попытки, а выбор конкретного пользователя или сессии ограничивает выборку
+успешными spans с подтверждённой выданной сессией. Ранний HTTP-отказ может
+завершиться до появления сервисного span. Неизвестная идентичность
+остаётся отсутствующей. Сопоставляйте серверный HTTP parent и сервисный
+child в одном trace с актуальной версией API и фактическим результатом.
