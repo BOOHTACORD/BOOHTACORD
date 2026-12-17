@@ -17,6 +17,8 @@ const credential = VoiceCredential(
 );
 
 class DelayedVoiceApi extends ApiClient {
+  DelayedVoiceApi({super.client});
+
   @override
   bool get realtimeEnabled => false;
 

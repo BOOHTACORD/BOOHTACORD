@@ -4,6 +4,7 @@ import '../connection_stats/poll.dart';
 import '../lifecycle/types.dart';
 import '../microphone/capture.dart';
 import '../microphone/deafen.dart';
+import '../microphone/deafen_api.dart';
 import '../remote_tracks/subscriptions.dart';
 import '../screen_preview/receive.dart';
 import '../screen_viewer/subscription.dart';

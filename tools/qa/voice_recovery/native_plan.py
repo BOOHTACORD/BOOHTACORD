@@ -17,7 +17,8 @@ def validate_scenario(report, roles):
         value = report.get(key)
         if isinstance(value, bool) or not isinstance(value, (int, float)) or not minimum <= value < float('inf'):
             raise ValueError('Missing actual outage/stability duration')
-    for key in ['original_channel', 'listener_preserved', 'no_late_rejoin_after_leave']:
+    for key in ['original_channel', 'listener_preserved', 'deafen_preserved',
+                'mute_after_undeafen', 'no_late_rejoin_after_leave']:
         if report.get(key) is not True:
             raise ValueError('Native recovery invariant was not observed')
     sfu = 'sfu' in roles

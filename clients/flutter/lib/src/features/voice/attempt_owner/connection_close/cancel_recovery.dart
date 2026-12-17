@@ -16,6 +16,11 @@ extension VoiceRecoveryCancellation on VoiceController {
     _voiceRecoveryGeneration++;
     _voiceRecoveryTimer?.cancel();
     _voiceRecoveryTimer = null;
+    if (_voiceRecoveryActive && room == null) {
+      microphoneMuted = false;
+      deafened = false;
+      mutedBeforeDeafen = false;
+    }
     _voiceRecoveryActive = false;
     _voiceRecoveryUnreleasedLease = null;
     if (!retainReleasedLeases) _voiceRecoveryReleasedLeases.clear();

@@ -111,6 +111,7 @@ def main():
     trace_dashboard_ci = read(root, "evidence/media/livekit-network-trace-dashboard-ci-2026-12-08.json")
     expected_artifacts |= trace_dashboard_ci["repository_artifacts"]
     expected_artifacts |= read(root, "evidence/media/livekit-network-web-voice-transfer-flow-2026-12-13.json")["repository_artifacts"]
+    expected_artifacts |= read(root, "evidence/media/livekit-network-native-deafen-recovery-2026-12-17.json")["repository_artifacts"]
     for path, expected in expected_artifacts.items():
         content = configuration_evidence_content(root, HISTORICAL_EVIDENCE_REVISION, path)
         content = content.replace(b"\r\n", b"\n")

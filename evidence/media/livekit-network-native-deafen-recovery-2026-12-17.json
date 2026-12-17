@@ -1,0 +1,22 @@
+{
+  "kind": "source-only-livekit-network-revalidation",
+  "observed_at": "2026-12-17",
+  "tested_base_commit": "c983554e9aafdeaaa83692095e5ef894c546b462",
+  "worktree_changes_present": true,
+  "scope": "Issue #648 Flutter recovery restores the saved deafen intent and awaits the existing lease update before listener readiness. The remote voice suppression event path sees the saved intent before connecting. LiveKit connection options, transport ports, private metrics boundary and server API contract retain their reviewed behavior.",
+  "static_review": "Source review only. Historical evidence remains intact. The linked same-host Windows Native and Web test verifies the scoped voice behavior and hardware endpoint RTP; no production or independent-device network capacity is inferred.",
+  "local_verification": {
+    "focused_test_count": 3,
+    "owned_windows_web": "The original SFU restart failed the deafen readiness assertion. The corrected pair passed owned API-only, LiveKit-only and both 120-second faults, with physical endpoint RTP before and after the matrix.",
+    "runtime_receipt_sha256": "d8803c1b6f49f924f60cf011e3abaeea3a7611787ba4cae270daa8fec7823858",
+    "evidence": "evidence/voice/issue648-native-deafen-recovery-2026-12-17.md"
+  },
+  "repository_artifacts": {
+    "clients/flutter/lib/src/features/voice/attempt_owner/admission/join.dart": "sha256:10d8255f934e8ba19d0270fb9db6b39662a3c507bf40d9fa261f0c7c6a7268fc",
+    "clients/flutter/lib/src/features/voice/attempt_owner/admission/setup_room.dart": "sha256:d8b21e0d1870db6d4f5258ca1cc8e5988bf25f0e27e36e1a6ee1cc9d298865ed",
+    "clients/flutter/lib/src/features/voice/attempt_owner/connection_close/cancel_recovery.dart": "sha256:671b73b665db6fc0f78f7f1f759f57a846680faa2f7d13002bbd7e614925c5ac",
+    "clients/flutter/lib/src/features/voice/attempt_owner/connection_close/recovery.dart": "sha256:49f4ed0f4a3adb7cc8d0adf756c7e8537724ef40c3b805ca71ca859cd8925afe",
+    "clients/flutter/lib/src/features/voice/attempt_owner/connection_close/recovery_complete.dart": "sha256:2d71e5689ff55d5bf94d08f6b8835fc14aabe55ab76813d8c2695c4550a6d1b8",
+    "clients/flutter/lib/src/features/voice/attempt_owner/controller.dart": "sha256:48cddc44d437594bbba20b92d7337d7f045015b450e122704f570bead81b631f"
+  }
+}

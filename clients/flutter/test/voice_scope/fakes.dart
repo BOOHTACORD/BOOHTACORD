@@ -18,9 +18,10 @@ class VoiceHarness {
   VoiceHarness({
     Future<void> Function()? nativeBootstrap,
     this.account,
+    DelayedVoiceApi? api,
     MicrophoneForegroundSession? foreground,
     VoicePlaybackForegroundSession? playbackForeground,
-  }) {
+  }) : api = api ?? DelayedVoiceApi() {
     audio = AudioDeviceController(
       readRoom: () => owner.room,
       loader: () async {
@@ -30,13 +31,13 @@ class VoiceHarness {
       nativeBootstrap: nativeBootstrap,
     );
     screen = ScreenShareController(
-      api,
+      this.api,
       scope,
       readRoom: () => owner.room,
       voiceReady: () => true,
     );
     owner = VoiceController(
-      api,
+      this.api,
       scope,
       audio,
       screen,
@@ -56,7 +57,7 @@ class VoiceHarness {
       },
     );
   }
-  final api = DelayedVoiceApi();
+  final DelayedVoiceApi api;
   final scope = SessionScope();
   final room = PendingVoiceRoom();
   final SessionUser? account;
