@@ -194,6 +194,8 @@
       "scenario": "Publish/view/first frame/switch/fullscreen/mini and QoE",
       "coverage_and_limits": "screen.view terminal is actual presented first frame where supported, not HTTP ack. app.media and legacy media samples preserve direction/provenance, age and units. Fullscreen/mini do not imply new media session; unsupported cross-publication correlation remains explicit.",
       "signals": [
+        "boohtacord.screen.preview.capture.duration",
+        "boohtacord.screen.preview.capture.operations",
         "boohtacord_media_adaptation_reports",
         "boohtacord_media_bitrate_kbps",
         "boohtacord_media_connection_quality_reports",
@@ -2379,6 +2381,50 @@
         "basis": "No declared repository consumer for this operational signal.",
         "limitation": "External consumers may exist; this is not evidence for deletion.",
         "next_action": "Check operator use and either document the consumer or assess retirement."
+      }
+    },
+    {
+      "scenario": "screen",
+      "producer": [
+        {
+          "path": "backend/internal/media/screen_preview/capture_metrics.go",
+          "line": 20,
+          "sha256": "deda05189c0725f616adc0a3836a40b23f131482b3b09cfe20e7be83edb0965f"
+        }
+      ],
+      "source_name": "boohtacord.screen.preview.capture.duration",
+      "exported_name": "boohtacord_screen_preview_capture_duration_seconds",
+      "type": "Float64Histogram",
+      "unit": "s",
+      "declared_unit": "s",
+      "unit_scope": "Declared SDK unit, or physical suffix semantics when SDK declares dimensionless; translator uses declared unit.",
+      "attributes_or_labels": [
+        "outcome"
+      ],
+      "label_scope": "bounded per-instrument Add/Record/Observe keys; conditional applicability documented inline",
+      "buckets": "0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5",
+      "frequency": "per bounded operation/sample; observable collection every15s or private scrape on demand",
+      "storage": "private Prometheus when the declared delivery target is configured",
+      "consumers": [
+        {
+          "path": "docker/observability/dashboards/media-qoe.json",
+          "dashboard_uid": "boohtacord-media-qoe",
+          "panel": 30
+        }
+      ],
+      "decision": "keep",
+      "reason": "Existing bounded operational distribution/state; native and mirrored names are distinct delivery contracts and must not be added together.",
+      "delivery": {
+        "transport": "OTLP",
+        "runtime_status": "NOT_RUN",
+        "boundary": "API OTLP -> Collector -> Prometheus exporter -> private Prometheus; client spans additionally pass authenticated sanitizing relay",
+        "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
+      },
+      "consumer_review": {
+        "category": "declared_consumer",
+        "basis": "A repository dashboard or alert has a source-level reference.",
+        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
+        "next_action": "Verify the query and stored signal in the intended environment."
       }
     },
     {
@@ -7705,6 +7751,50 @@
           "path": "docker/observability/dashboards/traces.json",
           "dashboard_uid": "boohtacord-traces",
           "panel": 66
+        }
+      ],
+      "decision": "keep",
+      "reason": "Existing bounded operational distribution/state; native and mirrored names are distinct delivery contracts and must not be added together.",
+      "delivery": {
+        "transport": "OTLP",
+        "runtime_status": "NOT_RUN",
+        "boundary": "API OTLP -> Collector -> Prometheus exporter -> private Prometheus; client spans additionally pass authenticated sanitizing relay",
+        "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
+      },
+      "consumer_review": {
+        "category": "declared_consumer",
+        "basis": "A repository dashboard or alert has a source-level reference.",
+        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
+        "next_action": "Verify the query and stored signal in the intended environment."
+      }
+    },
+    {
+      "scenario": "screen",
+      "producer": [
+        {
+          "path": "backend/internal/media/screen_preview/capture_metrics.go",
+          "line": 19,
+          "sha256": "deda05189c0725f616adc0a3836a40b23f131482b3b09cfe20e7be83edb0965f"
+        }
+      ],
+      "source_name": "boohtacord.screen.preview.capture.operations",
+      "exported_name": "boohtacord_screen_preview_capture_operations_total",
+      "type": "Int64Counter",
+      "unit": "1",
+      "declared_unit": "1",
+      "unit_scope": "Declared SDK unit, or physical suffix semantics when SDK declares dimensionless; translator uses declared unit.",
+      "attributes_or_labels": [
+        "outcome"
+      ],
+      "label_scope": "bounded per-instrument Add/Record/Observe keys; conditional applicability documented inline",
+      "buckets": "SDK default / explicit definition map",
+      "frequency": "per bounded operation/sample; observable collection every15s or private scrape on demand",
+      "storage": "private Prometheus when the declared delivery target is configured",
+      "consumers": [
+        {
+          "path": "docker/observability/dashboards/media-qoe.json",
+          "dashboard_uid": "boohtacord-media-qoe",
+          "panel": 29
         }
       ],
       "decision": "keep",

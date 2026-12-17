@@ -11,7 +11,7 @@ func New(authority Authority, publications PublicationVerifier, store Store, cap
 	if authority == nil || publications == nil || store == nil || capturer == nil {
 		return Service{}, ErrUnavailable
 	}
-	service := Service{authority: authority, publications: publications, store: store, capturer: capturer}
+	service := Service{authority: authority, publications: publications, store: store, capturer: capturer, metrics: newCaptureMetrics()}
 	if len(hints) > 0 {
 		service.hints = hints[0]
 	}

@@ -25,6 +25,8 @@ def otel_labels(name):
         return ['outcome']
     if name in ('boohtacord.screen.telemetry.relay.operations', 'boohtacord.screen.telemetry.relay.duration'):
         return ['outcome']
+    if name in ('boohtacord.screen.preview.capture.operations', 'boohtacord.screen.preview.capture.duration'):
+        return ['outcome']
     if name.startswith('boohtacord.voice.recovery.'):
         return ['platform', 'event', 'reason']
     if name.startswith('boohtacord.http.server.'):

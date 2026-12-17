@@ -2,43 +2,12 @@ package screenpreview
 
 import (
 	"context"
-	"errors"
 	"log/slog"
 	"time"
 )
 
 type CaptureReconciler interface {
 	Reconcile(context.Context, []ActiveGeneration) error
-}
-
-func (service Service) PollCaptures(ctx context.Context) error {
-	var failures []error
-	for _, active := range service.store.Active() {
-		frame, err := service.capturer.Latest(ctx, active.LeaseID, active.GenerationID)
-		if errors.Is(err, ErrNoUpdate) {
-			continue
-		}
-		if err != nil {
-			failures = append(failures, ErrUnavailable)
-			continue
-		}
-		jpeg, err := NormalizeJPEG(frame.JPEG)
-		if err != nil {
-			continue
-		}
-		revision, changed, err := service.store.Capture(active.LeaseID, active.GenerationID, frame.Fingerprint, jpeg)
-		if errors.Is(err, ErrStaleGeneration) {
-			continue
-		}
-		if err != nil {
-			failures = append(failures, ErrUnavailable)
-			continue
-		}
-		if changed && service.hints != nil {
-			service.hints.Updated(ctx, active.LeaseID, active.GenerationID, revision)
-		}
-	}
-	return errors.Join(failures...)
 }
 
 func (service Service) retire(ctx context.Context, active ActiveGeneration) {
