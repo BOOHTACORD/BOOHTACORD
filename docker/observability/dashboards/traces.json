@@ -4672,6 +4672,468 @@
             }
           ],
           "description": "Bounded sampled technical search, not a complete audit journal. No user/session scope unless explicitly selected in another panel; narrow time and inspect actual trace."
+        },
+        {
+          "id": 78,
+          "title": "Настройки гильдии · Название",
+          "type": "table",
+          "gridPos": {
+            "h": 8,
+            "w": 24,
+            "x": 0,
+            "y": 142
+          },
+          "datasource": {
+            "type": "tempo",
+            "uid": "boohtacord_tempo"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "queryType": "traceql",
+              "query": "{ resource.service.name = \"boohtacord-api\" && resource.service.name =~ `${producer:regex}` && span.http.route = \"PATCH /api/v1/admin/guild-settings\" && span.user.id != nil && span.session.id != nil && span.user.id =~ `${user:regex}` && span.session.id =~ `${session:regex}` && (event:name = \"app.guild.name.updated\" || event:name = \"app.guild.name.updated.rejected\" || event:name = \"app.guild.name.updated.failed\") } | ({ `${api_version:regex}` = \".*\" } || { resource.service.version =~ `${api_version:regex}` }) | ({ `${platform:regex}` = \".*\" } || { .client.platform =~ `${platform:regex}` }) | select(span.user.id,span.session.id,span.http.route,span.http.response.status_code,resource.service.version,.client.platform)",
+              "limit": 500,
+              "spss": 50,
+              "tableType": "spans"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "cellOptions": {
+                  "type": "auto"
+                }
+              },
+              "noValue": "unknown / no data"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "user.id"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Пользователь · ID"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "session.id"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Сессия"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "http.response.status_code"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "HTTP"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "spanID"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Открыть трейс"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "time"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Время"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "service.version"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Версия API"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "client.platform"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Платформа клиента"
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "cellHeight": "sm",
+            "showHeader": true,
+            "footer": {
+              "show": false
+            }
+          },
+          "transformations": [
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "Trace Service": true,
+                  "Trace Name": true,
+                  "service.name": true,
+                  "Name": true,
+                  "event:name": true,
+                  "http.route": true
+                },
+                "indexByName": {
+                  "Start time": 0,
+                  "http.response.status_code": 1,
+                  "Span ID": 2,
+                  "service.version": 3,
+                  "client.platform": 4,
+                  "user.id": 5,
+                  "session.id": 6,
+                  "Duration": 7
+                }
+              }
+            }
+          ],
+          "description": "Серверные наблюдения PATCH /api/v1/admin/guild-settings для выбранной настройки. HTTP 2xx — сервер подтвердил запрос, 4xx — отклонение, 5xx — сбой. Выборка ограничена операторским user/session scope, producer, версией API и известной платформой клиента. Откройте trace по ID спана для точных событий и причин. Tempo может вернуть имя другого события того же спана; в таблице показан HTTP-результат выбранного семейства. Один PATCH может содержать несколько настроек; каждая имеет отдельную таблицу. Sampled history; отсутствующее поле или ряд — unknown. Client visit/flow/media/operation/outcome/client version filters apply to client flow panels."
+        },
+        {
+          "id": 79,
+          "title": "Настройки гильдии · Приветствие",
+          "type": "table",
+          "gridPos": {
+            "h": 8,
+            "w": 24,
+            "x": 0,
+            "y": 150
+          },
+          "datasource": {
+            "type": "tempo",
+            "uid": "boohtacord_tempo"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "queryType": "traceql",
+              "query": "{ resource.service.name = \"boohtacord-api\" && resource.service.name =~ `${producer:regex}` && span.http.route = \"PATCH /api/v1/admin/guild-settings\" && span.user.id != nil && span.session.id != nil && span.user.id =~ `${user:regex}` && span.session.id =~ `${session:regex}` && (event:name = \"app.guild.welcome_settings.updated\" || event:name = \"app.guild.welcome_settings.updated.rejected\" || event:name = \"app.guild.welcome_settings.updated.failed\") } | ({ `${api_version:regex}` = \".*\" } || { resource.service.version =~ `${api_version:regex}` }) | ({ `${platform:regex}` = \".*\" } || { .client.platform =~ `${platform:regex}` }) | select(span.user.id,span.session.id,span.http.route,span.http.response.status_code,resource.service.version,.client.platform)",
+              "limit": 500,
+              "spss": 50,
+              "tableType": "spans"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "cellOptions": {
+                  "type": "auto"
+                }
+              },
+              "noValue": "unknown / no data"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "user.id"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Пользователь · ID"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "session.id"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Сессия"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "http.response.status_code"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "HTTP"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "spanID"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Открыть трейс"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "time"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Время"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "service.version"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Версия API"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "client.platform"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Платформа клиента"
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "cellHeight": "sm",
+            "showHeader": true,
+            "footer": {
+              "show": false
+            }
+          },
+          "transformations": [
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "Trace Service": true,
+                  "Trace Name": true,
+                  "service.name": true,
+                  "Name": true,
+                  "event:name": true,
+                  "http.route": true
+                },
+                "indexByName": {
+                  "Start time": 0,
+                  "http.response.status_code": 1,
+                  "Span ID": 2,
+                  "service.version": 3,
+                  "client.platform": 4,
+                  "user.id": 5,
+                  "session.id": 6,
+                  "Duration": 7
+                }
+              }
+            }
+          ],
+          "description": "Серверные наблюдения PATCH /api/v1/admin/guild-settings для выбранной настройки. HTTP 2xx — сервер подтвердил запрос, 4xx — отклонение, 5xx — сбой. Выборка ограничена операторским user/session scope, producer, версией API и известной платформой клиента. Откройте trace по ID спана для точных событий и причин. Tempo может вернуть имя другого события того же спана; в таблице показан HTTP-результат выбранного семейства. Один PATCH может содержать несколько настроек; каждая имеет отдельную таблицу. Sampled history; отсутствующее поле или ряд — unknown. Client visit/flow/media/operation/outcome/client version filters apply to client flow panels."
+        },
+        {
+          "id": 80,
+          "title": "Настройки гильдии · AFK",
+          "type": "table",
+          "gridPos": {
+            "h": 8,
+            "w": 24,
+            "x": 0,
+            "y": 158
+          },
+          "datasource": {
+            "type": "tempo",
+            "uid": "boohtacord_tempo"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "queryType": "traceql",
+              "query": "{ resource.service.name = \"boohtacord-api\" && resource.service.name =~ `${producer:regex}` && span.http.route = \"PATCH /api/v1/admin/guild-settings\" && span.user.id != nil && span.session.id != nil && span.user.id =~ `${user:regex}` && span.session.id =~ `${session:regex}` && (event:name = \"app.guild.afk_settings.updated\" || event:name = \"app.guild.afk_settings.updated.rejected\" || event:name = \"app.guild.afk_settings.updated.failed\") } | ({ `${api_version:regex}` = \".*\" } || { resource.service.version =~ `${api_version:regex}` }) | ({ `${platform:regex}` = \".*\" } || { .client.platform =~ `${platform:regex}` }) | select(span.user.id,span.session.id,span.http.route,span.http.response.status_code,resource.service.version,.client.platform)",
+              "limit": 500,
+              "spss": 50,
+              "tableType": "spans"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "cellOptions": {
+                  "type": "auto"
+                }
+              },
+              "noValue": "unknown / no data"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "user.id"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Пользователь · ID"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "session.id"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Сессия"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "http.response.status_code"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "HTTP"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "spanID"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Открыть трейс"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "time"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Время"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "service.version"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Версия API"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "client.platform"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Платформа клиента"
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "cellHeight": "sm",
+            "showHeader": true,
+            "footer": {
+              "show": false
+            }
+          },
+          "transformations": [
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "Trace Service": true,
+                  "Trace Name": true,
+                  "service.name": true,
+                  "Name": true,
+                  "event:name": true,
+                  "http.route": true
+                },
+                "indexByName": {
+                  "Start time": 0,
+                  "http.response.status_code": 1,
+                  "Span ID": 2,
+                  "service.version": 3,
+                  "client.platform": 4,
+                  "user.id": 5,
+                  "session.id": 6,
+                  "Duration": 7
+                }
+              }
+            }
+          ],
+          "description": "Серверные наблюдения PATCH /api/v1/admin/guild-settings для выбранной настройки. HTTP 2xx — сервер подтвердил запрос, 4xx — отклонение, 5xx — сбой. Выборка ограничена операторским user/session scope, producer, версией API и известной платформой клиента. Откройте trace по ID спана для точных событий и причин. Tempo может вернуть имя другого события того же спана; в таблице показан HTTP-результат выбранного семейства. Один PATCH может содержать несколько настроек; каждая имеет отдельную таблицу. Sampled history; отсутствующее поле или ряд — unknown. Client visit/flow/media/operation/outcome/client version filters apply to client flow panels."
         }
       ]
     },
