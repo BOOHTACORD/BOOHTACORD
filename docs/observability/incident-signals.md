@@ -78,3 +78,29 @@ fraction of installed clients. No capability value grants access. Validate
 collector ingestion and scrape freshness in the target environment before
 using these signals for release decisions; the version manifest, update-required
 experience and compatible cutover remain separate gates.
+
+## Private realtime and media diagnosis
+
+Use an authorized API scrape and verify the target and sample freshness first.
+`voice_platform_realtime_connections_active{scope}` counts accepted sockets
+in the fixed `public` and `authenticated` scopes. Inspect window increases of
+`voice_platform_realtime_connections_total` (accepted sockets, including
+reconnects) and `voice_platform_realtime_connections_rejected_total` (admission
+quota rejections) separately. Neither counter describes distinct users.
+`voice_platform_realtime_connection_ready_seconds` measures server-side time
+from acceptance to the authenticated ready response. The histogram count and
+bucket rates describe completed observations; use client flow traces for total
+recovery and application readiness.
+`voice_platform_realtime_event_delivery_seconds` covers successful WebSocket
+writes from event occurrence, with client receipt and rendering measured separately.
+`voice_platform_realtime_session_revalidation_seconds` measures validation
+calls; `voice_platform_realtime_session_revalidation_failures_total` counts
+invalid checks, including dependency errors and account mismatch. Compare
+windowed counts and durations with dependency and session trace outcomes.
+
+For native RoomService counts, inspect `voice_platform_voice_media_snapshot_success`
+first. It is 1 on a valid current scrape and 0 on a failed or invalid snapshot.
+At 0 the participant, stream and screen-stream measurements are omitted; at 1
+actual empty-room counts can be zero. Treat missing or stale success as unknown.
+This scrape-time gauge is independent of the periodic OTLP dependency probe and
+its snapshot mirror. Keep the two collection paths separate in diagnosis.
