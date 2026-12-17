@@ -77,6 +77,7 @@ type Service struct {
 	store        Store
 	capturer     Capturer
 	hints        HintPublisher
+	metrics      captureMetrics
 }
 type Generation struct {
 	SchemaVersion          int    `json:"schema_version"`

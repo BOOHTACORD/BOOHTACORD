@@ -74,6 +74,23 @@ def main():
     tests.append({'name': 'screen_relay_duration_present_without_operations_is_unknown', 'interval': '1m',
                   'input_series': relay_histogram('api-c', 'enqueued', (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), start=7),
                   'promql_expr_test': [{'expr': 'media_dashboard_panel_27', 'eval_time': '10m', 'exp_samples': []}]})
+    preview_series = []
+    preview_expected = {29: [], 30: []}
+    for version, cumulative, duration in [
+        ('old', (30, 30, 40, 40, 50, 50, 57, 57, 57, 57, 60), 0.5),
+        ('new', (5, 5, 10, 10, 15, 20, 30, 57, 57, 57, 60), 1.0),
+    ]:
+        labels = f'job="boohtacord-otel-metrics",service_instance_id="api-a",service_version="{version}",outcome="published"'
+        for bound, count in zip(relay_bounds, cumulative):
+            preview_series.append({'series': 'boohtacord_screen_preview_capture_duration_seconds_bucket{'+labels+',le="'+bound+'"}', 'values': f'0+{count}x30'})
+        for name in ('boohtacord_screen_preview_capture_duration_seconds_count', 'boohtacord_screen_preview_capture_operations_total'):
+            preview_series.append({'series': name+'{'+labels+'}', 'values': '0+60x30'})
+        for panel, value in ((29, 1.0), (30, duration)):
+            preview_expected[panel].append({'labels': f'{{__name__="media_dashboard_panel_{panel}",outcome="published",service_instance_id="api-a",service_version="{version}"}}', 'value': value})
+    tests.append({'name': 'preview_capture_separates_api_versions_and_counts_new_revisions', 'interval': '1m',
+                  'input_series': preview_series,
+                  'promql_expr_test': [{'expr': f'media_dashboard_panel_{panel}', 'eval_time': '10m', 'exp_samples': expected}
+                                       for panel, expected in preview_expected.items()]})
     (output / 'dashboard.test.yaml').write_text(yaml.safe_dump({
         'rule_files': ['dashboard-rules.yaml'], 'evaluation_interval': '1m', 'tests': tests}, sort_keys=False, width=2000))
 
