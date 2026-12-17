@@ -662,6 +662,7 @@
       }
     ],
     "parity_review": {
+      "issue835_afk_join_trigger": "Issue #835 selector overlap: shared composition and admission paths forward only the optional AFK join trigger into the existing terminal telemetry. Screen, shell, realtime recovery and product UI contracts are unchanged. Existing platform checks retain their scope; AFK diagnostics are verified under telemetry and idle_afk.",
       "issue790_wip": "Issue #790 WIP changes shared Web/Flutter realtime and workspace paths for system activity. Feature-specific behavior is preserved; existing regressions remain required. Android/iOS native acceptance and macOS system detection remain NOT_RUN; no full platform parity is claimed.",
       "issue786_deafen_screen_audio": "2026-11-14 issue #786 changes only voice participant deafened status carried with roster state; connection recovery, retry policy and connection banners are unchanged. Web browser and Flutter unit/capture checks pass; Android runtime is blocked before assertions by the Tempo config mount and iOS runtime is BLOCKED without a Simulator.",
       "idle_afk_follow_up": "PR #783 adds authenticated activity events to realtime sessions. Connection recovery and reconnect policy are unchanged; existing status regressions remain required.",
@@ -703,6 +704,7 @@
       "integration_test/issue786_deafen_test.dart"
     ],
     "paths": [
+      "clients/flutter/test/voice_scope/afk_join_telemetry_test.dart",
       "clients/flutter/packages/livekit_client/lib/src/core/transport.dart",
       "clients/flutter/packages/livekit_client/lib/src/core/transport_types.dart",
       "clients/flutter/packages/livekit_client/lib/src/core/transport_remote.dart",
@@ -870,6 +872,7 @@
       "tests/voice_disconnect_notice/playwright.config.ts"
     ],
     "flutter": [
+      "test/voice_scope/afk_join_telemetry_test.dart",
       "packages/livekit_client/test/core/ice_credential_preservation_test.dart",
       "test/android_noise_monitor_test.dart",
       "test/android_noise_monitor_errors_test.dart",
@@ -1590,6 +1593,7 @@
       }
     ],
     "parity_review": {
+      "issue835_afk_join_trigger": "Issue #835: Web and Flutter tag only the terminal voice.join attempt initiated by accepted AFK_MOVE with optional bounded afk_move trigger. Ordinary listener joins stay untagged; routing, activity, screen/audio, view layout and recovery policy retain their existing contract. Relay strips unknown fields on old versions and rejects invalid values on the new version. Focused client and relay checks and the isolated AFK arrival runner verify scoped diagnostics; physical, independently native and deployed acceptance are separate.",
       "issue648_deafen_recovery_order": "Shared Flutter restores deafen before recovery admission reaches listener readiness and retains mute. A rejected lease update retries recovery; explicit Leave fences the late acknowledgement. Web already restores this intent in its own admission path. Focused delayed-ack and native real-outage regressions are registered. Physical audibility and deployed restart acceptance remain separate.",
       "issue835_web_voice_transfer_flow": "Web correlates the rejected voice lease and successful explicit handoff as attempts 1 and 2 of one flow. Listener mode, cancellation and no-transfer automatic recovery keep their existing behavior. Focused Vitest and owned Chromium/LiveKit/Tempo confirmed the local scenario. Flutter and physical media remain outside this check.",
       "issue835_preview_integrated": "Issue #835: Web voice-room preview binding cancels obsolete publication work. The local browser pair retains its voice connection through preview stop. Native voice transport and admission are outside this preview change.",
@@ -2232,6 +2236,7 @@
       }
     ],
     "parity_review": {
+      "issue835_afk_join_trigger": "Issue #835 selector overlap: shared composition and admission paths forward only the optional AFK join trigger into the existing terminal telemetry. Screen, shell, realtime recovery and product UI contracts are unchanged. Existing platform checks retain their scope; AFK diagnostics are verified under telemetry and idle_afk.",
       "issue664_windows_missing_thumbnail": "Windows screen setup accepts an enumerated and explicitly selected source without a preview. The Windows capture path uses measured frame geometry before publication when neither selection nor track settings provide dimensions, and cancels stale completion. macOS native confirmation and Android/iOS/Web source selection preserve their existing behavior. Full physical matrix remains open.",
       "issue648_deafen_recovery_order": "Shared Flutter voice recovery retains deafen before acknowledging listener readiness. The established screen-audio exception and selected-screen subscription behavior are unchanged. Existing screen regressions remain required; physical screen and released clients have their own acceptance.",
       "issue835_preview_integrated": "Issue #835: Web cancels deferred preview attachment after unpublish; Flutter cancels obsolete preview starts after a newer lease. Go preview ownership and Egress terminal cleanup are independently tested. Physical Android/macOS Flutter sender to Web remains unverified.",
@@ -3552,6 +3557,7 @@
       }
     ],
     "parity_review": {
+      "issue835_afk_join_trigger": "Issue #835 selector overlap: shared composition and admission paths forward only the optional AFK join trigger into the existing terminal telemetry. Screen, shell, realtime recovery and product UI contracts are unchanged. Existing platform checks retain their scope; AFK diagnostics are verified under telemetry and idle_afk.",
       "issue790_wip": "Issue #790 WIP changes shared Web/Flutter realtime and workspace paths for system activity. Feature-specific behavior is preserved; existing regressions remain required. Android/iOS native acceptance and macOS system detection remain NOT_RUN; no full platform parity is claimed.",
       "issue786_deafen_screen_audio": "2026-11-14 issue #786 passes replicated voice deafen status through shared workspace shell/member rows. Shell navigation, session lifecycle and channel selection are unchanged. Web browser tests and Flutter unit/capture tests pass; Android/iOS runtime and paired media acceptance remain unverified.",
       "issue785_android_background_playback": "2026-11-20 Android issue #785 adds a playback-availability status to the existing voice dock and keeps playback in a user-started session. Workspace navigation, channel selection and shell lifecycle remain unchanged. The emulator result is scoped and does not establish physical release acceptance.",
@@ -3666,6 +3672,7 @@
   },
   "telemetry": {
     "paths": [
+      "clients/flutter/test/voice_scope/afk_join_telemetry_test.dart",
       "clients/web/src/telemetry/**",
       "clients/web/src/voice/noise_suppression/**",
       "clients/web/tests/tracing_flow/**",
@@ -3692,6 +3699,7 @@
       "tests/accessibility/playwright.config.ts"
     ],
     "flutter": [
+      "test/voice_scope/afk_join_telemetry_test.dart",
       "test/features/telemetry/native_noise_test.dart",
       "test/features/telemetry/native_noise_sdk_test.dart",
       "test/realtime_scope/open_telemetry_test.dart",
@@ -3712,6 +3720,17 @@
       "test/features/telemetry/stale_context_test.dart"
     ],
     "acceptance": {
+      "issue835_afk_join_trigger": {
+        "focused": [
+          "clients/web/src/workspace/voice_join/ptt.spec.ts",
+          "clients/web/src/voice/listener_only_join.spec.ts",
+          "clients/flutter/test/voice_scope/afk_join_telemetry_test.dart",
+          "backend/internal/observability/ingest_client_traces/afk_join_trigger_test.go",
+          "tools/verify/trace_dashboard/test_flow_dashboard.py"
+        ],
+        "runtime": "tools/qa/tracing_flow/afk_arrival/flow.py",
+        "scope": "Existing two-browser real-stack AFK arrival, exact successful join terminal/Afk trigger and linked HTTP201. Flutter terminal export covered with controlled native Room fixture. Missing trigger remains unknown and independently native physical or deployed acceptance remains open."
+      },
       "issue835_rnnoise_telemetry": {
         "focused": [
           "clients/web/src/voice/noise_suppression/telemetry.spec.ts",
@@ -3863,6 +3882,7 @@
       }
     ],
     "parity_review": {
+      "issue835_afk_join_trigger": "Issue #835: Web and Flutter tag only the terminal voice.join attempt initiated by accepted AFK_MOVE with optional bounded afk_move trigger. Ordinary listener joins stay untagged; routing, activity, screen/audio, view layout and recovery policy retain their existing contract. Relay strips unknown fields on old versions and rejects invalid values on the new version. Focused client and relay checks and the isolated AFK arrival runner verify scoped diagnostics; physical, independently native and deployed acceptance are separate.",
       "issue835_web_voice_transfer_flow": "The Web voice.join retry retains one bounded flow ID across distinct terminal outcomes. Owned Tempo readback proved rejected/conflict at lease and success/none at ready. Flutter instrumentation and deployed telemetry were not changed or verified.",
       "issue662_web_first_frame_timeout": "Web screen.view reports deadline timeout separately from superseded or cancelled viewing and links the next attempt to the same flow. Focused Vitest and exact Tempo readback passed for Web. Native and production telemetry were outside this change.",
       "issue689_follow_up": "Issue 689 changes shared realtime paths selected by this feature registry. Existing telemetry regression suites remain required; current-source Android/iOS runtime and telemetry evidence are not established.",
@@ -4140,6 +4160,7 @@
   },
   "idle_afk": {
     "paths": [
+      "clients/flutter/test/voice_scope/afk_join_telemetry_test.dart",
       "backlog/tasks.yaml",
       "backend/internal/app/worker_runtime/start.go",
       "backend/internal/database/migrate/afk_migration_integration_test.go",
@@ -4210,6 +4231,7 @@
       "tests/system_activity_fallback/fallback.playwright.config.ts"
     ],
     "flutter": [
+      "test/voice_scope/afk_join_telemetry_test.dart",
       "test/guild_presence_state_test.dart",
       "test/admin_guild_settings_test.dart",
       "test/voice_lease_revocation_test.dart",
@@ -4222,6 +4244,17 @@
       "test/workspace_screen_test.dart"
     ],
     "acceptance": {
+      "issue835_afk_join_trigger": {
+        "focused": [
+          "clients/web/src/workspace/voice_join/ptt.spec.ts",
+          "clients/web/src/voice/listener_only_join.spec.ts",
+          "clients/flutter/test/voice_scope/afk_join_telemetry_test.dart",
+          "backend/internal/observability/ingest_client_traces/afk_join_trigger_test.go",
+          "tools/verify/trace_dashboard/test_flow_dashboard.py"
+        ],
+        "runtime": "tools/qa/tracing_flow/afk_arrival/flow.py",
+        "scope": "Existing two-browser real-stack AFK arrival, exact successful join terminal/Afk trigger and linked HTTP201. Flutter terminal export covered with controlled native Room fixture. Missing trigger remains unknown and independently native physical or deployed acceptance remains open."
+      },
       "idle_presence_and_afk_voice": {
         "focused": [
           "backend/internal/realtime/event_hub/idle_presence_test.go",
@@ -4269,6 +4302,7 @@
       }
     },
     "parity_review": {
+      "issue835_afk_join_trigger": "Issue #835: Web and Flutter tag only the terminal voice.join attempt initiated by accepted AFK_MOVE with optional bounded afk_move trigger. Ordinary listener joins stay untagged; routing, activity, screen/audio, view layout and recovery policy retain their existing contract. Relay strips unknown fields on old versions and rejects invalid values on the new version. Focused client and relay checks and the isolated AFK arrival runner verify scoped diagnostics; physical, independently native and deployed acceptance are separate.",
       "issue648_deafen_recovery_order": "Shared Flutter recovery waits for the retained deafen acknowledgement on the new lease. Idle/AFK timers, eligibility and channels are unchanged; recovery cancellation and no-transfer ownership stay covered by their existing regressions.",
       "issue835_web_voice_transfer_flow": "The shared Web voice admission owner passes a local trace context for explicit handoff. The idle/AFK policy and automatic recovery transfer guard retain their existing decisions. Focused recovery Vitest passed; native and physical idle/AFK were not exercised.",
       "issue835_preview_integrated": "Issue #835: The Web voice path prefix also selects idle AFK. The change is confined to preview attachment and does not change idle detection, heartbeat or AFK routing. The local browser pair retains voice through preview stop; physical AFK checks were not run.",

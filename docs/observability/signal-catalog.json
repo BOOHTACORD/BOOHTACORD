@@ -14641,7 +14641,7 @@
         {
           "path": "clients/flutter/lib/src/features/voice/admission/observe.dart",
           "line": 1,
-          "sha256": "3e0937730e581d23bc95a66120a1609ab51f1bc3066a23ef34c1b3701c1dbc45"
+          "sha256": "7edf1cda3fd775ddd5e3c1437661f1713e5dd2cbc36dbf6d5d6d3b4b81208b66"
         },
         {
           "path": "clients/web/src/telemetry/action_scope/scope.ts",
@@ -14661,7 +14661,7 @@
         {
           "path": "clients/web/src/voice/voice_session_admission.ts",
           "line": 1,
-          "sha256": "85efed546b894e9bfb7fefc54626e962cb47a0dac887ce315efe011dfe96b6c3"
+          "sha256": "1fc1e0c2d7da91252cd920a9c1dc9f359cb15f32ae27dbc89d708eb85df857ab"
         }
       ],
       "source_name": "voice.join",

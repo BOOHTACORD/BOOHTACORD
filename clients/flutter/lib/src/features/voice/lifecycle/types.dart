@@ -8,4 +8,6 @@ enum VoicePhase {
   error,
 }
 
+enum VoiceJoinTrigger { afkMove }
+
 enum AudioActivationMode { vad, ptt }

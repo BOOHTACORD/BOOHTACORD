@@ -6,11 +6,13 @@ import subprocess
 import time
 from pathlib import Path
 from urllib.error import URLError
+from urllib.parse import urlencode
 
 from tools.qa.client_lifecycle.stack import ready
-from ..authenticated_kick import ORIGIN, run_stack
+from tools.qa.trace_queries.check_trace_queries import panels, render_query
+from ..authenticated_kick import ORIGIN, ROOT, run_stack
 from ..kick_graph import _attrs, _hex, _spans
-from ..kick_readback import GRAFANA, read_trace, sql
+from ..kick_readback import GRAFANA, get, read_trace, sql
 from ..read_cursor_race.database import checked_uuid
 from ..screen_media.screen_checks import JOIN, terminal
 
@@ -35,6 +37,26 @@ def check_database(stack, actor, member, source, destination):
         raise RuntimeError('afk-database-witness-mismatch')
 
 
+
+def history_contains_arrival(trace_id, member):
+    dashboard = json.loads((ROOT / 'docker/observability/dashboards/traces.json').read_text(encoding='utf-8'))
+    panel = next(panel for panel in panels(dashboard['panels']) if panel['id'] == 41)
+    values = dict.fromkeys(('session', 'visit', 'flow', 'media', 'client_version', 'platform'), '$__all')
+    values.update(user=member, producer='boohtacord-web', operation=JOIN, outcome='success')
+    query = render_query(panel['targets'][0]['query'], values)
+    now = int(time.time())
+    result = get('search?' + urlencode({'q': query, 'start': now - 900, 'end': now + 1, 'limit': 100, 'spss': 20}))
+    for trace in result.get('traces', []):
+        if trace['traceID'].lower().zfill(32) != trace_id:
+            continue
+        for span_set in trace.get('spanSets') or [trace.get('spanSet', {})]:
+            for span in span_set.get('spans', []):
+                attributes = {a['key']: a['value'].get('stringValue') for a in span.get('attributes', [])}
+                if attributes.get('app.voice.join.trigger') == 'afk_move' and attributes.get('app.flow.outcome') == 'success':
+                    return True
+    return False
+
+
 def check_trace(traceparent, member, password):
     match = TRACEPARENT.fullmatch(traceparent)
     if not match or any(not int(part, 16) for part in match.groups()):
@@ -45,6 +67,8 @@ def check_trace(traceparent, member, password):
         try:
             doc = read_trace(trace_id, password)
             root = terminal(doc, JOIN, member)
+            if _attrs(root).get('app.voice.join.trigger') != 'afk_move':
+                raise RuntimeError('afk-destination-trigger-unavailable')
             spans = list(_spans(doc))
             requests = [s for s in spans if s['name'] == 'api.request'
                         and s['service'] == 'boohtacord-web' and _hex(s['spanId']) == request_id
@@ -53,7 +77,7 @@ def check_trace(traceparent, member, password):
                 s['name'] == LEASE_ROUTE and s['service'] == 'boohtacord-api'
                 and s.get('parentSpanId') == requests[0]['spanId']
                 and _attrs(s).get('http.response.status_code') == 201 for s in spans
-            ) == 1:
+            ) == 1 and history_contains_arrival(trace_id, member):
                 return
         except (URLError, ValueError):
             pass
@@ -82,7 +106,7 @@ def exercise(stack):
     check_database(stack, actor, member, source, destination)
     print('PostgreSQL: source lease revoked, SFU cleanup before notification, destination active', flush=True)
     check_trace(witness['traceparent'], member, stack.password)
-    print('Grafana: destination lease request and successful join share the exact trace', flush=True)
+    print('Grafana: destination lease request, successful AFK join and history panel 41 share the exact trace', flush=True)
 
 
 if __name__ == '__main__':

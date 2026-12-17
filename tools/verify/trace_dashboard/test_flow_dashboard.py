@@ -49,6 +49,14 @@ class FlowDashboardTest(DashboardFixture):
         self.assertEqual(order['app.realtime.trigger'], order['app.flow.reason'] + 1)
         self.assertEqual(len(order.values()), len(set(order.values())))
 
+    def test_afk_arrival_trigger_is_visible_in_existing_flow_views(self):
+        for panel_id in (41, 43, 48, 50):
+            with self.subTest(panel=panel_id):
+                self.assertIn('.app.voice.join.trigger', self.panels[panel_id]['targets'][0]['query'])
+        self.assertIn('afk_move', self.panels[41]['description'])
+        self.assertIn('afk_move', self.panels[68]['description'])
+        self.assertIn('not arrival', self.panels[68]['description'])
+
     def test_health_is_separate_from_product_history(self):
         self.assertIn('telemetry.export.health', self.panels[49]['targets'][0]['query'])
         self.assertIn('app.export.dropped', self.panels[49]['targets'][0]['query'])

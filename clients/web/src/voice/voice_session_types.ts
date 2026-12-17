@@ -1,6 +1,13 @@
 import type { LiveKitCredential, VoiceLease } from './admission_client'
 import type { AudioProcessingOptions, JoinedVoiceRoom, ScreenProfile, VoiceJoinMode } from './livekit_gateway'
 import type { VoiceRoomJoinOptions } from './room_admission/intent'
+import type { FlowRetryOwner } from '../telemetry/client_tracing'
+
+export type VoiceJoinTrigger = 'afk_move'
+
+export interface VoiceJoinRetryOwner extends FlowRetryOwner {
+  trigger?: VoiceJoinTrigger
+}
 
 export interface VoiceAdmission {
   acquire(channelId: string, transfer: boolean, intentId?: string): Promise<VoiceLease>

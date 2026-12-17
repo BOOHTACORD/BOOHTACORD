@@ -454,6 +454,16 @@
       "minLength": 1,
       "maxLength": 22
     },
+    "app.voice.join.trigger": {
+      "type": "enum",
+      "values": [
+        "afk_move"
+      ],
+      "owner": "client",
+      "required": false,
+      "minLength": 1,
+      "maxLength": 8
+    },
     "app.export.queued": {
       "type": "integer",
       "min": 0,

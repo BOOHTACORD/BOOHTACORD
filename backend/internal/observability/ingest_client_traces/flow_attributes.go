@@ -50,6 +50,9 @@ func cleanFlow(span *tracepb.Span, sessionID, accountID string) ([]*commonpb.Key
 		if attr.Key == "app.provenance" || attr.Key == "app.media.source" || attr.Key == "app.storage.result" {
 			continue
 		}
+		if attr.Key == "app.voice.join.trigger" && (span.Name != "voice.join" || spanField(span, "app.flow.name") != "voice.join" || spanField(span, "app.flow.record") != "terminal") {
+			return nil, false
+		}
 		if flow.Valid(attr.Key, attributeValue(attr.Value)) {
 			clean = append(clean, attr)
 			mediaFields[attr.Key] = attributeValue(attr.Value)

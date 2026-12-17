@@ -81,6 +81,7 @@ var Fields = map[string]Field{
 	"app.media.adaptation_reason":           {Kind: "enum", Owner: "client", Required: false, Min: 0, Max: 0, MinLength: 1, MaxLength: 9, Pattern: "", Values: []string{"none", "cpu", "bandwidth", "other"}},
 	"app.cause.truncated":                   {Kind: "integer", Owner: "observer", Required: false, Min: 0, Max: 1000, MinLength: 0, MaxLength: 0, Pattern: "", Values: []string{}},
 	"app.voice.mode":                        {Kind: "enum", Owner: "client", Required: false, Min: 0, Max: 0, MinLength: 1, MaxLength: 22, Pattern: "", Values: []string{"participant", "listener", "microphone_unavailable"}},
+	"app.voice.join.trigger":                {Kind: "enum", Owner: "client", Required: false, Min: 0, Max: 0, MinLength: 1, MaxLength: 8, Pattern: "", Values: []string{"afk_move"}},
 	"app.export.queued":                     {Kind: "integer", Owner: "client", Required: false, Min: 0, Max: 128, MinLength: 0, MaxLength: 0, Pattern: "", Values: []string{}},
 	"app.export.accepted":                   {Kind: "integer", Owner: "client", Required: false, Min: 0, Max: 1000000000000, MinLength: 0, MaxLength: 0, Pattern: "", Values: []string{}},
 	"app.export.rejected":                   {Kind: "integer", Owner: "client", Required: false, Min: 0, Max: 1000000000000, MinLength: 0, MaxLength: 0, Pattern: "", Values: []string{}},

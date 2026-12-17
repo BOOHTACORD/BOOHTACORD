@@ -6,6 +6,7 @@ import { computed, onScopeDispose, ref, shallowRef, shallowReadonly, watch, type
 import { createVoiceDisconnectState, type VoiceDisconnectState } from '../disconnect_notice/state';
 import type { RevocationContext } from '../disconnect_notice/revocation_context';
 import { VoiceSession, type ActiveVoiceSession } from '../voice_session';
+import type { VoiceJoinRetryOwner, VoiceJoinTrigger } from '../voice_session_types';
 import { createProcessingState } from '../connection_state/processing';
 import { createConnectionStats } from '../connection_state/stats';
 import { createVoiceMediaState } from '../connection_state/media';
@@ -159,7 +160,7 @@ export function createVoiceConnectionOwner() {
     if (active.value === current)
       audioPlaybackBlocked.value = !allowed;
   }
-  async function join(channelId: string, transfer = false, joinMode: VoiceJoinMode = 'with-microphone'): Promise<void> {
+  async function join(channelId: string, transfer = false, joinMode: VoiceJoinMode = 'with-microphone', trigger?: VoiceJoinTrigger): Promise<void> {
     if (disposed)
       return;
     if (recovery.active) {
@@ -174,7 +175,7 @@ export function createVoiceConnectionOwner() {
         error.value = null;
       }
     }
-    await joinInternal(channelId, transfer, joinMode);
+    await joinInternal(channelId, transfer, joinMode, true, false, undefined, trigger);
   }
   async function leaveInternal(cancelReason: RecoveryReason): Promise<void> {
     const wasRecovering = recovery.active;
@@ -360,7 +361,7 @@ export function createConnectionJoin(context: JoinContext) {
   const { session, terminal, revocation, active, state, error, deafened, microphoneMuted, microphonePermissionDenied, canJoin, transferRequired, screenViewer, volume, refreshAudioProcessingDiagnostics } = context;
   let pending: Promise<void> | null = null;
   let lastFailure: unknown = null;
-  async function performJoin(channelId: string, transfer = false, joinMode: VoiceJoinMode = 'with-microphone', allowTransfer = true, recovering = false, intentId?: string): Promise<void> {
+  async function performJoin(channelId: string, transfer = false, joinMode: VoiceJoinMode = 'with-microphone', allowTransfer = true, recovering = false, intentId?: string, trigger?: VoiceJoinTrigger): Promise<void> {
     if (!recovering && !canJoin.value)
       return;
     lastFailure = null;
@@ -382,7 +383,7 @@ export function createConnectionJoin(context: JoinContext) {
       if (generation !== terminal.generation)
         return;
       let joined: ActiveVoiceSession;
-      const retryOwner = {};
+      const retryOwner: VoiceJoinRetryOwner = trigger ? { trigger } : {};
       try {
         joined = await (intentId ? session.join(channelId, transferForJoin, joinMode, current, intentId, retryOwner) : session.join(channelId, transferForJoin, joinMode, current, undefined, retryOwner));
       }
@@ -435,10 +436,10 @@ export function createConnectionJoin(context: JoinContext) {
         await context.ownership.release();
     }
   }
-  function join(channelId: string, transfer = false, joinMode: VoiceJoinMode = 'with-microphone', allowTransfer = true, recovering = false, intentId?: string): Promise<void> {
+  function join(channelId: string, transfer = false, joinMode: VoiceJoinMode = 'with-microphone', allowTransfer = true, recovering = false, intentId?: string, trigger?: VoiceJoinTrigger): Promise<void> {
     if (pending)
       return pending;
-    const current = performJoin(channelId, transfer, joinMode, allowTransfer, recovering, intentId).finally(() => {
+    const current = performJoin(channelId, transfer, joinMode, allowTransfer, recovering, intentId, trigger).finally(() => {
       if (pending === current)
         pending = null;
     });
