@@ -1,37 +1,9 @@
 import assert from 'node:assert/strict'
 import { expect, origin } from '../client_lifecycle/request.mjs'
+export { observeScreenPreviewHealth } from './screen_preview_health.mjs'
 
 // The opt-in outage rides the healthy preview refresh path; only sanitized statuses, numeric revisions, counters and monotonic times are logged.
 let activated = false
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
-const PREVIEW_READ_PATH = /^\/api\/v1\/voice\/screen-previews\/v1\/leases\/([^/]+)\/([^/]+)$/
-
-// Record one exact lease and generation without logging either identifier.
-export function observeScreenPreviewHealth(page, leaseId = null) {
-  assert.ok(leaseId === null || typeof leaseId === 'string' && UUID.test(leaseId), 'l10-preview-outage: invalid target lease')
-  const observations = []
-  let targetPath = null
-  let targetChanged = false
-  const listener = async response => {
-    try {
-      const url = new URL(response.url())
-      if (url.origin !== origin) return
-      const match = PREVIEW_READ_PATH.exec(url.pathname)
-      if (!match || !UUID.test(match[1]) || !UUID.test(match[2])) return
-      if (leaseId !== null && match[1] !== leaseId) return
-      const path = `/api/v1/voice/screen-previews/v1/leases/${match[1]}/${match[2]}`
-      if (targetPath === null) targetPath = path
-      else if (targetPath !== path) targetChanged = true
-      const at = performance.now(), request = response.request(), headers = response.headers()
-      const authenticated = response.status() === 200 && Boolean(await request.headerValue('cookie'))
-      observations.push({ status: response.status(), method: request.method(), at, authenticated, revision: Number(headers['x-screen-preview-revision']),
-        jpeg: String(headers['content-type'] ?? '').split(';')[0].trim() === 'image/jpeg' })
-    } catch { /* Keep observations bounded and content-free. */ }
-  }
-  page.on('response', listener)
-  return { observations, targetPath: () => targetPath, get targetChanged() { return targetChanged }, close() { page.off('response', listener) } }
-}
 
 // Publisher continuity is actual outbound video RTP from window.__qaPeers, never the sender-local video element.
 async function samplePublisherVideo(sender) {
@@ -60,9 +32,7 @@ export async function verifyScreenPreviewOutage(receiver, sender, health, option
   const { image, sampleControl } = options ?? {}
   const startedAt = performance.now()
   const elapsed = () => Math.round(performance.now() - startedAt)
-  const healthy = o => o.status === 200 && o.method === 'GET' && o.authenticated && o.jpeg && Number.isSafeInteger(o.revision) && o.revision > 0
-  const observed503 = mark => health.observations.filter(o => o.status === 503 && o.method === 'GET' && o.at >= mark)
-  const baseline = health.observations.filter(healthy).at(-1)
+  const baseline = health.latestHealthy
   assert.ok(baseline, 'l10-preview-outage: no healthy authenticated preview read observed')
   const targetPath = health.targetPath()
   assert.ok(targetPath && !health.targetChanged, 'l10-preview-outage: expected one stable preview pathname')
@@ -84,9 +54,10 @@ export async function verifyScreenPreviewOutage(receiver, sender, health, option
     await receiver.route(pattern, handler)
     active = true
     activatedAt = performance.now()
+    health.beginFault(activatedAt, baseline.revision)
     console.log('stage=l10-preview-outage-fault-active:activations=1;baselineRevision=' + baseline.revision + ';elapsedMs=' + elapsed())
-    await expect.poll(() => (health.targetChanged ? 'target-changed' : observed503(activatedAt).length > 0 ? 'observed' : 'pending'), { timeout: 45000, intervals: [250] }).toBe('observed')
-    firstFaultAt = observed503(activatedAt)[0].at
+    await expect.poll(() => (health.targetChanged ? 'target-changed' : health.firstFaultAt !== null ? 'observed' : 'pending'), { timeout: 45000, intervals: [250] }).toBe('observed')
+    firstFaultAt = health.firstFaultAt
     assert.ok(firstFaultAt >= activatedAt, 'l10-preview-outage: the observed 503 predates the activation')
     console.log('stage=l10-preview-outage-503-observed:status=503;elapsedMs=' + Math.round(firstFaultAt - startedAt))
     await expect(img).toBeVisible({ timeout: 5000 })
@@ -103,18 +74,18 @@ export async function verifyScreenPreviewOutage(receiver, sender, health, option
     active = false
     await receiver.unroute(pattern, handler)
     removedAt = performance.now()
+    if (activatedAt) health.endFault(removedAt)
     console.log('stage=l10-preview-outage-fault-removed:injected503=' + fulfilled + ';elapsedMs=' + elapsed())
   }
   assert.ok(fulfilled > 0, 'l10-preview-outage: no 503 was actually fulfilled')
-  const recovered = () => health.observations.filter(o => healthy(o) && o.at >= removedAt && o.revision > baseline.revision)
-  await expect.poll(() => (health.targetChanged ? 'target-changed' : recovered().length > 0 ? 'recovered' : 'pending'), { timeout: 180000, intervals: [500] }).toBe('recovered')
-  const recovery = recovered().at(-1)
+  await expect.poll(() => (health.targetChanged ? 'target-changed' : health.recovered ? 'recovered' : 'pending'), { timeout: 180000, intervals: [500] }).toBe('recovered')
+  const recovery = health.recovered
   await expect.poll(() => img.evaluate(async (image, previousSrc) => {
     if (!image.complete || image.naturalWidth === 0 || image.getAttribute('src') === previousSrc) return false
     try { await image.decode(); return true } catch { return false }
   }, srcBefore), { timeout: 30000, intervals: [250] }).toBe(true)
   console.log('stage=l10-preview-outage-recovered:status=200;revision=' + recovery.revision + ';faultTo503Ms=' + Math.round(firstFaultAt - activatedAt) + ';recoveryMs=' + elapsed())
-  console.log('stage=l10-preview-outage-complete:activations=1;injected503=' + fulfilled + ';observed503=' + observed503(activatedAt).filter(o => o.at <= removedAt).length)
+  console.log('stage=l10-preview-outage-complete:activations=1;injected503=' + fulfilled + ';observed503=' + health.fault503Count)
   return { activations: 1, injected503: fulfilled, baselineRevision: baseline.revision, recoveredRevision: recovery.revision,
     ...(sampleControl ? { controlDecoded: controlAfter.decoded - controlBefore.decoded, controlRendered: controlAfter.rendered - controlBefore.rendered } : {}) }
 }

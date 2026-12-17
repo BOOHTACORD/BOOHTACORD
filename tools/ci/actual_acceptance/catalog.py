@@ -16,6 +16,7 @@ OPERATIONS={
          'tools/qa/critical_client_acceptance/sfu_control.test.mjs',
          'tools/qa/critical_client_acceptance/roster_websocket_network.test.mjs',
          'tools/qa/critical_client_acceptance/select_stream.test.mjs',
+         'tools/qa/critical_client_acceptance/screen_preview_outage.test.mjs',
          'tools/qa/client_lifecycle/login_diagnostics.test.mjs',
          'tools/qa/client_lifecycle/click_diagnostic.test.mjs',
          'tools/qa/client_lifecycle/voice_workspace_search.test.mjs',
