@@ -48,13 +48,18 @@ extension ScreenShareCapturePublish on ScreenShareController {
         platform: defaultTargetPlatform,
         trackEnabled: screenShareTrackEnabled(pending),
       );
-      final confirmedDimensions = await readScreenCaptureDimensions(
+      final publishDimensions = await resolveScreenPublishDimensions(
         pending,
         platform: defaultTargetPlatform,
+        selectedDimensions: dimensions,
         isCurrent: active,
         readSnapshot: captureSnapshotReader,
       );
       if (!active()) return;
+      if (defaultTargetPlatform == TargetPlatform.windows &&
+          dimensions == null) {
+        sourceDimensions = publishDimensions;
+      }
       publishing = true;
       logScreenShareDiagnostic(
         ScreenShareDiagnosticEvent.publishStarted,
@@ -63,14 +68,7 @@ extension ScreenShareCapturePublish on ScreenShareController {
         localScreenPublications: screenShareLocalPublicationCount(room),
       );
       ActionScope.current?.step('publish');
-      await driver.publish(
-        room,
-        pending,
-        quality,
-        defaultTargetPlatform == TargetPlatform.macOS
-            ? confirmedDimensions
-            : dimensions,
-      );
+      await driver.publish(room, pending, quality, publishDimensions);
       if (!active()) return;
       logScreenShareDiagnostic(
         ScreenShareDiagnosticEvent.publishCompleted,

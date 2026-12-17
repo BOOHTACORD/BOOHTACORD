@@ -1832,6 +1832,9 @@
       "test/features/screen_rollout/native_codec_policy_test.dart",
       "test/features/screen/capture/confirmed_dimensions_test.dart",
       "test/features/screen/capture/dimension_publish_test.dart",
+      "test/features/screen/capture/windows_dimensions_test.dart",
+      "test/features/screen/capture/windows_frame_dimensions_test.dart",
+      "test/screen_setup/windows_source_without_preview_test.dart",
       "test/screen_setup/keyboard_test.dart",
       "test/screen_setup/footer_layout_test.dart",
       "test/screen_setup/action_scope_test.dart",
@@ -2010,6 +2013,14 @@
         "target": "integration_test/screen_setup_windows_app.dart",
         "focused": "test/screen_setup/footer_layout_test.dart",
         "scope": "Pinned header/footer with scrollable source and quality content; Windows 1008x720 actual release GUI geometry, OS Tab/Shift+Tab and Escape; widget matrix 800x680, 1008x720, 1024x768, 1440x900 at 1x/2x text with pending/empty/12-source inventory and expanded quality. Android/iOS runtime regression; no media quality claim."
+      },
+      "issue664_windows_missing_thumbnail": {
+        "focused": [
+          "clients/flutter/test/screen_setup/windows_source_without_preview_test.dart",
+          "clients/flutter/test/features/screen/capture/windows_dimensions_test.dart",
+          "clients/flutter/test/features/screen/capture/windows_frame_dimensions_test.dart"
+        ],
+        "scope": "A selected Windows source remains startable when the preview thumbnail is unavailable. Actual captured dimensions are required before publishing an unknown-size Windows source. Verify the exact selected window on physical Windows with a Web viewer, stop and clean up, and preserve the existing profile and cancellation paths."
       },
       "flutter_web_parity_499_502": {
         "focused": [
@@ -2221,6 +2232,7 @@
       }
     ],
     "parity_review": {
+      "issue664_windows_missing_thumbnail": "Windows screen setup accepts an enumerated and explicitly selected source without a preview. The Windows capture path uses measured frame geometry before publication when neither selection nor track settings provide dimensions, and cancels stale completion. macOS native confirmation and Android/iOS/Web source selection preserve their existing behavior. Full physical matrix remains open.",
       "issue648_deafen_recovery_order": "Shared Flutter voice recovery retains deafen before acknowledging listener readiness. The established screen-audio exception and selected-screen subscription behavior are unchanged. Existing screen regressions remain required; physical screen and released clients have their own acceptance.",
       "issue835_preview_integrated": "Issue #835: Web cancels deferred preview attachment after unpublish; Flutter cancels obsolete preview starts after a newer lease. Go preview ownership and Egress terminal cleanup are independently tested. Physical Android/macOS Flutter sender to Web remains unverified.",
       "issue662_web_first_frame_timeout": "Web automatic screen retry records the first attempt as a deadline timeout and keeps the existing selection identity. Two local Chromium/LiveKit runs verified first-frame recovery and exact readback. Native and production checks remain NOT_RUN for this change.",

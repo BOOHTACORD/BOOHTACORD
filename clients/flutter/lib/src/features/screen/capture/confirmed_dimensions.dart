@@ -3,6 +3,7 @@ import 'package:flutter_webrtc/flutter_webrtc.dart' as rtc;
 import 'package:livekit_client/livekit_client.dart';
 
 import 'dimensions.dart';
+import 'windows_frame_dimensions.dart';
 
 /// Reads one current capture snapshot at a publish/update boundary. macOS track
 /// settings can contain logical SDK defaults, so only native confirmation is
@@ -43,4 +44,35 @@ Future<VideoDimensions?> readScreenCaptureDimensions(
   } catch (_) {
     return null;
   }
+}
+
+/// Keep the existing desktop profile geometry when a preview is available.
+/// Missing Windows previews use captured dimensions before publication.
+Future<VideoDimensions?> resolveScreenPublishDimensions(
+  LocalVideoTrack track, {
+  required TargetPlatform platform,
+  required VideoDimensions? selectedDimensions,
+  required bool Function() isCurrent,
+  Future<Map<String, dynamic>> Function(String)? readSnapshot,
+  Future<VideoDimensions?> Function(LocalVideoTrack)? readWindowsFrame,
+}) async {
+  final confirmed = await readScreenCaptureDimensions(
+    track,
+    platform: platform,
+    isCurrent: isCurrent,
+    readSnapshot: readSnapshot,
+  );
+  if (!isCurrent()) return null;
+  if (platform == TargetPlatform.macOS) return confirmed;
+  if (platform != TargetPlatform.windows || selectedDimensions != null) {
+    return selectedDimensions;
+  }
+  final dimensions =
+      confirmed ??
+      await (readWindowsFrame ?? readWindowsCaptureFrameDimensions)(track);
+  if (!isCurrent()) return null;
+  if (dimensions == null) {
+    throw StateError('Не удалось определить размер выбранного источника.');
+  }
+  return dimensions;
 }

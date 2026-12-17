@@ -48,6 +48,8 @@ void main() {
       expect(driver.captureOptions!.maxFrameRate, 60);
       expect(owner.activeTrack, same(next));
       expect(owner.quality, high);
+      expect(owner.sourceDimensions?.width, 1280);
+      expect(owner.sourceDimensions?.height, 720);
       expect(owner.phase, ScreenSharePhase.sharing);
       expect(owner.captureRestartRequired, isFalse);
       expect(owner.error, isNull);

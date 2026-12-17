@@ -26,6 +26,9 @@ class FakeMediaStreamTrack implements rtc.MediaStreamTrack {
   String get id => 'fake-screen-track';
 
   @override
+  Map<String, dynamic> getSettings() => {'width': 1280, 'height': 720};
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
