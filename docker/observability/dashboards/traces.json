@@ -438,8 +438,127 @@
         "showHeader": true,
         "cellHeight": "sm"
       },
-      "description": "One row per client terminal/attempt, including valid instantaneous single-span actions. Duration is this attempt, not the whole login session. HTTP acknowledgment, client render and physical media are different milestones; never a receiver read receipt. Scope: user/session/visit/flow/media/client platform/producer/client version/operation/outcome; API version is technical-only. Bounded sampled history, not exact counts. Realtime trigger explains the preceding disruption; a successful recovery remains success. Realtime ready recovery is elapsed milliseconds from disruption until the next connection.ready; it does not prove application state or voice media recovery. A voice.join terminal with app.voice.join.trigger=afk_move identifies an automatic AFK join attempt. The outcome reports the client-observed result; a missing trigger is unknown.",
+      "description": "One row per client terminal/attempt, including valid instantaneous single-span actions. Duration is this attempt, not the whole login session. HTTP acknowledgment, client render and physical media are different milestones; never a receiver read receipt. Scope: user/session/visit/flow/media/client platform/producer/client version/operation/outcome; API version is technical-only. Bounded sampled history, not exact counts. Realtime trigger explains the preceding disruption; a successful recovery remains success. Realtime ready recovery is elapsed milliseconds from disruption until the next connection.ready; it does not prove application state or voice media recovery. A voice.join terminal with app.voice.join.trigger=afk_move identifies an automatic AFK join attempt. The outcome reports the client-observed result; a missing trigger is unknown. Identical replayed rows are grouped using their trace/span identity and projected contents. Distinct identities and differing projected values retain separate rows. The retrieval limit applies before grouping.",
       "transformations": [
+        {
+          "id": "groupBy",
+          "options": {
+            "fields": {
+              "traceIdHidden": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "Trace Service": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "Trace Name": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "Span ID": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "Start time": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "Name": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "Duration": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "app.schema.version": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "app.flow.record": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "app.flow.outcome": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "app.flow.attempt": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "user.id": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "session.id": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "app.visit.id": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "app.flow.id": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "app.flow.name": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "app.flow.stage": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "app.flow.reason": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "app.realtime.trigger": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "app.voice.join.trigger": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "app.realtime.recovery.duration_ms": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "app.provenance": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "client.platform": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "app.client.version": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "app.media.session.id": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "service.name": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "service.version": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "user.name": {
+                "operation": "groupby",
+                "aggregations": []
+              }
+            }
+          }
+        },
         {
           "id": "sortBy",
           "options": {
@@ -570,8 +689,124 @@
         "showHeader": true,
         "cellHeight": "sm"
       },
-      "description": "Observed client failures/timeouts, not user cancellation or server policy denial. Inspect stage/reason and actual trace; missing terminal is shown separately. Same action filters as history. Realtime trigger explains the preceding disruption; a successful recovery remains success. A voice.join terminal with app.voice.join.trigger=afk_move identifies an automatic AFK join attempt. The outcome reports the client-observed result; a missing trigger is unknown.",
-      "transformations": []
+      "description": "Observed client failures/timeouts, not user cancellation or server policy denial. Inspect stage/reason and actual trace; missing terminal is shown separately. Same action filters as history. Realtime trigger explains the preceding disruption; a successful recovery remains success. A voice.join terminal with app.voice.join.trigger=afk_move identifies an automatic AFK join attempt. The outcome reports the client-observed result; a missing trigger is unknown. Identical replayed rows are grouped using their trace/span identity and projected contents. Distinct identities and differing projected values retain separate rows. The retrieval limit applies before grouping.",
+      "transformations": [
+        {
+          "id": "groupBy",
+          "options": {
+            "fields": {
+              "traceIdHidden": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "Trace Service": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "Trace Name": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "Span ID": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "Start time": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "Name": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "Duration": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "app.schema.version": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "app.flow.record": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "app.flow.outcome": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "app.flow.attempt": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "user.id": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "session.id": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "app.visit.id": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "app.flow.id": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "app.flow.name": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "app.flow.stage": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "app.flow.reason": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "app.realtime.trigger": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "app.voice.join.trigger": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "app.provenance": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "client.platform": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "app.client.version": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "app.media.session.id": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "service.name": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "service.version": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "user.name": {
+                "operation": "groupby",
+                "aggregations": []
+              }
+            }
+          }
+        }
+      ]
     },
     {
       "id": 50,
@@ -656,8 +891,120 @@
         "showHeader": true,
         "cellHeight": "sm"
       },
-      "description": "Policy denial, user cancellation and generation supersession remain distinct outcomes; they are not automatically a product malfunction. Same action filters as history. A voice.join terminal with app.voice.join.trigger=afk_move identifies an automatic AFK join attempt. The outcome reports the client-observed result; a missing trigger is unknown.",
-      "transformations": []
+      "description": "Policy denial, user cancellation and generation supersession remain distinct outcomes; they are not automatically a product malfunction. Same action filters as history. A voice.join terminal with app.voice.join.trigger=afk_move identifies an automatic AFK join attempt. The outcome reports the client-observed result; a missing trigger is unknown. Identical replayed rows are grouped using their trace/span identity and projected contents. Distinct identities and differing projected values retain separate rows. The retrieval limit applies before grouping.",
+      "transformations": [
+        {
+          "id": "groupBy",
+          "options": {
+            "fields": {
+              "traceIdHidden": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "Trace Service": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "Trace Name": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "Span ID": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "Start time": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "Name": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "Duration": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "app.schema.version": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "app.flow.record": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "app.flow.outcome": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "app.flow.attempt": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "user.id": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "session.id": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "app.visit.id": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "app.flow.id": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "app.flow.name": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "app.flow.stage": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "app.flow.reason": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "app.voice.join.trigger": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "app.provenance": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "client.platform": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "app.client.version": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "app.media.session.id": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "service.name": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "service.version": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "user.name": {
+                "operation": "groupby",
+                "aggregations": []
+              }
+            }
+          }
+        }
+      ]
     },
     {
       "id": 42,
@@ -1379,8 +1726,120 @@
             "showHeader": true,
             "cellHeight": "sm"
           },
-          "description": "Each row is an observed stage/attempt, not a fabricated cross-trace waterfall. Open actual Tempo trace and Span Links for server/worker causes. Same scope as action history; unknown checkpoints require outcome All/unknown. Cross-host clock differences are not measured latency. API stages with unknown client platform are available with platform All or in the full linked trace; backend service name never invents client platform. Client version and platform filters require an actually observed client value; use All or the full trace to inspect API stages lacking those values. A voice.join terminal with app.voice.join.trigger=afk_move identifies an automatic AFK join attempt. The outcome reports the client-observed result; a missing trigger is unknown.",
-          "transformations": []
+          "description": "Each row is an observed stage/attempt, not a fabricated cross-trace waterfall. Open actual Tempo trace and Span Links for server/worker causes. Same scope as action history; unknown checkpoints require outcome All/unknown. Cross-host clock differences are not measured latency. API stages with unknown client platform are available with platform All or in the full linked trace; backend service name never invents client platform. Client version and platform filters require an actually observed client value; use All or the full trace to inspect API stages lacking those values. A voice.join terminal with app.voice.join.trigger=afk_move identifies an automatic AFK join attempt. The outcome reports the client-observed result; a missing trigger is unknown. Identical replayed rows are grouped using their trace/span identity and projected contents. Distinct identities and differing projected values retain separate rows. The retrieval limit applies before grouping.",
+          "transformations": [
+            {
+              "id": "groupBy",
+              "options": {
+                "fields": {
+                  "traceIdHidden": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "Trace Service": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "Trace Name": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "Span ID": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "Start time": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "Name": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "Duration": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "app.schema.version": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "app.flow.record": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "app.flow.outcome": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "app.flow.attempt": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "user.id": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "session.id": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "app.visit.id": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "app.flow.id": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "app.flow.name": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "app.flow.stage": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "app.flow.reason": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "app.voice.join.trigger": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "app.provenance": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "client.platform": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "app.client.version": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "app.media.session.id": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "service.name": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "service.version": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "user.name": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  }
+                }
+              }
+            }
+          ]
         },
         {
           "id": 44,
@@ -5551,8 +6010,91 @@
             "showHeader": true,
             "cellHeight": "sm"
           },
-          "description": "Global sampled client diagnostics for completed realtime socket recoveries on Web and the other allowed client platforms; one row per terminal successful realtime.reconnect attempt, not exact counts and not proof that application state or voice media was restored. app.realtime.trigger names the bounded preceding disruption: network, upgrade_timeout, ready_timeout, socket_error, socket_close, heartbeat_silence, offline, resume_recovery, malformed_envelope, processing_error or manual_reconnect. app.flow.reason names the terminal attempt cause, app.flow.stage is connect or ready and app.flow.attempt is the ordinal inside one app.flow.id chain. Ready recovery is elapsed milliseconds from disruption of a previously ready socket until the next connection.ready, across retry attempts; it is not application-state restoration or voice recovery, and an absent value means not measured, rendered as unknown, never a measured zero. A missing row, a missing field or an empty panel is unknown. Failed and timed out attempts are deliberately not rows here: panel 75 owns them, and panel 50 owns the expected rejections and cancellations per user, so a later successful recovery cannot hide the preceding failure. This view carries no user, session, visit or flow identifier, dashboard filters do not apply, and per-user drill-down remains panels 41, 43 and 50. The relay allowlist keeps only these bounded flow fields; message bodies, DM content and personal names are never exported. An older relay may drop the span or the duration attribute, so absence is not evidence of a recovery.",
+          "description": "Global sampled client diagnostics for completed realtime socket recoveries on Web and the other allowed client platforms; one row per terminal successful realtime.reconnect attempt, not exact counts and not proof that application state or voice media was restored. app.realtime.trigger names the bounded preceding disruption: network, upgrade_timeout, ready_timeout, socket_error, socket_close, heartbeat_silence, offline, resume_recovery, malformed_envelope, processing_error or manual_reconnect. app.flow.reason names the terminal attempt cause, app.flow.stage is connect or ready and app.flow.attempt is the ordinal inside one app.flow.id chain. Ready recovery is elapsed milliseconds from disruption of a previously ready socket until the next connection.ready, across retry attempts; it is not application-state restoration or voice recovery, and an absent value means not measured, rendered as unknown, never a measured zero. A missing row, a missing field or an empty panel is unknown. Failed and timed out attempts are deliberately not rows here: panel 75 owns them, and panel 50 owns the expected rejections and cancellations per user, so a later successful recovery cannot hide the preceding failure. This view carries no user, session, visit or flow identifier, dashboard filters do not apply, and per-user drill-down remains panels 41, 43 and 50. The relay allowlist keeps only these bounded flow fields; message bodies, DM content and personal names are never exported. An older relay may drop the span or the duration attribute, so absence is not evidence of a recovery. Identical replayed rows are grouped using their trace/span identity and projected contents. Distinct identities and differing projected values retain separate rows. The retrieval limit applies before grouping.",
           "transformations": [
+            {
+              "id": "groupBy",
+              "options": {
+                "fields": {
+                  "traceIdHidden": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "Trace Service": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "Trace Name": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "Span ID": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "Start time": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "Name": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "Duration": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "app.schema.version": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "app.flow.record": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "app.flow.outcome": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "app.flow.attempt": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "app.realtime.trigger": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "app.flow.reason": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "app.flow.stage": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "app.realtime.recovery.duration_ms": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "app.client.version": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "client.platform": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "service.name": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "service.version": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  }
+                }
+              }
+            },
             {
               "id": "sortBy",
               "options": {
@@ -5623,8 +6165,87 @@
             "showHeader": true,
             "cellHeight": "sm"
           },
-          "description": "Global sampled client diagnostics for failed and timed out realtime reconnect attempts on Web and the other allowed client platforms; one row per terminal attempt, not exact counts and not a complete failure inventory. app.flow.outcome separates a real failure from a bounded deadline: failed is a socket or delivery failure, timeout is the upgrade or ready deadline, and neither is an expected shutdown. app.realtime.trigger names the bounded preceding disruption and app.flow.reason names the terminal attempt cause, so a long loss is no longer one indistinct network row; app.flow.stage is connect or ready and app.flow.attempt is the ordinal inside one app.flow.id chain, which keeps earlier failed attempts visible next to a later successful recovery on panel 74. A failed attempt carries no recovery time: Ready recovery is measured only on the completed recovery row. A missing row, a missing field or an empty panel is unknown, never a measured zero. Cancelled, rejected and superseded outcomes are expected shutdowns or replacements and are deliberately absent here; panel 50 owns them per user. This view carries no user, session, visit or flow identifier and dashboard filters do not apply. The relay allowlist keeps only these bounded flow fields. An older relay may drop the span, so absence is not evidence of a healthy socket.",
+          "description": "Global sampled client diagnostics for failed and timed out realtime reconnect attempts on Web and the other allowed client platforms; one row per terminal attempt, not exact counts and not a complete failure inventory. app.flow.outcome separates a real failure from a bounded deadline: failed is a socket or delivery failure, timeout is the upgrade or ready deadline, and neither is an expected shutdown. app.realtime.trigger names the bounded preceding disruption and app.flow.reason names the terminal attempt cause, so a long loss is no longer one indistinct network row; app.flow.stage is connect or ready and app.flow.attempt is the ordinal inside one app.flow.id chain, which keeps earlier failed attempts visible next to a later successful recovery on panel 74. A failed attempt carries no recovery time: Ready recovery is measured only on the completed recovery row. A missing row, a missing field or an empty panel is unknown, never a measured zero. Cancelled, rejected and superseded outcomes are expected shutdowns or replacements and are deliberately absent here; panel 50 owns them per user. This view carries no user, session, visit or flow identifier and dashboard filters do not apply. The relay allowlist keeps only these bounded flow fields. An older relay may drop the span, so absence is not evidence of a healthy socket. Identical replayed rows are grouped using their trace/span identity and projected contents. Distinct identities and differing projected values retain separate rows. The retrieval limit applies before grouping.",
           "transformations": [
+            {
+              "id": "groupBy",
+              "options": {
+                "fields": {
+                  "traceIdHidden": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "Trace Service": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "Trace Name": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "Span ID": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "Start time": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "Name": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "Duration": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "app.schema.version": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "app.flow.record": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "app.flow.outcome": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "app.flow.attempt": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "app.realtime.trigger": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "app.flow.reason": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "app.flow.stage": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "app.client.version": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "client.platform": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "service.name": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "service.version": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  }
+                }
+              }
+            },
             {
               "id": "sortBy",
               "options": {

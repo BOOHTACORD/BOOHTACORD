@@ -68,7 +68,7 @@ class RealtimeReconnectDashboardTest(DashboardFixture):
             self.assertIn(tail, order['indexByName'])
             self.assertGreater(order['indexByName'][tail], order['indexByName']['app.flow.attempt'])
             self.assertEqual(order['excludeByName'], {'Trace Service': True, 'Trace Name': True, 'Name': True})
-            self.assertEqual([t['id'] for t in self.panels[panel_id]['transformations']][0], 'sortBy')
+            self.assertEqual([t['id'] for t in self.panels[panel_id]['transformations']][:2], ['groupBy', 'sortBy'])
 
     def test_boundaries_are_stated_rather_than_inferred_from_an_empty_window(self):
         for panel_id, needed in ((74, ('Ready recovery', 'not measured', 'never a measured zero',
