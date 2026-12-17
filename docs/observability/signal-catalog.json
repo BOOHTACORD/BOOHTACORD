@@ -12148,8 +12148,8 @@
       "producer": [
         {
           "path": "backend/internal/observability/flow_stage/span.go",
-          "line": 60,
-          "sha256": "a0ae4448f052b2c811fb795614f74a01a5131ee7b2d3b8aec42bfd1b9252fbc5"
+          "line": 62,
+          "sha256": "fe5733cd2945e954cd0c97efd99685568a29cc57afee8d1581573eb69863e846"
         }
       ],
       "source_name": "app.server.stage",
@@ -14590,7 +14590,7 @@
         {
           "path": "backend/internal/voice/acquire_voice_lease/service.go",
           "line": 49,
-          "sha256": "a573c226c8ebe1d3ce5ef27dfffecfff233b4d4fb27c530206ee4e7b02f6cd44"
+          "sha256": "13783e5f92636c7d81f9b1db834bc01b2f585bd4b01e2a7b23ba7f9b0c6db0ed"
         }
       ],
       "source_name": "voice.lease.server",
