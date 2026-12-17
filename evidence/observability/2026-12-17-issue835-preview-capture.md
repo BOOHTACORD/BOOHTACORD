@@ -1,7 +1,7 @@
 # Issue #835 — server-managed preview capture outcomes
 
 - Date 2026-12-17. Base `0dc7752984fb45eeb43392b2fe8408a091006523`.
-- Runtime source tree `5f566ea7230d2fbc975da17d042359a7dc3f9791`; stable worktree projection `449b18d66f138a85dc9c89e3304d01d68842cb62ee6093f6432597098adb274c`. The runtime used the tested staged source tree as its API version. The final candidate adds this evidence record.
+- Runtime source tree `5f566ea7230d2fbc975da17d042359a7dc3f9791`; stable worktree projection `449b18d66f138a85dc9c89e3304d01d68842cb62ee6093f6432597098adb274c`. The runtime used the tested staged source tree as its API version. The final candidate also adds this evidence record, the two new source paths to the existing Egress product-map component and the generated product-map projection.
 - Scope: T-079 server-side capture polling, bounded operational metrics and the Media QoE dashboard. The capture cadence, private JPEG access, lease lifecycle, heartbeat and hint behavior are preserved.
 
 ## Results
