@@ -1,8 +1,10 @@
 package desktopupdate
 
 import (
-	commonpb "go.opentelemetry.io/proto/otlp/common/v1"
 	"regexp"
+
+	commonpb "go.opentelemetry.io/proto/otlp/common/v1"
+	flow "voice-platform/backend/internal/observability/flow_contract"
 )
 
 var phases = map[string]bool{"check": true, "download": true, "verify": true, "stage": true, "ready": true, "apply": true, "restart": true, "restore": true, "completed": true, "rollback": true, "failed": true, "cancelled": true}
@@ -24,6 +26,8 @@ func Clean(input []*commonpb.KeyValue, platform string) []*commonpb.KeyValue {
 			valid = reasons[value]
 		case "version":
 			valid = regexp.MustCompile(`^[0-9]{1,6}\.[0-9]{1,6}\.[0-9]{1,6}$`).MatchString(value)
+		case "app.client.version":
+			valid = flow.Valid(a.Key, value)
 		case "duration_ms":
 			v, ok := a.Value.Value.(*commonpb.AnyValue_IntValue)
 			valid = ok && v.IntValue >= 0 && v.IntValue <= 1800000

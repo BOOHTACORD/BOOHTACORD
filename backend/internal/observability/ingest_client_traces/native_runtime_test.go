@@ -33,6 +33,13 @@ func TestNativeSDKExportsBackgroundPlaybackToTempo(t *testing.T) {
 	runNativeSDK(t, "test/features/voice/background_playback/telemetry_test.dart")
 }
 
+func TestNativeSDKExportsDesktopUpdateToTempo(t *testing.T) {
+	if runtime.GOOS != "windows" {
+		t.Skip("desktop update runtime fixture requires Windows")
+	}
+	runNativeSDK(t, "test/updates/desktop/coordinator_test.dart")
+}
+
 func runNativeSDK(t *testing.T, testFile string) {
 	t.Helper()
 	if os.Getenv("TRACE_QA_NATIVE") != "1" {
