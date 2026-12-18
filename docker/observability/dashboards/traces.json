@@ -1098,7 +1098,7 @@
         {
           "refId": "A",
           "queryType": "traceql",
-          "query": "{ resource.service.name = \"boohtacord-api\" && resource.service.name =~ `${producer:regex}` && (status = error || .http.response.status_code >= 500) } | ({ `${platform:regex}` = \".*\" } || { .client.platform =~ `${platform:regex}` }) | select(.user.id,.http.route,.http.response.status_code,.operation.failure_stage)",
+          "query": "{ resource.service.name = \"boohtacord-api\" && resource.service.name =~ `${producer:regex}` && (status = error || .http.response.status_code >= 500) } | ({ `${platform:regex}` = \".*\" } || { span.client.platform =~ `${platform:regex}` }) | ({ `${api_version:regex}` = \".*\" } || { resource.service.version =~ `${api_version:regex}` }) | ({ `${client_version:regex}` = \".*\" } || { span.app.client.version =~ `${client_version:regex}` }) | select(.user.id,.http.route,.http.response.status_code,.operation.failure_stage,resource.service.version,span.client.platform,span.app.client.version)",
           "limit": 500,
           "spss": 20,
           "tableType": "spans"
@@ -1144,6 +1144,42 @@
                 ]
               }
             ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "service.version"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Версия API"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "client.platform"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Платформа клиента"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "app.client.version"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Версия клиента"
+              }
+            ]
           }
         ]
       },
@@ -1151,7 +1187,7 @@
         "showHeader": true,
         "cellHeight": "sm"
       },
-      "description": "GLOBAL API server errors and deadlines, including requests before login: no fabricated user identity. HTTP denials with unset span status are shown separately in panel 62; 429 is in panel 63. A deadline can independently mark a span as error even with a 4xx response. This is separate from client action outcomes, not a private history filtered by the selected user. user/session/visit/flow/media/operation/outcome/client version filters intentionally do not apply; producer and known client platform apply (All includes unknown platform). Missing-attribute nil queries are not used to hide pre-login failures across Tempo head/completed blocks.",
+      "description": "GLOBAL API server errors and deadlines, including requests before login: no fabricated user identity. HTTP denials with unset span status are shown separately in panel 62; 429 is in panel 63. A deadline can independently mark a span as error even with a 4xx response. This is separate from client action outcomes, not a private history filtered by the selected user. user/session/visit/flow/media/operation/outcome filters intentionally do not apply. Missing-attribute nil queries are not used to hide pre-login failures across Tempo head/completed blocks. Client platform and version are optional session-bound client claims on the API span; producer and API version describe the server. All includes unknown metadata.",
       "transformations": []
     },
     {
@@ -1178,7 +1214,7 @@
             {
               "refId": "A",
               "queryType": "traceql",
-              "query": "{ resource.service.name = \"boohtacord-api\" && resource.service.name =~ `${producer:regex}` && (.http.response.status_code >= 400 && .http.response.status_code < 500 && .http.response.status_code != 429) } | ({ `${platform:regex}` = \".*\" } || { .client.platform =~ `${platform:regex}` }) | select(.user.id,.http.route,.http.response.status_code,.operation.failure_stage)",
+              "query": "{ resource.service.name = \"boohtacord-api\" && resource.service.name =~ `${producer:regex}` && (.http.response.status_code >= 400 && .http.response.status_code < 500 && .http.response.status_code != 429) } | ({ `${platform:regex}` = \".*\" } || { span.client.platform =~ `${platform:regex}` }) | ({ `${api_version:regex}` = \".*\" } || { resource.service.version =~ `${api_version:regex}` }) | ({ `${client_version:regex}` = \".*\" } || { span.app.client.version =~ `${client_version:regex}` }) | select(.user.id,.http.route,.http.response.status_code,.operation.failure_stage,resource.service.version,span.client.platform,span.app.client.version)",
               "limit": 500,
               "spss": 20,
               "tableType": "spans"
@@ -1224,6 +1260,42 @@
                     ]
                   }
                 ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "service.version"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Версия API"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "client.platform"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Платформа клиента"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "app.client.version"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Версия клиента"
+                  }
+                ]
               }
             ]
           },
@@ -1231,7 +1303,7 @@
             "showHeader": true,
             "cellHeight": "sm"
           },
-          "description": "GLOBAL sampled trace results, not exact counts. 4xx may be expected or suspicious depending on the operation and contract; inspect route and trace. Missing identity and missing results remain unknown; inspect source availability and the full trace.",
+          "description": "GLOBAL sampled trace results, not exact counts. 4xx may be expected or suspicious depending on the operation and contract; inspect route and trace. Missing identity and missing results remain unknown; inspect source availability and the full trace. Client platform and version are optional session-bound client claims on the API span; producer and API version describe the server. All includes unknown metadata.",
           "transformations": []
         },
         {
@@ -1252,7 +1324,7 @@
             {
               "refId": "A",
               "queryType": "traceql",
-              "query": "{ resource.service.name = \"boohtacord-api\" && resource.service.name =~ `${producer:regex}` && (.http.response.status_code = 429) } | ({ `${platform:regex}` = \".*\" } || { .client.platform =~ `${platform:regex}` }) | select(.user.id,.http.route,.http.response.status_code,.operation.failure_stage)",
+              "query": "{ resource.service.name = \"boohtacord-api\" && resource.service.name =~ `${producer:regex}` && (.http.response.status_code = 429) } | ({ `${platform:regex}` = \".*\" } || { span.client.platform =~ `${platform:regex}` }) | ({ `${api_version:regex}` = \".*\" } || { resource.service.version =~ `${api_version:regex}` }) | ({ `${client_version:regex}` = \".*\" } || { span.app.client.version =~ `${client_version:regex}` }) | select(.user.id,.http.route,.http.response.status_code,.operation.failure_stage,resource.service.version,span.client.platform,span.app.client.version)",
               "limit": 500,
               "spss": 20,
               "tableType": "spans"
@@ -1298,6 +1370,42 @@
                     ]
                   }
                 ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "service.version"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Версия API"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "client.platform"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Платформа клиента"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "app.client.version"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Версия клиента"
+                  }
+                ]
               }
             ]
           },
@@ -1305,7 +1413,7 @@
             "showHeader": true,
             "cellHeight": "sm"
           },
-          "description": "GLOBAL sampled trace results, not exact counts. Rate-limited responses are separate from other denials and server failures. Missing identity and missing results remain unknown; inspect source availability and the full trace.",
+          "description": "GLOBAL sampled trace results, not exact counts. Rate-limited responses are separate from other denials and server failures. Missing identity and missing results remain unknown; inspect source availability and the full trace. Client platform and version are optional session-bound client claims on the API span; producer and API version describe the server. All includes unknown metadata.",
           "transformations": []
         },
         {
@@ -1326,7 +1434,7 @@
             {
               "refId": "A",
               "queryType": "traceql",
-              "query": "{ resource.service.name = \"boohtacord-api\" && resource.service.name =~ `${producer:regex}` && (status = error || .http.response.status_code >= 500) } | ({ `${platform:regex}` = \".*\" } || { .client.platform =~ `${platform:regex}` }) | select(.user.id,.http.route,.http.response.status_code,.operation.failure_stage)",
+              "query": "{ resource.service.name = \"boohtacord-api\" && resource.service.name =~ `${producer:regex}` && (status = error || .http.response.status_code >= 500) } | ({ `${platform:regex}` = \".*\" } || { span.client.platform =~ `${platform:regex}` }) | ({ `${api_version:regex}` = \".*\" } || { resource.service.version =~ `${api_version:regex}` }) | ({ `${client_version:regex}` = \".*\" } || { span.app.client.version =~ `${client_version:regex}` }) | select(.user.id,.http.route,.http.response.status_code,.operation.failure_stage,resource.service.version,span.client.platform,span.app.client.version)",
               "limit": 500,
               "spss": 20,
               "tableType": "spans"
@@ -1372,6 +1480,42 @@
                     ]
                   }
                 ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "service.version"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Версия API"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "client.platform"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Платформа клиента"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "app.client.version"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Версия клиента"
+                  }
+                ]
               }
             ]
           },
@@ -1379,7 +1523,7 @@
             "showHeader": true,
             "cellHeight": "sm"
           },
-          "description": "GLOBAL sampled trace results, not exact counts. An error status may accompany a 4xx when another failure was observed; inspect the full trace. Missing identity and missing results remain unknown; inspect source availability and the full trace.",
+          "description": "GLOBAL sampled trace results, not exact counts. An error status may accompany a 4xx when another failure was observed; inspect the full trace. Missing identity and missing results remain unknown; inspect source availability and the full trace. Client platform and version are optional session-bound client claims on the API span; producer and API version describe the server. All includes unknown metadata.",
           "transformations": []
         },
         {
@@ -4133,7 +4277,7 @@
             {
               "refId": "A",
               "queryType": "traceql",
-              "query": "{ resource.service.name = \"boohtacord-api\" && span.http.route != nil && span.user.id != nil && span.session.id != nil && span.user.id =~ `${user:regex}` && span.session.id =~ `${session:regex}` && span.http.route != \"GET /api/v1/realtime\" && resource.service.name =~ `${producer:regex}` }  | ({ `${api_version:regex}` = \".*\" } || { `${api_version:regex}` != \".*\" && resource.service.version =~ `${api_version:regex}` }) | select(span.user.name, span.user.id, span.session.id, span.http.route, span.http.response.status_code)",
+              "query": "{ resource.service.name = \"boohtacord-api\" && span.http.route != nil && span.user.id != nil && span.session.id != nil && span.user.id =~ `${user:regex}` && span.session.id =~ `${session:regex}` && span.http.route != \"GET /api/v1/realtime\" && resource.service.name =~ `${producer:regex}` }  | ({ `${api_version:regex}` = \".*\" } || { `${api_version:regex}` != \".*\" && resource.service.version =~ `${api_version:regex}` }) | ({ `${platform:regex}` = \".*\" } || { span.client.platform =~ `${platform:regex}` }) | ({ `${client_version:regex}` = \".*\" } || { span.app.client.version =~ `${client_version:regex}` }) | select(span.user.name, span.user.id, span.session.id, span.http.route, span.http.response.status_code)",
               "limit": 500,
               "spss": 50,
               "tableType": "spans"
@@ -4374,7 +4518,7 @@
               }
             }
           ],
-          "description": "Одна строка на вход пользователя. Нажмите на сессию для её истории. Числа рассчитаны по выборке до 500 трейсов и 50 запросов на трейс; это не полные счётчики трафика. WebSocket исключён из длительности API. Legacy technical scope: user/session only unless explicitly noted; visit/flow/media/platform/client version/outcome are unavailable and are not silently inferred. Producer and API version apply only to API HTTP views."
+          "description": "Одна строка на вход пользователя. Нажмите на сессию для её истории. Числа рассчитаны по выборке до 500 трейсов и 50 запросов на трейс; это не полные счётчики трафика. WebSocket исключён из длительности API. Authenticated HTTP history; visit/flow/media/outcome are unavailable here. Client platform and version are optional session-bound client claims on the API span; producer and API version describe the server. All includes unknown metadata."
         },
         {
           "id": 22,
@@ -4500,7 +4644,7 @@
             {
               "refId": "A",
               "queryType": "traceql",
-              "query": "{ resource.service.name = \"boohtacord-api\" && span.http.route != nil && span.user.id != nil && span.session.id != nil && span.user.id =~ `${user:regex}` && span.session.id =~ `${session:regex}` && span.http.route != \"GET /api/v1/realtime\" && duration > 1s && resource.service.name =~ `${producer:regex}` }  | ({ `${api_version:regex}` = \".*\" } || { `${api_version:regex}` != \".*\" && resource.service.version =~ `${api_version:regex}` }) | select(span.user.name, span.user.id, span.session.id, span.http.route, span.http.response.status_code)",
+              "query": "{ resource.service.name = \"boohtacord-api\" && span.http.route != nil && span.user.id != nil && span.session.id != nil && span.user.id =~ `${user:regex}` && span.session.id =~ `${session:regex}` && span.http.route != \"GET /api/v1/realtime\" && duration > 1s && resource.service.name =~ `${producer:regex}` }  | ({ `${api_version:regex}` = \".*\" } || { `${api_version:regex}` != \".*\" && resource.service.version =~ `${api_version:regex}` }) | ({ `${platform:regex}` = \".*\" } || { span.client.platform =~ `${platform:regex}` }) | ({ `${client_version:regex}` = \".*\" } || { span.app.client.version =~ `${client_version:regex}` }) | select(span.user.name, span.user.id, span.session.id, span.http.route, span.http.response.status_code,resource.service.version,span.client.platform,span.app.client.version)",
               "limit": 500,
               "spss": 50,
               "tableType": "spans"
@@ -4598,6 +4742,50 @@
                     "value": "Имя пользователя"
                   }
                 ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "service.version"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Версия API"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "client.platform"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Платформа клиента"
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 150
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "app.client.version"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Версия клиента"
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 150
+                  }
+                ]
               }
             ]
           },
@@ -4620,18 +4808,21 @@
                 },
                 "indexByName": {
                   "Start time": 0,
-                  "user.id": 2,
-                  "session.id": 3,
-                  "http.route": 4,
-                  "http.response.status_code": 5,
-                  "Duration": 6,
-                  "Span ID": 7,
-                  "user.name": 1
+                  "user.name": 1,
+                  "client.platform": 2,
+                  "app.client.version": 3,
+                  "user.id": 4,
+                  "session.id": 5,
+                  "http.route": 6,
+                  "http.response.status_code": 7,
+                  "Duration": 8,
+                  "Span ID": 9,
+                  "service.version": 10
                 }
               }
             }
           ],
-          "description": " Legacy technical scope: user/session only unless explicitly noted; visit/flow/media/platform/client version/outcome are unavailable and are not silently inferred. Producer and API version apply only to API HTTP views."
+          "description": " Authenticated HTTP history; visit/flow/media/outcome are unavailable here. Client platform and version are optional session-bound client claims on the API span; producer and API version describe the server. All includes unknown metadata."
         },
         {
           "id": 25,
@@ -4651,7 +4842,7 @@
             {
               "refId": "A",
               "queryType": "traceql",
-              "query": "{ resource.service.name = \"boohtacord-api\" && span.http.route != nil && span.user.id != nil && span.session.id != nil && span.user.id =~ `${user:regex}` && span.session.id =~ `${session:regex}` && span.http.route != \"GET /api/v1/realtime\" && resource.service.name =~ `${producer:regex}` }  | ({ `${api_version:regex}` = \".*\" } || { `${api_version:regex}` != \".*\" && resource.service.version =~ `${api_version:regex}` }) | select(span.user.name, span.user.id, span.session.id, span.http.route, span.http.response.status_code)",
+              "query": "{ resource.service.name = \"boohtacord-api\" && span.http.route != nil && span.user.id != nil && span.session.id != nil && span.user.id =~ `${user:regex}` && span.session.id =~ `${session:regex}` && span.http.route != \"GET /api/v1/realtime\" && resource.service.name =~ `${producer:regex}` }  | ({ `${api_version:regex}` = \".*\" } || { `${api_version:regex}` != \".*\" && resource.service.version =~ `${api_version:regex}` }) | ({ `${platform:regex}` = \".*\" } || { span.client.platform =~ `${platform:regex}` }) | ({ `${client_version:regex}` = \".*\" } || { span.app.client.version =~ `${client_version:regex}` }) | select(span.user.name, span.user.id, span.session.id, span.http.route, span.http.response.status_code,resource.service.version,span.client.platform,span.app.client.version)",
               "limit": 500,
               "spss": 50,
               "tableType": "spans"
@@ -4749,6 +4940,50 @@
                     "value": "Имя пользователя"
                   }
                 ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "service.version"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Версия API"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "client.platform"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Платформа клиента"
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 150
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "app.client.version"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Версия клиента"
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 150
+                  }
+                ]
               }
             ]
           },
@@ -4771,18 +5006,21 @@
                 },
                 "indexByName": {
                   "Start time": 0,
-                  "user.id": 2,
-                  "session.id": 3,
-                  "http.route": 4,
-                  "http.response.status_code": 5,
-                  "Duration": 6,
-                  "Span ID": 7,
-                  "user.name": 1
+                  "user.name": 1,
+                  "client.platform": 2,
+                  "app.client.version": 3,
+                  "user.id": 4,
+                  "session.id": 5,
+                  "http.route": 6,
+                  "http.response.status_code": 7,
+                  "Duration": 8,
+                  "Span ID": 9,
+                  "service.version": 10
                 }
               }
             }
           ],
-          "description": "Выберите сессию в сводке или фильтрах сверху. Нажмите на ID спана, чтобы открыть полный трейс. Данные до установки корреляции доступны в диагностике ниже. Legacy technical scope: user/session only unless explicitly noted; visit/flow/media/platform/client version/outcome are unavailable and are not silently inferred. Producer and API version apply only to API HTTP views."
+          "description": "Выберите сессию в сводке или фильтрах сверху. Нажмите на ID спана, чтобы открыть полный трейс. Данные до установки корреляции доступны в диагностике ниже. Authenticated HTTP history; visit/flow/media/outcome are unavailable here. Client platform and version are optional session-bound client claims on the API span; producer and API version describe the server. All includes unknown metadata."
         },
         {
           "id": 26,
@@ -5199,7 +5437,7 @@
             {
               "refId": "A",
               "queryType": "traceql",
-              "query": "{ resource.service.name = \"boohtacord-api\" && resource.service.name =~ `${producer:regex}` && span.http.route = \"PATCH /api/v1/admin/guild-settings\" && span.user.id != nil && span.session.id != nil && span.user.id =~ `${user:regex}` && span.session.id =~ `${session:regex}` && (event:name = \"app.guild.name.updated\" || event:name = \"app.guild.name.updated.rejected\" || event:name = \"app.guild.name.updated.failed\") } | ({ `${api_version:regex}` = \".*\" } || { resource.service.version =~ `${api_version:regex}` }) | ({ `${platform:regex}` = \".*\" } || { .client.platform =~ `${platform:regex}` }) | select(span.user.id,span.session.id,span.http.route,span.http.response.status_code,resource.service.version,.client.platform)",
+              "query": "{ resource.service.name = \"boohtacord-api\" && resource.service.name =~ `${producer:regex}` && span.http.route = \"PATCH /api/v1/admin/guild-settings\" && span.user.id != nil && span.session.id != nil && span.user.id =~ `${user:regex}` && span.session.id =~ `${session:regex}` && (event:name = \"app.guild.name.updated\" || event:name = \"app.guild.name.updated.rejected\" || event:name = \"app.guild.name.updated.failed\") } | ({ `${api_version:regex}` = \".*\" } || { resource.service.version =~ `${api_version:regex}` }) | ({ `${platform:regex}` = \".*\" } || { span.client.platform =~ `${platform:regex}` }) | ({ `${client_version:regex}` = \".*\" } || { span.app.client.version =~ `${client_version:regex}` }) | select(span.user.id,span.session.id,span.http.route,span.http.response.status_code,resource.service.version,span.client.platform,span.app.client.version)",
               "limit": 500,
               "spss": 50,
               "tableType": "spans"
@@ -5296,6 +5534,26 @@
                   {
                     "id": "displayName",
                     "value": "Платформа клиента"
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 150
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "app.client.version"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Версия клиента"
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 150
                   }
                 ]
               }
@@ -5326,14 +5584,15 @@
                   "Span ID": 2,
                   "service.version": 3,
                   "client.platform": 4,
-                  "user.id": 5,
-                  "session.id": 6,
-                  "Duration": 7
+                  "app.client.version": 5,
+                  "user.id": 6,
+                  "session.id": 7,
+                  "Duration": 8
                 }
               }
             }
           ],
-          "description": "Серверные наблюдения PATCH /api/v1/admin/guild-settings для выбранной настройки. HTTP 2xx — сервер подтвердил запрос, 4xx — отклонение, 5xx — сбой. Выборка ограничена операторским user/session scope, producer, версией API и известной платформой клиента. Откройте trace по ID спана для точных событий и причин. Tempo может вернуть имя другого события того же спана; в таблице показан HTTP-результат выбранного семейства. Один PATCH может содержать несколько настроек; каждая имеет отдельную таблицу. Sampled history; отсутствующее поле или ряд — unknown. Client visit/flow/media/operation/outcome/client version filters apply to client flow panels."
+          "description": "Серверные наблюдения PATCH /api/v1/admin/guild-settings для выбранной настройки. HTTP 2xx — сервер подтвердил запрос, 4xx — отклонение, 5xx — сбой. Выборка ограничена операторским user/session scope, producer, версией API и известной платформой клиента. Откройте trace по ID спана для точных событий и причин. Tempo может вернуть имя другого события того же спана; в таблице показан HTTP-результат выбранного семейства. Один PATCH может содержать несколько настроек; каждая имеет отдельную таблицу. Sampled history; отсутствующее поле или ряд — unknown. Client visit/flow/media/operation/outcome filters apply to client flow panels. Client platform and version are optional session-bound client claims on the API span; producer and API version describe the server. All includes unknown metadata."
         },
         {
           "id": 79,
@@ -5353,7 +5612,7 @@
             {
               "refId": "A",
               "queryType": "traceql",
-              "query": "{ resource.service.name = \"boohtacord-api\" && resource.service.name =~ `${producer:regex}` && span.http.route = \"PATCH /api/v1/admin/guild-settings\" && span.user.id != nil && span.session.id != nil && span.user.id =~ `${user:regex}` && span.session.id =~ `${session:regex}` && (event:name = \"app.guild.welcome_settings.updated\" || event:name = \"app.guild.welcome_settings.updated.rejected\" || event:name = \"app.guild.welcome_settings.updated.failed\") } | ({ `${api_version:regex}` = \".*\" } || { resource.service.version =~ `${api_version:regex}` }) | ({ `${platform:regex}` = \".*\" } || { .client.platform =~ `${platform:regex}` }) | select(span.user.id,span.session.id,span.http.route,span.http.response.status_code,resource.service.version,.client.platform)",
+              "query": "{ resource.service.name = \"boohtacord-api\" && resource.service.name =~ `${producer:regex}` && span.http.route = \"PATCH /api/v1/admin/guild-settings\" && span.user.id != nil && span.session.id != nil && span.user.id =~ `${user:regex}` && span.session.id =~ `${session:regex}` && (event:name = \"app.guild.welcome_settings.updated\" || event:name = \"app.guild.welcome_settings.updated.rejected\" || event:name = \"app.guild.welcome_settings.updated.failed\") } | ({ `${api_version:regex}` = \".*\" } || { resource.service.version =~ `${api_version:regex}` }) | ({ `${platform:regex}` = \".*\" } || { span.client.platform =~ `${platform:regex}` }) | ({ `${client_version:regex}` = \".*\" } || { span.app.client.version =~ `${client_version:regex}` }) | select(span.user.id,span.session.id,span.http.route,span.http.response.status_code,resource.service.version,span.client.platform,span.app.client.version)",
               "limit": 500,
               "spss": 50,
               "tableType": "spans"
@@ -5450,6 +5709,26 @@
                   {
                     "id": "displayName",
                     "value": "Платформа клиента"
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 150
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "app.client.version"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Версия клиента"
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 150
                   }
                 ]
               }
@@ -5480,14 +5759,15 @@
                   "Span ID": 2,
                   "service.version": 3,
                   "client.platform": 4,
-                  "user.id": 5,
-                  "session.id": 6,
-                  "Duration": 7
+                  "app.client.version": 5,
+                  "user.id": 6,
+                  "session.id": 7,
+                  "Duration": 8
                 }
               }
             }
           ],
-          "description": "Серверные наблюдения PATCH /api/v1/admin/guild-settings для выбранной настройки. HTTP 2xx — сервер подтвердил запрос, 4xx — отклонение, 5xx — сбой. Выборка ограничена операторским user/session scope, producer, версией API и известной платформой клиента. Откройте trace по ID спана для точных событий и причин. Tempo может вернуть имя другого события того же спана; в таблице показан HTTP-результат выбранного семейства. Один PATCH может содержать несколько настроек; каждая имеет отдельную таблицу. Sampled history; отсутствующее поле или ряд — unknown. Client visit/flow/media/operation/outcome/client version filters apply to client flow panels."
+          "description": "Серверные наблюдения PATCH /api/v1/admin/guild-settings для выбранной настройки. HTTP 2xx — сервер подтвердил запрос, 4xx — отклонение, 5xx — сбой. Выборка ограничена операторским user/session scope, producer, версией API и известной платформой клиента. Откройте trace по ID спана для точных событий и причин. Tempo может вернуть имя другого события того же спана; в таблице показан HTTP-результат выбранного семейства. Один PATCH может содержать несколько настроек; каждая имеет отдельную таблицу. Sampled history; отсутствующее поле или ряд — unknown. Client visit/flow/media/operation/outcome filters apply to client flow panels. Client platform and version are optional session-bound client claims on the API span; producer and API version describe the server. All includes unknown metadata."
         },
         {
           "id": 80,
@@ -5507,7 +5787,7 @@
             {
               "refId": "A",
               "queryType": "traceql",
-              "query": "{ resource.service.name = \"boohtacord-api\" && resource.service.name =~ `${producer:regex}` && span.http.route = \"PATCH /api/v1/admin/guild-settings\" && span.user.id != nil && span.session.id != nil && span.user.id =~ `${user:regex}` && span.session.id =~ `${session:regex}` && (event:name = \"app.guild.afk_settings.updated\" || event:name = \"app.guild.afk_settings.updated.rejected\" || event:name = \"app.guild.afk_settings.updated.failed\") } | ({ `${api_version:regex}` = \".*\" } || { resource.service.version =~ `${api_version:regex}` }) | ({ `${platform:regex}` = \".*\" } || { .client.platform =~ `${platform:regex}` }) | select(span.user.id,span.session.id,span.http.route,span.http.response.status_code,resource.service.version,.client.platform)",
+              "query": "{ resource.service.name = \"boohtacord-api\" && resource.service.name =~ `${producer:regex}` && span.http.route = \"PATCH /api/v1/admin/guild-settings\" && span.user.id != nil && span.session.id != nil && span.user.id =~ `${user:regex}` && span.session.id =~ `${session:regex}` && (event:name = \"app.guild.afk_settings.updated\" || event:name = \"app.guild.afk_settings.updated.rejected\" || event:name = \"app.guild.afk_settings.updated.failed\") } | ({ `${api_version:regex}` = \".*\" } || { resource.service.version =~ `${api_version:regex}` }) | ({ `${platform:regex}` = \".*\" } || { span.client.platform =~ `${platform:regex}` }) | ({ `${client_version:regex}` = \".*\" } || { span.app.client.version =~ `${client_version:regex}` }) | select(span.user.id,span.session.id,span.http.route,span.http.response.status_code,resource.service.version,span.client.platform,span.app.client.version)",
               "limit": 500,
               "spss": 50,
               "tableType": "spans"
@@ -5604,6 +5884,26 @@
                   {
                     "id": "displayName",
                     "value": "Платформа клиента"
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 150
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "app.client.version"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Версия клиента"
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 150
                   }
                 ]
               }
@@ -5634,14 +5934,15 @@
                   "Span ID": 2,
                   "service.version": 3,
                   "client.platform": 4,
-                  "user.id": 5,
-                  "session.id": 6,
-                  "Duration": 7
+                  "app.client.version": 5,
+                  "user.id": 6,
+                  "session.id": 7,
+                  "Duration": 8
                 }
               }
             }
           ],
-          "description": "Серверные наблюдения PATCH /api/v1/admin/guild-settings для выбранной настройки. HTTP 2xx — сервер подтвердил запрос, 4xx — отклонение, 5xx — сбой. Выборка ограничена операторским user/session scope, producer, версией API и известной платформой клиента. Откройте trace по ID спана для точных событий и причин. Tempo может вернуть имя другого события того же спана; в таблице показан HTTP-результат выбранного семейства. Один PATCH может содержать несколько настроек; каждая имеет отдельную таблицу. Sampled history; отсутствующее поле или ряд — unknown. Client visit/flow/media/operation/outcome/client version filters apply to client flow panels."
+          "description": "Серверные наблюдения PATCH /api/v1/admin/guild-settings для выбранной настройки. HTTP 2xx — сервер подтвердил запрос, 4xx — отклонение, 5xx — сбой. Выборка ограничена операторским user/session scope, producer, версией API и известной платформой клиента. Откройте trace по ID спана для точных событий и причин. Tempo может вернуть имя другого события того же спана; в таблице показан HTTP-результат выбранного семейства. Один PATCH может содержать несколько настроек; каждая имеет отдельную таблицу. Sampled history; отсутствующее поле или ряд — unknown. Client visit/flow/media/operation/outcome filters apply to client flow panels. Client platform and version are optional session-bound client claims on the API span; producer and API version describe the server. All includes unknown metadata."
         },
         {
           "id": 81,
@@ -5969,7 +6270,7 @@
             {
               "refId": "A",
               "queryType": "traceql",
-              "query": "{ resource.service.name = \"boohtacord-api\" && resource.service.name =~ `${producer:regex}` && span.user.id != nil && span.session.id != nil && span.user.id =~ `${user:regex}` && span.session.id =~ `${session:regex}` && span.http.route != nil && (event:name = \"app.dm.attachment.uploaded\" || event:name = \"app.dm.attachment.uploaded.rejected\" || event:name = \"app.dm.attachment.uploaded.failed\" || event:name = \"app.dm.created\" || event:name = \"app.dm.created.rejected\" || event:name = \"app.dm.created.failed\" || event:name = \"app.dm.message.deleted\" || event:name = \"app.dm.message.deleted.rejected\" || event:name = \"app.dm.message.deleted.failed\" || event:name = \"app.dm.message.edited\" || event:name = \"app.dm.message.edited.rejected\" || event:name = \"app.dm.message.edited.failed\" || event:name = \"app.dm.message.reaction.added\" || event:name = \"app.dm.message.reaction.added.rejected\" || event:name = \"app.dm.message.reaction.added.failed\" || event:name = \"app.dm.message.reaction.removed\" || event:name = \"app.dm.message.reaction.removed.rejected\" || event:name = \"app.dm.message.reaction.removed.failed\" || event:name = \"app.dm.message.sent\" || event:name = \"app.dm.message.sent.rejected\" || event:name = \"app.dm.message.sent.failed\" || event:name = \"app.dm.read_cursor.advanced\" || event:name = \"app.dm.read_cursor.advanced.rejected\" || event:name = \"app.dm.read_cursor.advanced.failed\" || event:name = \"app.dm.search.completed\" || event:name = \"app.dm.search.completed.rejected\" || event:name = \"app.dm.search.completed.failed\") } | ({ `${api_version:regex}` = \".*\" } || { resource.service.version =~ `${api_version:regex}` }) | ({ `${platform:regex}` = \".*\" } || { .client.platform =~ `${platform:regex}` }) | select(span.user.id,span.session.id,span.http.route,span.http.response.status_code,resource.service.version,.client.platform)",
+              "query": "{ resource.service.name = \"boohtacord-api\" && resource.service.name =~ `${producer:regex}` && span.user.id != nil && span.session.id != nil && span.user.id =~ `${user:regex}` && span.session.id =~ `${session:regex}` && span.http.route != nil && (event:name = \"app.dm.attachment.uploaded\" || event:name = \"app.dm.attachment.uploaded.rejected\" || event:name = \"app.dm.attachment.uploaded.failed\" || event:name = \"app.dm.created\" || event:name = \"app.dm.created.rejected\" || event:name = \"app.dm.created.failed\" || event:name = \"app.dm.message.deleted\" || event:name = \"app.dm.message.deleted.rejected\" || event:name = \"app.dm.message.deleted.failed\" || event:name = \"app.dm.message.edited\" || event:name = \"app.dm.message.edited.rejected\" || event:name = \"app.dm.message.edited.failed\" || event:name = \"app.dm.message.reaction.added\" || event:name = \"app.dm.message.reaction.added.rejected\" || event:name = \"app.dm.message.reaction.added.failed\" || event:name = \"app.dm.message.reaction.removed\" || event:name = \"app.dm.message.reaction.removed.rejected\" || event:name = \"app.dm.message.reaction.removed.failed\" || event:name = \"app.dm.message.sent\" || event:name = \"app.dm.message.sent.rejected\" || event:name = \"app.dm.message.sent.failed\" || event:name = \"app.dm.read_cursor.advanced\" || event:name = \"app.dm.read_cursor.advanced.rejected\" || event:name = \"app.dm.read_cursor.advanced.failed\" || event:name = \"app.dm.search.completed\" || event:name = \"app.dm.search.completed.rejected\" || event:name = \"app.dm.search.completed.failed\") } | ({ `${api_version:regex}` = \".*\" } || { resource.service.version =~ `${api_version:regex}` }) | ({ `${platform:regex}` = \".*\" } || { span.client.platform =~ `${platform:regex}` }) | ({ `${client_version:regex}` = \".*\" } || { span.app.client.version =~ `${client_version:regex}` }) | select(span.user.id,span.session.id,span.http.route,span.http.response.status_code,resource.service.version,span.client.platform,span.app.client.version)",
               "limit": 500,
               "spss": 50,
               "tableType": "spans"
@@ -6094,6 +6395,26 @@
                   {
                     "id": "displayName",
                     "value": "Платформа клиента"
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 150
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "app.client.version"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Версия клиента"
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 150
                   }
                 ]
               }
@@ -6122,16 +6443,17 @@
                   "http.route": 1,
                   "http.response.status_code": 2,
                   "Span ID": 3,
-                  "user.id": 4,
-                  "session.id": 5,
-                  "service.version": 6,
-                  "client.platform": 7,
-                  "Duration": 8
+                  "client.platform": 4,
+                  "app.client.version": 5,
+                  "user.id": 6,
+                  "session.id": 7,
+                  "service.version": 8,
+                  "Duration": 9
                 }
               }
             }
           ],
-          "description": "Результаты HTTP-операций с личными сообщениями для выбранного авторизованного пользователя и сессии. Показаны шаблон маршрута, HTTP 2xx (принято, включая idempotent ACK), 4xx (отклонено), 5xx (сбой), версия API и известная платформа. Откройте trace для точного доменного события. Содержимое, адресат и идентификаторы диалога/сообщения не выводятся. HTTP-результат не подтверждает отображение у адресата. Sampled history (sampled spans, not exact counts); отсутствующие поля unknown."
+          "description": "Результаты HTTP-операций с личными сообщениями для выбранного авторизованного пользователя и сессии. Показаны шаблон маршрута, HTTP 2xx (принято, включая idempotent ACK), 4xx (отклонено), 5xx (сбой), версия API и известная платформа. Откройте trace для точного доменного события. Содержимое, адресат и идентификаторы диалога/сообщения не выводятся. HTTP-результат не подтверждает отображение у адресата. Sampled history (sampled spans, not exact counts); отсутствующие поля unknown. Client platform and version are optional session-bound client claims on the API span; producer and API version describe the server. All includes unknown metadata."
         }
       ]
     },

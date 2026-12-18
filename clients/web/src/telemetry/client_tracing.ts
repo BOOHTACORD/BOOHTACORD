@@ -2,7 +2,7 @@ import { context, SpanKind, SpanStatusCode, trace, type Span, type Tracer } from
 import { apiBaseUrl } from '../config/runtime'
 import { ActionScope, activeAction, type Outcome } from './action_scope/scope'
 import { telemetrySession } from './action_scope/session'
-import { actionHeaders, acceptSessionResponse } from './action_scope/http_context'
+import { actionHeaders, acceptSessionResponse, requestClientHeaders } from './action_scope/http_context'
 import { failureOutcome } from './action_scope/failure'
 import { routinePresenceRequest, traceRoutineRequest } from './routine_request'
 import { safeMethod, shouldTrace } from './request_filter'
@@ -20,14 +20,14 @@ export function createTracedFetch(tracer: Tracer, transport: typeof fetch): type
     }
     const owner = telemetrySession.snapshot()
     const method = safeMethod(init?.method ?? (input instanceof Request ? input.method : 'GET'))
+    const headers = requestClientHeaders(owner, init?.headers ?? (input instanceof Request ? input.headers : undefined))
     if (!activeAction() && routinePresenceRequest(input, method)) {
-      const response = await traceRoutineRequest(tracer, () => transport(input, init), method)
+      const response = await traceRoutineRequest(tracer, () => transport(input, { ...init, headers }), method)
       acceptSessionResponse(response, owner)
       return response
     }
     const span = tracer.startSpan('api.request', { kind: SpanKind.CLIENT })
     span.setAttribute('http.request.method', method)
-    const headers = new Headers(init?.headers ?? (input instanceof Request ? input.headers : undefined))
     actionHeaders(span, headers)
     const context = span.spanContext()
     if (context.traceId !== '00000000000000000000000000000000') {

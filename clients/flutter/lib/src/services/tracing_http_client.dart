@@ -1,6 +1,9 @@
+import 'dart:io';
+
 import 'package:dartastic_opentelemetry/dartastic_opentelemetry.dart';
 import 'package:http/http.dart' as http;
 
+import '../app_version.dart';
 import 'client_telemetry.dart';
 import '../features/telemetry/action_scope/session.dart';
 import '../features/telemetry/action_scope/action.dart';
@@ -23,6 +26,7 @@ class TracingHttpClient extends http.BaseClient {
         request.url.path.endsWith('/screen-metrics')) {
       return inner.send(request);
     }
+    _attachClientIdentity(request);
     final routine =
         ActionScope.current == null && routinePresenceRequest(request);
     final span = OTel.tracer().startSpan('api.request', kind: SpanKind.client);
@@ -75,6 +79,25 @@ class TracingHttpClient extends http.BaseClient {
     } finally {
       span.end();
     }
+  }
+
+  void _attachClientIdentity(http.BaseRequest request) {
+    final owner = session;
+    if (owner == null) return;
+    request.headers.remove('x-client-platform');
+    request.headers.remove('x-client-version');
+    final snapshot = owner.snapshot();
+    final platform = Platform.operatingSystem;
+    if (!owner.current(snapshot) ||
+        snapshot.binding == null ||
+        !const {'android', 'ios', 'windows', 'macos'}.contains(platform)) {
+      return;
+    }
+    request.headers.addAll({
+      'x-telemetry-session': snapshot.binding!,
+      'x-client-platform': platform,
+      'x-client-version': appVersionName,
+    });
   }
 
   @override

@@ -10,8 +10,6 @@ import (
 	volumepreference "voice-platform/backend/internal/observability/ingest_client_traces/volume_preference"
 )
 
-var platforms = map[string]bool{"web": true, "android": true, "ios": true, "windows": true, "macos": true}
-
 func sanitize(input *collectortrace.ExportTraceServiceRequest, platform string) (*collectortrace.ExportTraceServiceRequest, bool) {
 	clean, result := sanitizeBatch(input, platform, "", "")
 	return clean, !result.Fatal && result.Accepted > 0 && result.Rejected == 0

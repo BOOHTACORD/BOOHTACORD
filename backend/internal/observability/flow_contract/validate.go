@@ -17,6 +17,23 @@ type Field struct {
 var idPattern = regexp.MustCompile("^[0-9a-f]{32}$")
 var versionPattern = regexp.MustCompile("^[a-zA-Z0-9][a-zA-Z0-9.+_-]{0,31}$")
 
+// ValidClientPlatform accepts the shared diagnostic platform vocabulary.
+func ValidClientPlatform(value string) bool {
+	switch value {
+	case "web", "android", "ios", "windows", "macos":
+		return true
+	default:
+		return false
+	}
+}
+
+var clientReleaseVersion = regexp.MustCompile(`^v?[0-9]{1,6}\.[0-9]{1,6}\.[0-9]{1,6}([+-][0-9]{1,8})?$`)
+
+// ValidClientReleaseVersion uses release-shaped values for HTTP client claims.
+func ValidClientReleaseVersion(value string) bool {
+	return Valid("app.client.version", value) && clientReleaseVersion.MatchString(value)
+}
+
 func ValidID(value string) bool {
 	return idPattern.MatchString(value) && value != "00000000000000000000000000000000"
 }

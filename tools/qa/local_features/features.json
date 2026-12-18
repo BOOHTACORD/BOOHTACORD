@@ -3692,6 +3692,7 @@
       "clients/flutter/lib/src/services/native_noise_telemetry.dart",
       "clients/web/src/voice/screen_viewer_presence.ts",
       "clients/flutter/lib/src/services/tracing_http_client.dart",
+      "clients/flutter/test/client_telemetry_attribution_test.dart",
       "clients/flutter/lib/src/services/client_telemetry.dart",
       "backend/internal/observability/**",
       "docker/observability/**",
@@ -3719,10 +3720,22 @@
       "test/admin_telemetry/api_test.dart",
       "test/admin_telemetry/controller_test.dart",
       "test/client_telemetry_polling_test.dart",
+      "test/client_telemetry_attribution_test.dart",
       "test/client_telemetry_relay_test.dart",
       "test/features/telemetry/stale_context_test.dart"
     ],
     "acceptance": {
+      "issue835_http_client_attribution": {
+        "focused": [
+          "clients/web/src/telemetry/http_client_attribution.spec.ts",
+          "clients/flutter/test/client_telemetry_attribution_test.dart",
+          "backend/internal/observability/bind_flow/client_identity_test.go",
+          "backend/internal/identity/authenticate_session/api/client_identity_test.go",
+          "tools/verify/trace_dashboard/test_http_outcome_views.py"
+        ],
+        "runtime": "tools/qa/tracing_flow/README.md",
+        "scope": "Ordinary own-origin authenticated HTTP spans associate bounded optional client platform and version claims with the current diagnostic session. Unknown values stay unknown, and producer/API version remain independent. Permissions, media and UI are preserved."
+      },
       "issue835_afk_join_trigger": {
         "focused": [
           "clients/web/src/workspace/voice_join/ptt.spec.ts",
@@ -3885,6 +3898,7 @@
       }
     ],
     "parity_review": {
+      "issue835_http_client_attribution": "Shared Web/Dart traced HTTP request identity; focused tests and isolated HTTP/Tempo readback cover the current session boundary. Android/iOS device and deployed client acceptance are separate.",
       "issue835_afk_join_trigger": "Issue #835: Web and Flutter tag only the terminal voice.join attempt initiated by accepted AFK_MOVE with optional bounded afk_move trigger. Ordinary listener joins stay untagged; routing, activity, screen/audio, view layout and recovery policy retain their existing contract. Relay strips unknown fields on old versions and rejects invalid values on the new version. Focused client and relay checks and the isolated AFK arrival runner verify scoped diagnostics; physical, independently native and deployed acceptance are separate.",
       "issue835_web_voice_transfer_flow": "The Web voice.join retry retains one bounded flow ID across distinct terminal outcomes. Owned Tempo readback proved rejected/conflict at lease and success/none at ready. Flutter instrumentation and deployed telemetry were not changed or verified.",
       "issue662_web_first_frame_timeout": "Web screen.view reports deadline timeout separately from superseded or cancelled viewing and links the next attempt to the same flow. Focused Vitest and exact Tempo readback passed for Web. Native and production telemetry were outside this change.",

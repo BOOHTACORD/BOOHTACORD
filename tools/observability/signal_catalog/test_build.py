@@ -92,6 +92,9 @@ prometheus.NewCounterVec(prometheus.CounterOpts{Name: "requests_total", Help: "s
     def test_every_signal_has_owner_consumer_and_honest_delivery_contract(self):
         catalog=build()
         self.assertGreater(len(catalog['signals']), 100)
+        http = next(signal for signal in catalog['signals'] if signal['source_name'] == 'HTTP normalized request')
+        self.assertIn('backend/internal/observability/bind_flow/request.go', [p['path'] for p in http['producer']])
+        self.assertLessEqual({'client.platform', 'app.client.version'}, set(http['attributes_or_labels']))
         for signal in catalog['signals']:
             for key in ('scenario', 'producer', 'source_name', 'exported_name', 'type', 'unit', 'attributes_or_labels', 'frequency', 'storage', 'consumers', 'decision', 'delivery'):
                 self.assertIn(key, signal, signal['source_name'])

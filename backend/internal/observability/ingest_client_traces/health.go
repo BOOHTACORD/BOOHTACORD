@@ -7,6 +7,7 @@ import (
 	"go.opentelemetry.io/otel/metric"
 	"net/http"
 	"time"
+	flow "voice-platform/backend/internal/observability/flow_contract"
 )
 
 var relayRequests, _ = otel.Meter("boohtacord/relay").Int64Counter("boohtacord.telemetry.relay.requests")
@@ -63,14 +64,14 @@ type relaySourceKey struct{}
 
 func requestPlatform(request *http.Request) string {
 	platform := request.Header.Get("X-Client-Platform")
-	if platforms[platform] {
+	if flow.ValidClientPlatform(platform) {
 		return platform
 	}
 	return "unknown"
 }
 func sourcePlatform(ctx context.Context) attribute.KeyValue {
 	source, _ := ctx.Value(relaySourceKey{}).(string)
-	if !platforms[source] {
+	if !flow.ValidClientPlatform(source) {
 		source = "unknown"
 	}
 	return attribute.String("platform", source)

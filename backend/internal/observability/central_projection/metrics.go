@@ -6,7 +6,6 @@ import (
 	metric "go.opentelemetry.io/proto/otlp/metrics/v1"
 	"google.golang.org/protobuf/proto"
 	"math"
-	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -15,10 +14,8 @@ import (
 	identity "voice-platform/backend/internal/observability/installation"
 )
 
-var metricVersion = regexp.MustCompile(`^v?[0-9]{1,6}\.[0-9]{1,6}\.[0-9]{1,6}([+-][0-9]{1,8})?$`)
-
 func ValidMetricVersion(value string) bool {
-	return value == "unknown" || metricVersion.MatchString(value)
+	return value == "unknown" || flow.ValidClientReleaseVersion(value)
 }
 
 var labelValues = map[string]map[string]bool{

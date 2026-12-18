@@ -7,7 +7,7 @@ import (
 )
 
 func TestSanitizerSeparatesValidatedPlatformFromProducer(t *testing.T) {
-	for platform := range platforms {
+	for _, platform := range []string{"web", "android", "ios", "windows", "macos"} {
 		input := flowBatch(flowSpan())
 		input.ResourceSpans[0].Resource = &resourcepb.Resource{Attributes: []*commonpb.KeyValue{flowAttr("client.platform", "private-forged"), flowAttr("service.name", "spoof")}}
 		output, result := sanitizeBatch(input, platform, "11111111111111111111111111111111", "verified")

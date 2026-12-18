@@ -33,6 +33,27 @@ class HTTPOutcomeViewsTest(DashboardFixture):
             self.assertIn('not exact counts', panel['description'])
 
 
+    def test_http_attribution_uses_optional_authenticated_span_metadata(self):
+        scoped = (21, 24, 25, 78, 79, 80, 83)
+        global_views = (51, 62, 63, 64)
+        for panel_id in scoped + global_views:
+            query = self.panels[panel_id]['targets'][0]['query']
+            with self.subTest(panel=panel_id):
+                for variable, field in (('platform', 'span.client.platform'),
+                                        ('client_version', 'span.app.client.version'),
+                                        ('api_version', 'resource.service.version')):
+                    self.assertIn('`${' + variable + ':regex}` = ".*"', query)
+                    self.assertIn(field + ' =~ `${' + variable + ':regex}`', query)
+                self.assertEqual('${user:regex}' in query, panel_id in scoped)
+                self.assertEqual('${session:regex}' in query, panel_id in scoped)
+                if panel_id != 21:
+                    projection = query.split('| select(', 1)[1]
+                    self.assertIn('span.client.platform', projection)
+                    self.assertIn('span.app.client.version', projection)
+                    self.assertIn('resource.service.version', projection)
+        for panel_id in (81, 82):
+            self.assertNotIn('${client_version:regex}', self.panels[panel_id]['targets'][0]['query'])
+
     def test_media_samples_are_history_not_merged_unrelated_last_values(self):
         for panel_id in (33, 34, 45):
             panel = self.panels[panel_id]

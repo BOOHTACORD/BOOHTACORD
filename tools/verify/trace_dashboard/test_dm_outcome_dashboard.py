@@ -27,11 +27,11 @@ class DMOutcomeDashboardTest(DashboardFixture):
         self.assertIn('span.user.id != nil', query)
         self.assertIn('span.session.id != nil', query)
         self.assertIn('resource.service.name = "boohtacord-api"', query)
-        for variable in ('user', 'session', 'producer', 'api_version', 'platform'):
+        for variable in ('user', 'session', 'producer', 'api_version', 'platform', 'client_version'):
             self.assertIn('${' + variable + ':regex}', query)
         projection = query.split('| select(', 1)[1]
         self.assertEqual(projection, 'span.user.id,span.session.id,span.http.route,'
-                         'span.http.response.status_code,resource.service.version,.client.platform)')
+                         'span.http.response.status_code,resource.service.version,span.client.platform,span.app.client.version)')
         organization = next(t for t in panel['transformations'] if t['id'] == 'organize')['options']
         self.assertTrue(organization['excludeByName']['event:name'])
         self.assertFalse(organization['excludeByName'].get('http.route', False))
@@ -39,11 +39,15 @@ class DMOutcomeDashboardTest(DashboardFixture):
         self.assertLess(order['http.route'], order['Span ID'])
         self.assertLess(order['http.response.status_code'], order['Span ID'])
         self.assertLess(order['Span ID'], order['user.id'])
+        self.assertLess(order['client.platform'], order['user.id'])
+        self.assertLess(order['app.client.version'], order['user.id'])
         self.assertIn('unknown', panel['fieldConfig']['defaults']['noValue'])
         columns = {o['matcher']['options']: {p['id']: p['value'] for p in o['properties']}
                    for o in panel['fieldConfig']['overrides']}
         self.assertGreaterEqual(columns['http.route'].get('custom.width', 0), 600)
         self.assertLessEqual(columns['http.response.status_code'].get('custom.width', 999), 100)
+        self.assertGreaterEqual(columns['client.platform'].get('custom.width', 0), 145)
+        self.assertGreaterEqual(columns['app.client.version'].get('custom.width', 0), 145)
         self.assertIn('sampled', panel['description'])
         self.assertIn('idempotent', panel['description'])
         self.assertIn('trace', panel['description'].lower())

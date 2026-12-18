@@ -63,10 +63,13 @@ def inventory(root, producer, consumers, delivery):
                 result[-1]['frequency'] = 'once for a domain-unavailable cursor; other 404 causes do not emit this event'
                 result[-1]['reason'] = 'Bounded result does not reveal whether channel or message was inaccessible.'
     path = root / 'backend/internal/observability/trace_http/middleware.go'
-    result.append({'scenario': 'telemetry', 'producer': [producer(path)],
+    binder = root / 'backend/internal/observability/bind_flow/request.go'
+    owners = [producer(binder), producer(path)] if binder.exists() else [producer(path)]
+    result.append({'scenario': 'telemetry', 'producer': owners,
         'source_name': 'HTTP normalized request', 'exported_name': '${SAFE_METHOD} ${SERVEMUX_ROUTE_TEMPLATE}',
         'name_kind': 'registered normalized template; unmatched collapsed', 'type': 'span/event',
-        'unit': 'duration ns', 'attributes_or_labels': ['http.request.method', 'http.route', 'http.response.status_code', 'request_id', 'user.id', 'session.id'],
+        'unit': 'duration ns', 'attributes_or_labels': ['http.request.method', 'http.route', 'http.response.status_code', 'request_id', 'user.id', 'session.id', 'client.platform', 'app.client.version'],
+        'attribute_scope': 'Identity follows server authentication; optional bounded client claims require the current diagnostic session binding.',
         'frequency': 'sampled request completion, except explicitly operational paths; presence success suppression is outcome-aware',
         'storage': 'private Tempo', 'consumers': consumers('http.route', 'span/event'), 'decision': 'change',
         'reason': 'Successful routine presence spans suppressed independently of complete HTTP metrics; errors, meaningful transitions and flow-bound calls retained.',

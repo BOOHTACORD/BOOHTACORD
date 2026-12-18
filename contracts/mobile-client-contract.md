@@ -152,6 +152,12 @@ Mobile client может публиковать microphone и screen-share media
 Каноническая схема: [telemetry-flow-v1.json](telemetry-flow-v1.json).
 После authenticated restore/login сервер сообщает X-Telemetry-Schema=1 и
 X-Telemetry-Session. Это не credential; cookie/Origin/ACL продолжают проверяться.
+With a current authenticated binding, traced same-origin HTTP requests may send
+`X-Client-Platform` (web/android/ios/windows/macos) and `X-Client-Version`
+(bounded numeric release version, optional numeric prerelease/build suffix).
+The API annotates its HTTP span only for a matching single `X-Telemetry-Session`.
+Missing, invalid or ambiguous claims remain unknown; these are diagnostic client
+claims and supply no authentication, authorization or device attestation.
 Visit создаётся на запуск, flow — на намерение, attempt растёт для точного retry.
 Account/logout/origin boundary очищает очередь; старый callback не становится
 событием следующего аккаунта. Preauth и postlogout наблюдения не экспортируются.

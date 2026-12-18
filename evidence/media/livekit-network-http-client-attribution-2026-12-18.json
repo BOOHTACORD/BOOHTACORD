@@ -1,0 +1,18 @@
+{
+  "kind": "source-only-livekit-network-revalidation",
+  "observed_at": "2026-12-18",
+  "tested_base_commit": "0855850d68c0835faa43cf919043c0a629738586",
+  "tested_source_tree": "b96ef84be1e33566f35bbc3ac7bb79a14335ba96",
+  "scope": "Issue #835: attach optional current-session diagnostic client metadata to ordinary Web and Flutter HTTP requests. Voice handoff, retry/flow ownership and LiveKit port/peer policy are preserved. The historical explicit voice handoff evidence keeps its original source identity.",
+  "local_verification": {
+    "focused_vitest_passed": 9,
+    "full_web_unit_passed": 2310,
+    "owned_http_tempo": "Actual authenticated Chromium and Windows Flutter HTTP send/create, six exact server traces, independent platform/version, unknown negative controls. Grafana readback and renderer PASS.",
+    "evidence": "evidence/observability/2026-12-18-issue835-http-client-attribution.md",
+    "runtime_receipt_sha256": "5f0b65f2718c6a136b18489582e83d0be23b8d46558dad017d015b4214a41e67"
+  },
+  "physical_acceptance": "NOT_RUN for this source-only diagnostic change; no new deployment or physical network/media claim.",
+  "repository_artifacts": {
+    "clients/web/src/telemetry/client_tracing.ts": "sha256:8abb93027dd676086936fdd28e0003e7f1235e6248b28d149fcccba76de8716d"
+  }
+}
