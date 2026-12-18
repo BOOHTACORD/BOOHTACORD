@@ -19,3 +19,22 @@ class RelayCatalogTest(unittest.TestCase):
         self.assertNotIn(44, background_panels)
         with self.assertRaises(ValueError):
             otel_labels('boohtacord.screen.telemetry.relay.unknown')
+
+    def test_private_screen_metrics_have_explicit_separate_operator_role(self):
+        expected = {
+            'adaptation_total', 'collection_state_total', 'quality_total', 'reports_total',
+            'last_report_timestamp_seconds', 'bitrate_kbps', 'dropped_frames', 'fps',
+            'jitter_ms', 'packet_loss_percent', 'packet_loss_window_ms', 'rtt_ms',
+            'sample_age_ms', 'target_shortfall_percent',
+        }
+        prefix = 'voice_platform_client_screen_'
+        rows = [row for row in build()['signals'] if row['source_name'].startswith(prefix)]
+        self.assertEqual({row['source_name'].removeprefix(prefix) for row in rows}, expected)
+        for row in rows:
+            with self.subTest(signal=row['source_name']):
+                self.assertEqual(row['delivery']['transport'], 'private-prometheus')
+                self.assertEqual(row['delivery']['runtime_status'], 'NOT_RUN')
+                self.assertEqual(row['consumer_review']['category'], 'operational_only')
+                self.assertIn('docs/runbooks/screen-qoe-sources.md',
+                              row['consumer_review']['operator_references'])
+                self.assertFalse(row['consumers'])

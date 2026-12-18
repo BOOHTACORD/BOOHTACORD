@@ -8,6 +8,13 @@ OPERATIONAL = frozenset({'telemetry', 'database', 'storage', 'livekit', 'usage'}
 
 DOCUMENTED_PRIVATE_OPERATIONS = {
     **{
+        'voice_platform_client_screen_' + suffix: ('docs/runbooks/screen-qoe-sources.md',)
+        for suffix in ('reports_total', 'fps', 'bitrate_kbps', 'rtt_ms', 'jitter_ms',
+                       'packet_loss_percent', 'packet_loss_window_ms', 'dropped_frames',
+                       'sample_age_ms', 'target_shortfall_percent', 'quality_total',
+                       'adaptation_total', 'collection_state_total', 'last_report_timestamp_seconds')
+    },
+    **{
         'voice_platform_auth_kdf_' + suffix: ('docs/runbooks/password-kdf-admission.md',)
         for suffix in ('active', 'waiting', 'capacity', 'rejected_total', 'cancelled_total',
                        'admission_seconds', 'work_seconds')

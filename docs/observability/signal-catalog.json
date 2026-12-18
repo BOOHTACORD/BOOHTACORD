@@ -712,10 +712,13 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "consumer_needed",
-        "basis": "No declared repository consumer for a product outcome or unclassified scenario.",
-        "limitation": "The source scan cannot exclude external or ad hoc consumers.",
-        "next_action": "Review the outcome and add or document an appropriate consumer."
+        "category": "operational_only",
+        "basis": "Repository operational documentation or an OTLP mirror consumer establishes an operator diagnostic role.",
+        "operator_references": [
+          "docs/runbooks/screen-qoe-sources.md"
+        ],
+        "limitation": "Documented operational use does not prove runtime scrape, delivery or production operator usage.",
+        "next_action": "Verify the authorized private readback or its documented OTLP counterpart; do not combine duplicate sources."
       }
     },
     {
@@ -752,10 +755,13 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "consumer_needed",
-        "basis": "No declared repository consumer for a product outcome or unclassified scenario.",
-        "limitation": "The source scan cannot exclude external or ad hoc consumers.",
-        "next_action": "Review the outcome and add or document an appropriate consumer."
+        "category": "operational_only",
+        "basis": "Repository operational documentation or an OTLP mirror consumer establishes an operator diagnostic role.",
+        "operator_references": [
+          "docs/runbooks/screen-qoe-sources.md"
+        ],
+        "limitation": "Documented operational use does not prove runtime scrape, delivery or production operator usage.",
+        "next_action": "Verify the authorized private readback or its documented OTLP counterpart; do not combine duplicate sources."
       }
     },
     {
@@ -792,10 +798,13 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "consumer_needed",
-        "basis": "No declared repository consumer for a product outcome or unclassified scenario.",
-        "limitation": "The source scan cannot exclude external or ad hoc consumers.",
-        "next_action": "Review the outcome and add or document an appropriate consumer."
+        "category": "operational_only",
+        "basis": "Repository operational documentation or an OTLP mirror consumer establishes an operator diagnostic role.",
+        "operator_references": [
+          "docs/runbooks/screen-qoe-sources.md"
+        ],
+        "limitation": "Documented operational use does not prove runtime scrape, delivery or production operator usage.",
+        "next_action": "Verify the authorized private readback or its documented OTLP counterpart; do not combine duplicate sources."
       }
     },
     {
@@ -832,10 +841,13 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "consumer_needed",
-        "basis": "No declared repository consumer for a product outcome or unclassified scenario.",
-        "limitation": "The source scan cannot exclude external or ad hoc consumers.",
-        "next_action": "Review the outcome and add or document an appropriate consumer."
+        "category": "operational_only",
+        "basis": "Repository operational documentation or an OTLP mirror consumer establishes an operator diagnostic role.",
+        "operator_references": [
+          "docs/runbooks/screen-qoe-sources.md"
+        ],
+        "limitation": "Documented operational use does not prove runtime scrape, delivery or production operator usage.",
+        "next_action": "Verify the authorized private readback or its documented OTLP counterpart; do not combine duplicate sources."
       }
     },
     {
@@ -5268,10 +5280,13 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "consumer_needed",
-        "basis": "No declared repository consumer for a product outcome or unclassified scenario.",
-        "limitation": "The source scan cannot exclude external or ad hoc consumers.",
-        "next_action": "Review the outcome and add or document an appropriate consumer."
+        "category": "operational_only",
+        "basis": "Repository operational documentation or an OTLP mirror consumer establishes an operator diagnostic role.",
+        "operator_references": [
+          "docs/runbooks/screen-qoe-sources.md"
+        ],
+        "limitation": "Documented operational use does not prove runtime scrape, delivery or production operator usage.",
+        "next_action": "Verify the authorized private readback or its documented OTLP counterpart; do not combine duplicate sources."
       }
     },
     {
@@ -6671,10 +6686,13 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "consumer_needed",
-        "basis": "No declared repository consumer for a product outcome or unclassified scenario.",
-        "limitation": "The source scan cannot exclude external or ad hoc consumers.",
-        "next_action": "Review the outcome and add or document an appropriate consumer."
+        "category": "operational_only",
+        "basis": "Repository operational documentation or an OTLP mirror consumer establishes an operator diagnostic role.",
+        "operator_references": [
+          "docs/runbooks/screen-qoe-sources.md"
+        ],
+        "limitation": "Documented operational use does not prove runtime scrape, delivery or production operator usage.",
+        "next_action": "Verify the authorized private readback or its documented OTLP counterpart; do not combine duplicate sources."
       }
     },
     {
@@ -6710,10 +6728,13 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "consumer_needed",
-        "basis": "No declared repository consumer for a product outcome or unclassified scenario.",
-        "limitation": "The source scan cannot exclude external or ad hoc consumers.",
-        "next_action": "Review the outcome and add or document an appropriate consumer."
+        "category": "operational_only",
+        "basis": "Repository operational documentation or an OTLP mirror consumer establishes an operator diagnostic role.",
+        "operator_references": [
+          "docs/runbooks/screen-qoe-sources.md"
+        ],
+        "limitation": "Documented operational use does not prove runtime scrape, delivery or production operator usage.",
+        "next_action": "Verify the authorized private readback or its documented OTLP counterpart; do not combine duplicate sources."
       }
     },
     {
@@ -6750,10 +6771,13 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "consumer_needed",
-        "basis": "No declared repository consumer for a product outcome or unclassified scenario.",
-        "limitation": "The source scan cannot exclude external or ad hoc consumers.",
-        "next_action": "Review the outcome and add or document an appropriate consumer."
+        "category": "operational_only",
+        "basis": "Repository operational documentation or an OTLP mirror consumer establishes an operator diagnostic role.",
+        "operator_references": [
+          "docs/runbooks/screen-qoe-sources.md"
+        ],
+        "limitation": "Documented operational use does not prove runtime scrape, delivery or production operator usage.",
+        "next_action": "Verify the authorized private readback or its documented OTLP counterpart; do not combine duplicate sources."
       }
     },
     {
@@ -6789,10 +6813,13 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "consumer_needed",
-        "basis": "No declared repository consumer for a product outcome or unclassified scenario.",
-        "limitation": "The source scan cannot exclude external or ad hoc consumers.",
-        "next_action": "Review the outcome and add or document an appropriate consumer."
+        "category": "operational_only",
+        "basis": "Repository operational documentation or an OTLP mirror consumer establishes an operator diagnostic role.",
+        "operator_references": [
+          "docs/runbooks/screen-qoe-sources.md"
+        ],
+        "limitation": "Documented operational use does not prove runtime scrape, delivery or production operator usage.",
+        "next_action": "Verify the authorized private readback or its documented OTLP counterpart; do not combine duplicate sources."
       }
     },
     {
@@ -6828,10 +6855,13 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "consumer_needed",
-        "basis": "No declared repository consumer for a product outcome or unclassified scenario.",
-        "limitation": "The source scan cannot exclude external or ad hoc consumers.",
-        "next_action": "Review the outcome and add or document an appropriate consumer."
+        "category": "operational_only",
+        "basis": "Repository operational documentation or an OTLP mirror consumer establishes an operator diagnostic role.",
+        "operator_references": [
+          "docs/runbooks/screen-qoe-sources.md"
+        ],
+        "limitation": "Documented operational use does not prove runtime scrape, delivery or production operator usage.",
+        "next_action": "Verify the authorized private readback or its documented OTLP counterpart; do not combine duplicate sources."
       }
     },
     {
@@ -6867,10 +6897,13 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "consumer_needed",
-        "basis": "No declared repository consumer for a product outcome or unclassified scenario.",
-        "limitation": "The source scan cannot exclude external or ad hoc consumers.",
-        "next_action": "Review the outcome and add or document an appropriate consumer."
+        "category": "operational_only",
+        "basis": "Repository operational documentation or an OTLP mirror consumer establishes an operator diagnostic role.",
+        "operator_references": [
+          "docs/runbooks/screen-qoe-sources.md"
+        ],
+        "limitation": "Documented operational use does not prove runtime scrape, delivery or production operator usage.",
+        "next_action": "Verify the authorized private readback or its documented OTLP counterpart; do not combine duplicate sources."
       }
     },
     {
@@ -6906,10 +6939,13 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "consumer_needed",
-        "basis": "No declared repository consumer for a product outcome or unclassified scenario.",
-        "limitation": "The source scan cannot exclude external or ad hoc consumers.",
-        "next_action": "Review the outcome and add or document an appropriate consumer."
+        "category": "operational_only",
+        "basis": "Repository operational documentation or an OTLP mirror consumer establishes an operator diagnostic role.",
+        "operator_references": [
+          "docs/runbooks/screen-qoe-sources.md"
+        ],
+        "limitation": "Documented operational use does not prove runtime scrape, delivery or production operator usage.",
+        "next_action": "Verify the authorized private readback or its documented OTLP counterpart; do not combine duplicate sources."
       }
     },
     {
@@ -6945,10 +6981,13 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "consumer_needed",
-        "basis": "No declared repository consumer for a product outcome or unclassified scenario.",
-        "limitation": "The source scan cannot exclude external or ad hoc consumers.",
-        "next_action": "Review the outcome and add or document an appropriate consumer."
+        "category": "operational_only",
+        "basis": "Repository operational documentation or an OTLP mirror consumer establishes an operator diagnostic role.",
+        "operator_references": [
+          "docs/runbooks/screen-qoe-sources.md"
+        ],
+        "limitation": "Documented operational use does not prove runtime scrape, delivery or production operator usage.",
+        "next_action": "Verify the authorized private readback or its documented OTLP counterpart; do not combine duplicate sources."
       }
     },
     {
@@ -6985,10 +7024,13 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "consumer_needed",
-        "basis": "No declared repository consumer for a product outcome or unclassified scenario.",
-        "limitation": "The source scan cannot exclude external or ad hoc consumers.",
-        "next_action": "Review the outcome and add or document an appropriate consumer."
+        "category": "operational_only",
+        "basis": "Repository operational documentation or an OTLP mirror consumer establishes an operator diagnostic role.",
+        "operator_references": [
+          "docs/runbooks/screen-qoe-sources.md"
+        ],
+        "limitation": "Documented operational use does not prove runtime scrape, delivery or production operator usage.",
+        "next_action": "Verify the authorized private readback or its documented OTLP counterpart; do not combine duplicate sources."
       }
     },
     {

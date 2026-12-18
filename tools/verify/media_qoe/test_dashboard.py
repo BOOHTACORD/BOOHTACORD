@@ -93,6 +93,15 @@ class MediaDashboardTest(unittest.TestCase):
         expressions = [target.get('expr', '') for panel in self.panels for target in panel.get('targets', [])]
         self.assertTrue(all(field not in expr for field in required for expr in expressions))
 
+    def test_dropped_frame_panel_describes_reported_interval_delta(self):
+        panel = next(p for p in self.panels if p['id'] == 12)
+        self.assertEqual(panel['title'], 'Reported dropped frames per sample p95')
+        self.assertIn('delta', panel['description'])
+        self.assertIn('window', panel['description'])
+        self.assertIn('legacy', panel['description'])
+        self.assertIn('boohtacord_media_dropped_frames_bucket', panel['targets'][0]['expr'])
+        self.assertFalse(any('Dropped frames are cumulative' in p.get('description', '') for p in self.panels))
+
     def test_rule_wiring_and_ci_execute_promtool(self):
         for path in ('docker/observability/compose.yaml', 'docker/observability/prometheus.yaml'):
             self.assertIn('media-qoe-alerts.yaml', (ROOT / path).read_text())
