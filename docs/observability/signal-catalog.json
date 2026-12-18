@@ -9931,6 +9931,11 @@
           "path": "docker/observability/dashboards/traces.json",
           "dashboard_uid": "boohtacord-traces",
           "panel": 85
+        },
+        {
+          "path": "docker/observability/dashboards/traces.json",
+          "dashboard_uid": "boohtacord-traces",
+          "panel": 86
         }
       ],
       "decision": "change",
@@ -9973,7 +9978,13 @@
       "attribute_scope": "Literal attribute keys in producer; app.flow.outcome, app.flow.reason, app.flow.record, app.flow.stage, app.provenance, app.schema.version declared by the shared flow_stage Begin and End SetAttributes helpers; flow/session metadata may additionally come from shared binding helpers. No metric labels.",
       "frequency": "per actual stage/attempt/state transition; no event per frame or regular heartbeat",
       "storage": "private Tempo",
-      "consumers": [],
+      "consumers": [
+        {
+          "path": "docker/observability/dashboards/traces.json",
+          "dashboard_uid": "boohtacord-traces",
+          "panel": 87
+        }
+      ],
       "decision": "keep",
       "reason": "Keep actual transition/worker outcome and causal links separate from polling and HTTP acknowledgement.",
       "delivery": {
@@ -9983,10 +9994,10 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "consumer_needed",
-        "basis": "No declared repository consumer for a product outcome or unclassified scenario.",
-        "limitation": "The source scan cannot exclude external or ad hoc consumers.",
-        "next_action": "Review the outcome and add or document an appropriate consumer."
+        "category": "declared_consumer",
+        "basis": "A repository dashboard or alert has a source-level reference.",
+        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
+        "next_action": "Verify the query and stored signal in the intended environment."
       }
     },
     {
@@ -10079,7 +10090,13 @@
       "frequency": "once on mapped HTTP completion (2xx /4xx /5xx), including idempotent acceptance",
       "route": "PATCH /api/v1/admin/accounts/{accountID}",
       "storage": "private Tempo",
-      "consumers": [],
+      "consumers": [
+        {
+          "path": "docker/observability/dashboards/traces.json",
+          "dashboard_uid": "boohtacord-traces",
+          "panel": 86
+        }
+      ],
       "decision": "keep",
       "reason": "Normalized business acceptance/outcome without raw URL, message/search text or recipient fan-out.",
       "delivery": {
@@ -10089,10 +10106,10 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "consumer_needed",
-        "basis": "No declared repository consumer for a product outcome or unclassified scenario.",
-        "limitation": "The source scan cannot exclude external or ad hoc consumers.",
-        "next_action": "Review the outcome and add or document an appropriate consumer."
+        "category": "declared_consumer",
+        "basis": "A repository dashboard or alert has a source-level reference.",
+        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
+        "next_action": "Verify the query and stored signal in the intended environment."
       }
     },
     {
@@ -10121,7 +10138,13 @@
       "frequency": "once on mapped HTTP completion (2xx /4xx /5xx), including idempotent acceptance",
       "route": "POST /api/v1/admin/password-reset-links",
       "storage": "private Tempo",
-      "consumers": [],
+      "consumers": [
+        {
+          "path": "docker/observability/dashboards/traces.json",
+          "dashboard_uid": "boohtacord-traces",
+          "panel": 86
+        }
+      ],
       "decision": "keep",
       "reason": "Normalized business acceptance/outcome without raw URL, message/search text or recipient fan-out.",
       "delivery": {
@@ -10131,10 +10154,10 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "consumer_needed",
-        "basis": "No declared repository consumer for a product outcome or unclassified scenario.",
-        "limitation": "The source scan cannot exclude external or ad hoc consumers.",
-        "next_action": "Review the outcome and add or document an appropriate consumer."
+        "category": "declared_consumer",
+        "basis": "A repository dashboard or alert has a source-level reference.",
+        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
+        "next_action": "Verify the query and stored signal in the intended environment."
       }
     },
     {
@@ -10163,7 +10186,13 @@
       "frequency": "once on mapped HTTP completion (2xx /4xx /5xx), including idempotent acceptance",
       "route": "POST /api/v1/admin/accounts/{accountID}/voice-kick",
       "storage": "private Tempo",
-      "consumers": [],
+      "consumers": [
+        {
+          "path": "docker/observability/dashboards/traces.json",
+          "dashboard_uid": "boohtacord-traces",
+          "panel": 86
+        }
+      ],
       "decision": "keep",
       "reason": "Normalized business acceptance/outcome without raw URL, message/search text or recipient fan-out.",
       "delivery": {
@@ -10173,10 +10202,10 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "consumer_needed",
-        "basis": "No declared repository consumer for a product outcome or unclassified scenario.",
-        "limitation": "The source scan cannot exclude external or ad hoc consumers.",
-        "next_action": "Review the outcome and add or document an appropriate consumer."
+        "category": "declared_consumer",
+        "basis": "A repository dashboard or alert has a source-level reference.",
+        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
+        "next_action": "Verify the query and stored signal in the intended environment."
       }
     },
     {
@@ -10205,7 +10234,13 @@
       "frequency": "once on mapped HTTP completion (2xx /4xx /5xx), including idempotent acceptance",
       "route": "PUT /api/v1/admin/accounts/{accountID}/voice-timeout",
       "storage": "private Tempo",
-      "consumers": [],
+      "consumers": [
+        {
+          "path": "docker/observability/dashboards/traces.json",
+          "dashboard_uid": "boohtacord-traces",
+          "panel": 86
+        }
+      ],
       "decision": "keep",
       "reason": "Normalized business acceptance/outcome without raw URL, message/search text or recipient fan-out.",
       "delivery": {
@@ -10215,10 +10250,10 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "consumer_needed",
-        "basis": "No declared repository consumer for a product outcome or unclassified scenario.",
-        "limitation": "The source scan cannot exclude external or ad hoc consumers.",
-        "next_action": "Review the outcome and add or document an appropriate consumer."
+        "category": "declared_consumer",
+        "basis": "A repository dashboard or alert has a source-level reference.",
+        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
+        "next_action": "Verify the query and stored signal in the intended environment."
       }
     },
     {
@@ -10247,7 +10282,13 @@
       "frequency": "once on mapped HTTP completion (2xx /4xx /5xx), including idempotent acceptance",
       "route": "DELETE /api/v1/admin/accounts/{accountID}/voice-timeout",
       "storage": "private Tempo",
-      "consumers": [],
+      "consumers": [
+        {
+          "path": "docker/observability/dashboards/traces.json",
+          "dashboard_uid": "boohtacord-traces",
+          "panel": 86
+        }
+      ],
       "decision": "keep",
       "reason": "Normalized business acceptance/outcome without raw URL, message/search text or recipient fan-out.",
       "delivery": {
@@ -10257,10 +10298,10 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "consumer_needed",
-        "basis": "No declared repository consumer for a product outcome or unclassified scenario.",
-        "limitation": "The source scan cannot exclude external or ad hoc consumers.",
-        "next_action": "Review the outcome and add or document an appropriate consumer."
+        "category": "declared_consumer",
+        "basis": "A repository dashboard or alert has a source-level reference.",
+        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
+        "next_action": "Verify the query and stored signal in the intended environment."
       }
     },
     {
@@ -10559,7 +10600,13 @@
       "frequency": "once on mapped HTTP completion (2xx /4xx /5xx), including idempotent acceptance",
       "route": "POST /api/v1/admin/categories",
       "storage": "private Tempo",
-      "consumers": [],
+      "consumers": [
+        {
+          "path": "docker/observability/dashboards/traces.json",
+          "dashboard_uid": "boohtacord-traces",
+          "panel": 86
+        }
+      ],
       "decision": "keep",
       "reason": "Normalized business acceptance/outcome without raw URL, message/search text or recipient fan-out.",
       "delivery": {
@@ -10569,10 +10616,10 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "consumer_needed",
-        "basis": "No declared repository consumer for a product outcome or unclassified scenario.",
-        "limitation": "The source scan cannot exclude external or ad hoc consumers.",
-        "next_action": "Review the outcome and add or document an appropriate consumer."
+        "category": "declared_consumer",
+        "basis": "A repository dashboard or alert has a source-level reference.",
+        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
+        "next_action": "Verify the query and stored signal in the intended environment."
       }
     },
     {
@@ -10601,7 +10648,13 @@
       "frequency": "once on mapped HTTP completion (2xx /4xx /5xx), including idempotent acceptance",
       "route": "DELETE /api/v1/admin/categories/{categoryID}",
       "storage": "private Tempo",
-      "consumers": [],
+      "consumers": [
+        {
+          "path": "docker/observability/dashboards/traces.json",
+          "dashboard_uid": "boohtacord-traces",
+          "panel": 86
+        }
+      ],
       "decision": "keep",
       "reason": "Normalized business acceptance/outcome without raw URL, message/search text or recipient fan-out.",
       "delivery": {
@@ -10611,10 +10664,10 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "consumer_needed",
-        "basis": "No declared repository consumer for a product outcome or unclassified scenario.",
-        "limitation": "The source scan cannot exclude external or ad hoc consumers.",
-        "next_action": "Review the outcome and add or document an appropriate consumer."
+        "category": "declared_consumer",
+        "basis": "A repository dashboard or alert has a source-level reference.",
+        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
+        "next_action": "Verify the query and stored signal in the intended environment."
       }
     },
     {
@@ -10643,7 +10696,13 @@
       "frequency": "once on mapped HTTP completion (2xx /4xx /5xx), including idempotent acceptance",
       "route": "PATCH /api/v1/admin/categories/{categoryID}",
       "storage": "private Tempo",
-      "consumers": [],
+      "consumers": [
+        {
+          "path": "docker/observability/dashboards/traces.json",
+          "dashboard_uid": "boohtacord-traces",
+          "panel": 86
+        }
+      ],
       "decision": "keep",
       "reason": "Normalized business acceptance/outcome without raw URL, message/search text or recipient fan-out.",
       "delivery": {
@@ -10653,10 +10712,10 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "consumer_needed",
-        "basis": "No declared repository consumer for a product outcome or unclassified scenario.",
-        "limitation": "The source scan cannot exclude external or ad hoc consumers.",
-        "next_action": "Review the outcome and add or document an appropriate consumer."
+        "category": "declared_consumer",
+        "basis": "A repository dashboard or alert has a source-level reference.",
+        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
+        "next_action": "Verify the query and stored signal in the intended environment."
       }
     },
     {
@@ -10685,7 +10744,13 @@
       "frequency": "once on mapped HTTP completion (2xx /4xx /5xx), including idempotent acceptance",
       "route": "PUT /api/v1/admin/categories/order",
       "storage": "private Tempo",
-      "consumers": [],
+      "consumers": [
+        {
+          "path": "docker/observability/dashboards/traces.json",
+          "dashboard_uid": "boohtacord-traces",
+          "panel": 86
+        }
+      ],
       "decision": "keep",
       "reason": "Normalized business acceptance/outcome without raw URL, message/search text or recipient fan-out.",
       "delivery": {
@@ -10695,10 +10760,10 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "consumer_needed",
-        "basis": "No declared repository consumer for a product outcome or unclassified scenario.",
-        "limitation": "The source scan cannot exclude external or ad hoc consumers.",
-        "next_action": "Review the outcome and add or document an appropriate consumer."
+        "category": "declared_consumer",
+        "basis": "A repository dashboard or alert has a source-level reference.",
+        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
+        "next_action": "Verify the query and stored signal in the intended environment."
       }
     },
     {
@@ -10727,7 +10792,13 @@
       "frequency": "once on mapped HTTP completion (2xx /4xx /5xx), including idempotent acceptance",
       "route": "DELETE /api/v1/admin/channels/{channelID}",
       "storage": "private Tempo",
-      "consumers": [],
+      "consumers": [
+        {
+          "path": "docker/observability/dashboards/traces.json",
+          "dashboard_uid": "boohtacord-traces",
+          "panel": 86
+        }
+      ],
       "decision": "keep",
       "reason": "Normalized business acceptance/outcome without raw URL, message/search text or recipient fan-out.",
       "delivery": {
@@ -10737,10 +10808,10 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "consumer_needed",
-        "basis": "No declared repository consumer for a product outcome or unclassified scenario.",
-        "limitation": "The source scan cannot exclude external or ad hoc consumers.",
-        "next_action": "Review the outcome and add or document an appropriate consumer."
+        "category": "declared_consumer",
+        "basis": "A repository dashboard or alert has a source-level reference.",
+        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
+        "next_action": "Verify the query and stored signal in the intended environment."
       }
     },
     {
@@ -10769,7 +10840,13 @@
       "frequency": "once on mapped HTTP completion (2xx /4xx /5xx), including idempotent acceptance",
       "route": "POST /api/v1/admin/categories/{categoryID}/channels",
       "storage": "private Tempo",
-      "consumers": [],
+      "consumers": [
+        {
+          "path": "docker/observability/dashboards/traces.json",
+          "dashboard_uid": "boohtacord-traces",
+          "panel": 86
+        }
+      ],
       "decision": "keep",
       "reason": "Normalized business acceptance/outcome without raw URL, message/search text or recipient fan-out.",
       "delivery": {
@@ -10779,10 +10856,10 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "consumer_needed",
-        "basis": "No declared repository consumer for a product outcome or unclassified scenario.",
-        "limitation": "The source scan cannot exclude external or ad hoc consumers.",
-        "next_action": "Review the outcome and add or document an appropriate consumer."
+        "category": "declared_consumer",
+        "basis": "A repository dashboard or alert has a source-level reference.",
+        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
+        "next_action": "Verify the query and stored signal in the intended environment."
       }
     },
     {
@@ -10811,7 +10888,13 @@
       "frequency": "once on mapped HTTP completion (2xx /4xx /5xx), including idempotent acceptance",
       "route": "PATCH /api/v1/admin/channels/{channelID}/category",
       "storage": "private Tempo",
-      "consumers": [],
+      "consumers": [
+        {
+          "path": "docker/observability/dashboards/traces.json",
+          "dashboard_uid": "boohtacord-traces",
+          "panel": 86
+        }
+      ],
       "decision": "keep",
       "reason": "Normalized business acceptance/outcome without raw URL, message/search text or recipient fan-out.",
       "delivery": {
@@ -10821,10 +10904,10 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "consumer_needed",
-        "basis": "No declared repository consumer for a product outcome or unclassified scenario.",
-        "limitation": "The source scan cannot exclude external or ad hoc consumers.",
-        "next_action": "Review the outcome and add or document an appropriate consumer."
+        "category": "declared_consumer",
+        "basis": "A repository dashboard or alert has a source-level reference.",
+        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
+        "next_action": "Verify the query and stored signal in the intended environment."
       }
     },
     {
@@ -11037,7 +11120,13 @@
       "frequency": "once on mapped HTTP completion (2xx /4xx /5xx), including idempotent acceptance",
       "route": "PATCH /api/v1/admin/channels/{channelID}",
       "storage": "private Tempo",
-      "consumers": [],
+      "consumers": [
+        {
+          "path": "docker/observability/dashboards/traces.json",
+          "dashboard_uid": "boohtacord-traces",
+          "panel": 86
+        }
+      ],
       "decision": "keep",
       "reason": "Normalized business acceptance/outcome without raw URL, message/search text or recipient fan-out.",
       "delivery": {
@@ -11047,10 +11136,10 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "consumer_needed",
-        "basis": "No declared repository consumer for a product outcome or unclassified scenario.",
-        "limitation": "The source scan cannot exclude external or ad hoc consumers.",
-        "next_action": "Review the outcome and add or document an appropriate consumer."
+        "category": "declared_consumer",
+        "basis": "A repository dashboard or alert has a source-level reference.",
+        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
+        "next_action": "Verify the query and stored signal in the intended environment."
       }
     },
     {
@@ -11079,7 +11168,13 @@
       "frequency": "once on mapped HTTP completion (2xx /4xx /5xx), including idempotent acceptance",
       "route": "PUT /api/v1/admin/categories/{categoryID}/channels/order",
       "storage": "private Tempo",
-      "consumers": [],
+      "consumers": [
+        {
+          "path": "docker/observability/dashboards/traces.json",
+          "dashboard_uid": "boohtacord-traces",
+          "panel": 86
+        }
+      ],
       "decision": "keep",
       "reason": "Normalized business acceptance/outcome without raw URL, message/search text or recipient fan-out.",
       "delivery": {
@@ -11089,10 +11184,10 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "consumer_needed",
-        "basis": "No declared repository consumer for a product outcome or unclassified scenario.",
-        "limitation": "The source scan cannot exclude external or ad hoc consumers.",
-        "next_action": "Review the outcome and add or document an appropriate consumer."
+        "category": "declared_consumer",
+        "basis": "A repository dashboard or alert has a source-level reference.",
+        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
+        "next_action": "Verify the query and stored signal in the intended environment."
       }
     },
     {
@@ -15336,7 +15431,13 @@
       "attribute_scope": "Literal attribute keys in producer; app.flow.outcome, app.flow.reason, app.flow.record, app.flow.stage, app.provenance, app.schema.version declared by the shared flow_stage Begin and End SetAttributes helpers; flow/session metadata may additionally come from shared binding helpers. No metric labels.",
       "frequency": "per actual stage/attempt/state transition; no event per frame or regular heartbeat",
       "storage": "private Tempo",
-      "consumers": [],
+      "consumers": [
+        {
+          "path": "docker/observability/dashboards/traces.json",
+          "dashboard_uid": "boohtacord-traces",
+          "panel": 87
+        }
+      ],
       "decision": "keep",
       "reason": "Keep actual transition/worker outcome and causal links separate from polling and HTTP acknowledgement.",
       "delivery": {
@@ -15346,10 +15447,10 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "consumer_needed",
-        "basis": "No declared repository consumer for a product outcome or unclassified scenario.",
-        "limitation": "The source scan cannot exclude external or ad hoc consumers.",
-        "next_action": "Review the outcome and add or document an appropriate consumer."
+        "category": "declared_consumer",
+        "basis": "A repository dashboard or alert has a source-level reference.",
+        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
+        "next_action": "Verify the query and stored signal in the intended environment."
       }
     },
     {
