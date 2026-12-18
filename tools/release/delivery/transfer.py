@@ -12,6 +12,7 @@ from .commands import execute
 from .payload import inspect
 from .components import declared
 from .phases import Phases, PhaseFailed, ReportedFailure
+from .resumable_upload import upload
 from .readback_contract import validate as acknowledgement
 from tools.release.install.diagnostics import validate_response
 
@@ -40,7 +41,7 @@ class Transfer:
         if any(not p.is_absolute() or p.resolve() != p or not p.is_dir() for p in (self.temporary, self.home)):
             raise ValueError('Delivery local paths are not canonical')
         self.remote = user + '@' + str(host)
-        self.scp_remote = user + '@' + ('[' + str(host) + ']' if host.version == 6 else str(host))
+        self.sftp_remote = user + '@' + ('[' + str(host) + ']' if host.version == 6 else str(host))
         self.stage = '/tmp/voice-platform-delivery-' + self.nonce
         self.options = ['-i', str(self.home/'.ssh/id_deploy'), '-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=yes',
                         '-o', 'UserKnownHostsFile=' + str(self.home/'.ssh/known_hosts'), '-o', 'ConnectTimeout=10',
@@ -81,9 +82,13 @@ class Transfer:
             argv = ['ssh', *self.options, self.remote, 'bash', '-s', '--', self.nonce]
             prior = self.phases.run('current_revision', argv, stdin=stream, validator=current, capture_limit=128)
         self.phases.run('history', ['git', 'merge-base', '--is-ancestor', prior, self.source])
-        for phase, path, suffix in (('transfer_bundle', payload['path'], '.release.tar.gz'),
-                                    ('transfer_driver', driver, '.installer.tar.gz')):
-            self.phases.run(phase, ['scp', '-B', *self.options, str(path), self.scp_remote + ':' + self.stage + '/' + self.source + suffix])
+        for phase, path, suffix, digest in (
+                ('transfer_bundle', payload['path'], '.release.tar.gz', payload['sha256']),
+                ('transfer_driver', driver, '.installer.tar.gz', driver_sha)):
+            destination = self.stage + '/' + self.source + suffix
+            self.phases.run_operation(
+                phase, lambda timeout: upload(self.execute, self.options, self.remote, self.sftp_remote,
+                                              path, destination, digest, timeout))
         with (self.scripts/'install_received.sh').open('rb') as stream:
             self.phases.run('remote_install', self.ssh(self.source, payload['sha256'], driver_sha, prior, self.controller, self.nonce),
                             stdin=stream, validator=install_response, capture_limit=1024)
