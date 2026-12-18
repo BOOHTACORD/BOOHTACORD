@@ -6,6 +6,7 @@ import (
 	"fmt"
 
 	"github.com/jackc/pgx/v5"
+	"voice-platform/backend/internal/identity/read_member_avatar"
 	"voice-platform/backend/internal/identity/upload_own_avatar"
 )
 
@@ -65,7 +66,7 @@ func (repository Repository) FindAvatarKey(ctx context.Context, accountID string
 	var key string
 	err := repository.database.QueryRow(ctx, `SELECT avatar_key FROM users WHERE id = $1 AND blocked_at IS NULL AND avatar_key IS NOT NULL`, accountID).Scan(&key)
 	if errors.Is(err, pgx.ErrNoRows) {
-		return "", uploadownavatar.ErrAvatarNotFound
+		return "", readmemberavatar.ErrAvatarNotFound
 	}
 	if err != nil {
 		return "", fmt.Errorf("find member avatar: %w", err)
