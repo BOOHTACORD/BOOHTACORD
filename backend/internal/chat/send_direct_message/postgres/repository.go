@@ -86,8 +86,13 @@ type Repository struct{ database Database }
 func New(database Database) Repository { return Repository{database: database} }
 
 func (repository Repository) Send(context context.Context, request senddirectmessage.Request) (result senddirectmessage.Result, err error) {
-	context, span := flowstage.Begin(context, "message.store", "dependency")
-	defer func() { flowstage.End(span, err) }()
+	context, span := flowstage.BeginRequest(context, "message.store", "dependency")
+	defer func() {
+		if errors.Is(err, senddirectmessage.ErrDirectMessageUnavailable) {
+			flowstage.Storage(context, "rejected")
+		}
+		flowstage.End(span, err, flowstage.Reject(senddirectmessage.ErrDirectMessageUnavailable, "permission_denied"))
+	}()
 	var replyTo any
 	if request.ReplyToID != "" {
 		replyTo = request.ReplyToID

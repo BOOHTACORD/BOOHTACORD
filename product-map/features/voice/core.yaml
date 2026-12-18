@@ -32,6 +32,7 @@
     {"id":"cmp.backend.afk_routing","paths":["backend/internal/voice/route_inactive_members/service.go","backend/internal/voice/route_inactive_members/worker/worker.go"]},
     {"id":"cmp.backend.afk_settings","paths":["backend/internal/guild/update_settings/api/patch.go","backend/internal/guild/update_settings/postgres/repository.go"]},
     {"id":"cmp.backend.idle_afk_migration","paths":["backend/internal/database/migrate/migrations/0068_idle_presence_afk_voice.sql"]},
+    {"id":"cmp.backend.voice_sfu_revocation","paths":["backend/internal/media/dispatch_voice_sfu_revocation/attempt.go","backend/internal/media/dispatch_voice_sfu_revocation/pool_database.go","backend/internal/media/dispatch_voice_sfu_revocation/release.go","backend/internal/media/dispatch_voice_sfu_revocation/repository.go","backend/internal/media/dispatch_voice_sfu_revocation/service.go","backend/internal/media/dispatch_voice_sfu_revocation/worker.go","backend/internal/media/remove_livekit_participant/client.go"]},
     {"id":"cmp.backend.voice_deafen_routes","paths":["backend/internal/app/media_routes/voice_deafen/configure.go","backend/internal/app/media_routes/voice_deafen_routes.go"]},
     {"id":"cmp.backend.voice_deafen_api","paths":["backend/internal/media/set_voice_deafen/api/handler.go"]},
     {"id":"cmp.backend.voice_deafen_service","paths":["backend/internal/media/set_voice_deafen/deafen.go"]},
@@ -46,7 +47,7 @@
     {
       "id":"voice.controls", "title":"Управление голосом", "domain":"voice", "target_revision":null,
       "behavior_revisions":[], "parity_ids":["voice.controls"],
-      "components":["cmp.web.voice_controls","cmp.flutter.voice_controller","cmp.flutter.voice_background_playback","cmp.backend.voice_deafen_routes","cmp.backend.voice_deafen_api","cmp.backend.voice_deafen_service","cmp.backend.voice_deafen_repository","cmp.backend.voice_deafen_livekit_writer","cmp.flutter.voice_deafen_api","cmp.flutter.voice_deafen_status","cmp.web.voice_deafen_attribute","cmp.web.voice_deafen_publisher","cmp.flutter.native_auto_research","cmp.flutter.deepfilter_preflight","cmp.flutter.native_auto_preflight","cmp.web.auto_preflight","cmp.web.noise_distribution_notices","cmp.backend.rnnoise_trace_sanitizer","cmp.web.rnnoise_telemetry","cmp.flutter.rnnoise_telemetry","cmp.web.voice_media_binding"],
+      "components":["cmp.web.voice_controls","cmp.flutter.voice_controller","cmp.flutter.voice_background_playback","cmp.backend.voice_sfu_revocation","cmp.backend.voice_deafen_routes","cmp.backend.voice_deafen_api","cmp.backend.voice_deafen_service","cmp.backend.voice_deafen_repository","cmp.backend.voice_deafen_livekit_writer","cmp.flutter.voice_deafen_api","cmp.flutter.voice_deafen_status","cmp.web.voice_deafen_attribute","cmp.web.voice_deafen_publisher","cmp.flutter.native_auto_research","cmp.flutter.deepfilter_preflight","cmp.flutter.native_auto_preflight","cmp.web.auto_preflight","cmp.web.noise_distribution_notices","cmp.backend.rnnoise_trace_sanitizer","cmp.web.rnnoise_telemetry","cmp.flutter.rnnoise_telemetry","cmp.web.voice_media_binding"],
       "platforms": {
         "web":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null},
         "windows":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null},

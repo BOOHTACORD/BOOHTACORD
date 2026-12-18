@@ -21,6 +21,9 @@ const (
 
 func TestRemoveUsesPrivateRoomServiceCredential(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+		if servePresentRoom(t, writer, request) {
+			return
+		}
 		if request.URL.Path != "/twirp/livekit.RoomService/RemoveParticipant" {
 			t.Fatalf("path = %q", request.URL.Path)
 		}
@@ -50,7 +53,10 @@ func TestRemoveUsesPrivateRoomServiceCredential(t *testing.T) {
 }
 
 func TestRemoveMapsAbsentParticipantSeparately(t *testing.T) {
-	server := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, _ *http.Request) {
+	server := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+		if servePresentRoom(t, writer, request) {
+			return
+		}
 		writer.Header().Set("Content-Type", "application/json")
 		writer.WriteHeader(http.StatusNotFound)
 		_, _ = writer.Write([]byte(`{"code":"not_found","msg":"participant not found"}`))

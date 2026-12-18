@@ -42,8 +42,13 @@ func TestClientIdentityRequiresCurrentUnambiguousSessionBinding(t *testing.T) {
 				"X-Client-Platform":   tc.platform,
 				"X-Client-Version":    tc.version,
 			}
-			if _, ok := From(Bind(ctx, headers, tc.actual)); ok {
+			bound := Bind(ctx, headers, tc.actual)
+			if _, ok := From(bound); ok {
 				t.Fatal("client identity alone must not create a flow")
+			}
+			platform, version := ClientClaims(bound)
+			if platform != tc.wantPlatform || version != tc.wantVersion {
+				t.Fatal("context did not retain the bounded client identity")
 			}
 			span.End()
 			got := map[string]string{}

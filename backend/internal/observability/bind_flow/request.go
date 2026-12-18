@@ -10,6 +10,8 @@ import (
 )
 
 type key struct{}
+type clientClaimsKey struct{}
+type clientClaims struct{ platform, version string }
 type Context struct {
 	VisitID, FlowID, Name, MediaID string
 	Attempt                        int
@@ -20,7 +22,7 @@ func Bind(ctx context.Context, header http.Header, sessionID string) context.Con
 	if header.Get("X-Telemetry-Session") != sessionID || !contract.ValidID(sessionID) {
 		return ctx
 	}
-	bindHTTPClient(trace.SpanFromContext(ctx), header)
+	ctx = bindHTTPClient(ctx, header)
 	visit, flow, name := header.Get("X-App-Visit"), header.Get("X-App-Flow"), header.Get("X-App-Flow-Name")
 	attempt, err := strconv.Atoi(header.Get("X-App-Attempt"))
 	if !contract.ValidID(visit) || !contract.ValidID(flow) || !contract.Valid("app.flow.name", name) || err != nil || !contract.Valid("app.flow.attempt", attempt) {
@@ -46,14 +48,25 @@ func (value Context) Attributes() []attribute.KeyValue {
 
 // Client claims are diagnostic only. The caller has already authenticated the
 // session and checked its binding; duplicate headers are ambiguous and omitted.
-func bindHTTPClient(span trace.Span, header http.Header) {
+func bindHTTPClient(ctx context.Context, header http.Header) context.Context {
 	if len(header.Values("X-Telemetry-Session")) != 1 {
-		return
+		return ctx
 	}
+	span := trace.SpanFromContext(ctx)
+	var claims clientClaims
 	if values := header.Values("X-Client-Platform"); len(values) == 1 && contract.ValidClientPlatform(values[0]) {
-		span.SetAttributes(attribute.String("client.platform", values[0]))
+		claims.platform = values[0]
+		span.SetAttributes(attribute.String("client.platform", claims.platform))
 	}
 	if values := header.Values("X-Client-Version"); len(values) == 1 && contract.ValidClientReleaseVersion(values[0]) {
-		span.SetAttributes(attribute.String("app.client.version", values[0]))
+		claims.version = values[0]
+		span.SetAttributes(attribute.String("app.client.version", claims.version))
 	}
+	return context.WithValue(ctx, clientClaimsKey{}, claims)
+}
+
+// ClientClaims exposes the bounded diagnostic claims bound to this request.
+func ClientClaims(ctx context.Context) (platform, version string) {
+	claims, _ := ctx.Value(clientClaimsKey{}).(clientClaims)
+	return claims.platform, claims.version
 }

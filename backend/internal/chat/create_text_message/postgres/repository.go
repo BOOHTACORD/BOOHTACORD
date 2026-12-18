@@ -26,8 +26,13 @@ type Repository struct{ database Database }
 
 func New(database Database) Repository { return Repository{database: database} }
 func (repository Repository) Create(context context.Context, request createtextmessage.Request) (result createtextmessage.Result, err error) {
-	context, span := flowstage.Begin(context, "message.store", "dependency")
-	defer func() { flowstage.End(span, err) }()
+	context, span := flowstage.BeginRequest(context, "message.store", "dependency")
+	defer func() {
+		if errors.Is(err, createtextmessage.ErrChannelUnavailable) {
+			flowstage.Storage(context, "rejected")
+		}
+		flowstage.End(span, err, flowstage.Reject(createtextmessage.ErrChannelUnavailable, "permission_denied"))
+	}()
 	var replyID any
 	if request.ReplyToID != "" {
 		replyID = request.ReplyToID

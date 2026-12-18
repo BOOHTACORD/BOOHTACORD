@@ -5,6 +5,7 @@ from .scenarios import scenario
 
 ATTRIBUTE_CALL = r'attribute\.(?:String|Int|Float64|Bool)\(\s*"([^"]+)"'
 FLOW_STAGE_HELPER = 'backend/internal/observability/flow_stage/span.go'
+REQUEST_STAGE_HELPER = 'backend/internal/observability/flow_stage/request.go'
 
 
 def matches_consumer(name, kind, text):
@@ -14,17 +15,17 @@ def matches_consumer(name, kind, text):
     return re.search(re.escape(name) + r'(?:_(?:bucket|sum|count))?(?![a-zA-Z0-9_])', text)
 
 
-def flow_stage_shared_keys(root):
-    """Literal SetAttributes keys declared by the shared flow_stage Begin and End helpers."""
-    path = root / FLOW_STAGE_HELPER
+def flow_stage_shared_keys(root, helpers=('Begin', 'End'), source_path=FLOW_STAGE_HELPER):
+    """Literal SetAttributes keys declared by the selected flow_stage helpers."""
+    path = root / source_path
     if not path.exists():
         return []
     source = path.read_text(encoding='utf-8')
     keys = set()
-    for name in ('Begin', 'End'):
+    for name in helpers:
         match = re.search(r'func %s\(.*?\n\}' % name, source, re.S)
         if match:
-            calls = re.findall(r'^[ \t]*span\.SetAttributes\((.*?)\)[ \t]*$', match.group(0), re.M | re.S)
+            calls = re.findall(r'^[ \t]*(?:span|trace\.SpanFromContext\(ctx\))\.SetAttributes\((.*?)\)[ \t]*$', match.group(0), re.M | re.S)
             for call in calls:
                 keys.update(re.findall(ATTRIBUTE_CALL, call))
     return sorted(keys)
@@ -33,11 +34,13 @@ def flow_stage_shared_keys(root):
 def inventory(root, producer, consumers, delivery):
     result = []
     shared_keys = flow_stage_shared_keys(root)
+    storage_keys = flow_stage_shared_keys(root, ('Storage',))
+    request_keys = flow_stage_shared_keys(root, ('BeginRequest',), REQUEST_STAGE_HELPER)
     for path in sorted((root / 'backend/internal').rglob('*.go')):
         if path.name.endswith('_test.go'):
             continue
         source = path.read_text(encoding='utf-8')
-        found = [(m.group(1), m.start(), 'span') for m in re.finditer(r'(?:\.Start|\.start|flowstage\.Begin)\([^,\n]+,\s*"([^"]+)"', source)]
+        found = [(m.group(1), m.start(), 'span') for m in re.finditer(r'(?:\.Start|\.start|flowstage\.Begin(?:Request)?)\([^,\n]+,\s*"([^"]+)"', source)]
         found += [(m.group(1), m.start(), 'event') for m in re.finditer(r'\.AddEvent\(\s*"([^"]+)"', source)]
         if path.as_posix().endswith('/guild_lifecycle/finish.go'):
             found += [(m.group(1), m.start(), 'event') for m in re.finditer(r'"(app\.registration\.welcome\.[^"]+)"', source)]
@@ -50,6 +53,12 @@ def inventory(root, producer, consumers, delivery):
                     scope = ('Literal attribute keys in producer; ' + ', '.join(shared_keys) +
                              ' declared by the shared flow_stage Begin and End SetAttributes helpers; '
                              'flow/session metadata may additionally come from shared binding helpers. No metric labels.')
+                if source.startswith('flowstage.BeginRequest', pos) and request_keys:
+                    attrs = sorted(set(attrs) | set(request_keys))
+                    scope += ' Optional client claims from the validated diagnostic session binding.'
+                if name == 'message.store' and 'flowstage.Storage(' in source and storage_keys:
+                    attrs = sorted(set(attrs) | set(storage_keys))
+                    scope += ' Conditional storage result from the flow_stage Storage helper.'
             relative_path = path.relative_to(root).as_posix()
             result.append({'scenario': scenario(name, relative_path), 'producer': [producer(path, source.count('\n', 0, pos) + 1)],
                 'source_name': name, 'exported_name': name, 'type': 'span/event', 'unit': 'duration/timestamp ns',

@@ -5,8 +5,8 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
-	"net/url"
 	"time"
+	presence "voice-platform/backend/internal/media/snapshot_livekit_presence"
 	incident "voice-platform/backend/internal/observability/observe_incidents"
 
 	"github.com/google/uuid"
@@ -24,19 +24,25 @@ var (
 
 type Config struct{ URL, APIKey, APISecret string }
 
-type Client struct{ config Config }
-
-func New(config Config) (Client, error) {
-	endpoint, err := url.ParseRequestURI(config.URL)
-	if err != nil || endpoint.Host == "" || (endpoint.Scheme != "http" && endpoint.Scheme != "https") || config.APIKey == "" || config.APISecret == "" {
-		return Client{}, ErrInvalidConfig
-	}
-	return Client{config: config}, nil
+type Client struct {
+	config   Config
+	presence presence.Client
 }
 
-func (client Client) Remove(context context.Context, leaseID, channelID string) error {
+func New(config Config) (Client, error) {
+	snapshot, err := presence.New(presence.Config{URL: config.URL, APIKey: config.APIKey, APISecret: config.APISecret})
+	if err != nil {
+		return Client{}, ErrInvalidConfig
+	}
+	return Client{config: config, presence: snapshot}, nil
+}
+
+func (client Client) Remove(ctx context.Context, leaseID, channelID string) error {
 	if uuid.Validate(leaseID) != nil || uuid.Validate(channelID) != nil {
 		return ErrInvalidInput
+	}
+	if count, err := client.presence.CountRoomParticipants(ctx, channelID); err == nil && count == 0 {
+		return ErrParticipantAbsent
 	}
 	token, err := auth.NewAccessToken(client.config.APIKey, client.config.APISecret).
 		SetVideoGrant(&auth.VideoGrant{RoomAdmin: true, Room: "voice:" + channelID}).
@@ -46,7 +52,7 @@ func (client Client) Remove(context context.Context, leaseID, channelID string) 
 		return fmt.Errorf("sign private livekit room service credential: %w", err)
 	}
 	roomService := livekit.NewRoomServiceJSONClient(client.config.URL, &http.Client{Transport: bearerTransport{token: token, next: http.DefaultTransport}})
-	_, err = roomService.RemoveParticipant(context, &livekit.RoomParticipantIdentity{Room: "voice:" + channelID, Identity: "voice-lease:" + leaseID})
+	_, err = roomService.RemoveParticipant(ctx, &livekit.RoomParticipantIdentity{Room: "voice:" + channelID, Identity: "voice-lease:" + leaseID})
 	if err == nil {
 		return nil
 	}
