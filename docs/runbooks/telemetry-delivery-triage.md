@@ -23,6 +23,9 @@ Prometheus через `prometheus.remote.yaml`. `guild-lifecycle` использ
 Срабатывание правила в Prometheus требует отдельной проверки маршрутизации
 уведомлений. Сам профиль не настраивает Alertmanager.
 
+При диагностике screen share используйте [карту источников QoE](screen-qoe-sources.md).
+Она описывает различия private API /metrics и OTLP-популяции.
+
 ## Collector не отвечает
 
 - **Симптом.** Сообщения доставляются, а выбранные трассы отсутствуют.
