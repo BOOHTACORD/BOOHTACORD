@@ -18,6 +18,7 @@ ID: `telemetry.action.outcomes`
 
 ## Компоненты
 
+- cmp.backend.request\_flow\_client\_binding: [backend/internal/observability/bind\_flow/request.go](../../../../backend/internal/observability/bind_flow/request.go), [backend/internal/observability/flow\_stage/request.go](../../../../backend/internal/observability/flow_stage/request.go)
 - cmp.backend.trace\_central\_enrichment: [backend/internal/observability/ingest\_client\_traces/enrich\_central/attributes.go](../../../../backend/internal/observability/ingest_client_traces/enrich_central/attributes.go)
 - cmp.backend.trace\_collector\_destination: [backend/internal/observability/ingest\_client\_traces/collector\_destination/config.go](../../../../backend/internal/observability/ingest_client_traces/collector_destination/config.go)
 - cmp.flutter.tracing: [clients/flutter/lib/src/services/tracing\_http\_client.dart](../../../../clients/flutter/lib/src/services/tracing_http_client.dart)

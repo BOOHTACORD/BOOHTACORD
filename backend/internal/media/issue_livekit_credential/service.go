@@ -36,7 +36,7 @@ type Service struct {
 
 func New(store Store, issuer Issuer) Service { return Service{store: store, issuer: issuer} }
 func (service Service) Issue(context context.Context, input Input) (result livekitcredential.Credential, err error) {
-	context, span := flowstage.Begin(context, "voice.credential.server", "credential")
+	context, span := flowstage.BeginRequest(context, "voice.credential.server", "credential")
 	defer func() {
 		flowstage.End(span, err, flowstage.Reject(ErrInvalidInput, "invalid"), flowstage.Reject(ErrLeaseUnavailable, "permission_denied"))
 	}()

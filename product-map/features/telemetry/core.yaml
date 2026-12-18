@@ -1,5 +1,6 @@
 {
   "components": [
+    {"id": "cmp.backend.request_flow_client_binding", "paths": ["backend/internal/observability/bind_flow/request.go", "backend/internal/observability/flow_stage/request.go"]},
     {"id": "cmp.web.telemetry_request_filter", "paths": ["clients/web/src/telemetry/request_filter.ts"]},
     {"id": "cmp.web.admin_telemetry", "source": {"parity_id": "admin.telemetry", "platform": "web"}},
     {"id": "cmp.flutter.admin_telemetry", "source": {"parity_id": "admin.telemetry", "platform": "android"}},
@@ -49,7 +50,7 @@
       "target_revision": null,
       "behavior_revisions": [],
       "parity_ids": ["telemetry.action.outcomes"],
-      "components": ["cmp.web.tracing", "cmp.flutter.tracing", "cmp.backend.trace_collector_destination", "cmp.backend.trace_central_enrichment", "cmp.web.journey_intervals"],
+      "components": ["cmp.web.tracing", "cmp.flutter.tracing", "cmp.backend.request_flow_client_binding", "cmp.backend.trace_collector_destination", "cmp.backend.trace_central_enrichment", "cmp.web.journey_intervals"],
       "platforms": {
         "web": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
         "windows": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},

@@ -49,6 +49,8 @@ func (store *fakeStore) Retry(_ context.Context, item Item, code string) error {
 	return nil
 }
 
+func (store *fakeStore) ReleaseUnattempted(context.Context, []Item) error { return nil }
+
 type retry struct {
 	item Item
 	code string

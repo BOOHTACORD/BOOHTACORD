@@ -12,6 +12,7 @@ type Store interface {
 	Claim(context.Context, int) ([]Item, error)
 	Confirm(context.Context, Item) error
 	Retry(context.Context, Item, string) error
+	ReleaseUnattempted(context.Context, []Item) error
 }
 
 type Remover interface {
@@ -30,16 +31,19 @@ type Service struct {
 
 func New(store Store, remover Remover) Service { return Service{store: store, remover: remover} }
 
-func (service Service) Dispatch(context context.Context, limit int) (Result, error) {
-	items, err := service.store.Claim(context, limit)
+func (service Service) Dispatch(ctx context.Context, limit int) (Result, error) {
+	items, err := service.store.Claim(ctx, limit)
 	if err != nil {
 		return Result{}, fmt.Errorf("claim voice sfu revocations: %w", err)
 	}
 	var result Result
-	for _, item := range items {
-		confirmed, err := service.attempt(context, item)
+	for index, item := range items {
+		if err := ctx.Err(); err != nil {
+			return result, errors.Join(err, service.releaseUnattempted(ctx, items[index:]))
+		}
+		confirmed, err := service.attempt(ctx, item)
 		if err != nil {
-			return result, fmt.Errorf("process voice sfu revocation: %w", err)
+			return result, errors.Join(fmt.Errorf("process voice sfu revocation: %w", err), service.releaseUnattempted(ctx, items[index+1:]))
 		}
 		if confirmed {
 			result.Confirmed++
@@ -51,4 +55,13 @@ func (service Service) Dispatch(context context.Context, limit int) (Result, err
 		return result, ErrPending
 	}
 	return result, nil
+}
+
+func (service Service) releaseUnattempted(ctx context.Context, items []Item) error {
+	if len(items) == 0 {
+		return nil
+	}
+	cleanup, cancel := context.WithTimeout(context.WithoutCancel(ctx), dispatchTimeout)
+	defer cancel()
+	return service.store.ReleaseUnattempted(cleanup, items)
 }

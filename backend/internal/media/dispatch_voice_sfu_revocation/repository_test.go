@@ -2,6 +2,7 @@ package dispatchvoicesfurevocation
 
 import (
 	"context"
+	"reflect"
 	"strings"
 	"testing"
 )
@@ -37,10 +38,34 @@ func TestRepositoryConfirmAndRetryRequireClaimToken(t *testing.T) {
 	}
 }
 
+func TestReleaseUnattemptedMatchesClaimsAndPreservesRetrySchedule(t *testing.T) {
+	database := &fakeDatabase{}
+	second := testItem
+	second.LeaseID = "44444444-4444-4444-8444-444444444444"
+	second.ClaimToken = "55555555-5555-4555-8555-555555555555"
+	if err := NewRepository(database).ReleaseUnattempted(context.Background(), []Item{testItem, second}); err != nil {
+		t.Fatal(err)
+	}
+	statement := database.executions[0]
+	for _, required := range []string{"revocation.lease_id = remaining.lease_id", "revocation.claim_token = remaining.claim_token", "revocation.completed_at IS NULL", "attempt_count = attempt_count - 1", "claim_token = NULL", "claimed_at = NULL"} {
+		if !strings.Contains(statement, required) {
+			t.Errorf("release query lacks %q", required)
+		}
+	}
+	if strings.Contains(statement, "next_attempt_at") || strings.Contains(statement, "last_error_code") {
+		t.Fatal("releasing an unattempted claim changed its retry schedule or error")
+	}
+	want := []any{[]string{testItem.LeaseID, second.LeaseID}, []string{testItem.ClaimToken, second.ClaimToken}}
+	if !reflect.DeepEqual(database.executionArguments[0], want) {
+		t.Fatal("release query lost lease-to-claim association")
+	}
+}
+
 type fakeDatabase struct {
-	rows       *fakeRows
-	query      string
-	executions []string
+	rows               *fakeRows
+	query              string
+	executions         []string
+	executionArguments [][]any
 }
 
 func (database *fakeDatabase) Query(_ context.Context, statement string, _ ...any) (Rows, error) {
@@ -48,8 +73,9 @@ func (database *fakeDatabase) Query(_ context.Context, statement string, _ ...an
 	return database.rows, nil
 }
 
-func (database *fakeDatabase) Exec(_ context.Context, statement string, _ ...any) error {
+func (database *fakeDatabase) Exec(_ context.Context, statement string, args ...any) error {
 	database.executions = append(database.executions, statement)
+	database.executionArguments = append(database.executionArguments, args)
 	return nil
 }
 

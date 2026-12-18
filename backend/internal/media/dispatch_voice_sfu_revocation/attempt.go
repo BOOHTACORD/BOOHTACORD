@@ -28,13 +28,15 @@ func (service Service) attempt(ctx context.Context, item Item) (confirmed bool, 
 		span.SetAttributes(attribute.Float64("app.worker.queue_wait_ms", float64(time.Since(item.RequestedAt).Milliseconds())))
 	}
 	removeError := service.remover.Remove(ctx, item.LeaseID, item.ChannelID)
+	persistCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), dispatchTimeout)
+	defer cancel()
 	if removeError == nil || errors.Is(removeError, removelivekitparticipant.ErrParticipantAbsent) {
 		result := "sfu_api_ack"
 		if errors.Is(removeError, removelivekitparticipant.ErrParticipantAbsent) {
 			result = "participant_absent"
 		}
 		span.SetAttributes(attribute.String("app.worker.result", result))
-		if err = service.store.Confirm(ctx, item); err != nil {
+		if err = service.store.Confirm(persistCtx, item); err != nil {
 			span.SetStatus(codes.Error, "confirm_failed")
 			span.SetAttributes(attribute.String("app.flow.outcome", "failed"), attribute.String("app.worker.result", "confirmation_failed"))
 			return false, err
@@ -43,7 +45,12 @@ func (service Service) attempt(ctx context.Context, item Item) (confirmed bool, 
 		return true, nil
 	}
 	span.SetStatus(codes.Error, "dependency_unavailable")
-	span.SetAttributes(attribute.String("app.flow.outcome", "failed"), attribute.String("app.worker.result", "retry"))
-	err = service.store.Retry(ctx, item, "SFU_UNAVAILABLE")
-	return false, err
+	span.SetAttributes(attribute.String("app.flow.outcome", "failed"))
+	if err = service.store.Retry(persistCtx, item, "SFU_UNAVAILABLE"); err != nil {
+		span.SetStatus(codes.Error, "retry_persist_failed")
+		span.SetAttributes(attribute.String("app.worker.result", "retry_persist_failed"))
+		return false, err
+	}
+	span.SetAttributes(attribute.String("app.worker.result", "retry"))
+	return false, nil
 }

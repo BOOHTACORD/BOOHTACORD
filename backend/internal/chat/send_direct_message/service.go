@@ -44,7 +44,7 @@ type Service struct {
 func New(store Store) Service { return Service{store: store, newID: newDirectMessageMessageID} }
 
 func (service Service) Send(context context.Context, input Input) (result Result, err error) {
-	context, span := flowstage.Begin(context, "message.send.server", "authorize")
+	context, span := flowstage.BeginRequest(context, "message.send.server", "authorize")
 	defer func() {
 		flowstage.End(span, err, flowstage.Reject(ErrInvalidInput, "invalid"), flowstage.Reject(ErrDirectMessageUnavailable, "permission_denied"))
 	}()

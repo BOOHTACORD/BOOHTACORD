@@ -46,7 +46,7 @@ type Service struct {
 func New(store Store) Service { return Service{store: store, newID: newLeaseID} }
 
 func (service Service) Acquire(context context.Context, input Input) (result Result, err error) {
-	context, span := flowstage.Begin(context, "voice.lease.server", "lease")
+	context, span := flowstage.BeginRequest(context, "voice.lease.server", "lease")
 	defer func() {
 		flowstage.End(span, err,
 			flowstage.Reject(ErrInvalidInput, "invalid"),
