@@ -28,6 +28,11 @@ class Phases:
         self.rows = []
 
     def run(self, name, argv, *, validator=None, stdin=None, capture_limit=0):
+        return self.run_operation(
+            name, lambda timeout: self.execute(argv, timeout, stdin=stdin, capture_limit=capture_limit),
+            validator=validator)
+
+    def run_operation(self, name, operation, *, validator=None):
         index = len(self.rows)
         if (index >= len(LIMITS) or name != tuple(LIMITS)[index]
                 or any(row['status'] != 'PASS' for row in self.rows)):
@@ -38,7 +43,7 @@ class Phases:
         started = self.clock()
         self.rows.append(row)
         try:
-            result = self.execute(argv, LIMITS[name], stdin=stdin, capture_limit=capture_limit)
+            result = operation(LIMITS[name])
             if validator is not None:
                 try:
                     result = validator(result)
