@@ -29,7 +29,8 @@
     "boohtacord_media_resolution_pixels_count",
     "boohtacord_media_resolution_pixels_sum",
     "boohtacord_media_sample_age_at_receipt_seconds",
-    "boohtacord_incident_api_collection_timestamp_seconds"
+    "boohtacord_incident_api_collection_timestamp_seconds",
+    "boohtacord_incident_livekit_snapshot_collected_at_seconds"
   ],
   "trace_fields": [
     "user.id",
@@ -105,6 +106,6 @@
     "loss_validation": "backend/internal/observability/http_metrics/client_media_validation.go",
     "private_trace": "backend/internal/observability/report_client_screen/api/record_media_sample.go",
     "sfu_allowlist": "docker/observability/prometheus.yaml",
-    "snapshot_dependency": "#5 existing private native /metrics snapshot bridge; unavailable without scrape"
+    "snapshot_dependency": "Private native /metrics snapshot mirrored with its same-observation collected_at timestamp; unavailable before a successful authorized scrape"
   }
 }

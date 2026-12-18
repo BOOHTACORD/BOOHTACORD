@@ -46,7 +46,7 @@ func TestIncidentSignalsExportAsOTLP(t *testing.T) {
 	signals := incident.New()
 	signals.Observe("livekit_probe", time.Millisecond, nil)
 	signals.SetEnabled("metric_export", true)
-	dependencies.ExportSnapshot(presence.Snapshot{Participants: 1, Streams: 1, ScreenStreams: 1})
+	dependencies.ExportSnapshot(presence.Snapshot{Participants: 1, Streams: 1, ScreenStreams: 1}, nil)
 	if err := otel.GetMeterProvider().(*sdkmetric.MeterProvider).ForceFlush(t.Context()); err != nil {
 		t.Fatal(err)
 	}
@@ -62,7 +62,7 @@ func TestIncidentSignalsExportAsOTLP(t *testing.T) {
 	}
 	encoded, _ := json.Marshal(&request)
 	out := string(encoded)
-	for _, want := range []string{"boohtacord.incident.http.requests", "boohtacord.incident.http.duration", "boohtacord.incident.operational.requests", "boohtacord.incident.operational.duration", "boohtacord.incident.api.collection.timestamp", "boohtacord.incident.last.success.timestamp", "boohtacord.incident.livekit.snapshot", "/items/{id}"} {
+	for _, want := range []string{"boohtacord.incident.http.requests", "boohtacord.incident.http.duration", "boohtacord.incident.operational.requests", "boohtacord.incident.operational.duration", "boohtacord.incident.api.collection.timestamp", "boohtacord.incident.last.success.timestamp", "boohtacord.incident.livekit.snapshot", "boohtacord.incident.livekit.snapshot.collected_at", "/items/{id}"} {
 		if !strings.Contains(out, want) {
 			t.Fatal(out)
 		}

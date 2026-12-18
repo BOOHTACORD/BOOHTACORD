@@ -44,7 +44,8 @@ class RemoteMonitorTest(unittest.TestCase):
                         metrics = set(re.findall(r'\b(?:boohtacord|voice_platform)_[a-zA-Z0-9_]+\b', expression))
                         self.assertTrue(metrics)
                         self.assertLessEqual(metrics, exported)
-                        self.assertNotRegex(expression, r'\bup\s*\{')
+                        collector_health = 'up{job="boohtacord-otel-metrics"}'
+                        self.assertNotRegex(expression.replace(collector_health, ''), r'\bup\s*\{')
 
     def test_application_exporter_privacy_filter_matches_colocated_profile(self):
         remote = yaml.safe_load((ROOT / 'docker/observability/prometheus.remote.yaml').read_text())

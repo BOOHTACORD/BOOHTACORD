@@ -29,15 +29,10 @@ func (source voiceMediaMetricsSource) Snapshot(ctx context.Context) (httpmetrics
 	if observedErr == nil && (snapshot.Participants < 0 || snapshot.Streams < 0 || snapshot.ScreenStreams < 0 || snapshot.ScreenStreams > snapshot.Streams) {
 		observedErr = errors.New("invalid snapshot")
 	}
+	dependencies.ExportSnapshot(snapshot, observedErr)
 	incident.Observe("livekit_snapshot", started, observedErr)
 	if err != nil {
-		if observedErr == nil {
-			dependencies.ExportSnapshot(snapshot)
-		}
 		return httpmetrics.VoiceMediaSnapshot{}, err
-	}
-	if observedErr == nil {
-		dependencies.ExportSnapshot(snapshot)
 	}
 	return httpmetrics.VoiceMediaSnapshot{Participants: snapshot.Participants, Streams: snapshot.Streams, ScreenStreams: snapshot.ScreenStreams}, nil
 }

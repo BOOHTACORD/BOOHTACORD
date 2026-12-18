@@ -37,6 +37,16 @@ DOCUMENTED_PRIVATE_OPERATIONS = {
     },
     'voice_platform_voice_media_snapshot_success': ('docs/observability/incident-signals.md',),
     **{
+        name: ('docs/observability/incident-signals.md', 'docker/observability/dashboards/incidents.json')
+        for name in ('voice_platform_client_update_checks_total', 'voice_platform_realtime_reconnect_outcomes_total',
+                     'voice_platform_upload_failures_total', 'voice_platform_voice_sfu_revocations_total')
+    },
+    **{
+        name: ('docs/observability/incident-signals.md', 'docker/observability/dashboards/media-qoe.json')
+        for name in ('voice_platform_voice_participants_active', 'voice_platform_voice_streams_active',
+                     'voice_platform_voice_screen_streams_active')
+    },
+    **{
         'voice_platform_client_release_catalog_' + suffix: ('docs/architecture/client-updates.md',)
         for suffix in ('reload_total', 'valid', 'last_load_success_timestamp_seconds', 'revision')
     },

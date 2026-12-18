@@ -1,6 +1,12 @@
 package httpmetrics
 
-import "github.com/prometheus/client_golang/prometheus"
+import (
+	"context"
+	"github.com/prometheus/client_golang/prometheus"
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/metric"
+)
 
 var uploadFailureReasons = map[string]struct{}{
 	"invalid_multipart":    {},
@@ -12,11 +18,13 @@ var uploadFailureReasons = map[string]struct{}{
 }
 
 type uploadFailureMetrics struct {
-	total *prometheus.CounterVec
+	total  *prometheus.CounterVec
+	export metric.Int64Counter
 }
 
 func newUploadFailureMetrics() *uploadFailureMetrics {
-	return &uploadFailureMetrics{total: prometheus.NewCounterVec(prometheus.CounterOpts{
+	export, _ := otel.Meter("voice-platform/upload-metrics").Int64Counter("voice_platform_upload_failures_total")
+	return &uploadFailureMetrics{export: export, total: prometheus.NewCounterVec(prometheus.CounterOpts{
 		Name: "voice_platform_upload_failures_total",
 		Help: "Attachment upload failures by bounded outcome.",
 	}, []string{"reason"})}
@@ -27,6 +35,7 @@ func (metrics *uploadFailureMetrics) Observe(reason string) {
 		reason = "internal"
 	}
 	metrics.total.WithLabelValues(reason).Inc()
+	metrics.export.Add(context.Background(), 1, metric.WithAttributes(attribute.String("reason", reason)))
 }
 
 func (recorder *Recorder) UploadFailed(reason string) { recorder.uploadFailures.Observe(reason) }

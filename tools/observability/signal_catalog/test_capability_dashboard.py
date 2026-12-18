@@ -84,8 +84,9 @@ class CapabilityDashboardTest(unittest.TestCase):
 
     def test_new_panels_append_after_25_without_overlap_or_identity_labels(self):
         items = incidents()['panels']
-        self.assertEqual([item['id'] for item in items][-2:], [26, 27])
-        self.assertEqual([item['gridPos'] for item in items[-2:]], [{'x': 12, 'y': 84, 'w': 12, 'h': 7}, {'x': 0, 'y': 91, 'w': 12, 'h': 7}])
+        capability_panels = items[25:27]
+        self.assertEqual([item['id'] for item in capability_panels], [26, 27])
+        self.assertEqual([item['gridPos'] for item in capability_panels], [{'x': 12, 'y': 84, 'w': 12, 'h': 7}, {'x': 0, 'y': 91, 'w': 12, 'h': 7}])
         boxes = {}
         for item in items:
             grid = item['gridPos']
@@ -93,7 +94,7 @@ class CapabilityDashboardTest(unittest.TestCase):
             for other, placed in boxes.items():
                 self.assertFalse(box[0] < placed[2] and placed[0] < box[2] and box[1] < placed[3] and placed[1] < box[3])
             boxes[item['id']] = box
-        for item in items[-2:]:
+        for item in capability_panels:
             description = item['description'].lower()
             for word in ('both', 'neither', 'roster_only', 'maintenance_only', 'claimed', 'acl',
                          'user count', 'recovery success', 'stale', 'partial'):

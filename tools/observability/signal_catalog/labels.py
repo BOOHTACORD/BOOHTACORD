@@ -47,7 +47,7 @@ def otel_labels(name):
         suffix = name.removeprefix('boohtacord.incident.')
         if suffix in ('operations', 'operation.duration'):
             return ['operation', 'outcome']
-        if suffix in ('api.collection.timestamp',):
+        if suffix in ('api.collection.timestamp', 'livekit.snapshot.collected_at'):
             return []
         if suffix == 'livekit.snapshot':
             return ['stat']
@@ -96,5 +96,11 @@ def otel_labels(name):
             return ['stage']
         if name in ('voice_platform_realtime_capability_connections_active', 'voice_platform_realtime_capability_connections_total'):
             return ['capability']
+        if name == 'voice_platform_client_update_checks_total':
+            return ['platform', 'result']
+        if name in ('voice_platform_realtime_reconnect_outcomes_total', 'voice_platform_voice_sfu_revocations_total'):
+            return ['outcome']
+        if name == 'voice_platform_upload_failures_total':
+            return ['reason']
         return []
     raise ValueError('new OTel label contract requires review: ' + name)
