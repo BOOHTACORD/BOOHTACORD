@@ -43,25 +43,30 @@ internal class VoicePlaybackPlugin(
                 visibility.visible,
             )
         ) {
-            result.success(false)
+            result.error("PLAYBACK_START_REJECTED", null, null)
             return
         }
         if (VoicePlaybackService.active) { result.success(true); return }
-        if (pending != null) { result.success(false); return }
+        if (pending != null) {
+            result.error("PLAYBACK_START_REJECTED", null, null)
+            return
+        }
         pending = result
         VoicePlaybackService.ready = { success -> pending?.success(success); pending = null }
         try {
             val intent = Intent(context, VoicePlaybackService::class.java)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) context.startForegroundService(intent)
             else context.startService(intent)
-            handler.postDelayed({ if (pending === result) stop() }, 4000)
+            handler.postDelayed({
+                if (pending === result) stop("PLAYBACK_START_TIMEOUT")
+            }, 4000)
         } catch (_: Exception) {
-            stop()
+            stop("PLAYBACK_START_FAILED")
         }
     }
 
-    fun stop() {
-        pending?.success(false)
+    fun stop(startFailure: String = "PLAYBACK_START_CANCELLED") {
+        pending?.error(startFailure, null, null)
         pending = null
         VoicePlaybackService.ready = null
         VoicePlaybackService.expectedStop = true

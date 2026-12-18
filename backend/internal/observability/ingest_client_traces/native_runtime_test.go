@@ -29,6 +29,10 @@ func TestNativeSDKExportsRnnoiseToTempo(t *testing.T) {
 	runNativeSDK(t, "test/features/telemetry/runtime_native_noise_test.dart")
 }
 
+func TestNativeSDKExportsBackgroundPlaybackToTempo(t *testing.T) {
+	runNativeSDK(t, "test/features/voice/background_playback/telemetry_test.dart")
+}
+
 func runNativeSDK(t *testing.T, testFile string) {
 	t.Helper()
 	if os.Getenv("TRACE_QA_NATIVE") != "1" {

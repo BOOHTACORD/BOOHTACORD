@@ -4,6 +4,22 @@ import 'package:boohtacord_desktop/src/features/voice/background_playback/sessio
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('missing native reply is a dependency failure', () async {
+    const channel = VoicePlaybackForegroundSession.channel;
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(channel, (_) async => null);
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    final session = VoicePlaybackForegroundSession(android: true);
+    addTearDown(session.dispose);
+
+    expect(await session.canStartResult(), VoicePlaybackResult.failed);
+    expect(await session.startResult(), VoicePlaybackResult.failed);
+    expect(session.active, isFalse);
+  });
+
   test('non Android does not start a native playback service', () async {
     var calls = 0;
     final session = VoicePlaybackForegroundSession(

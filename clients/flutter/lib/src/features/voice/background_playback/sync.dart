@@ -2,6 +2,7 @@ import 'dart:async';
 
 import '../lifecycle/controller.dart';
 import 'policy.dart';
+import 'session.dart';
 import '../../telemetry/action_scope/action.dart';
 import '../../../services/client_telemetry.dart';
 
@@ -39,18 +40,20 @@ extension VoiceBackgroundPlayback on VoiceController {
       api.transport.session.telemetry,
       enabled: ClientTelemetry.enabled,
     );
-    flow.step('request');
+    flow.step('authorize');
     try {
-      final permitted = await voicePlaybackForeground.canStart();
+      final admission = await voicePlaybackForeground.canStartResult();
       if (!current()) return false;
-      if (!permitted) {
+      if (admission != VoicePlaybackResult.ready) {
         voicePlaybackBackgroundUnavailable = true;
         notifyListeners();
-        flow.finish('failed', reason: 'dependency');
+        _finishPlaybackResult(flow, admission);
         return false;
       }
-      final started = await voicePlaybackForeground.start();
+      flow.step('request');
+      final promotion = await voicePlaybackForeground.startResult();
       if (!current()) return false;
+      final started = promotion == VoicePlaybackResult.ready;
       final stillNeeded = shouldKeepVoicePlaybackForeground(
         isAndroid: voicePlaybackForeground.isAndroid,
         voiceActive: room != null && voicePhase != VoicePhase.leaving,
@@ -63,10 +66,7 @@ extension VoiceBackgroundPlayback on VoiceController {
       voicePlaybackBackgroundUnavailable = !started;
       notifyListeners();
       if (started) flow.step('ready');
-      flow.finish(
-        started ? 'success' : 'failed',
-        reason: started ? 'none' : 'dependency',
-      );
+      _finishPlaybackResult(flow, promotion);
       return started;
     } finally {
       if (!flow.complete) {
@@ -99,4 +99,15 @@ extension VoiceBackgroundPlayback on VoiceController {
   void stopVoicePlaybackForeground() {
     unawaited(voicePlaybackForeground.stop());
   }
+}
+
+void _finishPlaybackResult(ActionScope flow, VoicePlaybackResult result) {
+  final (outcome, reason) = switch (result) {
+    VoicePlaybackResult.ready => ('success', 'none'),
+    VoicePlaybackResult.rejected => ('rejected', 'conflict'),
+    VoicePlaybackResult.timedOut => ('timeout', 'deadline'),
+    VoicePlaybackResult.failed => ('failed', 'dependency'),
+    VoicePlaybackResult.cancelled => ('cancelled', 'generation_changed'),
+  };
+  flow.finish(outcome, reason: reason);
 }
