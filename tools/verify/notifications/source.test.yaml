@@ -1,0 +1,196 @@
+rule_files:
+- ../../../docker/observability/notification-alerts.yaml
+- ../../../docker/observability/notification-relay-alerts.yaml
+evaluation_interval: 1m
+tests:
+- name: healthy current snapshot selects OTLP and excludes duplicate native scrape
+  interval: 1m
+  input_series:
+  - series: boohtacord_notification_observer_up{job="boohtacord-otel-metrics",service_name="boohtacord-api",instance="synthetic",service_instance_id="active",service_version="synthetic"}
+    values: 1+0x10
+  - series: boohtacord_notification_worker_tick_timestamp_seconds{job="boohtacord-otel-metrics",service_name="boohtacord-api",instance="synthetic",service_instance_id="active",service_version="synthetic",worker="plan"}
+    values: 0+60x10
+  - series: boohtacord_notification_queue{job="boohtacord-otel-metrics",service_name="boohtacord-api",instance="synthetic",service_instance_id="active",service_version="synthetic",stage="delivery"}
+    values: 3+0x10
+  - series: boohtacord_notification_queue{job="native-api",instance="synthetic",stage="delivery"}
+    values: 99+0x10
+  - series: boohtacord_notification_results_total{job="boohtacord-otel-metrics",service_name="boohtacord-api",instance="synthetic",service_instance_id="active",service_version="synthetic",stage="retry",reason="provider_error",transport="web_push"}
+    values: 0+2x10
+  - series: boohtacord_notification_results_total{job="native-api",instance="synthetic",stage="retry",reason="provider_error",transport="web_push"}
+    values: 0+100x10
+  promql_expr_test:
+  - expr: boohtacord_notification_queue{job="boohtacord-otel-metrics",service_name="boohtacord-api",instance=~"synthetic"} and on(instance,service_instance_id,service_version) (boohtacord_notification_observer_up{job="boohtacord-otel-metrics",service_name="boohtacord-api",instance=~"synthetic"}
+      == 1) and on(instance,service_instance_id,service_version) (max by(instance,service_instance_id,service_version)(boohtacord_notification_worker_tick_timestamp_seconds{job="boohtacord-otel-metrics",service_name="boohtacord-api",instance=~"synthetic"})
+      > time() - 60)
+    eval_time: 5m
+    exp_samples:
+    - labels: '{__name__="boohtacord_notification_queue",job="boohtacord-otel-metrics",service_name="boohtacord-api",instance="synthetic",service_instance_id="active",service_version="synthetic",stage="delivery"}'
+      value: 3
+  - expr: sum by(stage,reason,transport)(increase(boohtacord_notification_results_total{job="boohtacord-otel-metrics",service_name="boohtacord-api",instance=~"synthetic",transport=~".*"}[5m]))
+    eval_time: 5m
+    exp_samples:
+    - labels: '{reason="provider_error",stage="retry",transport="web_push"}'
+      value: 10
+  alert_rule_test:
+  - eval_time: 5m
+    alertname: NotificationObservationMissing
+    exp_alerts: []
+- name: stale export keeps current queue unknown and produces one source outage
+  interval: 1m
+  input_series:
+  - series: boohtacord_notification_observer_up{job="boohtacord-otel-metrics",service_name="boohtacord-api",instance="synthetic",service_instance_id="active",service_version="synthetic"}
+    values: 1+0x10
+  - series: boohtacord_notification_worker_tick_timestamp_seconds{job="boohtacord-otel-metrics",service_name="boohtacord-api",instance="synthetic",service_instance_id="active",service_version="synthetic",worker="plan"}
+    values: 0+0x10
+  - series: boohtacord_notification_queue{job="boohtacord-otel-metrics",service_name="boohtacord-api",instance="synthetic",service_instance_id="active",service_version="synthetic",stage="delivery"}
+    values: 3+0x10
+  promql_expr_test:
+  - expr: boohtacord_notification_observer_up{job="boohtacord-otel-metrics",service_name="boohtacord-api",instance=~"synthetic"} and on(instance,service_instance_id,service_version) (max by(instance,service_instance_id,service_version)(boohtacord_notification_worker_tick_timestamp_seconds{job="boohtacord-otel-metrics",service_name="boohtacord-api",instance=~"synthetic"})
+      > time() - 60)
+    eval_time: 5m
+    exp_samples: []
+  - expr: boohtacord_notification_queue{job="boohtacord-otel-metrics",service_name="boohtacord-api",instance=~"synthetic"} and on(instance,service_instance_id,service_version) (boohtacord_notification_observer_up{job="boohtacord-otel-metrics",service_name="boohtacord-api",instance=~"synthetic"}
+      == 1) and on(instance,service_instance_id,service_version) (max by(instance,service_instance_id,service_version)(boohtacord_notification_worker_tick_timestamp_seconds{job="boohtacord-otel-metrics",service_name="boohtacord-api",instance=~"synthetic"})
+      > time() - 60)
+    eval_time: 5m
+    exp_samples: []
+  alert_rule_test:
+  - eval_time: 5m
+    alertname: NotificationObservationMissing
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        instance: synthetic
+      exp_annotations:
+        summary: Notification observation absent; delivery state is unknown
+  - eval_time: 5m
+    alertname: NotificationWorkerStopped
+    exp_alerts: []
+- name: failed database observation with fresh worker hides persisted stale queue
+  interval: 1m
+  input_series:
+  - series: boohtacord_notification_observer_up{job="boohtacord-otel-metrics",service_name="boohtacord-api",instance="synthetic",service_instance_id="active",service_version="synthetic"}
+    values: 0+0x10
+  - series: boohtacord_notification_worker_tick_timestamp_seconds{job="boohtacord-otel-metrics",service_name="boohtacord-api",instance="synthetic",service_instance_id="active",service_version="synthetic",worker="plan"}
+    values: 0+60x10
+  - series: boohtacord_notification_queue{job="boohtacord-otel-metrics",service_name="boohtacord-api",instance="synthetic",service_instance_id="active",service_version="synthetic",stage="delivery"}
+    values: 3+0x10
+  promql_expr_test:
+  - expr: boohtacord_notification_observer_up{job="boohtacord-otel-metrics",service_name="boohtacord-api",instance=~"synthetic"} and on(instance,service_instance_id,service_version) (max by(instance,service_instance_id,service_version)(boohtacord_notification_worker_tick_timestamp_seconds{job="boohtacord-otel-metrics",service_name="boohtacord-api",instance=~"synthetic"})
+      > time() - 60)
+    eval_time: 5m
+    exp_samples:
+    - labels: '{__name__="boohtacord_notification_observer_up",job="boohtacord-otel-metrics",service_name="boohtacord-api",instance="synthetic",service_instance_id="active",service_version="synthetic"}'
+      value: 0
+  - expr: boohtacord_notification_queue{job="boohtacord-otel-metrics",service_name="boohtacord-api",instance=~"synthetic"} and on(instance,service_instance_id,service_version) (boohtacord_notification_observer_up{job="boohtacord-otel-metrics",service_name="boohtacord-api",instance=~"synthetic"}
+      == 1) and on(instance,service_instance_id,service_version) (max by(instance,service_instance_id,service_version)(boohtacord_notification_worker_tick_timestamp_seconds{job="boohtacord-otel-metrics",service_name="boohtacord-api",instance=~"synthetic"})
+      > time() - 60)
+    eval_time: 5m
+    exp_samples: []
+  alert_rule_test:
+  - eval_time: 5m
+    alertname: NotificationObservationMissing
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        instance: synthetic
+        job: boohtacord-otel-metrics
+        service_name: boohtacord-api
+        service_instance_id: active
+        service_version: synthetic
+      exp_annotations:
+        summary: Notification observation absent; delivery state is unknown
+- name: previous process does not signal a current outage after replacement
+  interval: 1m
+  input_series:
+  - series: boohtacord_notification_observer_up{job="boohtacord-otel-metrics",service_name="boohtacord-api",instance="synthetic",service_instance_id="active",service_version="synthetic"}
+    values: 1+0x10
+  - series: boohtacord_notification_worker_tick_timestamp_seconds{job="boohtacord-otel-metrics",service_name="boohtacord-api",instance="synthetic",service_instance_id="active",service_version="synthetic",worker="plan"}
+    values: 0+60x10
+  - series: boohtacord_notification_queue{job="boohtacord-otel-metrics",service_name="boohtacord-api",instance="synthetic",service_instance_id="active",service_version="synthetic",stage="delivery"}
+    values: 3+0x10
+  - series: boohtacord_notification_observer_up{job="boohtacord-otel-metrics",service_name="boohtacord-api",instance="synthetic",service_instance_id="old",service_version="synthetic"}
+    values: 0+0x10
+  - series: boohtacord_notification_worker_tick_timestamp_seconds{job="boohtacord-otel-metrics",service_name="boohtacord-api",instance="synthetic",service_instance_id="old",service_version="synthetic",worker="plan"}
+    values: 0+0x10
+  - series: boohtacord_notification_sending_enabled{job="boohtacord-otel-metrics",service_name="boohtacord-api",instance="synthetic",service_instance_id="old",service_version="synthetic"}
+    values: 1+0x10
+  alert_rule_test:
+  - eval_time: 5m
+    alertname: NotificationObservationMissing
+    exp_alerts: []
+  - eval_time: 5m
+    alertname: NotificationWorkerStopped
+    exp_alerts: []
+- name: one stopped worker with live exporter remains distinguishable
+  interval: 1m
+  input_series:
+  - series: boohtacord_notification_observer_up{job="boohtacord-otel-metrics",service_name="boohtacord-api",instance="synthetic",service_instance_id="active",service_version="synthetic"}
+    values: 1+0x10
+  - series: boohtacord_notification_worker_tick_timestamp_seconds{job="boohtacord-otel-metrics",service_name="boohtacord-api",instance="synthetic",service_instance_id="active",service_version="synthetic",worker="plan"}
+    values: 0+60x10
+  - series: boohtacord_notification_queue{job="boohtacord-otel-metrics",service_name="boohtacord-api",instance="synthetic",service_instance_id="active",service_version="synthetic",stage="delivery"}
+    values: 3+0x10
+  - series: boohtacord_notification_worker_tick_timestamp_seconds{job="boohtacord-otel-metrics",service_name="boohtacord-api",instance="synthetic",service_instance_id="active",service_version="synthetic",worker="send"}
+    values: 0+0x10
+  - series: boohtacord_notification_sending_enabled{job="boohtacord-otel-metrics",service_name="boohtacord-api",instance="synthetic",service_instance_id="active",service_version="synthetic"}
+    values: 1+0x10
+  alert_rule_test:
+  - eval_time: 5m
+    alertname: NotificationObservationMissing
+    exp_alerts: []
+  - eval_time: 5m
+    alertname: NotificationWorkerStopped
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        instance: synthetic
+        job: boohtacord-otel-metrics
+        service_name: boohtacord-api
+        service_instance_id: active
+        service_version: synthetic
+        worker: send
+      exp_annotations:
+        summary: Notification worker has not completed a bounded iteration
+- name: publisher relay private job is independently scoped
+  interval: 1m
+  input_series:
+  - series: boohtacord_push_relay_queue_pending{job="boohtacord-push-relay",instance="relay",namespace="staging"}
+    values: 2+0x10
+  - series: boohtacord_push_relay_queue_pending{job="other",instance="relay",namespace="staging"}
+    values: 99+0x10
+  - series: up{job="boohtacord-push-relay",instance="relay"}
+    values: 0+0x10
+  promql_expr_test:
+  - expr: boohtacord_push_relay_queue_pending{job="boohtacord-push-relay"}
+    eval_time: 5m
+    exp_samples:
+    - labels: '{__name__="boohtacord_push_relay_queue_pending",job="boohtacord-push-relay",instance="relay",namespace="staging"}'
+      value: 2
+  alert_rule_test:
+  - eval_time: 5m
+    alertname: NotificationRelayObservationMissing
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        job: boohtacord-push-relay
+        instance: relay
+      exp_annotations:
+        summary: Configured publisher relay has no trustworthy observation
+- name: stored processing histogram excludes native mirror and retains seconds
+  interval: 15s
+  input_series:
+  - series: boohtacord_notification_processing_seconds_bucket{job="boohtacord-otel-metrics",service_name="boohtacord-api",instance="synthetic",service_instance_id="active",service_version="synthetic",stage="eligible",le="0.1"}
+    values: 0+1x16
+  - series: boohtacord_notification_processing_seconds_bucket{job="boohtacord-otel-metrics",service_name="boohtacord-api",instance="synthetic",service_instance_id="active",service_version="synthetic",stage="eligible",le="+Inf"}
+    values: 0+1x16
+  - series: boohtacord_notification_processing_seconds_bucket{job="native-api",instance="synthetic",stage="eligible",le="10"}
+    values: 0+100x16
+  - series: boohtacord_notification_processing_seconds_bucket{job="native-api",instance="synthetic",stage="eligible",le="+Inf"}
+    values: 0+100x16
+  promql_expr_test:
+  - expr: histogram_quantile(0.95,sum by(le,stage)(rate(boohtacord_notification_processing_seconds_bucket{job="boohtacord-otel-metrics",service_name="boohtacord-api",instance=~"synthetic"}[1m])))
+    eval_time: 2m
+    exp_samples:
+    - labels: '{stage="eligible"}'
+      value: 0.09499999999999999

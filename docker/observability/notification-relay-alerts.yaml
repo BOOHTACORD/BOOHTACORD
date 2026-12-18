@@ -1,0 +1,13 @@
+groups:
+  - name: addressed-notifications-relay-v1
+    rules:
+      - alert: NotificationRelayObservationMissing
+        expr: up{job="boohtacord-push-relay"} == 0 or boohtacord_push_relay_observer_up{job="boohtacord-push-relay"} == 0
+        for: 2m
+        labels: {severity: warning}
+        annotations: {summary: "Configured publisher relay has no trustworthy observation"}
+      - alert: NotificationRelayBacklogLate
+        expr: (boohtacord_push_relay_queue_oldest_seconds{job="boohtacord-push-relay"} > 120) and on(namespace,instance) (boohtacord_push_relay_sending_enabled{job="boohtacord-push-relay"} == 1)
+        for: 2m
+        labels: {severity: warning}
+        annotations: {summary: "Publisher relay backlog is ageing"}

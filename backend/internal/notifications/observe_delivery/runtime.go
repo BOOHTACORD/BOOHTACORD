@@ -11,13 +11,16 @@ type Runtime struct {
 	health  *prometheus.GaugeVec
 	tick    *prometheus.GaugeVec
 	latency *prometheus.HistogramVec
+	export  *runtimeExports
 }
+
+var processingBuckets = []float64{.01, .05, .1, .25, .5, 1, 2, 5, 15, 30, 60}
 
 func NewRuntime() *Runtime {
 	return &Runtime{
 		tick:    prometheus.NewGaugeVec(prometheus.GaugeOpts{Name: "boohtacord_notification_worker_tick_timestamp_seconds", Help: "Last bounded worker iteration wall clock"}, []string{"worker"}),
 		health:  prometheus.NewGaugeVec(prometheus.GaugeOpts{Name: "boohtacord_notification_worker_health", Help: "Last bounded worker iteration succeeded; scrape absence is separate"}, []string{"worker"}),
-		latency: prometheus.NewHistogramVec(prometheus.HistogramOpts{Name: "boohtacord_notification_processing_seconds", Help: "Technical processing delay after scheduled due time; no OS display claim", Buckets: []float64{.01, .05, .1, .25, .5, 1, 2, 5, 15, 30, 60}}, []string{"stage"}),
+		latency: prometheus.NewHistogramVec(prometheus.HistogramOpts{Name: "boohtacord_notification_processing_seconds", Help: "Technical processing delay after scheduled due time; no OS display claim", Buckets: processingBuckets}, []string{"stage"}),
 	}
 }
 func (r *Runtime) Describe(c chan<- *prometheus.Desc) {
@@ -42,7 +45,11 @@ func (r *Runtime) Tick(worker string, err error) {
 		value = 0
 	}
 	r.health.WithLabelValues(worker).Set(value)
-	r.tick.WithLabelValues(worker).Set(float64(time.Now().Unix()))
+	timestamp := float64(time.Now().Unix())
+	r.tick.WithLabelValues(worker).Set(timestamp)
+	if r.export != nil {
+		r.export.observeTick(worker, value, timestamp)
+	}
 }
 func (r *Runtime) Delay(stage string, due, now time.Time) {
 	if r == nil || due.IsZero() {
@@ -51,7 +58,11 @@ func (r *Runtime) Delay(stage string, due, now time.Time) {
 	if stage != "eligible" && stage != "provider_accepted" {
 		return
 	}
-	r.latency.WithLabelValues(stage).Observe(max(0, now.Sub(due).Seconds()))
+	seconds := max(0, now.Sub(due).Seconds())
+	r.latency.WithLabelValues(stage).Observe(seconds)
+	if r.export != nil {
+		r.export.observeDelay(stage, seconds)
+	}
 }
 
 // No capability references, target IDs, raw provider errors or payload attributes.

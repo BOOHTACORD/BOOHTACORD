@@ -2,7 +2,7 @@
   "uid": "addressed-notifications-v1",
   "title": "Addressed notifications: stages and unknown outcomes",
   "schemaVersion": 39,
-  "version": 1,
+  "version": 2,
   "editable": false,
   "tags": [
     "notifications",
@@ -26,7 +26,7 @@
           "type": "prometheus",
           "uid": "${DS_PROMETHEUS}"
         },
-        "query": "label_values(boohtacord_notification_observer_up,instance)",
+        "query": "label_values(boohtacord_notification_observer_up{job=\"boohtacord-otel-metrics\",service_name=\"boohtacord-api\"},instance)",
         "includeAll": true,
         "allValue": ".*"
       },
@@ -57,12 +57,63 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "boohtacord_notification_observer_up{instance=~\"$instance\"}"
+          "expr": "boohtacord_notification_observer_up{job=\"boohtacord-otel-metrics\",service_name=\"boohtacord-api\",instance=~\"$instance\"} and on(instance,service_instance_id,service_version) (max by(instance,service_instance_id,service_version)(boohtacord_notification_worker_tick_timestamp_seconds{job=\"boohtacord-otel-metrics\",service_name=\"boohtacord-api\",instance=~\"$instance\"}) > time() - 60)",
+          "instant": true,
+          "range": false
         }
       ],
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "noValue": "Unknown",
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Unavailable",
+                  "color": "red",
+                  "index": 0
+                },
+                "1": {
+                  "text": "Available",
+                  "color": "green",
+                  "index": 1
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "red"
+              },
+              {
+                "value": 1,
+                "color": "green"
+              }
+            ]
+          }
+        },
         "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto"
       }
     },
     {
@@ -82,7 +133,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by(stage,reason,transport)(increase(boohtacord_notification_results_total{instance=~\"$instance\",transport=~\"$transport\"}[$__range]))"
+          "expr": "sum by(stage,reason,transport)(increase(boohtacord_notification_results_total{job=\"boohtacord-otel-metrics\",service_name=\"boohtacord-api\",instance=~\"$instance\",transport=~\"$transport\"}[$__range]))"
         }
       ],
       "fieldConfig": {
@@ -107,11 +158,13 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "boohtacord_notification_queue{instance=~\"$instance\"}"
+          "expr": "boohtacord_notification_queue{job=\"boohtacord-otel-metrics\",service_name=\"boohtacord-api\",instance=~\"$instance\"} and on(instance,service_instance_id,service_version) (boohtacord_notification_observer_up{job=\"boohtacord-otel-metrics\",service_name=\"boohtacord-api\",instance=~\"$instance\"} == 1) and on(instance,service_instance_id,service_version) (max by(instance,service_instance_id,service_version)(boohtacord_notification_worker_tick_timestamp_seconds{job=\"boohtacord-otel-metrics\",service_name=\"boohtacord-api\",instance=~\"$instance\"}) > time() - 60)"
         }
       ],
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "noValue": "unknown"
+        },
         "overrides": []
       }
     },
@@ -132,11 +185,13 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "boohtacord_notification_oldest_due_seconds{instance=~\"$instance\"}"
+          "expr": "boohtacord_notification_oldest_due_seconds{job=\"boohtacord-otel-metrics\",service_name=\"boohtacord-api\",instance=~\"$instance\"} and on(instance,service_instance_id,service_version) (boohtacord_notification_observer_up{job=\"boohtacord-otel-metrics\",service_name=\"boohtacord-api\",instance=~\"$instance\"} == 1) and on(instance,service_instance_id,service_version) (max by(instance,service_instance_id,service_version)(boohtacord_notification_worker_tick_timestamp_seconds{job=\"boohtacord-otel-metrics\",service_name=\"boohtacord-api\",instance=~\"$instance\"}) > time() - 60)"
         }
       ],
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "noValue": "unknown"
+        },
         "overrides": []
       }
     },
@@ -157,11 +212,13 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "boohtacord_notification_worker_health{instance=~\"$instance\"}"
+          "expr": "boohtacord_notification_worker_health{job=\"boohtacord-otel-metrics\",service_name=\"boohtacord-api\",instance=~\"$instance\"} and on(instance,service_instance_id,service_version,worker) (boohtacord_notification_worker_tick_timestamp_seconds{job=\"boohtacord-otel-metrics\",service_name=\"boohtacord-api\",instance=~\"$instance\"} > time() - 60)"
         }
       ],
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "noValue": "unknown"
+        },
         "overrides": []
       }
     },
@@ -182,11 +239,13 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "boohtacord_notification_active_subscriptions{instance=~\"$instance\",transport=~\"$transport\"}"
+          "expr": "boohtacord_notification_active_subscriptions{job=\"boohtacord-otel-metrics\",service_name=\"boohtacord-api\",instance=~\"$instance\",transport=~\"$transport\"} and on(instance,service_instance_id,service_version) (boohtacord_notification_observer_up{job=\"boohtacord-otel-metrics\",service_name=\"boohtacord-api\",instance=~\"$instance\"} == 1) and on(instance,service_instance_id,service_version) (max by(instance,service_instance_id,service_version)(boohtacord_notification_worker_tick_timestamp_seconds{job=\"boohtacord-otel-metrics\",service_name=\"boohtacord-api\",instance=~\"$instance\"}) > time() - 60)"
         }
       ],
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "noValue": "unknown"
+        },
         "overrides": []
       }
     },
@@ -207,12 +266,24 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "histogram_quantile(0.95,sum by(le,stage)(rate(boohtacord_notification_processing_seconds_bucket{instance=~\"$instance\"}[$__rate_interval])))"
+          "expr": "histogram_quantile(0.95,sum by(le,stage)(rate(boohtacord_notification_processing_seconds_bucket{job=\"boohtacord-otel-metrics\",service_name=\"boohtacord-api\",instance=~\"$instance\"}[$__rate_interval])))",
+          "legendFormat": "{{stage}}",
+          "range": true,
+          "instant": false
         }
       ],
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "unit": "s"
+        },
         "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        }
       }
     },
     {
@@ -232,7 +303,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by(outcome,namespace)(increase(boohtacord_push_relay_results_total[$__range]))"
+          "expr": "sum by(outcome,namespace)(increase(boohtacord_push_relay_results_total{job=\"boohtacord-push-relay\"}[$__range]))"
         }
       ],
       "fieldConfig": {
@@ -257,11 +328,13 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "boohtacord_push_relay_queue_pending"
+          "expr": "boohtacord_push_relay_queue_pending{job=\"boohtacord-push-relay\"}"
         }
       ],
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "noValue": "unknown"
+        },
         "overrides": []
       }
     },
@@ -282,12 +355,63 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "boohtacord_notification_sending_enabled{instance=~\"$instance\"}"
+          "expr": "boohtacord_notification_sending_enabled{job=\"boohtacord-otel-metrics\",service_name=\"boohtacord-api\",instance=~\"$instance\"} and on(instance,service_instance_id,service_version) (boohtacord_notification_observer_up{job=\"boohtacord-otel-metrics\",service_name=\"boohtacord-api\",instance=~\"$instance\"} == 1) and on(instance,service_instance_id,service_version) (max by(instance,service_instance_id,service_version)(boohtacord_notification_worker_tick_timestamp_seconds{job=\"boohtacord-otel-metrics\",service_name=\"boohtacord-api\",instance=~\"$instance\"}) > time() - 60)",
+          "instant": true,
+          "range": false
         }
       ],
       "fieldConfig": {
-        "defaults": {},
+        "defaults": {
+          "noValue": "Unknown",
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Disabled",
+                  "color": "gray",
+                  "index": 0
+                },
+                "1": {
+                  "text": "Enabled",
+                  "color": "green",
+                  "index": 1
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "gray"
+              },
+              {
+                "value": 1,
+                "color": "green"
+              }
+            ]
+          }
+        },
         "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto"
       }
     },
     {
@@ -302,7 +426,7 @@
       },
       "options": {
         "mode": "markdown",
-        "content": "Provider/relay acceptance is not observed OS display. Opened is authenticated tap handling; read remains the server read cursor. Display is unknown without a device observation. Suppression is intentional and excluded from provider error ratios. Missing scrape/data is unknown. Thresholds are initial engineering alerts, not measured SLO. Inspect panel 94 for sampled transport results before durable completion; scheduled retry can differ from the raw transport outcome. The worker spans do not contain capability references, endpoint, body or device IDs."
+        "content": "Provider/relay acceptance is not observed OS display. Opened is authenticated tap handling; read remains the server read cursor. Display is unknown without a device observation. Suppression is intentional and excluded from provider error ratios. Missing scrape/data is unknown. Thresholds are initial engineering alerts, not measured SLO. Inspect panel 94 for sampled transport results before durable completion; scheduled retry can differ from the raw transport outcome. The worker spans do not contain capability references, endpoint, body or device IDs. API panels use the configured OTLP Collector only; the native private registry is a diagnostic mirror. Current database snapshots require fresh worker timestamps and observer health. Historical rate panels can retain evidence across a later outage. Relay panels require its independent private scrape job; absence means unknown."
       }
     }
   ],

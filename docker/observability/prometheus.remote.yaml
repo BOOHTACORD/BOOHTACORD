@@ -5,6 +5,7 @@ global:
 
 # These groups use OTLP-exported metrics available on the Collector scrape.
 rule_files:
+  - /etc/prometheus/notification-alerts.yaml
   - /etc/prometheus/guild-lifecycle-alerts.yaml
   - /etc/prometheus/media-qoe-alerts.yaml
   - /etc/prometheus/voice-roster-alerts.yaml

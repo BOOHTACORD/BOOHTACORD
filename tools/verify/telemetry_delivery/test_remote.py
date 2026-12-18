@@ -10,7 +10,7 @@ import unittest
 import yaml
 
 ROOT = Path(__file__).resolve().parents[3]
-REMOTE_RULE_FILES = {'guild-lifecycle-alerts.yaml', 'media-qoe-alerts.yaml', 'voice-roster-alerts.yaml'}
+REMOTE_RULE_FILES = {'guild-lifecycle-alerts.yaml', 'media-qoe-alerts.yaml', 'voice-roster-alerts.yaml', 'notification-alerts.yaml'}
 
 
 class RemoteMonitorTest(unittest.TestCase):

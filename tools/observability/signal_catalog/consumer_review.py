@@ -8,6 +8,11 @@ OPERATIONAL = frozenset({'telemetry', 'database', 'storage', 'livekit', 'usage'}
 
 DOCUMENTED_PRIVATE_OPERATIONS = {
     **{
+        'boohtacord_notification_' + suffix: ('docs/operations/notifications/operator.md',)
+        for suffix in ('observer_up', 'queue', 'oldest_due_seconds', 'sending_enabled', 'active_subscriptions',
+                       'results_total', 'worker_health', 'worker_tick_timestamp_seconds', 'processing_seconds')
+    },
+    **{
         'voice_platform_client_screen_' + suffix: ('docs/runbooks/screen-qoe-sources.md',)
         for suffix in ('reports_total', 'fps', 'bitrate_kbps', 'rtt_ms', 'jitter_ms',
                        'packet_loss_percent', 'packet_loss_window_ms', 'dropped_frames',

@@ -19,6 +19,12 @@ ID: `notifications.addressed_background_v1`
 ## Компоненты
 
 - cmp.android.push\_driver: [clients/flutter/lib/src/features/notifications/mobile\_driver/firebase\_driver.dart](../../../../clients/flutter/lib/src/features/notifications/mobile_driver/firebase_driver.dart)
+- cmp.backend.notification\_observation: [backend/internal/app/runtime/notifications.go](../../../../backend/internal/app/runtime/notifications.go), [backend/internal/notifications/observe\_delivery/collector.go](../../../../backend/internal/notifications/observe_delivery/collector.go), [backend/internal/notifications/observe\_delivery/collector\_export.go](../../../../backend/internal/notifications/observe_delivery/collector_export.go), [backend/internal/notifications/observe\_delivery/runtime.go](../../../../backend/internal/notifications/observe_delivery/runtime.go), [backend/internal/notifications/observe\_delivery/runtime\_export.go](../../../../backend/internal/notifications/observe_delivery/runtime_export.go), [backend/internal/notifications/observe\_delivery/attempt.go](../../../../backend/internal/notifications/observe_delivery/attempt.go), [backend/internal/notifications/test\_scenario/metric\_query.go](../../../../backend/internal/notifications/test_scenario/metric_query.go), [backend/internal/notifications/test\_scenario/metric\_runtime.go](../../../../backend/internal/notifications/test_scenario/metric_runtime.go)
 - cmp.ios.push\_adapter: [clients/flutter/ios/Runner/notifications/PushSupport.swift](../../../../clients/flutter/ios/Runner/notifications/PushSupport.swift)
+- cmp.observability.notification\_dashboard: [docker/observability/dashboards/notifications.json](../../../../docker/observability/dashboards/notifications.json), [docker/observability/notification-alerts.yaml](../../../../docker/observability/notification-alerts.yaml), [docker/observability/notification-relay-alerts.yaml](../../../../docker/observability/notification-relay-alerts.yaml)
 - cmp.web.notification\_preference\_state: [clients/web/src/notification/server\_preferences/state.ts](../../../../clients/web/src/notification/server_preferences/state.ts)
 - cmp.web.notification\_settings: [clients/web/src/notification/NotificationSettings.vue](../../../../clients/web/src/notification/NotificationSettings.vue)
+
+## Связи компонентов
+
+- cmp.observability.notification\_dashboard → cmp.backend.notification\_observation (зависит от)

@@ -6,6 +6,7 @@ services:
     networks: !override [default]
     volumes: !override
       - ./prometheus.remote.yaml:/etc/prometheus/prometheus.yaml:ro
+      - ./notification-alerts.yaml:/etc/prometheus/notification-alerts.yaml:ro
       - ./guild-lifecycle-alerts.yaml:/etc/prometheus/guild-lifecycle-alerts.yaml:ro
       - ./media-qoe-alerts.yaml:/etc/prometheus/media-qoe-alerts.yaml:ro
       - ./voice-roster-alerts.yaml:/etc/prometheus/voice-roster-alerts.yaml:ro

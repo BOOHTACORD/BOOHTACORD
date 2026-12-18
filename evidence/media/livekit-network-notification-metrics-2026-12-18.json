@@ -1,0 +1,20 @@
+{
+  "kind": "source-only-livekit-network-revalidation",
+  "observed_at": "2026-12-18",
+  "tested_base_commit": "eba05ed19b2635f8d6dbfd6c44fc5eed30837e5f",
+  "tested_source_tree": "6334da2ba27e9127f48c404ed78c9d17da74b3bc",
+  "scope": "Issue #835: add bounded guild notification metric export and install the API-only notification alert group on the remote monitor. The co-located monitor retains publisher-only private relay alerts. LiveKit ports, networks, metric peer boundary and scrape allowlist remain unchanged. No new application-host scrape path.",
+  "local_verification": {
+    "monitor": "Actual owned remote Collector/Prometheus loaded all six API notification rules and omitted the publisher relay rule group; actual native worker, database observation 1→0→1 and stored notification metric values passed. Pinned promtool checked six API and two relay rules and passed all three query fixtures. Separate dashboard readback/release evidence remains in the packet.",
+    "runtime_receipt_sha256": "7349f4f2bc46821e4279269ac86b54f3b74669b9f5fd770c2df30672cd023fa7"
+  },
+  "physical_acceptance": "NOT_RUN for this source-only monitor revalidation; no new deployment or physical acceptance.",
+  "repository_artifacts": {
+    "docker/observability/compose.yaml": "sha256:327219f75b787b64b907a097add93ca94cbcddd37b27486fac43f672a2d8e6d9",
+    "docker/observability/prometheus.yaml": "sha256:9793a79cbc5279b122a75c6e15590378fbdcfe74378f89b57c4d9a00ca718011",
+    "docker/observability/compose.remote.yaml": "sha256:6ced9922cb117c86fdb405d330d211b0ef13f1f04e3e59afdb82660009140495",
+    "docker/observability/prometheus.remote.yaml": "sha256:3fbeae8ff77c0dc2166190e5d6e1c7a66916e77b2eb1ea4abbfc2eacc64f7007",
+    "docker/observability/notification-alerts.yaml": "sha256:e7f17f9cb5b723b929f4246f4bcdc906e462a69274a4bef0b815890e3bc78ff4",
+    "docker/observability/notification-relay-alerts.yaml": "sha256:3b0bfc7e5c3da3c55cf035021c435cbd8ed7af2d199aef7201e472b750d40ae0"
+  }
+}

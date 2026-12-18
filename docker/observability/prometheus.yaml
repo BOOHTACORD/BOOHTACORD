@@ -3,6 +3,7 @@ global:
 
 rule_files:
   - /etc/prometheus/notification-alerts.yaml
+  - /etc/prometheus/notification-relay-alerts.yaml
   - /etc/prometheus/guild-lifecycle-alerts.yaml
   - /etc/prometheus/livekit-network-alerts.yaml
   - /etc/prometheus/media-qoe-alerts.yaml

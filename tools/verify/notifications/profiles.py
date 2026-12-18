@@ -37,5 +37,5 @@ def execute(profile, run, promtool):
             run(['flutter','test','--no-pub'],directory)
     elif profile == 'queries':
         if not promtool:raise FileNotFoundError('Pinned promtool3.11.2 is required for actual query evaluation')
-        run([promtool,'test','rules','tools/verify/notifications/dashboard.test.yaml','tools/verify/notifications/queries.test.yaml'],ROOT)
+        run([promtool,'test','rules','tools/verify/notifications/dashboard.test.yaml','tools/verify/notifications/queries.test.yaml','tools/verify/notifications/source.test.yaml'],ROOT)
     else:raise ValueError('Unknown local notification profile')

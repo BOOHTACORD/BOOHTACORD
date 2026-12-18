@@ -43,7 +43,10 @@ def consumers(name, kind, flow=False, transport=None):
             if event and event not in found:
                 found.append(event)
     for path in sorted((ROOT / 'docker/observability').glob('*alerts.yaml')):
-        if name in path.read_text(encoding='utf-8'):
+        text = path.read_text(encoding='utf-8')
+        if transport == 'private-prometheus':
+            text = private_target({'expr': text}, name)['expr']
+        if name in text:
             found.append({'path': path.relative_to(ROOT).as_posix(), 'kind': 'alert-rule'})
     return found
 
