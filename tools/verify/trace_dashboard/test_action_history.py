@@ -5,6 +5,7 @@ import unittest
 from tools.verify.trace_dashboard.fixture import DashboardFixture
 # Keep moved regressions in the existing explicit CI unittest entrypoint.
 from tools.verify.trace_dashboard.test_http_outcome_views import HTTPOutcomeViewsTest
+from tools.verify.trace_dashboard.test_dm_outcome_dashboard import DMOutcomeDashboardTest
 from tools.verify.trace_dashboard.test_terminal_span_copies import TerminalSpanCopyViewsTest
 
 
