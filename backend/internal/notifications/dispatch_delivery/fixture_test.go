@@ -22,20 +22,34 @@ func planned(t *testing.T) (*pgxpool.Pool, Store, Job, reader.Scope, time.Time) 
 	if err := control.New(pool).Configure(ctx, true); err != nil {
 		t.Fatal(err)
 	}
-	fixture.AddDirect(t, pool, nil)
-	now := time.Now().UTC().Add(7 * time.Second)
+	messageID := fixture.AddDirect(t, pool, nil)
+	var due time.Time
+	if err := pool.QueryRow(ctx, `SELECT due_at FROM notification_outbox WHERE message_id=$1`, messageID).Scan(&due); err != nil {
+		t.Fatal("read persisted notification due time", err)
+	}
+	// The outbox clock comes from PostgreSQL, which may run in a VM. Advance
+	// the test's logical clock relative to the persisted due time.
+	now := due.UTC().Add(2 * time.Second)
 	planner := plan.New(pool)
 	in, found, err := planner.Claim(ctx, now)
 	if err != nil || !found {
-		t.Fatal(found, err)
+		var count int
+		var databaseTime time.Time
+		_ = pool.QueryRow(ctx, `SELECT count(*),clock_timestamp() FROM notification_outbox`).Scan(&count, &databaseTime)
+		t.Fatalf("intent claim: found=%t err=%v rows=%d database_delta=%s", found, err, count, databaseTime.Sub(now))
 	}
-	if _, err = planner.Page(ctx, in, scope, now); err != nil {
+	result, err := planner.Page(ctx, in, scope, now)
+	if err != nil {
 		t.Fatal(err)
 	}
 	store := New(pool)
 	job, found, err := store.Claim(ctx, now.Add(time.Second))
 	if err != nil || !found {
-		t.Fatal(found, err)
+		var count int
+		var suppressed string
+		_ = pool.QueryRow(ctx, `SELECT count(*) FROM notification_deliveries`).Scan(&count)
+		_ = pool.QueryRow(ctx, `SELECT COALESCE(string_agg(reason,',' ORDER BY reason),'') FROM notification_counters WHERE metric='suppressed'`).Scan(&suppressed)
+		t.Fatalf("delivery claim: found=%t err=%v planned=%d rows=%d suppressed=%s", found, err, result.Created, count, suppressed)
 	}
 	return pool, store, job, scope, now.Add(time.Second)
 }

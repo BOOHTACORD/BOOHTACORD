@@ -48,6 +48,20 @@ go test -count=1 -tags tracing_runtime ./internal/voice/kick_voice_participant/p
 go test ./internal/realtime/connect_session ./internal/realtime/replay_event/postgres -v
 ```
 
+With an owned loopback PostgreSQL and Collector, the notification worker
+acceptance uses `TRACE_QA_NOTIFICATION_RUNTIME=1`, `APP_VERSION=<source SHA>`
+and the private endpoint variables above. Run:
+
+```sh
+go test -count=1 -tags tracing_runtime ./internal/notifications/web_push ./internal/notifications/relay_sender -run '^TestRuntimeNotificationWorker' -v
+```
+
+The tests use the actual planner, PostgreSQL delivery state, worker, Web Push
+SDK, pinned HTTPS transport and mobile relay pairing/receipt code. Providers
+and relay HTTP are owned TLS fixtures; no real provider/device credentials or
+OS display claim. They export the actual attempt spans through the production
+tracing provider for subsequent Tempo and Grafana panel 94 readback.
+
 Go launches the actual SDK runtimes and the production relay handler. Synthetic
 principal injection isolates telemetry; it does not test production login cookies.
 Web uses actual Vue message components but synthetic business API responses/video.

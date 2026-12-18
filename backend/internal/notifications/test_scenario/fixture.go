@@ -3,12 +3,55 @@ package testscenario
 
 import (
 	"context"
+	"encoding/hex"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/prometheus/client_golang/prometheus"
+	"github.com/prometheus/client_golang/prometheus/promhttp"
+	"go.opentelemetry.io/otel"
+	"net/http/httptest"
+	"net/url"
+	"os"
+	"strings"
 	"testing"
 	"time"
 	"voice-platform/backend/internal/database/migrate"
+	tracing "voice-platform/backend/internal/observability/start_tracing"
 	fixture "voice-platform/backend/internal/testsupport/postgres"
 )
+
+// TraceRuntime exports the actual worker's spans only to the explicitly owned
+// loopback tracing fixture. The installed provider and production are excluded.
+func TraceRuntime(t *testing.T) {
+	t.Helper()
+	if os.Getenv("TRACE_QA_NOTIFICATION_RUNTIME") != "1" {
+		t.Skip("explicit isolated notification runtime required")
+	}
+	endpoint, err := url.Parse(os.Getenv("TRACE_QA_COLLECTOR_URL"))
+	if err != nil || endpoint.Scheme != "http" || endpoint.Hostname() != "127.0.0.1" || endpoint.Port() == "" || endpoint.User != nil || endpoint.Path != "" || endpoint.RawQuery != "" || endpoint.Fragment != "" {
+		t.Fatal("owned loopback Collector required")
+	}
+	if version, err := hex.DecodeString(os.Getenv("APP_VERSION")); err != nil || len(version) != 20 {
+		t.Fatal("exact QA source version required")
+	}
+	t.Setenv("OTEL_EXPORTER_OTLP_ENDPOINT", "")
+	t.Setenv("OTEL_EXPORTER_OTLP_TRACES_ENDPOINT", strings.TrimRight(endpoint.String(), "/")+"/v1/traces")
+	t.Setenv("OTEL_EXPORTER_OTLP_PROTOCOL", "http/protobuf")
+	t.Setenv("OTEL_INGEST_AUTH", "")
+	t.Setenv("OTEL_TRACES_SAMPLER", "always_on")
+	previous := otel.GetTracerProvider()
+	stop, err := tracing.Start(t.Context())
+	if err != nil {
+		t.Fatal("start notification QA exporter", err)
+	}
+	t.Cleanup(func() {
+		defer otel.SetTracerProvider(previous)
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		if err := stop(ctx); err != nil {
+			t.Error("flush notification QA exporter", err)
+		}
+	})
+}
 
 const Author = "11111111-1111-4111-8111-111111111111"
 const Recipient = "22222222-2222-4222-8222-222222222222"
@@ -48,4 +91,17 @@ func New(t testing.TB) *pgxpool.Pool {
 		}
 	}
 	return pool
+}
+
+// Metrics reads the actual private collector exposition for fixture data.
+func Metrics(t testing.TB, collectors ...prometheus.Collector) string {
+	t.Helper()
+	registry := prometheus.NewRegistry()
+	registry.MustRegister(collectors...)
+	response := httptest.NewRecorder()
+	promhttp.HandlerFor(registry, promhttp.HandlerOpts{}).ServeHTTP(response, httptest.NewRequest("GET", "/metrics", nil))
+	if response.Code != 200 {
+		t.Fatal("fixture metrics exposition unavailable")
+	}
+	return response.Body.String()
 }

@@ -47,6 +47,10 @@ func Enable(t testing.TB, pool *pgxpool.Pool, account string, textMode p.Mode) {
 	}
 }
 func AddDevice(t testing.TB, pool *pgxpool.Pool, account string) d.Record {
+	return AddDeviceAt(t, pool, account, "https://push.example.invalid/"+uuid.NewString())
+}
+
+func AddDeviceAt(t testing.TB, pool *pgxpool.Pool, account, endpoint string) d.Record {
 	t.Helper()
 	scope := Scope(t, pool)
 	digest := [32]byte{2}
@@ -59,7 +63,7 @@ func AddDevice(t testing.TB, pool *pgxpool.Pool, account string) d.Record {
 	if err != nil {
 		t.Fatal(err)
 	}
-	sub := &d.Subscription{Endpoint: "https://push.example.invalid/" + uuid.NewString()}
+	sub := &d.Subscription{Endpoint: endpoint}
 	sub.Keys.P256DH = base64.RawURLEncoding.EncodeToString(private.PublicKey().Bytes())
 	sub.Keys.Auth = base64.RawURLEncoding.EncodeToString(make([]byte, 16))
 	service := d.New(store.New(pool), Box(t), endpointFixture{}, d.Config{Enabled: true, Origin: scope.Origin, InstallationID: scope.InstallationID, Namespace: scope.Namespace, Now: func() time.Time { return time.Now().Add(-time.Minute) }})
