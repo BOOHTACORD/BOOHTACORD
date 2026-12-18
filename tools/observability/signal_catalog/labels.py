@@ -19,6 +19,12 @@ def private_target(target, name):
 
 
 def otel_labels(name):
+    if name.startswith('boohtacord_notification_'):
+        suffix = name.removeprefix('boohtacord_notification_')
+        return {'observer_up': [], 'queue': ['stage'], 'oldest_due_seconds': [], 'sending_enabled': [],
+                'active_subscriptions': ['transport'], 'results_total': ['stage', 'reason', 'transport'],
+                'worker_health': ['worker'], 'worker_tick_timestamp_seconds': ['worker'],
+                'processing_seconds': ['stage']}[suffix]
     if name == 'boohtacord.read_cursor.unavailable':
         return []
     if name == 'boohtacord.voice.afk.transitions':

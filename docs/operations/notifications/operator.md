@@ -85,3 +85,11 @@ These are distinct states. Force-stop or force-quit by the OS can prevent displa
 4. The signed official Android/iOS builds and publisher relay have independent platform flags, documented in `publisher.md`. A valid configuration is separate from a successfully enrolled device.
 5. Check authenticated device capabilities/settings and the private metrics dashboard. User account opt-in and explicit permission/device enrollment remain separate. Revoke devices from the own-account list.
 6. On provider/credential failure, kill sending, investigate bounded reasons/error spans and repair configuration. Resume permits new work only. Keep chat/voice available throughout.
+
+## Operational observation
+
+The API worker and database snapshot export bounded notification metrics to the configured private Collector, with the original private API `/metrics` registry available for local diagnostics. The remote and co-located monitor read the Collector job; do not aggregate a separate native API scrape with these mirrored series. No new public metrics endpoint or central installation permission is required.
+
+The notification dashboard selects `boohtacord-otel-metrics` and `boohtacord-api`. A fresh worker tick identifies live source data, and database snapshot values require observer health. A stale or missing snapshot remains unknown. Historical counter increases and histogram rates describe their selected window; a provider or relay acceptance still leaves device display unknown. The API notification alerts are installed on both monitor profiles and require sufficient volume for provider-error ratios. Review thresholds against the actual deployment baseline before treating them as SLOs.
+
+The publisher relay remains a separate service. Its private metrics endpoint, scrape job and relay-only alerts belong to the publisher's monitor. The guild API metric export does not establish relay or device delivery.

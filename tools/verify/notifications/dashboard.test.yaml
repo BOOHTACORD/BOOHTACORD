@@ -5,33 +5,43 @@ tests:
   interval: 1m
   input_series: []
   promql_expr_test:
-  - expr: boohtacord_notification_observer_up{instance=~"synthetic"}
+  - expr: boohtacord_notification_observer_up{job="boohtacord-otel-metrics",service_name="boohtacord-api",instance=~"synthetic"} and on(instance,service_instance_id,service_version) (max by(instance,service_instance_id,service_version)(boohtacord_notification_worker_tick_timestamp_seconds{job="boohtacord-otel-metrics",service_name="boohtacord-api",instance=~"synthetic"})
+      > time() - 60)
     eval_time: 5m
     exp_samples: []
-  - expr: sum by(stage,reason,transport)(increase(boohtacord_notification_results_total{instance=~"synthetic",transport=~".*"}[5m]))
+  - expr: sum by(stage,reason,transport)(increase(boohtacord_notification_results_total{job="boohtacord-otel-metrics",service_name="boohtacord-api",instance=~"synthetic",transport=~".*"}[5m]))
     eval_time: 5m
     exp_samples: []
-  - expr: boohtacord_notification_queue{instance=~"synthetic"}
+  - expr: boohtacord_notification_queue{job="boohtacord-otel-metrics",service_name="boohtacord-api",instance=~"synthetic"} and on(instance,service_instance_id,service_version) (boohtacord_notification_observer_up{job="boohtacord-otel-metrics",service_name="boohtacord-api",instance=~"synthetic"}
+      == 1) and on(instance,service_instance_id,service_version) (max by(instance,service_instance_id,service_version)(boohtacord_notification_worker_tick_timestamp_seconds{job="boohtacord-otel-metrics",service_name="boohtacord-api",instance=~"synthetic"})
+      > time() - 60)
     eval_time: 5m
     exp_samples: []
-  - expr: boohtacord_notification_oldest_due_seconds{instance=~"synthetic"}
+  - expr: boohtacord_notification_oldest_due_seconds{job="boohtacord-otel-metrics",service_name="boohtacord-api",instance=~"synthetic"} and on(instance,service_instance_id,service_version) (boohtacord_notification_observer_up{job="boohtacord-otel-metrics",service_name="boohtacord-api",instance=~"synthetic"}
+      == 1) and on(instance,service_instance_id,service_version) (max by(instance,service_instance_id,service_version)(boohtacord_notification_worker_tick_timestamp_seconds{job="boohtacord-otel-metrics",service_name="boohtacord-api",instance=~"synthetic"})
+      > time() - 60)
     eval_time: 5m
     exp_samples: []
-  - expr: boohtacord_notification_worker_health{instance=~"synthetic"}
+  - expr: boohtacord_notification_worker_health{job="boohtacord-otel-metrics",service_name="boohtacord-api",instance=~"synthetic"} and on(instance,service_instance_id,service_version,worker) (boohtacord_notification_worker_tick_timestamp_seconds{job="boohtacord-otel-metrics",service_name="boohtacord-api",instance=~"synthetic"}
+      > time() - 60)
     eval_time: 5m
     exp_samples: []
-  - expr: boohtacord_notification_active_subscriptions{instance=~"synthetic",transport=~".*"}
+  - expr: boohtacord_notification_active_subscriptions{job="boohtacord-otel-metrics",service_name="boohtacord-api",instance=~"synthetic",transport=~".*"} and on(instance,service_instance_id,service_version)
+      (boohtacord_notification_observer_up{job="boohtacord-otel-metrics",service_name="boohtacord-api",instance=~"synthetic"} == 1) and on(instance,service_instance_id,service_version) (max by(instance,service_instance_id,service_version)(boohtacord_notification_worker_tick_timestamp_seconds{job="boohtacord-otel-metrics",service_name="boohtacord-api",instance=~"synthetic"})
+      > time() - 60)
     eval_time: 5m
     exp_samples: []
-  - expr: histogram_quantile(0.95,sum by(le,stage)(rate(boohtacord_notification_processing_seconds_bucket{instance=~"synthetic"}[1m])))
+  - expr: histogram_quantile(0.95,sum by(le,stage)(rate(boohtacord_notification_processing_seconds_bucket{job="boohtacord-otel-metrics",service_name="boohtacord-api",instance=~"synthetic"}[1m])))
     eval_time: 5m
     exp_samples: []
-  - expr: sum by(outcome,namespace)(increase(boohtacord_push_relay_results_total[5m]))
+  - expr: sum by(outcome,namespace)(increase(boohtacord_push_relay_results_total{job="boohtacord-push-relay"}[5m]))
     eval_time: 5m
     exp_samples: []
-  - expr: boohtacord_push_relay_queue_pending
+  - expr: boohtacord_push_relay_queue_pending{job="boohtacord-push-relay"}
     eval_time: 5m
     exp_samples: []
-  - expr: boohtacord_notification_sending_enabled{instance=~"synthetic"}
+  - expr: boohtacord_notification_sending_enabled{job="boohtacord-otel-metrics",service_name="boohtacord-api",instance=~"synthetic"} and on(instance,service_instance_id,service_version) (boohtacord_notification_observer_up{job="boohtacord-otel-metrics",service_name="boohtacord-api",instance=~"synthetic"}
+      == 1) and on(instance,service_instance_id,service_version) (max by(instance,service_instance_id,service_version)(boohtacord_notification_worker_tick_timestamp_seconds{job="boohtacord-otel-metrics",service_name="boohtacord-api",instance=~"synthetic"})
+      > time() - 60)
     eval_time: 5m
     exp_samples: []

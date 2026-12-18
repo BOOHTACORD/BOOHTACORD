@@ -431,7 +431,7 @@
         {
           "path": "backend/internal/notifications/observe_delivery/collector.go",
           "line": 26,
-          "sha256": "0cff21e71583a85911cc5867bd60f7a4bf2dfbc27917a5e8e435409966712627"
+          "sha256": "fc8efc8df79d6156294202e17fa43963d93261b4c57405bb3fed007f762f37ad"
         }
       ],
       "source_name": "boohtacord_notification_results_total",
@@ -449,17 +449,7 @@
       "buckets": "not applicable",
       "frequency": "per bounded operation/sample; observable collection every15s or private scrape on demand",
       "storage": "private Prometheus when the declared delivery target is configured",
-      "consumers": [
-        {
-          "path": "docker/observability/dashboards/notifications.json",
-          "dashboard_uid": "addressed-notifications-v1",
-          "panel": 2
-        },
-        {
-          "path": "docker/observability/notification-alerts.yaml",
-          "kind": "alert-rule"
-        }
-      ],
+      "consumers": [],
       "decision": "keep",
       "reason": "Existing bounded operational distribution/state; native and mirrored names are distinct delivery contracts and must not be added together.",
       "delivery": {
@@ -469,10 +459,13 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "declared_consumer",
-        "basis": "A repository dashboard or alert has a source-level reference.",
-        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
-        "next_action": "Verify the query and stored signal in the intended environment."
+        "category": "operational_only",
+        "basis": "Repository operational documentation or an OTLP mirror consumer establishes an operator diagnostic role.",
+        "operator_references": [
+          "docs/operations/notifications/operator.md"
+        ],
+        "limitation": "Documented operational use does not prove runtime scrape, delivery or production operator usage.",
+        "next_action": "Verify the authorized private readback or its documented OTLP counterpart; do not combine duplicate sources."
       }
     },
     {
@@ -2188,6 +2181,123 @@
       }
     },
     {
+      "scenario": "realtime",
+      "producer": [
+        {
+          "path": "backend/internal/notifications/observe_delivery/runtime_export.go",
+          "line": 18,
+          "sha256": "62803201448deb1a527c156bc5b4e0d6c08ee16ce84521ff7b8b03043c292ba0"
+        }
+      ],
+      "source_name": "boohtacord_notification_worker_health",
+      "exported_name": "boohtacord_notification_worker_health",
+      "type": "Float64Gauge",
+      "unit": "1",
+      "declared_unit": "1",
+      "unit_scope": "Declared SDK unit, or physical suffix semantics when SDK declares dimensionless; translator uses declared unit.",
+      "attributes_or_labels": [
+        "worker"
+      ],
+      "label_scope": "bounded per-instrument Add/Record/Observe keys; conditional applicability documented inline",
+      "buckets": "SDK default / explicit definition map",
+      "frequency": "per bounded operation/sample; observable collection every15s or private scrape on demand",
+      "storage": "private Prometheus when the declared delivery target is configured",
+      "consumers": [
+        {
+          "path": "docker/observability/dashboards/notifications.json",
+          "dashboard_uid": "addressed-notifications-v1",
+          "panel": 5
+        }
+      ],
+      "decision": "keep",
+      "reason": "Existing bounded operational distribution/state; native and mirrored names are distinct delivery contracts and must not be added together.",
+      "delivery": {
+        "transport": "OTLP",
+        "runtime_status": "NOT_RUN",
+        "boundary": "API OTLP -> Collector -> Prometheus exporter -> private Prometheus; client spans additionally pass authenticated sanitizing relay",
+        "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
+      },
+      "consumer_review": {
+        "category": "declared_consumer",
+        "basis": "A repository dashboard or alert has a source-level reference.",
+        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
+        "next_action": "Verify the query and stored signal in the intended environment."
+      }
+    },
+    {
+      "scenario": "realtime",
+      "producer": [
+        {
+          "path": "backend/internal/notifications/observe_delivery/runtime_export.go",
+          "line": 19,
+          "sha256": "62803201448deb1a527c156bc5b4e0d6c08ee16ce84521ff7b8b03043c292ba0"
+        }
+      ],
+      "source_name": "boohtacord_notification_worker_tick_timestamp_seconds",
+      "exported_name": "boohtacord_notification_worker_tick_timestamp_seconds",
+      "type": "Float64Gauge",
+      "unit": "s",
+      "declared_unit": "s",
+      "unit_scope": "Declared SDK unit, or physical suffix semantics when SDK declares dimensionless; translator uses declared unit.",
+      "attributes_or_labels": [
+        "worker"
+      ],
+      "label_scope": "bounded per-instrument Add/Record/Observe keys; conditional applicability documented inline",
+      "buckets": "SDK default / explicit definition map",
+      "frequency": "per bounded operation/sample; observable collection every15s or private scrape on demand",
+      "storage": "private Prometheus when the declared delivery target is configured",
+      "consumers": [
+        {
+          "path": "docker/observability/dashboards/notifications.json",
+          "dashboard_uid": "addressed-notifications-v1",
+          "panel": 1
+        },
+        {
+          "path": "docker/observability/dashboards/notifications.json",
+          "dashboard_uid": "addressed-notifications-v1",
+          "panel": 3
+        },
+        {
+          "path": "docker/observability/dashboards/notifications.json",
+          "dashboard_uid": "addressed-notifications-v1",
+          "panel": 4
+        },
+        {
+          "path": "docker/observability/dashboards/notifications.json",
+          "dashboard_uid": "addressed-notifications-v1",
+          "panel": 5
+        },
+        {
+          "path": "docker/observability/dashboards/notifications.json",
+          "dashboard_uid": "addressed-notifications-v1",
+          "panel": 6
+        },
+        {
+          "path": "docker/observability/dashboards/notifications.json",
+          "dashboard_uid": "addressed-notifications-v1",
+          "panel": 10
+        },
+        {
+          "path": "docker/observability/notification-alerts.yaml",
+          "kind": "alert-rule"
+        }
+      ],
+      "decision": "keep",
+      "reason": "Existing bounded operational distribution/state; native and mirrored names are distinct delivery contracts and must not be added together.",
+      "delivery": {
+        "transport": "OTLP",
+        "runtime_status": "NOT_RUN",
+        "boundary": "API OTLP -> Collector -> Prometheus exporter -> private Prometheus; client spans additionally pass authenticated sanitizing relay",
+        "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
+      },
+      "consumer_review": {
+        "category": "declared_consumer",
+        "basis": "A repository dashboard or alert has a source-level reference.",
+        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
+        "next_action": "Verify the query and stored signal in the intended environment."
+      }
+    },
+    {
       "scenario": "telemetry",
       "producer": [
         {
@@ -3222,6 +3332,50 @@
       }
     },
     {
+      "scenario": "messages",
+      "producer": [
+        {
+          "path": "backend/internal/notifications/observe_delivery/runtime_export.go",
+          "line": 20,
+          "sha256": "62803201448deb1a527c156bc5b4e0d6c08ee16ce84521ff7b8b03043c292ba0"
+        }
+      ],
+      "source_name": "boohtacord_notification_processing_seconds",
+      "exported_name": "boohtacord_notification_processing_seconds",
+      "type": "Float64Histogram",
+      "unit": "s",
+      "declared_unit": "s",
+      "unit_scope": "Declared SDK unit, or physical suffix semantics when SDK declares dimensionless; translator uses declared unit.",
+      "attributes_or_labels": [
+        "stage"
+      ],
+      "label_scope": "bounded per-instrument Add/Record/Observe keys; conditional applicability documented inline",
+      "buckets": "processingBuckets...",
+      "frequency": "per bounded operation/sample; observable collection every15s or private scrape on demand",
+      "storage": "private Prometheus when the declared delivery target is configured",
+      "consumers": [
+        {
+          "path": "docker/observability/dashboards/notifications.json",
+          "dashboard_uid": "addressed-notifications-v1",
+          "panel": 7
+        }
+      ],
+      "decision": "keep",
+      "reason": "Existing bounded operational distribution/state; native and mirrored names are distinct delivery contracts and must not be added together.",
+      "delivery": {
+        "transport": "OTLP",
+        "runtime_status": "NOT_RUN",
+        "boundary": "API OTLP -> Collector -> Prometheus exporter -> private Prometheus; client spans additionally pass authenticated sanitizing relay",
+        "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
+      },
+      "consumer_review": {
+        "category": "declared_consumer",
+        "basis": "A repository dashboard or alert has a source-level reference.",
+        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
+        "next_action": "Verify the query and stored signal in the intended environment."
+      }
+    },
+    {
       "scenario": "livekit",
       "producer": [
         {
@@ -3405,6 +3559,56 @@
           "path": "docker/observability/dashboards/incidents.json",
           "dashboard_uid": "boohtacord-incidents",
           "panel": 18
+        }
+      ],
+      "decision": "keep",
+      "reason": "Existing bounded operational distribution/state; native and mirrored names are distinct delivery contracts and must not be added together.",
+      "delivery": {
+        "transport": "OTLP",
+        "runtime_status": "NOT_RUN",
+        "boundary": "API OTLP -> Collector -> Prometheus exporter -> private Prometheus; client spans additionally pass authenticated sanitizing relay",
+        "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
+      },
+      "consumer_review": {
+        "category": "declared_consumer",
+        "basis": "A repository dashboard or alert has a source-level reference.",
+        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
+        "next_action": "Verify the query and stored signal in the intended environment."
+      }
+    },
+    {
+      "scenario": "messages",
+      "producer": [
+        {
+          "path": "backend/internal/notifications/observe_delivery/collector_export.go",
+          "line": 19,
+          "sha256": "57679eaf65fe4ed3dec39a45846e2425ce03cac13a19f392bcd92024dbc0983b"
+        }
+      ],
+      "source_name": "boohtacord_notification_results_total",
+      "exported_name": "boohtacord_notification_results_total",
+      "type": "Float64ObservableCounter",
+      "unit": "1",
+      "declared_unit": "1",
+      "unit_scope": "Declared SDK unit, or physical suffix semantics when SDK declares dimensionless; translator uses declared unit.",
+      "attributes_or_labels": [
+        "stage",
+        "reason",
+        "transport"
+      ],
+      "label_scope": "bounded per-instrument Add/Record/Observe keys; conditional applicability documented inline",
+      "buckets": "SDK default / explicit definition map",
+      "frequency": "per bounded operation/sample; observable collection every15s or private scrape on demand",
+      "storage": "private Prometheus when the declared delivery target is configured",
+      "consumers": [
+        {
+          "path": "docker/observability/dashboards/notifications.json",
+          "dashboard_uid": "addressed-notifications-v1",
+          "panel": 2
+        },
+        {
+          "path": "docker/observability/notification-alerts.yaml",
+          "kind": "alert-rule"
         }
       ],
       "decision": "keep",
@@ -4198,6 +4402,252 @@
       }
     },
     {
+      "scenario": "messages",
+      "producer": [
+        {
+          "path": "backend/internal/notifications/observe_delivery/collector_export.go",
+          "line": 18,
+          "sha256": "57679eaf65fe4ed3dec39a45846e2425ce03cac13a19f392bcd92024dbc0983b"
+        }
+      ],
+      "source_name": "boohtacord_notification_active_subscriptions",
+      "exported_name": "boohtacord_notification_active_subscriptions",
+      "type": "Float64ObservableGauge",
+      "unit": "1",
+      "declared_unit": "1",
+      "unit_scope": "Declared SDK unit, or physical suffix semantics when SDK declares dimensionless; translator uses declared unit.",
+      "attributes_or_labels": [
+        "transport"
+      ],
+      "label_scope": "bounded per-instrument Add/Record/Observe keys; conditional applicability documented inline",
+      "buckets": "SDK default / explicit definition map",
+      "frequency": "per bounded operation/sample; observable collection every15s or private scrape on demand",
+      "storage": "private Prometheus when the declared delivery target is configured",
+      "consumers": [
+        {
+          "path": "docker/observability/dashboards/notifications.json",
+          "dashboard_uid": "addressed-notifications-v1",
+          "panel": 6
+        }
+      ],
+      "decision": "keep",
+      "reason": "Existing bounded operational distribution/state; native and mirrored names are distinct delivery contracts and must not be added together.",
+      "delivery": {
+        "transport": "OTLP",
+        "runtime_status": "NOT_RUN",
+        "boundary": "API OTLP -> Collector -> Prometheus exporter -> private Prometheus; client spans additionally pass authenticated sanitizing relay",
+        "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
+      },
+      "consumer_review": {
+        "category": "declared_consumer",
+        "basis": "A repository dashboard or alert has a source-level reference.",
+        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
+        "next_action": "Verify the query and stored signal in the intended environment."
+      }
+    },
+    {
+      "scenario": "messages",
+      "producer": [
+        {
+          "path": "backend/internal/notifications/observe_delivery/collector_export.go",
+          "line": 14,
+          "sha256": "57679eaf65fe4ed3dec39a45846e2425ce03cac13a19f392bcd92024dbc0983b"
+        }
+      ],
+      "source_name": "boohtacord_notification_observer_up",
+      "exported_name": "boohtacord_notification_observer_up",
+      "type": "Float64ObservableGauge",
+      "unit": "1",
+      "declared_unit": "1",
+      "unit_scope": "Declared SDK unit, or physical suffix semantics when SDK declares dimensionless; translator uses declared unit.",
+      "attributes_or_labels": [],
+      "label_scope": "bounded per-instrument Add/Record/Observe keys; conditional applicability documented inline",
+      "buckets": "SDK default / explicit definition map",
+      "frequency": "per bounded operation/sample; observable collection every15s or private scrape on demand",
+      "storage": "private Prometheus when the declared delivery target is configured",
+      "consumers": [
+        {
+          "path": "docker/observability/dashboards/notifications.json",
+          "dashboard_uid": "addressed-notifications-v1",
+          "panel": 1
+        },
+        {
+          "path": "docker/observability/dashboards/notifications.json",
+          "dashboard_uid": "addressed-notifications-v1",
+          "panel": 3
+        },
+        {
+          "path": "docker/observability/dashboards/notifications.json",
+          "dashboard_uid": "addressed-notifications-v1",
+          "panel": 4
+        },
+        {
+          "path": "docker/observability/dashboards/notifications.json",
+          "dashboard_uid": "addressed-notifications-v1",
+          "panel": 6
+        },
+        {
+          "path": "docker/observability/dashboards/notifications.json",
+          "dashboard_uid": "addressed-notifications-v1",
+          "panel": 10
+        },
+        {
+          "path": "docker/observability/notification-alerts.yaml",
+          "kind": "alert-rule"
+        }
+      ],
+      "decision": "keep",
+      "reason": "Existing bounded operational distribution/state; native and mirrored names are distinct delivery contracts and must not be added together.",
+      "delivery": {
+        "transport": "OTLP",
+        "runtime_status": "NOT_RUN",
+        "boundary": "API OTLP -> Collector -> Prometheus exporter -> private Prometheus; client spans additionally pass authenticated sanitizing relay",
+        "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
+      },
+      "consumer_review": {
+        "category": "declared_consumer",
+        "basis": "A repository dashboard or alert has a source-level reference.",
+        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
+        "next_action": "Verify the query and stored signal in the intended environment."
+      }
+    },
+    {
+      "scenario": "messages",
+      "producer": [
+        {
+          "path": "backend/internal/notifications/observe_delivery/collector_export.go",
+          "line": 16,
+          "sha256": "57679eaf65fe4ed3dec39a45846e2425ce03cac13a19f392bcd92024dbc0983b"
+        }
+      ],
+      "source_name": "boohtacord_notification_oldest_due_seconds",
+      "exported_name": "boohtacord_notification_oldest_due_seconds",
+      "type": "Float64ObservableGauge",
+      "unit": "s",
+      "declared_unit": "s",
+      "unit_scope": "Declared SDK unit, or physical suffix semantics when SDK declares dimensionless; translator uses declared unit.",
+      "attributes_or_labels": [],
+      "label_scope": "bounded per-instrument Add/Record/Observe keys; conditional applicability documented inline",
+      "buckets": "SDK default / explicit definition map",
+      "frequency": "per bounded operation/sample; observable collection every15s or private scrape on demand",
+      "storage": "private Prometheus when the declared delivery target is configured",
+      "consumers": [
+        {
+          "path": "docker/observability/dashboards/notifications.json",
+          "dashboard_uid": "addressed-notifications-v1",
+          "panel": 4
+        },
+        {
+          "path": "docker/observability/notification-alerts.yaml",
+          "kind": "alert-rule"
+        }
+      ],
+      "decision": "keep",
+      "reason": "Existing bounded operational distribution/state; native and mirrored names are distinct delivery contracts and must not be added together.",
+      "delivery": {
+        "transport": "OTLP",
+        "runtime_status": "NOT_RUN",
+        "boundary": "API OTLP -> Collector -> Prometheus exporter -> private Prometheus; client spans additionally pass authenticated sanitizing relay",
+        "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
+      },
+      "consumer_review": {
+        "category": "declared_consumer",
+        "basis": "A repository dashboard or alert has a source-level reference.",
+        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
+        "next_action": "Verify the query and stored signal in the intended environment."
+      }
+    },
+    {
+      "scenario": "messages",
+      "producer": [
+        {
+          "path": "backend/internal/notifications/observe_delivery/collector_export.go",
+          "line": 15,
+          "sha256": "57679eaf65fe4ed3dec39a45846e2425ce03cac13a19f392bcd92024dbc0983b"
+        }
+      ],
+      "source_name": "boohtacord_notification_queue",
+      "exported_name": "boohtacord_notification_queue",
+      "type": "Float64ObservableGauge",
+      "unit": "1",
+      "declared_unit": "1",
+      "unit_scope": "Declared SDK unit, or physical suffix semantics when SDK declares dimensionless; translator uses declared unit.",
+      "attributes_or_labels": [
+        "stage"
+      ],
+      "label_scope": "bounded per-instrument Add/Record/Observe keys; conditional applicability documented inline",
+      "buckets": "SDK default / explicit definition map",
+      "frequency": "per bounded operation/sample; observable collection every15s or private scrape on demand",
+      "storage": "private Prometheus when the declared delivery target is configured",
+      "consumers": [
+        {
+          "path": "docker/observability/dashboards/notifications.json",
+          "dashboard_uid": "addressed-notifications-v1",
+          "panel": 3
+        }
+      ],
+      "decision": "keep",
+      "reason": "Existing bounded operational distribution/state; native and mirrored names are distinct delivery contracts and must not be added together.",
+      "delivery": {
+        "transport": "OTLP",
+        "runtime_status": "NOT_RUN",
+        "boundary": "API OTLP -> Collector -> Prometheus exporter -> private Prometheus; client spans additionally pass authenticated sanitizing relay",
+        "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
+      },
+      "consumer_review": {
+        "category": "declared_consumer",
+        "basis": "A repository dashboard or alert has a source-level reference.",
+        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
+        "next_action": "Verify the query and stored signal in the intended environment."
+      }
+    },
+    {
+      "scenario": "messages",
+      "producer": [
+        {
+          "path": "backend/internal/notifications/observe_delivery/collector_export.go",
+          "line": 17,
+          "sha256": "57679eaf65fe4ed3dec39a45846e2425ce03cac13a19f392bcd92024dbc0983b"
+        }
+      ],
+      "source_name": "boohtacord_notification_sending_enabled",
+      "exported_name": "boohtacord_notification_sending_enabled",
+      "type": "Float64ObservableGauge",
+      "unit": "1",
+      "declared_unit": "1",
+      "unit_scope": "Declared SDK unit, or physical suffix semantics when SDK declares dimensionless; translator uses declared unit.",
+      "attributes_or_labels": [],
+      "label_scope": "bounded per-instrument Add/Record/Observe keys; conditional applicability documented inline",
+      "buckets": "SDK default / explicit definition map",
+      "frequency": "per bounded operation/sample; observable collection every15s or private scrape on demand",
+      "storage": "private Prometheus when the declared delivery target is configured",
+      "consumers": [
+        {
+          "path": "docker/observability/dashboards/notifications.json",
+          "dashboard_uid": "addressed-notifications-v1",
+          "panel": 10
+        },
+        {
+          "path": "docker/observability/notification-alerts.yaml",
+          "kind": "alert-rule"
+        }
+      ],
+      "decision": "keep",
+      "reason": "Existing bounded operational distribution/state; native and mirrored names are distinct delivery contracts and must not be added together.",
+      "delivery": {
+        "transport": "OTLP",
+        "runtime_status": "NOT_RUN",
+        "boundary": "API OTLP -> Collector -> Prometheus exporter -> private Prometheus; client spans additionally pass authenticated sanitizing relay",
+        "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
+      },
+      "consumer_review": {
+        "category": "declared_consumer",
+        "basis": "A repository dashboard or alert has a source-level reference.",
+        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
+        "next_action": "Verify the query and stored signal in the intended environment."
+      }
+    },
+    {
       "scenario": "livekit",
       "producer": [
         {
@@ -4413,7 +4863,7 @@
         {
           "path": "backend/internal/notifications/observe_delivery/collector.go",
           "line": 25,
-          "sha256": "0cff21e71583a85911cc5867bd60f7a4bf2dfbc27917a5e8e435409966712627"
+          "sha256": "fc8efc8df79d6156294202e17fa43963d93261b4c57405bb3fed007f762f37ad"
         }
       ],
       "source_name": "boohtacord_notification_active_subscriptions",
@@ -4429,13 +4879,7 @@
       "buckets": "not applicable",
       "frequency": "per bounded operation/sample; observable collection every15s or private scrape on demand",
       "storage": "private Prometheus when the declared delivery target is configured",
-      "consumers": [
-        {
-          "path": "docker/observability/dashboards/notifications.json",
-          "dashboard_uid": "addressed-notifications-v1",
-          "panel": 6
-        }
-      ],
+      "consumers": [],
       "decision": "keep",
       "reason": "Existing bounded operational distribution/state; native and mirrored names are distinct delivery contracts and must not be added together.",
       "delivery": {
@@ -4445,10 +4889,13 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "declared_consumer",
-        "basis": "A repository dashboard or alert has a source-level reference.",
-        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
-        "next_action": "Verify the query and stored signal in the intended environment."
+        "category": "operational_only",
+        "basis": "Repository operational documentation or an OTLP mirror consumer establishes an operator diagnostic role.",
+        "operator_references": [
+          "docs/operations/notifications/operator.md"
+        ],
+        "limitation": "Documented operational use does not prove runtime scrape, delivery or production operator usage.",
+        "next_action": "Verify the authorized private readback or its documented OTLP counterpart; do not combine duplicate sources."
       }
     },
     {
@@ -4457,7 +4904,7 @@
         {
           "path": "backend/internal/notifications/observe_delivery/collector.go",
           "line": 21,
-          "sha256": "0cff21e71583a85911cc5867bd60f7a4bf2dfbc27917a5e8e435409966712627"
+          "sha256": "fc8efc8df79d6156294202e17fa43963d93261b4c57405bb3fed007f762f37ad"
         }
       ],
       "source_name": "boohtacord_notification_observer_up",
@@ -4471,17 +4918,7 @@
       "buckets": "not applicable",
       "frequency": "per bounded operation/sample; observable collection every15s or private scrape on demand",
       "storage": "private Prometheus when the declared delivery target is configured",
-      "consumers": [
-        {
-          "path": "docker/observability/dashboards/notifications.json",
-          "dashboard_uid": "addressed-notifications-v1",
-          "panel": 1
-        },
-        {
-          "path": "docker/observability/notification-alerts.yaml",
-          "kind": "alert-rule"
-        }
-      ],
+      "consumers": [],
       "decision": "keep",
       "reason": "Existing bounded operational distribution/state; native and mirrored names are distinct delivery contracts and must not be added together.",
       "delivery": {
@@ -4491,10 +4928,13 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "declared_consumer",
-        "basis": "A repository dashboard or alert has a source-level reference.",
-        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
-        "next_action": "Verify the query and stored signal in the intended environment."
+        "category": "operational_only",
+        "basis": "Repository operational documentation or an OTLP mirror consumer establishes an operator diagnostic role.",
+        "operator_references": [
+          "docs/operations/notifications/operator.md"
+        ],
+        "limitation": "Documented operational use does not prove runtime scrape, delivery or production operator usage.",
+        "next_action": "Verify the authorized private readback or its documented OTLP counterpart; do not combine duplicate sources."
       }
     },
     {
@@ -4503,7 +4943,7 @@
         {
           "path": "backend/internal/notifications/observe_delivery/collector.go",
           "line": 23,
-          "sha256": "0cff21e71583a85911cc5867bd60f7a4bf2dfbc27917a5e8e435409966712627"
+          "sha256": "fc8efc8df79d6156294202e17fa43963d93261b4c57405bb3fed007f762f37ad"
         }
       ],
       "source_name": "boohtacord_notification_oldest_due_seconds",
@@ -4517,17 +4957,7 @@
       "buckets": "not applicable",
       "frequency": "per bounded operation/sample; observable collection every15s or private scrape on demand",
       "storage": "private Prometheus when the declared delivery target is configured",
-      "consumers": [
-        {
-          "path": "docker/observability/dashboards/notifications.json",
-          "dashboard_uid": "addressed-notifications-v1",
-          "panel": 4
-        },
-        {
-          "path": "docker/observability/notification-alerts.yaml",
-          "kind": "alert-rule"
-        }
-      ],
+      "consumers": [],
       "decision": "keep",
       "reason": "Existing bounded operational distribution/state; native and mirrored names are distinct delivery contracts and must not be added together.",
       "delivery": {
@@ -4537,10 +4967,13 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "declared_consumer",
-        "basis": "A repository dashboard or alert has a source-level reference.",
-        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
-        "next_action": "Verify the query and stored signal in the intended environment."
+        "category": "operational_only",
+        "basis": "Repository operational documentation or an OTLP mirror consumer establishes an operator diagnostic role.",
+        "operator_references": [
+          "docs/operations/notifications/operator.md"
+        ],
+        "limitation": "Documented operational use does not prove runtime scrape, delivery or production operator usage.",
+        "next_action": "Verify the authorized private readback or its documented OTLP counterpart; do not combine duplicate sources."
       }
     },
     {
@@ -4549,7 +4982,7 @@
         {
           "path": "backend/internal/notifications/observe_delivery/collector.go",
           "line": 22,
-          "sha256": "0cff21e71583a85911cc5867bd60f7a4bf2dfbc27917a5e8e435409966712627"
+          "sha256": "fc8efc8df79d6156294202e17fa43963d93261b4c57405bb3fed007f762f37ad"
         }
       ],
       "source_name": "boohtacord_notification_queue",
@@ -4565,13 +4998,7 @@
       "buckets": "not applicable",
       "frequency": "per bounded operation/sample; observable collection every15s or private scrape on demand",
       "storage": "private Prometheus when the declared delivery target is configured",
-      "consumers": [
-        {
-          "path": "docker/observability/dashboards/notifications.json",
-          "dashboard_uid": "addressed-notifications-v1",
-          "panel": 3
-        }
-      ],
+      "consumers": [],
       "decision": "keep",
       "reason": "Existing bounded operational distribution/state; native and mirrored names are distinct delivery contracts and must not be added together.",
       "delivery": {
@@ -4581,10 +5008,13 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "declared_consumer",
-        "basis": "A repository dashboard or alert has a source-level reference.",
-        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
-        "next_action": "Verify the query and stored signal in the intended environment."
+        "category": "operational_only",
+        "basis": "Repository operational documentation or an OTLP mirror consumer establishes an operator diagnostic role.",
+        "operator_references": [
+          "docs/operations/notifications/operator.md"
+        ],
+        "limitation": "Documented operational use does not prove runtime scrape, delivery or production operator usage.",
+        "next_action": "Verify the authorized private readback or its documented OTLP counterpart; do not combine duplicate sources."
       }
     },
     {
@@ -4593,7 +5023,7 @@
         {
           "path": "backend/internal/notifications/observe_delivery/collector.go",
           "line": 24,
-          "sha256": "0cff21e71583a85911cc5867bd60f7a4bf2dfbc27917a5e8e435409966712627"
+          "sha256": "fc8efc8df79d6156294202e17fa43963d93261b4c57405bb3fed007f762f37ad"
         }
       ],
       "source_name": "boohtacord_notification_sending_enabled",
@@ -4607,17 +5037,7 @@
       "buckets": "not applicable",
       "frequency": "per bounded operation/sample; observable collection every15s or private scrape on demand",
       "storage": "private Prometheus when the declared delivery target is configured",
-      "consumers": [
-        {
-          "path": "docker/observability/dashboards/notifications.json",
-          "dashboard_uid": "addressed-notifications-v1",
-          "panel": 10
-        },
-        {
-          "path": "docker/observability/notification-alerts.yaml",
-          "kind": "alert-rule"
-        }
-      ],
+      "consumers": [],
       "decision": "keep",
       "reason": "Existing bounded operational distribution/state; native and mirrored names are distinct delivery contracts and must not be added together.",
       "delivery": {
@@ -4627,10 +5047,13 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "declared_consumer",
-        "basis": "A repository dashboard or alert has a source-level reference.",
-        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
-        "next_action": "Verify the query and stored signal in the intended environment."
+        "category": "operational_only",
+        "basis": "Repository operational documentation or an OTLP mirror consumer establishes an operator diagnostic role.",
+        "operator_references": [
+          "docs/operations/notifications/operator.md"
+        ],
+        "limitation": "Documented operational use does not prove runtime scrape, delivery or production operator usage.",
+        "next_action": "Verify the authorized private readback or its documented OTLP counterpart; do not combine duplicate sources."
       }
     },
     {
@@ -4638,8 +5061,8 @@
       "producer": [
         {
           "path": "backend/internal/notifications/observe_delivery/runtime.go",
-          "line": 19,
-          "sha256": "73ec484d05e4cb1dc26cbf1b1e833fd9942600a05957daa955bb49725e187df2"
+          "line": 22,
+          "sha256": "8d642185099cc0c232d408fe5fc32ea3ac2273ba90348805a931c6ec24b5ffc3"
         }
       ],
       "source_name": "boohtacord_notification_worker_health",
@@ -4655,13 +5078,7 @@
       "buckets": "prometheus defaults",
       "frequency": "per bounded operation/sample; observable collection every15s or private scrape on demand",
       "storage": "private Prometheus when the declared delivery target is configured",
-      "consumers": [
-        {
-          "path": "docker/observability/dashboards/notifications.json",
-          "dashboard_uid": "addressed-notifications-v1",
-          "panel": 5
-        }
-      ],
+      "consumers": [],
       "decision": "keep",
       "reason": "Existing bounded operational distribution/state; native and mirrored names are distinct delivery contracts and must not be added together.",
       "delivery": {
@@ -4671,10 +5088,13 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "declared_consumer",
-        "basis": "A repository dashboard or alert has a source-level reference.",
-        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
-        "next_action": "Verify the query and stored signal in the intended environment."
+        "category": "operational_only",
+        "basis": "Repository operational documentation or an OTLP mirror consumer establishes an operator diagnostic role.",
+        "operator_references": [
+          "docs/operations/notifications/operator.md"
+        ],
+        "limitation": "Documented operational use does not prove runtime scrape, delivery or production operator usage.",
+        "next_action": "Verify the authorized private readback or its documented OTLP counterpart; do not combine duplicate sources."
       }
     },
     {
@@ -4682,8 +5102,8 @@
       "producer": [
         {
           "path": "backend/internal/notifications/observe_delivery/runtime.go",
-          "line": 18,
-          "sha256": "73ec484d05e4cb1dc26cbf1b1e833fd9942600a05957daa955bb49725e187df2"
+          "line": 21,
+          "sha256": "8d642185099cc0c232d408fe5fc32ea3ac2273ba90348805a931c6ec24b5ffc3"
         }
       ],
       "source_name": "boohtacord_notification_worker_tick_timestamp_seconds",
@@ -4699,12 +5119,7 @@
       "buckets": "prometheus defaults",
       "frequency": "per bounded operation/sample; observable collection every15s or private scrape on demand",
       "storage": "private Prometheus when the declared delivery target is configured",
-      "consumers": [
-        {
-          "path": "docker/observability/notification-alerts.yaml",
-          "kind": "alert-rule"
-        }
-      ],
+      "consumers": [],
       "decision": "keep",
       "reason": "Existing bounded operational distribution/state; native and mirrored names are distinct delivery contracts and must not be added together.",
       "delivery": {
@@ -4714,10 +5129,13 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "declared_consumer",
-        "basis": "A repository dashboard or alert has a source-level reference.",
-        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
-        "next_action": "Verify the query and stored signal in the intended environment."
+        "category": "operational_only",
+        "basis": "Repository operational documentation or an OTLP mirror consumer establishes an operator diagnostic role.",
+        "operator_references": [
+          "docs/operations/notifications/operator.md"
+        ],
+        "limitation": "Documented operational use does not prove runtime scrape, delivery or production operator usage.",
+        "next_action": "Verify the authorized private readback or its documented OTLP counterpart; do not combine duplicate sources."
       }
     },
     {
@@ -4744,7 +5162,7 @@
       "storage": "private Prometheus when the declared delivery target is configured",
       "consumers": [
         {
-          "path": "docker/observability/notification-alerts.yaml",
+          "path": "docker/observability/notification-relay-alerts.yaml",
           "kind": "alert-rule"
         }
       ],
@@ -4787,7 +5205,7 @@
       "storage": "private Prometheus when the declared delivery target is configured",
       "consumers": [
         {
-          "path": "docker/observability/notification-alerts.yaml",
+          "path": "docker/observability/notification-relay-alerts.yaml",
           "kind": "alert-rule"
         }
       ],
@@ -4874,7 +5292,7 @@
       "storage": "private Prometheus when the declared delivery target is configured",
       "consumers": [
         {
-          "path": "docker/observability/notification-alerts.yaml",
+          "path": "docker/observability/notification-relay-alerts.yaml",
           "kind": "alert-rule"
         }
       ],
@@ -6532,8 +6950,8 @@
       "producer": [
         {
           "path": "backend/internal/notifications/observe_delivery/runtime.go",
-          "line": 20,
-          "sha256": "73ec484d05e4cb1dc26cbf1b1e833fd9942600a05957daa955bb49725e187df2"
+          "line": 23,
+          "sha256": "8d642185099cc0c232d408fe5fc32ea3ac2273ba90348805a931c6ec24b5ffc3"
         }
       ],
       "source_name": "boohtacord_notification_processing_seconds",
@@ -6546,16 +6964,10 @@
         "stage"
       ],
       "label_scope": "declared constructor labels",
-      "buckets": "[]float64{.01, .05, .1, .25, .5, 1, 2, 5, 15, 30, 60",
+      "buckets": "processingBuckets",
       "frequency": "per bounded operation/sample; observable collection every15s or private scrape on demand",
       "storage": "private Prometheus when the declared delivery target is configured",
-      "consumers": [
-        {
-          "path": "docker/observability/dashboards/notifications.json",
-          "dashboard_uid": "addressed-notifications-v1",
-          "panel": 7
-        }
-      ],
+      "consumers": [],
       "decision": "keep",
       "reason": "Existing bounded operational distribution/state; native and mirrored names are distinct delivery contracts and must not be added together.",
       "delivery": {
@@ -6565,10 +6977,13 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "declared_consumer",
-        "basis": "A repository dashboard or alert has a source-level reference.",
-        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
-        "next_action": "Verify the query and stored signal in the intended environment."
+        "category": "operational_only",
+        "basis": "Repository operational documentation or an OTLP mirror consumer establishes an operator diagnostic role.",
+        "operator_references": [
+          "docs/operations/notifications/operator.md"
+        ],
+        "limitation": "Documented operational use does not prove runtime scrape, delivery or production operator usage.",
+        "next_action": "Verify the authorized private readback or its documented OTLP counterpart; do not combine duplicate sources."
       }
     },
     {

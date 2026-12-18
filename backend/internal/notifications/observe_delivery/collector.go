@@ -39,7 +39,7 @@ type sample struct {
 }
 
 func (c *Collector) Collect(out chan<- prometheus.Metric) {
-	values, err := c.read()
+	values, err := c.read(context.Background())
 	if err != nil {
 		out <- prometheus.MustNewConstMetric(c.up, prometheus.GaugeValue, 0)
 		return
@@ -49,11 +49,11 @@ func (c *Collector) Collect(out chan<- prometheus.Metric) {
 		out <- prometheus.MustNewConstMetric(s.desc, s.kind, s.value, s.labels...)
 	}
 }
-func (c *Collector) read() ([]sample, error) {
+func (c *Collector) read(parent context.Context) ([]sample, error) {
 	if c.database == nil {
 		return nil, context.Canceled
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	ctx, cancel := context.WithTimeout(parent, 2*time.Second)
 	defer cancel()
 	var intents, deliveries, inflight int
 	var enabled bool

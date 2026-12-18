@@ -4,6 +4,8 @@
     {"id":"cmp.web.dm_history_transport","paths":["clients/web/src/direct_message/transport/models/DirectMessageMessageHistoryItem.ts","clients/web/src/direct_message/transport/models/DirectMessageMessagePage.ts","clients/web/src/direct_message/transport/models/DirectMessageReplyPreview.ts","clients/web/src/direct_message/transport/models/TextMessageAttachment.ts","clients/web/src/direct_message/transport/runtime.ts"]},
     {"id":"cmp.flutter.dm_history_transport","paths":["clients/flutter/lib/src/features/direct/history/legacy_item_guard.dart"]},
     {"id":"cmp.backend.read_cursor_telemetry","paths":["backend/internal/chat/advance_text_channel_read_cursor/api/unavailable_telemetry.go"]},
+    {"id":"cmp.backend.notification_observation","paths":["backend/internal/app/runtime/notifications.go","backend/internal/notifications/observe_delivery/collector.go","backend/internal/notifications/observe_delivery/collector_export.go","backend/internal/notifications/observe_delivery/runtime.go","backend/internal/notifications/observe_delivery/runtime_export.go","backend/internal/notifications/observe_delivery/attempt.go","backend/internal/notifications/test_scenario/metric_query.go","backend/internal/notifications/test_scenario/metric_runtime.go"]},
+    {"id":"cmp.observability.notification_dashboard","paths":["docker/observability/dashboards/notifications.json","docker/observability/notification-alerts.yaml","docker/observability/notification-relay-alerts.yaml"],"depends_on":["cmp.backend.notification_observation"]},
     {"id":"cmp.web.conversation_navigation","paths":["clients/web/src/conversation/context_position/text_restore.ts","clients/web/src/conversation/search_target_navigation/controller.ts"]},
     {"id":"cmp.backend.message_write_budget","paths":["backend/internal/chat/message_operation/boundary.go","backend/internal/chat/create_text_message/service.go","backend/internal/chat/create_text_message/api/http_handler.go","backend/internal/chat/send_direct_message/service.go","backend/internal/chat/send_direct_message/api/http_handler.go"]},
     {"id":"cmp.backend.session_dependency_failure","paths":["backend/internal/identity/authenticate_session/service.go","backend/internal/identity/authenticate_session/api/session_unavailable.go"]},
@@ -103,7 +105,7 @@
     {
       "id":"notifications.addressed_background_v1", "title":"Фоновые адресные уведомления", "domain":"notifications", "target_revision":null,
       "behavior_revisions":[], "parity_ids":["notifications.addressed_background_v1"],
-      "components":["cmp.web.notification_settings","cmp.android.push_driver","cmp.ios.push_adapter","cmp.web.notification_preference_state"],
+      "components":["cmp.web.notification_settings","cmp.android.push_driver","cmp.ios.push_adapter","cmp.web.notification_preference_state","cmp.backend.notification_observation","cmp.observability.notification_dashboard"],
       "platforms": {
         "web":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null},
         "windows":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null},

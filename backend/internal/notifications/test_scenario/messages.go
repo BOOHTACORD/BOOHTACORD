@@ -54,3 +54,19 @@ func WaitDelivery(t testing.TB, pool *pgxpool.Pool, state, reason string, attemp
 	}
 	t.Fatalf("durable delivery state %q / %q / %d; expected %q / %q / %d", gotState, gotReason, gotAttempts, state, reason, attempts)
 }
+
+func WaitAcceptedCount(t testing.TB, pool *pgxpool.Pool, expected int) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	for ctx.Err() == nil {
+		var accepted, attempts, pending, total int
+		err := pool.QueryRow(ctx, `SELECT count(*) FILTER(WHERE state='accepted_by_provider'),coalesce(sum(attempts),0),
+ count(*) FILTER(WHERE state IN('pending','retry','claimed')),count(*) FROM notification_deliveries`).Scan(&accepted, &attempts, &pending, &total)
+		if err == nil && accepted == expected && attempts == expected && pending == 0 && total == expected {
+			return
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+	t.Fatalf("expected %d independent provider acceptances", expected)
+}
