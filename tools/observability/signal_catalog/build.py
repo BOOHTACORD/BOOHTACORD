@@ -12,7 +12,7 @@ from .backend_spans import inventory as backend_spans, matches_consumer
 from .span_inventory import span_inventory
 from .consumer_review import classify as classify_consumer
 from .delivery import delivery
-from .voice_consumer import voice_event_consumer
+from .event_consumer import event_consumer
 
 ROOT = Path(__file__).resolve().parents[3]
 OUT = ROOT / 'docs/observability/signal-catalog.json'
@@ -39,9 +39,9 @@ def consumers(name, kind, flow=False, transport=None):
                 flow and kind == 'span/event' and doc.get('uid') == 'boohtacord-traces' and panel.get('id') in (41, 42, 43, 48, 50)
                 and all(part in text for part in ('.app.flow.name', '.app.flow.record', '${operation:regex}'))):
                 found.append({'path': path.relative_to(ROOT).as_posix(), 'dashboard_uid': doc['uid'], 'panel': panel['id']})
-            voice = voice_event_consumer(name, kind, doc, panel, path.relative_to(ROOT).as_posix())
-            if voice:
-                found.append(voice)
+            event = event_consumer(name, kind, doc, panel, path.relative_to(ROOT).as_posix())
+            if event and event not in found:
+                found.append(event)
     for path in sorted((ROOT / 'docker/observability').glob('*alerts.yaml')):
         if name in path.read_text(encoding='utf-8'):
             found.append({'path': path.relative_to(ROOT).as_posix(), 'kind': 'alert-rule'})

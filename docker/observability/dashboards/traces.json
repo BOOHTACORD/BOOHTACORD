@@ -6691,6 +6691,279 @@
             }
           ],
           "description": "Изменения учёта аудитории демонстрации по событиям сервера для выбранного авторизованного пользователя и сессии. PUT/DELETE 204 подтверждают переход в серверном состоянии; GET 200 может очистить аудиторию при обнаружении отсутствующей публикации. Обычные повторные heartbeat/poll, отказы и операции без изменения состояния в таблицу не входят. Переход не подтверждает доставку кадра, декодирование или представление изображения. TTL и фоновые очистки могут не иметь HTTP-события. Откройте trace для исходного шаблона маршрута и события. Sampled history (sampled spans, not exact counts); отсутствие строк означает отсутствие такого наблюдения. Client platform/version are optional session-bound claims; API version belongs to the producer. All includes unknown metadata."
+        },
+        {
+          "id": 85,
+          "title": "Текстовые каналы и архивы · HTTP-результаты",
+          "type": "table",
+          "gridPos": {
+            "h": 13,
+            "w": 24,
+            "x": 0,
+            "y": 201
+          },
+          "datasource": {
+            "type": "tempo",
+            "uid": "boohtacord_tempo"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "queryType": "traceql",
+              "query": "{ resource.service.name = \"boohtacord-api\" && resource.service.name =~ `${producer:regex}` && span.user.id != nil && span.session.id != nil && span.user.id =~ `${user:regex}` && span.session.id =~ `${session:regex}` && span.http.route != nil && event:name =~ `^app[.](message[.](sent|edited|deleted|reaction[.](added|removed)|pinned|unpinned|search[.]completed)|attachment[.]uploaded|channel[.](read_cursor[.]advanced|search[.]completed|readonly_archive[.](created|restored))|archive[.]search[.]completed)([.](rejected|failed))?$` } | ({ `${api_version:regex}` = \".*\" } || { resource.service.version =~ `${api_version:regex}` }) | ({ `${platform:regex}` = \".*\" } || { span.client.platform =~ `${platform:regex}` }) | ({ `${client_version:regex}` = \".*\" } || { span.app.client.version =~ `${client_version:regex}` }) | select(span.user.id,span.session.id,span.http.route,span.http.response.status_code,resource.service.version,span.client.platform,span.app.client.version)",
+              "limit": 500,
+              "spss": 50,
+              "tableType": "spans"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "cellOptions": {
+                  "type": "auto"
+                }
+              },
+              "noValue": "unknown / no data"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "user.id"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Пользователь · ID"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "session.id"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Сессия"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "http.route"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Операция"
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 290
+                  },
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "type": "value",
+                        "options": {
+                          "POST /api/v1/channels/{channelID}/messages": {
+                            "text": "Отправка сообщения",
+                            "index": 0
+                          },
+                          "PATCH /api/v1/channels/{channelID}/messages/{messageID}": {
+                            "text": "Редактирование сообщения",
+                            "index": 1
+                          },
+                          "DELETE /api/v1/channels/{channelID}/messages/{messageID}": {
+                            "text": "Удаление сообщения",
+                            "index": 2
+                          },
+                          "PUT /api/v1/channels/{channelID}/read-cursor": {
+                            "text": "Курсор чтения",
+                            "index": 3
+                          },
+                          "POST /api/v1/channels/{channelID}/attachments": {
+                            "text": "Загрузка вложения",
+                            "index": 4
+                          },
+                          "PUT /api/v1/channels/{channelID}/messages/{messageID}/reactions/{emoji}": {
+                            "text": "Добавление реакции",
+                            "index": 5
+                          },
+                          "DELETE /api/v1/channels/{channelID}/messages/{messageID}/reactions/{emoji}": {
+                            "text": "Снятие реакции",
+                            "index": 6
+                          },
+                          "PUT /api/v1/admin/text-channels/{channelID}/pins/{messageID}": {
+                            "text": "Закрепление сообщения",
+                            "index": 7
+                          },
+                          "DELETE /api/v1/admin/text-channels/{channelID}/pins/{messageID}": {
+                            "text": "Открепление сообщения",
+                            "index": 8
+                          },
+                          "GET /api/v1/search/messages": {
+                            "text": "Общий поиск сообщений",
+                            "index": 9
+                          },
+                          "GET /api/v1/channels/{channelID}/search": {
+                            "text": "Поиск в канале",
+                            "index": 10
+                          },
+                          "GET /api/v1/archives/text-channels/{channelID}/search": {
+                            "text": "Поиск в архиве",
+                            "index": 11
+                          },
+                          "POST /api/v1/admin/text-channels/{channelID}/readonly-archive": {
+                            "text": "Перевод в архив",
+                            "index": 12
+                          },
+                          "POST /api/v1/admin/archives/text-channels/{channelID}/restore": {
+                            "text": "Восстановление из архива",
+                            "index": 13
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "http.response.status_code"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "HTTP"
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 75
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "spanID"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Открыть трейс"
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 175
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "time"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Время"
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 182
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "service.version"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Версия API"
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 365
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "client.platform"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Платформа клиента"
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 150
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "app.client.version"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Версия клиента"
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 150
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "cellHeight": "sm",
+            "showHeader": true,
+            "footer": {
+              "show": false
+            }
+          },
+          "transformations": [
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "Trace Service": true,
+                  "Trace Name": true,
+                  "service.name": true,
+                  "Name": true,
+                  "event:name": true
+                },
+                "indexByName": {
+                  "Start time": 0,
+                  "http.route": 1,
+                  "http.response.status_code": 2,
+                  "Span ID": 3,
+                  "client.platform": 4,
+                  "app.client.version": 5,
+                  "user.id": 7,
+                  "session.id": 8,
+                  "service.version": 6,
+                  "Duration": 9
+                }
+              }
+            }
+          ],
+          "description": "HTTP-результаты операций с текстовыми каналами, сообщениями, вложениями, реакциями, закреплениями, курсором чтения, поиском и архивами выбранного авторизованного пользователя и сессии. 2xx — принято, включая идемпотентное подтверждение; 4xx — отклонено; 5xx — сбой. Общий поиск может включать доступные пользователю личные сообщения; отдельные DM-маршруты показаны в панели 83. Откройте trace для точного серверного события и шаблона маршрута. Текст, поисковый запрос, имена вложений и идентификаторы ресурсов не выводятся. Отображение у других участников и другие последствия требуют отдельной приёмки. Sampled history (sampled spans, not exact counts); отсутствие полей unknown. Client platform/version are optional session-bound claims; API version belongs to the producer. All includes unknown metadata."
         }
       ]
     },
