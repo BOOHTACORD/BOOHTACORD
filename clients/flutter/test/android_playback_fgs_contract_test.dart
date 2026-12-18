@@ -25,4 +25,25 @@ void main() {
     expect(plugin, contains('VoicePlaybackAdmissionPolicy.permitsStart'));
     expect(plugin, contains('visibility.visible'));
   });
+
+  test('native promotion keeps distinct bounded terminal codes', () {
+    final plugin = File(
+      'packages/boohtacord_voice_foreground/android/src/main/kotlin/ru/boohtacord/voice/start/VoicePlaybackPlugin.kt',
+    ).readAsStringSync();
+
+    expect(
+      plugin,
+      contains('result.error("PLAYBACK_START_REJECTED", null, null)'),
+    );
+    expect(
+      plugin,
+      contains('if (pending === result) stop("PLAYBACK_START_TIMEOUT")'),
+    );
+    expect(plugin, contains('stop("PLAYBACK_START_FAILED")'));
+    expect(
+      plugin,
+      contains('startFailure: String = "PLAYBACK_START_CANCELLED"'),
+    );
+    expect(plugin, contains('pending?.error(startFailure, null, null)'));
+  });
 }
