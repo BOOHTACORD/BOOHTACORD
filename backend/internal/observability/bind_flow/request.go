@@ -17,9 +17,13 @@ type Context struct {
 
 func From(ctx context.Context) (Context, bool) { v, ok := ctx.Value(key{}).(Context); return v, ok }
 func Bind(ctx context.Context, header http.Header, sessionID string) context.Context {
+	if header.Get("X-Telemetry-Session") != sessionID || !contract.ValidID(sessionID) {
+		return ctx
+	}
+	bindHTTPClient(trace.SpanFromContext(ctx), header)
 	visit, flow, name := header.Get("X-App-Visit"), header.Get("X-App-Flow"), header.Get("X-App-Flow-Name")
 	attempt, err := strconv.Atoi(header.Get("X-App-Attempt"))
-	if header.Get("X-Telemetry-Session") != sessionID || !contract.ValidID(sessionID) || !contract.ValidID(visit) || !contract.ValidID(flow) || !contract.Valid("app.flow.name", name) || err != nil || !contract.Valid("app.flow.attempt", attempt) {
+	if !contract.ValidID(visit) || !contract.ValidID(flow) || !contract.Valid("app.flow.name", name) || err != nil || !contract.Valid("app.flow.attempt", attempt) {
 		return ctx
 	}
 	media := header.Get("X-App-Media-Session")
@@ -38,4 +42,18 @@ func (value Context) Attributes() []attribute.KeyValue {
 		attrs = append(attrs, attribute.String("app.media.session.id", value.MediaID))
 	}
 	return attrs
+}
+
+// Client claims are diagnostic only. The caller has already authenticated the
+// session and checked its binding; duplicate headers are ambiguous and omitted.
+func bindHTTPClient(span trace.Span, header http.Header) {
+	if len(header.Values("X-Telemetry-Session")) != 1 {
+		return
+	}
+	if values := header.Values("X-Client-Platform"); len(values) == 1 && contract.ValidClientPlatform(values[0]) {
+		span.SetAttributes(attribute.String("client.platform", values[0]))
+	}
+	if values := header.Values("X-Client-Version"); len(values) == 1 && contract.ValidClientReleaseVersion(values[0]) {
+		span.SetAttributes(attribute.String("app.client.version", values[0]))
+	}
 }

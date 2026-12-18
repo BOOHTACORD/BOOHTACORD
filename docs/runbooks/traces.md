@@ -23,6 +23,11 @@ UID остаётся `boohtacord-traces`, org=1. Фильтры помогают
 5. Для HTTP возьмите серверный `X-Request-ID` и найдите `span.request_id` в Tempo
    или локальный безопасный access event. Cookie/токен/URL/query/body не нужны.
    Ошибка до login ищется в отдельной технической истории без фиктивного user.id.
+   On authenticated HTTP traces, `span.client.platform` and `span.app.client.version`
+   are optional bounded client claims associated with the current session.
+   `resource.service.version` identifies the API build. All includes older and
+   pre-login records with unknown client metadata; a specific client filter
+   requires a matching recorded value.
 
 История — ограниченная sampled-выборка (лимиты указаны на панели), не полный аудитный журнал и не источник точных counters/SLO. Короткое действие с одним span
 валидно. Для частоты/ошибок/p95 используйте aggregate metrics; WebSocket request duration — время соединения, а не задержка handshake.

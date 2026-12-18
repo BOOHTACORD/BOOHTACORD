@@ -2476,8 +2476,8 @@
       "producer": [
         {
           "path": "backend/internal/observability/ingest_client_traces/health.go",
-          "line": 13,
-          "sha256": "095463ef91433f99a71455c3374651de3c3221b4a2cded27f8018780d318738f"
+          "line": 14,
+          "sha256": "8585771d1f2f2359891f3d1bd690a70c08897320c2320f74f1ea4a12f8eecfc4"
         }
       ],
       "source_name": "boohtacord.telemetry.relay.duration",
@@ -7907,8 +7907,8 @@
       "producer": [
         {
           "path": "backend/internal/observability/ingest_client_traces/health.go",
-          "line": 12,
-          "sha256": "095463ef91433f99a71455c3374651de3c3221b4a2cded27f8018780d318738f"
+          "line": 13,
+          "sha256": "8585771d1f2f2359891f3d1bd690a70c08897320c2320f74f1ea4a12f8eecfc4"
         }
       ],
       "source_name": "boohtacord.telemetry.relay.requests",
@@ -8781,8 +8781,8 @@
       "producer": [
         {
           "path": "backend/internal/observability/ingest_client_traces/health.go",
-          "line": 14,
-          "sha256": "095463ef91433f99a71455c3374651de3c3221b4a2cded27f8018780d318738f"
+          "line": 15,
+          "sha256": "8585771d1f2f2359891f3d1bd690a70c08897320c2320f74f1ea4a12f8eecfc4"
         }
       ],
       "source_name": "boohtacord.telemetry.relay.last_accept",
@@ -9771,6 +9771,11 @@
       "scenario": "telemetry",
       "producer": [
         {
+          "path": "backend/internal/observability/bind_flow/request.go",
+          "line": 1,
+          "sha256": "3c5bb8fbc6d8f87da58a8bcd465f8aee5438d69e130058d2fcb7d283d03458b6"
+        },
+        {
           "path": "backend/internal/observability/trace_http/middleware.go",
           "line": 1,
           "sha256": "85c612efd1e897d5cc3771141b3c7ac2ed8f011bdcdf4531c4aa17f55e48c1da"
@@ -9787,8 +9792,11 @@
         "http.response.status_code",
         "request_id",
         "user.id",
-        "session.id"
+        "session.id",
+        "client.platform",
+        "app.client.version"
       ],
+      "attribute_scope": "Identity follows server authentication; optional bounded client claims require the current diagnostic session binding.",
       "frequency": "sampled request completion, except explicitly operational paths; presence success suppression is outcome-aware",
       "storage": "private Tempo",
       "consumers": [
@@ -9935,12 +9943,12 @@
         {
           "path": "clients/flutter/lib/src/services/tracing_http_client.dart",
           "line": 1,
-          "sha256": "4c8e2901ff202ed8bb18e1a49a67d64b2da26ad3c699bd296f95034257bc96ec"
+          "sha256": "982efd3682b485d8a18589b8e542e2a4997120e3734075f4740c4686022fc88e"
         },
         {
           "path": "clients/web/src/telemetry/client_tracing.ts",
           "line": 1,
-          "sha256": "4d46e460be148e22a443269f324ff1933adc41ecafbe2cce67550f51a9f9641c"
+          "sha256": "8abb93027dd676086936fdd28e0003e7f1235e6248b28d149fcccba76de8716d"
         },
         {
           "path": "clients/web/src/telemetry/routine_request.ts",
@@ -13529,7 +13537,7 @@
         {
           "path": "clients/web/src/telemetry/client_tracing.ts",
           "line": 1,
-          "sha256": "4d46e460be148e22a443269f324ff1933adc41ecafbe2cce67550f51a9f9641c"
+          "sha256": "8abb93027dd676086936fdd28e0003e7f1235e6248b28d149fcccba76de8716d"
         }
       ],
       "source_name": "realtime.connect",
@@ -13656,7 +13664,7 @@
         {
           "path": "clients/flutter/lib/src/services/tracing_http_client.dart",
           "line": 1,
-          "sha256": "4c8e2901ff202ed8bb18e1a49a67d64b2da26ad3c699bd296f95034257bc96ec"
+          "sha256": "982efd3682b485d8a18589b8e542e2a4997120e3734075f4740c4686022fc88e"
         },
         {
           "path": "clients/web/src/telemetry/action_scope/scope.ts",
@@ -13755,7 +13763,7 @@
         {
           "path": "clients/web/src/telemetry/client_tracing.ts",
           "line": 1,
-          "sha256": "4d46e460be148e22a443269f324ff1933adc41ecafbe2cce67550f51a9f9641c"
+          "sha256": "8abb93027dd676086936fdd28e0003e7f1235e6248b28d149fcccba76de8716d"
         }
       ],
       "source_name": "realtime.reconnect",
@@ -13979,7 +13987,7 @@
         {
           "path": "clients/web/src/telemetry/client_tracing.ts",
           "line": 1,
-          "sha256": "4d46e460be148e22a443269f324ff1933adc41ecafbe2cce67550f51a9f9641c"
+          "sha256": "8abb93027dd676086936fdd28e0003e7f1235e6248b28d149fcccba76de8716d"
         },
         {
           "path": "clients/web/src/voice/voice_screen_session.ts",
@@ -14068,7 +14076,7 @@
         {
           "path": "clients/web/src/telemetry/client_tracing.ts",
           "line": 1,
-          "sha256": "4d46e460be148e22a443269f324ff1933adc41ecafbe2cce67550f51a9f9641c"
+          "sha256": "8abb93027dd676086936fdd28e0003e7f1235e6248b28d149fcccba76de8716d"
         },
         {
           "path": "clients/web/src/voice/voice_screen_session.ts",
@@ -14157,7 +14165,7 @@
         {
           "path": "clients/web/src/telemetry/client_tracing.ts",
           "line": 1,
-          "sha256": "4d46e460be148e22a443269f324ff1933adc41ecafbe2cce67550f51a9f9641c"
+          "sha256": "8abb93027dd676086936fdd28e0003e7f1235e6248b28d149fcccba76de8716d"
         },
         {
           "path": "clients/web/src/telemetry/observe_render/screen.ts",
@@ -14800,7 +14808,7 @@
         {
           "path": "clients/web/src/telemetry/client_tracing.ts",
           "line": 1,
-          "sha256": "4d46e460be148e22a443269f324ff1933adc41ecafbe2cce67550f51a9f9641c"
+          "sha256": "8abb93027dd676086936fdd28e0003e7f1235e6248b28d149fcccba76de8716d"
         },
         {
           "path": "clients/web/src/telemetry/media_sample/record.ts",
@@ -14971,7 +14979,7 @@
         {
           "path": "clients/web/src/telemetry/client_tracing.ts",
           "line": 1,
-          "sha256": "4d46e460be148e22a443269f324ff1933adc41ecafbe2cce67550f51a9f9641c"
+          "sha256": "8abb93027dd676086936fdd28e0003e7f1235e6248b28d149fcccba76de8716d"
         },
         {
           "path": "clients/web/src/voice/voice_session_shutdown.ts",
@@ -15065,7 +15073,7 @@
         {
           "path": "clients/web/src/telemetry/client_tracing.ts",
           "line": 1,
-          "sha256": "4d46e460be148e22a443269f324ff1933adc41ecafbe2cce67550f51a9f9641c"
+          "sha256": "8abb93027dd676086936fdd28e0003e7f1235e6248b28d149fcccba76de8716d"
         },
         {
           "path": "clients/web/src/voice/recovery_telemetry/submit.ts",

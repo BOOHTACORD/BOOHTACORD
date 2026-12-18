@@ -23,7 +23,7 @@ func sanitizeBatch(input *collectortrace.ExportTraceServiceRequest, platform, se
 		result.Reason = reason
 		return nil, result
 	}
-	if !platforms[platform] || input == nil {
+	if !flow.ValidClientPlatform(platform) || input == nil {
 		return fail("malformed")
 	}
 	spans := []*tracepb.Span{}
