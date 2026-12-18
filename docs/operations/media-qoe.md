@@ -75,8 +75,10 @@ severity `info`, policy `experimental`, because #157 thresholds are proposed and
 hardware/network baseline is absent. Loss >2%, paired FPS ratio <0.9 need >=0.1
 known playing samples/s over 5m, sustained 3m. CPU-reason share >50% needs 5m.
 Staleness needs a fresh successful private LiveKit snapshot with active screen
-publications and no receipt for 60s, sustained 3m; no snapshot is unknown. Snapshot
-mirror depends on #5 and an existing native API scrape. No subscribers can explain
+publications and no receipt for 60s, sustained 3m; no snapshot is unknown. The snapshot
+mirror requires an authorized on-demand native API `/metrics` scrape and a
+fresh successful snapshot marker from the same API instance and version. See
+[incident signals](../observability/incident-signals.md#operational-outcome-counters-and-voice-snapshot). No subscribers can explain
 missing reports; confirm the complaint before intervention. Thresholds/windows are
 reviewable rule constants; change them only with platform baseline and fixtures.
 

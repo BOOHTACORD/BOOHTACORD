@@ -47,7 +47,47 @@ With the session partition enabled, the existing pool statistics remain the sum 
 - `lease_notification_worker`, `channel_finalization_worker`, `sfu_revocation_worker`: each background attempt. Existing revocation confirmed/pending/failed counters retained; an expected pending batch is a completed dispatch attempt, not transport failure.
 - `realtime_journal`: durable append attempts, including failure; no event kind, recipients, DM or message contents. Existing realtime connection/reconnect/delivery signals retain their roles.
 
-Full LiveKit snapshot counts mirror as `boohtacord_incident_livekit_snapshot{stat="participants|streams|screen_streams"}` only when the existing native snapshot is called. They retain last-good values: gate using fresh API collection, `last_successful{operation="livekit_snapshot"}=1` and success age<45 s. The current collector-only deployment does not scrape API `/metrics`, so this mirror is normally absent. This is an explicit diagnostic blindspot; the scheduled Ping covers dependency availability without extra participant fan-out. No value is a media capacity claim.
+## Operational outcome counters and voice snapshot
+
+The existing native counters have one corresponding cumulative OTLP instrument
+with the same bounded labels and values. Grafana panels 28–32 in `incidents.json`
+read only `job="boohtacord-otel-metrics"`, with a fresh API collection and fresh
+successful Collector scrape for each displayed instance/version. The native
+series remain available to authorized operators at private `/metrics`.
+
+| Private API metric | Collector consumer | Interpretation |
+| --- | --- | --- |
+| `voice_platform_client_update_checks_total` | 28 | Public update policy checks by platform and result. Published policy does not confirm installation. |
+| `voice_platform_realtime_reconnect_outcomes_total` | 29 | Server resume outcomes replayed, resync_required and rejected. Client ready and state restoration are separate. |
+| `voice_platform_upload_failures_total` | 30 | Bounded attachment failure reason, including expected invalid requests and target unavailable. |
+| `voice_platform_voice_sfu_revocations_total` | 31, 32 | Confirmed items and persisted retry events are counted separately from failed dispatch batches. Pending is a retry-event count, not queue depth. |
+
+Never add native and mirrored counts for the same operation. The dashboard uses
+per-series rates and retains the instance and version labels. No data remains
+unobserved, and a fresh observed zero rate is valid.
+
+The native `voice_platform_voice_participants_active`,
+`voice_platform_voice_streams_active`, and `voice_platform_voice_screen_streams_active`
+mirror as `boohtacord_incident_livekit_snapshot{stat="participants|streams|screen_streams"}`
+when an authorized one-shot private API `/metrics` request runs the full RoomService
+snapshot. The existing collector-only deployment does not schedule this scrape.
+An operator with existing private API access can perform `GET /metrics` once from
+an authorized peer on the deployment network (for example `curl --fail --max-time
+10 http://api:8080/metrics` where that private service name resolves). The resource-only
+`?view=resources` view does not trigger a RoomService snapshot. Keep the public gateway
+blocked and never expose or route the API metrics endpoint to the monitor host.
+
+The snapshot counts and `boohtacord_incident_livekit_snapshot_collected_at_seconds`
+are observed together. The marker is absent before an attempt, zero after the latest
+attempt failed, and the snapshot completion time after success. The last good raw
+counts remain available for diagnosis, but panel 19 in `media-qoe.json` and the stale
+client-report alert require the same job, Collector target, API instance and version
+to have a positive timestamp no more than 45 seconds old, fresh API delivery and
+fresh successful Collector scrape. A valid snapshot of an empty room population
+reports measured zero. No snapshot or failed/stale observation is unknown. The
+scheduled Ping continues checking dependency availability without participant fan-out.
+These are counts of participants and unmuted publications, not viewers or capacity.
+
 
 ## Validation boundary
 

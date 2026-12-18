@@ -357,6 +357,7 @@
       "coverage_and_limits": "Private Ping/control/roster aggregates and optional allowlisted LiveKit scrape. No RTP/RTCP proxy or load/capacity claim.",
       "signals": [
         "boohtacord.incident.livekit.snapshot",
+        "boohtacord.incident.livekit.snapshot.collected_at",
         "voice_platform_sfu_room_service_calls_total",
         "voice_platform_sfu_room_service_configured",
         "voice_platform_sfu_room_service_http_failures_total",
@@ -642,8 +643,8 @@
       "producer": [
         {
           "path": "backend/internal/observability/http_metrics/client_updates.go",
-          "line": 20,
-          "sha256": "c13ec6eab7731076aba970ec2ed04ceb3ec1248d8758d4644d06e616aa0f7cce"
+          "line": 27,
+          "sha256": "278f1ecdb78a99371285a7b8f1080456db4be44a998dd80be45acc2bdb26a60c"
         }
       ],
       "source_name": "voice_platform_client_release_catalog_reload_total",
@@ -855,8 +856,8 @@
       "producer": [
         {
           "path": "backend/internal/observability/http_metrics/client_updates.go",
-          "line": 19,
-          "sha256": "c13ec6eab7731076aba970ec2ed04ceb3ec1248d8758d4644d06e616aa0f7cce"
+          "line": 26,
+          "sha256": "278f1ecdb78a99371285a7b8f1080456db4be44a998dd80be45acc2bdb26a60c"
         }
       ],
       "source_name": "voice_platform_client_update_checks_total",
@@ -883,10 +884,14 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "consumer_needed",
-        "basis": "No declared repository consumer for a product outcome or unclassified scenario.",
-        "limitation": "The source scan cannot exclude external or ad hoc consumers.",
-        "next_action": "Review the outcome and add or document an appropriate consumer."
+        "category": "operational_only",
+        "basis": "Repository operational documentation or an OTLP mirror consumer establishes an operator diagnostic role.",
+        "operator_references": [
+          "docs/observability/incident-signals.md",
+          "docker/observability/dashboards/incidents.json"
+        ],
+        "limitation": "Documented operational use does not prove runtime scrape, delivery or production operator usage.",
+        "next_action": "Verify the authorized private readback or its documented OTLP counterpart; do not combine duplicate sources."
       }
     },
     {
@@ -1568,8 +1573,8 @@
       "producer": [
         {
           "path": "backend/internal/observability/http_metrics/realtime_outcomes.go",
-          "line": 10,
-          "sha256": "fed3adf85513dc63ca5b00c78506ff63f02c86c4de0712d9cfbe7a444f0ead51"
+          "line": 13,
+          "sha256": "7596f1308c4a1c2b9bd0eeab47a7e90bf3ad5cdef7a3b45d62245ece81ac634b"
         }
       ],
       "source_name": "voice_platform_realtime_reconnect_outcomes_total",
@@ -1595,10 +1600,14 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "consumer_needed",
-        "basis": "No declared repository consumer for a product outcome or unclassified scenario.",
-        "limitation": "The source scan cannot exclude external or ad hoc consumers.",
-        "next_action": "Review the outcome and add or document an appropriate consumer."
+        "category": "operational_only",
+        "basis": "Repository operational documentation or an OTLP mirror consumer establishes an operator diagnostic role.",
+        "operator_references": [
+          "docs/observability/incident-signals.md",
+          "docker/observability/dashboards/incidents.json"
+        ],
+        "limitation": "Documented operational use does not prove runtime scrape, delivery or production operator usage.",
+        "next_action": "Verify the authorized private readback or its documented OTLP counterpart; do not combine duplicate sources."
       }
     },
     {
@@ -1833,8 +1842,8 @@
       "producer": [
         {
           "path": "backend/internal/observability/http_metrics/upload_failures.go",
-          "line": 19,
-          "sha256": "9415055f7a24421f8f572700ac781a070d666897939edac2455b80522d474e9e"
+          "line": 27,
+          "sha256": "8ac6ba1691430f5ed7aa9c0ce75d49973e47109c19fb0fe5bf4b4f2bacf2d84e"
         }
       ],
       "source_name": "voice_platform_upload_failures_total",
@@ -1860,10 +1869,14 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "consumer_needed",
-        "basis": "No declared repository consumer for a product outcome or unclassified scenario.",
-        "limitation": "The source scan cannot exclude external or ad hoc consumers.",
-        "next_action": "Review the outcome and add or document an appropriate consumer."
+        "category": "operational_only",
+        "basis": "Repository operational documentation or an OTLP mirror consumer establishes an operator diagnostic role.",
+        "operator_references": [
+          "docs/observability/incident-signals.md",
+          "docker/observability/dashboards/incidents.json"
+        ],
+        "limitation": "Documented operational use does not prove runtime scrape, delivery or production operator usage.",
+        "next_action": "Verify the authorized private readback or its documented OTLP counterpart; do not combine duplicate sources."
       }
     },
     {
@@ -2137,8 +2150,8 @@
       "producer": [
         {
           "path": "backend/internal/observability/http_metrics/recorder.go",
-          "line": 43,
-          "sha256": "8fa164d756d88ddb76a5032c2a0f499cf4217a40712e5c93294806236ea1d8cf"
+          "line": 47,
+          "sha256": "c3a5b793ebed6dad75dc7d5afbda978fea6271ff59868c0b857d258675a0780f"
         }
       ],
       "source_name": "voice_platform_voice_sfu_revocations_total",
@@ -2164,10 +2177,14 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "consumer_needed",
-        "basis": "No declared repository consumer for a product outcome or unclassified scenario.",
-        "limitation": "The source scan cannot exclude external or ad hoc consumers.",
-        "next_action": "Review the outcome and add or document an appropriate consumer."
+        "category": "operational_only",
+        "basis": "Repository operational documentation or an OTLP mirror consumer establishes an operator diagnostic role.",
+        "operator_references": [
+          "docs/observability/incident-signals.md",
+          "docker/observability/dashboards/incidents.json"
+        ],
+        "limitation": "Documented operational use does not prove runtime scrape, delivery or production operator usage.",
+        "next_action": "Verify the authorized private readback or its documented OTLP counterpart; do not combine duplicate sources."
       }
     },
     {
@@ -3447,6 +3464,31 @@
           "panel": 27
         },
         {
+          "path": "docker/observability/dashboards/incidents.json",
+          "dashboard_uid": "boohtacord-incidents",
+          "panel": 28
+        },
+        {
+          "path": "docker/observability/dashboards/incidents.json",
+          "dashboard_uid": "boohtacord-incidents",
+          "panel": 29
+        },
+        {
+          "path": "docker/observability/dashboards/incidents.json",
+          "dashboard_uid": "boohtacord-incidents",
+          "panel": 30
+        },
+        {
+          "path": "docker/observability/dashboards/incidents.json",
+          "dashboard_uid": "boohtacord-incidents",
+          "panel": 31
+        },
+        {
+          "path": "docker/observability/dashboards/incidents.json",
+          "dashboard_uid": "boohtacord-incidents",
+          "panel": 32
+        },
+        {
           "path": "docker/observability/dashboards/media-qoe.json",
           "dashboard_uid": "boohtacord-media-qoe",
           "panel": 19
@@ -3740,15 +3782,6 @@
           "path": "docker/observability/dashboards/incidents.json",
           "dashboard_uid": "boohtacord-incidents",
           "panel": 12
-        },
-        {
-          "path": "docker/observability/dashboards/media-qoe.json",
-          "dashboard_uid": "boohtacord-media-qoe",
-          "panel": 19
-        },
-        {
-          "path": "docker/observability/media-qoe-alerts.yaml",
-          "kind": "alert-rule"
         }
       ],
       "decision": "keep",
@@ -3793,15 +3826,6 @@
           "path": "docker/observability/dashboards/incidents.json",
           "dashboard_uid": "boohtacord-incidents",
           "panel": 9
-        },
-        {
-          "path": "docker/observability/dashboards/media-qoe.json",
-          "dashboard_uid": "boohtacord-media-qoe",
-          "panel": 19
-        },
-        {
-          "path": "docker/observability/media-qoe-alerts.yaml",
-          "kind": "alert-rule"
         }
       ],
       "decision": "keep",
@@ -5135,8 +5159,8 @@
       "producer": [
         {
           "path": "backend/internal/observability/http_metrics/client_updates.go",
-          "line": 22,
-          "sha256": "c13ec6eab7731076aba970ec2ed04ceb3ec1248d8758d4644d06e616aa0f7cce"
+          "line": 29,
+          "sha256": "278f1ecdb78a99371285a7b8f1080456db4be44a998dd80be45acc2bdb26a60c"
         }
       ],
       "source_name": "voice_platform_client_release_catalog_last_load_success_timestamp_seconds",
@@ -5174,8 +5198,8 @@
       "producer": [
         {
           "path": "backend/internal/observability/http_metrics/client_updates.go",
-          "line": 23,
-          "sha256": "c13ec6eab7731076aba970ec2ed04ceb3ec1248d8758d4644d06e616aa0f7cce"
+          "line": 30,
+          "sha256": "278f1ecdb78a99371285a7b8f1080456db4be44a998dd80be45acc2bdb26a60c"
         }
       ],
       "source_name": "voice_platform_client_release_catalog_revision",
@@ -5213,8 +5237,8 @@
       "producer": [
         {
           "path": "backend/internal/observability/http_metrics/client_updates.go",
-          "line": 21,
-          "sha256": "c13ec6eab7731076aba970ec2ed04ceb3ec1248d8758d4644d06e616aa0f7cce"
+          "line": 28,
+          "sha256": "278f1ecdb78a99371285a7b8f1080456db4be44a998dd80be45acc2bdb26a60c"
         }
       ],
       "source_name": "voice_platform_client_release_catalog_valid",
@@ -6233,10 +6257,14 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "consumer_needed",
-        "basis": "No declared repository consumer for a product outcome or unclassified scenario.",
-        "limitation": "The source scan cannot exclude external or ad hoc consumers.",
-        "next_action": "Review the outcome and add or document an appropriate consumer."
+        "category": "operational_only",
+        "basis": "Repository operational documentation or an OTLP mirror consumer establishes an operator diagnostic role.",
+        "operator_references": [
+          "docs/observability/incident-signals.md",
+          "docker/observability/dashboards/media-qoe.json"
+        ],
+        "limitation": "Documented operational use does not prove runtime scrape, delivery or production operator usage.",
+        "next_action": "Verify the authorized private readback or its documented OTLP counterpart; do not combine duplicate sources."
       }
     },
     {
@@ -6449,10 +6477,14 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "consumer_needed",
-        "basis": "No declared repository consumer for a product outcome or unclassified scenario.",
-        "limitation": "The source scan cannot exclude external or ad hoc consumers.",
-        "next_action": "Review the outcome and add or document an appropriate consumer."
+        "category": "operational_only",
+        "basis": "Repository operational documentation or an OTLP mirror consumer establishes an operator diagnostic role.",
+        "operator_references": [
+          "docs/observability/incident-signals.md",
+          "docker/observability/dashboards/media-qoe.json"
+        ],
+        "limitation": "Documented operational use does not prove runtime scrape, delivery or production operator usage.",
+        "next_action": "Verify the authorized private readback or its documented OTLP counterpart; do not combine duplicate sources."
       }
     },
     {
@@ -6485,10 +6517,14 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "consumer_needed",
-        "basis": "No declared repository consumer for a product outcome or unclassified scenario.",
-        "limitation": "The source scan cannot exclude external or ad hoc consumers.",
-        "next_action": "Review the outcome and add or document an appropriate consumer."
+        "category": "operational_only",
+        "basis": "Repository operational documentation or an OTLP mirror consumer establishes an operator diagnostic role.",
+        "operator_references": [
+          "docs/observability/incident-signals.md",
+          "docker/observability/dashboards/media-qoe.json"
+        ],
+        "limitation": "Documented operational use does not prove runtime scrape, delivery or production operator usage.",
+        "next_action": "Verify the authorized private readback or its documented OTLP counterpart; do not combine duplicate sources."
       }
     },
     {
@@ -7233,8 +7269,8 @@
       "producer": [
         {
           "path": "backend/internal/observability/http_metrics/realtime_outcomes.go",
-          "line": 17,
-          "sha256": "fed3adf85513dc63ca5b00c78506ff63f02c86c4de0712d9cfbe7a444f0ead51"
+          "line": 20,
+          "sha256": "7596f1308c4a1c2b9bd0eeab47a7e90bf3ad5cdef7a3b45d62245ece81ac634b"
         }
       ],
       "source_name": "voice_platform_realtime_event_delivery_seconds",
@@ -8274,6 +8310,51 @@
       }
     },
     {
+      "scenario": "desktop_update",
+      "producer": [
+        {
+          "path": "backend/internal/observability/http_metrics/client_updates.go",
+          "line": 23,
+          "sha256": "278f1ecdb78a99371285a7b8f1080456db4be44a998dd80be45acc2bdb26a60c"
+        }
+      ],
+      "source_name": "voice_platform_client_update_checks_total",
+      "exported_name": "voice_platform_client_update_checks_total",
+      "type": "Int64Counter",
+      "unit": "1",
+      "declared_unit": "1",
+      "unit_scope": "Declared SDK unit, or physical suffix semantics when SDK declares dimensionless; translator uses declared unit.",
+      "attributes_or_labels": [
+        "platform",
+        "result"
+      ],
+      "label_scope": "bounded per-instrument Add/Record/Observe keys; conditional applicability documented inline",
+      "buckets": "SDK default / explicit definition map",
+      "frequency": "per bounded operation/sample; observable collection every15s or private scrape on demand",
+      "storage": "private Prometheus when the declared delivery target is configured",
+      "consumers": [
+        {
+          "path": "docker/observability/dashboards/incidents.json",
+          "dashboard_uid": "boohtacord-incidents",
+          "panel": 28
+        }
+      ],
+      "decision": "keep",
+      "reason": "Existing bounded operational distribution/state; native and mirrored names are distinct delivery contracts and must not be added together.",
+      "delivery": {
+        "transport": "OTLP",
+        "runtime_status": "NOT_RUN",
+        "boundary": "API OTLP -> Collector -> Prometheus exporter -> private Prometheus; client spans additionally pass authenticated sanitizing relay",
+        "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
+      },
+      "consumer_review": {
+        "category": "declared_consumer",
+        "basis": "A repository dashboard or alert has a source-level reference.",
+        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
+        "next_action": "Verify the query and stored signal in the intended environment."
+      }
+    },
+    {
       "scenario": "voice",
       "producer": [
         {
@@ -8353,6 +8434,50 @@
           "path": "docker/observability/dashboards/incidents.json",
           "dashboard_uid": "boohtacord-incidents",
           "panel": 27
+        }
+      ],
+      "decision": "keep",
+      "reason": "Existing bounded operational distribution/state; native and mirrored names are distinct delivery contracts and must not be added together.",
+      "delivery": {
+        "transport": "OTLP",
+        "runtime_status": "NOT_RUN",
+        "boundary": "API OTLP -> Collector -> Prometheus exporter -> private Prometheus; client spans additionally pass authenticated sanitizing relay",
+        "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
+      },
+      "consumer_review": {
+        "category": "declared_consumer",
+        "basis": "A repository dashboard or alert has a source-level reference.",
+        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
+        "next_action": "Verify the query and stored signal in the intended environment."
+      }
+    },
+    {
+      "scenario": "realtime",
+      "producer": [
+        {
+          "path": "backend/internal/observability/http_metrics/recorder.go",
+          "line": 57,
+          "sha256": "c3a5b793ebed6dad75dc7d5afbda978fea6271ff59868c0b857d258675a0780f"
+        }
+      ],
+      "source_name": "voice_platform_realtime_reconnect_outcomes_total",
+      "exported_name": "voice_platform_realtime_reconnect_outcomes_total",
+      "type": "Int64Counter",
+      "unit": "1",
+      "declared_unit": "1",
+      "unit_scope": "Declared SDK unit, or physical suffix semantics when SDK declares dimensionless; translator uses declared unit.",
+      "attributes_or_labels": [
+        "outcome"
+      ],
+      "label_scope": "bounded per-instrument Add/Record/Observe keys; conditional applicability documented inline",
+      "buckets": "SDK default / explicit definition map",
+      "frequency": "per bounded operation/sample; observable collection every15s or private scrape on demand",
+      "storage": "private Prometheus when the declared delivery target is configured",
+      "consumers": [
+        {
+          "path": "docker/observability/dashboards/incidents.json",
+          "dashboard_uid": "boohtacord-incidents",
+          "panel": 29
         }
       ],
       "decision": "keep",
@@ -8541,6 +8666,50 @@
           "path": "docker/observability/dashboards/voice-roster.json",
           "dashboard_uid": "boohtacord-voice-roster",
           "panel": 11
+        }
+      ],
+      "decision": "keep",
+      "reason": "Existing bounded operational distribution/state; native and mirrored names are distinct delivery contracts and must not be added together.",
+      "delivery": {
+        "transport": "OTLP",
+        "runtime_status": "NOT_RUN",
+        "boundary": "API OTLP -> Collector -> Prometheus exporter -> private Prometheus; client spans additionally pass authenticated sanitizing relay",
+        "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
+      },
+      "consumer_review": {
+        "category": "declared_consumer",
+        "basis": "A repository dashboard or alert has a source-level reference.",
+        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
+        "next_action": "Verify the query and stored signal in the intended environment."
+      }
+    },
+    {
+      "scenario": "attachments",
+      "producer": [
+        {
+          "path": "backend/internal/observability/http_metrics/upload_failures.go",
+          "line": 26,
+          "sha256": "8ac6ba1691430f5ed7aa9c0ce75d49973e47109c19fb0fe5bf4b4f2bacf2d84e"
+        }
+      ],
+      "source_name": "voice_platform_upload_failures_total",
+      "exported_name": "voice_platform_upload_failures_total",
+      "type": "Int64Counter",
+      "unit": "1",
+      "declared_unit": "1",
+      "unit_scope": "Declared SDK unit, or physical suffix semantics when SDK declares dimensionless; translator uses declared unit.",
+      "attributes_or_labels": [
+        "reason"
+      ],
+      "label_scope": "bounded per-instrument Add/Record/Observe keys; conditional applicability documented inline",
+      "buckets": "SDK default / explicit definition map",
+      "frequency": "per bounded operation/sample; observable collection every15s or private scrape on demand",
+      "storage": "private Prometheus when the declared delivery target is configured",
+      "consumers": [
+        {
+          "path": "docker/observability/dashboards/incidents.json",
+          "dashboard_uid": "boohtacord-incidents",
+          "panel": 30
         }
       ],
       "decision": "keep",
@@ -8819,6 +8988,55 @@
       }
     },
     {
+      "scenario": "realtime",
+      "producer": [
+        {
+          "path": "backend/internal/observability/http_metrics/recorder.go",
+          "line": 58,
+          "sha256": "c3a5b793ebed6dad75dc7d5afbda978fea6271ff59868c0b857d258675a0780f"
+        }
+      ],
+      "source_name": "voice_platform_voice_sfu_revocations_total",
+      "exported_name": "voice_platform_voice_sfu_revocations_total",
+      "type": "Int64Counter",
+      "unit": "1",
+      "declared_unit": "1",
+      "unit_scope": "Declared SDK unit, or physical suffix semantics when SDK declares dimensionless; translator uses declared unit.",
+      "attributes_or_labels": [
+        "outcome"
+      ],
+      "label_scope": "bounded per-instrument Add/Record/Observe keys; conditional applicability documented inline",
+      "buckets": "SDK default / explicit definition map",
+      "frequency": "per bounded operation/sample; observable collection every15s or private scrape on demand",
+      "storage": "private Prometheus when the declared delivery target is configured",
+      "consumers": [
+        {
+          "path": "docker/observability/dashboards/incidents.json",
+          "dashboard_uid": "boohtacord-incidents",
+          "panel": 31
+        },
+        {
+          "path": "docker/observability/dashboards/incidents.json",
+          "dashboard_uid": "boohtacord-incidents",
+          "panel": 32
+        }
+      ],
+      "decision": "keep",
+      "reason": "Existing bounded operational distribution/state; native and mirrored names are distinct delivery contracts and must not be added together.",
+      "delivery": {
+        "transport": "OTLP",
+        "runtime_status": "NOT_RUN",
+        "boundary": "API OTLP -> Collector -> Prometheus exporter -> private Prometheus; client spans additionally pass authenticated sanitizing relay",
+        "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
+      },
+      "consumer_review": {
+        "category": "declared_consumer",
+        "basis": "A repository dashboard or alert has a source-level reference.",
+        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
+        "next_action": "Verify the query and stored signal in the intended environment."
+      }
+    },
+    {
       "scenario": "telemetry",
       "producer": [
         {
@@ -8987,8 +9205,8 @@
       "producer": [
         {
           "path": "backend/internal/observability/observe_dependencies/snapshot_export.go",
-          "line": 17,
-          "sha256": "8712c31a4b537059830ca2facade0e835c2d7a47965be4fd0973294f78ae6ab3"
+          "line": 47,
+          "sha256": "8243dacf275d8f9929cfa561e3c0504cf52ac0e3ef0a35ea5f7bc9dbc63b6a38"
         }
       ],
       "source_name": "boohtacord.incident.livekit.snapshot",
@@ -9000,6 +9218,52 @@
       "attributes_or_labels": [
         "stat"
       ],
+      "label_scope": "bounded per-instrument Add/Record/Observe keys; conditional applicability documented inline",
+      "buckets": "SDK default / explicit definition map",
+      "frequency": "per bounded operation/sample; observable collection every15s or private scrape on demand",
+      "storage": "private Prometheus when the declared delivery target is configured",
+      "consumers": [
+        {
+          "path": "docker/observability/dashboards/media-qoe.json",
+          "dashboard_uid": "boohtacord-media-qoe",
+          "panel": 19
+        },
+        {
+          "path": "docker/observability/media-qoe-alerts.yaml",
+          "kind": "alert-rule"
+        }
+      ],
+      "decision": "keep",
+      "reason": "Existing bounded operational distribution/state; native and mirrored names are distinct delivery contracts and must not be added together.",
+      "delivery": {
+        "transport": "OTLP",
+        "runtime_status": "NOT_RUN",
+        "boundary": "API OTLP -> Collector -> Prometheus exporter -> private Prometheus; client spans additionally pass authenticated sanitizing relay",
+        "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
+      },
+      "consumer_review": {
+        "category": "declared_consumer",
+        "basis": "A repository dashboard or alert has a source-level reference.",
+        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
+        "next_action": "Verify the query and stored signal in the intended environment."
+      }
+    },
+    {
+      "scenario": "livekit",
+      "producer": [
+        {
+          "path": "backend/internal/observability/observe_dependencies/snapshot_export.go",
+          "line": 48,
+          "sha256": "8243dacf275d8f9929cfa561e3c0504cf52ac0e3ef0a35ea5f7bc9dbc63b6a38"
+        }
+      ],
+      "source_name": "boohtacord.incident.livekit.snapshot.collected_at",
+      "exported_name": "boohtacord_incident_livekit_snapshot_collected_at_seconds",
+      "type": "Int64ObservableGauge",
+      "unit": "s",
+      "declared_unit": "s",
+      "unit_scope": "Declared SDK unit, or physical suffix semantics when SDK declares dimensionless; translator uses declared unit.",
+      "attributes_or_labels": [],
       "label_scope": "bounded per-instrument Add/Record/Observe keys; conditional applicability documented inline",
       "buckets": "SDK default / explicit definition map",
       "frequency": "per bounded operation/sample; observable collection every15s or private scrape on demand",

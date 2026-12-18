@@ -32,12 +32,12 @@ groups:
       description: More than half recent sender reports name CPU adaptation, sustained5m. Client reason is not measured encoder CPU saturation.
       runbook_url: https://github.com/BOOHTACORD/BOOHTACORD/blob/master/docs/operations/media-qoe.md
   - alert: MediaClientTelemetryStale
-    expr: (max(boohtacord_incident_livekit_snapshot{stat="screen_streams"}) > 0) and on() (max(boohtacord_incident_last_successful{operation="livekit_snapshot"}) == 1) and on() ((time() - max(boohtacord_incident_last_success_timestamp_seconds{operation="livekit_snapshot"})) < 45) and on() ((time() - max(boohtacord_incident_api_collection_timestamp_seconds)) < 45) unless on() (max(boohtacord_media_report_received_seconds) > time() - 60)
+    expr: (max(boohtacord_incident_livekit_snapshot{job="boohtacord-otel-metrics",service_name="boohtacord-api",stat="screen_streams"} and on (job,instance,service_name,service_version,service_instance_id) (boohtacord_incident_livekit_snapshot_collected_at_seconds{job="boohtacord-otel-metrics",service_name="boohtacord-api"} > 0 >= time() - 45 <= time()) and on (job,instance,service_name,service_version,service_instance_id) (boohtacord_incident_api_collection_timestamp_seconds{job="boohtacord-otel-metrics",service_name="boohtacord-api"} >= time() - 45 <= time()) and on (job,instance) (up{job="boohtacord-otel-metrics"} == 1) and on (job,instance) (timestamp(up{job="boohtacord-otel-metrics"}) >= time() - 45 <= time())) > 0) unless on() (max(boohtacord_media_report_received_seconds{job="boohtacord-otel-metrics"}) > time() - 60)
     for: 3m
     labels:
       severity: info
       policy: experimental
     annotations:
       summary: MediaClientTelemetryStale
-      description: 'LiveKit private snapshot has active screens but no client receipt within60s, sustained3m. Requires #5 snapshot bridge/native scrape; otherwise unknown and absent. Active screen does not prove subscriber or visible viewer.'
+      description: 'LiveKit private snapshot has active screens but no client receipt within60s, sustained3m. Requires a fresh on-demand native API snapshot and same-instance OTLP marker; otherwise unknown and absent. Active screen does not prove subscriber or visible viewer.'
       runbook_url: https://github.com/BOOHTACORD/BOOHTACORD/blob/master/docs/operations/media-qoe.md

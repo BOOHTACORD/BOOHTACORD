@@ -91,6 +91,30 @@ def main():
                   'input_series': preview_series,
                   'promql_expr_test': [{'expr': f'media_dashboard_panel_{panel}', 'eval_time': '10m', 'exp_samples': expected}
                                        for panel, expected in preview_expected.items()]})
+    # The actual snapshot panel must never join old counts to another API
+    # instance's fresh marker, or mistake a failed or missing snapshot for zero.
+    snapshot_series = []
+    snapshot_expected = []
+    for instance, collector, marker, counts, visible in (
+        ('api-live', 'collector-a', '0+60x15', (2, 3, 1), True),
+        ('api-zero', 'collector-a', '0+60x15', (0, 0, 0), True),
+        ('api-stale', 'collector-a', '100+0x15', (9, 9, 9), False),
+        ('api-failed', 'collector-a', '0+0x15', (9, 9, 9), False),
+        ('api-missing', 'collector-a', None, (9, 9, 9), False),
+        ('api-down', 'collector-b', '0+60x15', (9, 9, 9), False),
+    ):
+        labels = f'instance="{collector}",job="boohtacord-otel-metrics",service_instance_id="{instance}",service_name="boohtacord-api",service_version="test"'
+        snapshot_series.append({'series': 'boohtacord_incident_api_collection_timestamp_seconds{'+labels+'}', 'values': '0+60x15'})
+        if marker is not None:
+            snapshot_series.append({'series': 'boohtacord_incident_livekit_snapshot_collected_at_seconds{'+labels+'}', 'values': marker})
+        for stat, count in zip(('participants', 'streams', 'screen_streams'), counts):
+            snapshot_series.append({'series': 'boohtacord_incident_livekit_snapshot{'+labels+',stat="'+stat+'"}', 'values': f'{count}+0x15'})
+            if visible:
+                snapshot_expected.append({'labels': '{__name__="media_dashboard_panel_19",'+labels+',stat="'+stat+'"}', 'value': count})
+    for collector, values in (('collector-a', '1+0x15'), ('collector-b', '0+0x15')):
+        snapshot_series.append({'series': f'up{{job="boohtacord-otel-metrics",instance="{collector}"}}', 'values': values})
+    tests.append({'name': 'snapshot_marker_is_bound_to_source_and_measured_zero', 'interval': '1m',
+                  'input_series': snapshot_series, 'promql_expr_test': [{'expr': 'media_dashboard_panel_19', 'eval_time': '10m', 'exp_samples': snapshot_expected}]})
     (output / 'dashboard.test.yaml').write_text(yaml.safe_dump({
         'rule_files': ['dashboard-rules.yaml'], 'evaluation_interval': '1m', 'tests': tests}, sort_keys=False, width=2000))
 

@@ -55,16 +55,16 @@ tests:
 - name: active_snapshot_missing_reports_then_receipt_recovers
   interval: 1m
   input_series:
-  - series: boohtacord_incident_livekit_snapshot{stat="screen_streams"}
+  - series: boohtacord_incident_livekit_snapshot{job="boohtacord-otel-metrics",instance="collector-a",service_name="boohtacord-api",service_version="test",service_instance_id="api-a",stat="screen_streams"}
     values: 1+0x30
-  - series: boohtacord_incident_last_successful{operation="livekit_snapshot"}
-    values: 1+0x30
-  - series: boohtacord_incident_last_success_timestamp_seconds{operation="livekit_snapshot"}
+  - series: boohtacord_incident_livekit_snapshot_collected_at_seconds{job="boohtacord-otel-metrics",instance="collector-a",service_name="boohtacord-api",service_version="test",service_instance_id="api-a"}
     values: 0+60x30
-  - series: boohtacord_media_report_received_seconds{platform="desktop_web",direction="sender",source="client_report"}
+  - series: boohtacord_media_report_received_seconds{job="boohtacord-otel-metrics",platform="desktop_web",direction="sender",source="client_report"}
     values: _ _ _ _ _ 300+60x25
-  - series: boohtacord_incident_api_collection_timestamp_seconds
+  - series: boohtacord_incident_api_collection_timestamp_seconds{job="boohtacord-otel-metrics",instance="collector-a",service_name="boohtacord-api",service_version="test",service_instance_id="api-a"}
     values: 0+60x30
+  - series: up{job="boohtacord-otel-metrics",instance="collector-a"}
+    values: 1+0x30
   alert_rule_test:
   - eval_time: 4m
     alertname: MediaClientTelemetryStale
@@ -74,8 +74,27 @@ tests:
         policy: experimental
       exp_annotations:
         summary: MediaClientTelemetryStale
-        description: 'LiveKit private snapshot has active screens but no client receipt within60s, sustained3m. Requires #5 snapshot bridge/native scrape; otherwise unknown and absent. Active screen does not prove subscriber or visible viewer.'
+        description: 'LiveKit private snapshot has active screens but no client receipt within60s, sustained3m. Requires a fresh on-demand native API snapshot and same-instance OTLP marker; otherwise unknown and absent. Active screen does not prove subscriber or visible viewer.'
         runbook_url: https://github.com/BOOHTACORD/BOOHTACORD/blob/master/docs/operations/media-qoe.md
+  - eval_time: 8m
+    alertname: MediaClientTelemetryStale
+    exp_alerts: []
+- name: failed_or_mismatched_snapshot_cannot_trigger_stale_alert
+  interval: 1m
+  input_series:
+  - series: boohtacord_incident_livekit_snapshot{job="boohtacord-otel-metrics",instance="collector-a",service_name="boohtacord-api",service_version="test",service_instance_id="api-a",stat="screen_streams"}
+    values: 9+0x30
+  - series: boohtacord_incident_livekit_snapshot_collected_at_seconds{job="boohtacord-otel-metrics",instance="collector-a",service_name="boohtacord-api",service_version="test",service_instance_id="api-a"}
+    values: 0+0x30
+  - series: boohtacord_incident_api_collection_timestamp_seconds{job="boohtacord-otel-metrics",instance="collector-a",service_name="boohtacord-api",service_version="test",service_instance_id="api-a"}
+    values: 0+60x30
+  - series: boohtacord_incident_livekit_snapshot_collected_at_seconds{job="boohtacord-otel-metrics",instance="collector-a",service_name="boohtacord-api",service_version="test",service_instance_id="api-b"}
+    values: 0+60x30
+  - series: boohtacord_incident_api_collection_timestamp_seconds{job="boohtacord-otel-metrics",instance="collector-a",service_name="boohtacord-api",service_version="test",service_instance_id="api-b"}
+    values: 0+60x30
+  - series: up{job="boohtacord-otel-metrics",instance="collector-a"}
+    values: 1+0x30
+  alert_rule_test:
   - eval_time: 8m
     alertname: MediaClientTelemetryStale
     exp_alerts: []

@@ -1,9 +1,12 @@
 package httpmetrics
 
 import (
+	"context"
 	"time"
 
 	"github.com/prometheus/client_golang/prometheus"
+	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/metric"
 )
 
 func newRealtimeReconnectOutcomes() *prometheus.CounterVec {
@@ -25,6 +28,7 @@ func (recorder *Recorder) ObserveRealtimeReconnectOutcome(outcome string) {
 	switch outcome {
 	case "replayed", "resync_required", "rejected":
 		recorder.reconnectOutcomes.WithLabelValues(outcome).Inc()
+		recorder.reconnectOutcomesExport.Add(context.Background(), 1, metric.WithAttributes(attribute.String("outcome", outcome)))
 	}
 }
 
