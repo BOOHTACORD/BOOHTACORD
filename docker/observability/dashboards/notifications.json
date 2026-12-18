@@ -302,15 +302,15 @@
       },
       "options": {
         "mode": "markdown",
-        "content": "Provider/relay acceptance is not observed OS display. Opened is authenticated tap handling; read remains the server read cursor. Display is unknown without a device observation. Suppression is intentional and excluded from provider error ratios. Missing scrape/data is unknown. Thresholds are initial engineering alerts, not measured SLO. Investigate short notification.plan / claim / attempt / resolve spans in Tempo; no capability references, endpoint, body or device IDs are exported."
+        "content": "Provider/relay acceptance is not observed OS display. Opened is authenticated tap handling; read remains the server read cursor. Display is unknown without a device observation. Suppression is intentional and excluded from provider error ratios. Missing scrape/data is unknown. Thresholds are initial engineering alerts, not measured SLO. Inspect panel 94 for sampled transport results before durable completion; scheduled retry can differ from the raw transport outcome. The worker spans do not contain capability references, endpoint, body or device IDs."
       }
     }
   ],
   "links": [
     {
-      "title": "Investigate real error/action traces (notification.attempt / resolve)",
+      "title": "Investigate notification transport attempts in Tempo",
       "type": "link",
-      "url": "/d/boohtacord-traces",
+      "url": "/d/boohtacord-traces?viewPanel=94",
       "keepTime": true,
       "targetBlank": true,
       "icon": "external link"

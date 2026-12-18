@@ -5,6 +5,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"testing"
+	"time"
 )
 
 func AddText(t testing.TB, pool *pgxpool.Pool, mentions []string) string {
@@ -30,4 +31,26 @@ func AddDirect(t testing.TB, pool *pgxpool.Pool, mentions []string) string {
 		t.Fatal(err)
 	}
 	return id
+}
+
+func WaitDelivery(t testing.TB, pool *pgxpool.Pool, state, reason string, attempts int) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	var gotState, gotReason string
+	var gotAttempts int
+	for ctx.Err() == nil {
+		var pending, actual int
+		err := pool.QueryRow(ctx, `SELECT d.state,d.reason,d.attempts,p.delivery_pending,
+ (SELECT count(*) FROM notification_deliveries WHERE state IN ('pending','claimed','retry'))
+ FROM notification_deliveries d CROSS JOIN notification_runtime_policy p`).Scan(&gotState, &gotReason, &gotAttempts, &pending, &actual)
+		if err == nil && gotState == state && gotReason == reason && gotAttempts == attempts {
+			if pending != actual {
+				t.Fatal("notification delivery counter drift")
+			}
+			return
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+	t.Fatalf("durable delivery state %q / %q / %d; expected %q / %q / %d", gotState, gotReason, gotAttempts, state, reason, attempts)
 }
