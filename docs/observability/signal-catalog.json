@@ -9921,6 +9921,11 @@
           "path": "docker/observability/dashboards/traces.json",
           "dashboard_uid": "boohtacord-traces",
           "panel": 83
+        },
+        {
+          "path": "docker/observability/dashboards/traces.json",
+          "dashboard_uid": "boohtacord-traces",
+          "panel": 84
         }
       ],
       "decision": "change",
@@ -12363,7 +12368,13 @@
       "attribute_scope": "Literal attribute keys in producer; flow/session metadata may additionally come from shared binding helpers. No metric labels.",
       "frequency": "per actual stage/attempt/state transition; no event per frame or regular heartbeat",
       "storage": "private Tempo",
-      "consumers": [],
+      "consumers": [
+        {
+          "path": "docker/observability/dashboards/traces.json",
+          "dashboard_uid": "boohtacord-traces",
+          "panel": 84
+        }
+      ],
       "decision": "add",
       "reason": "Keep actual transition/worker outcome and causal links separate from polling and HTTP acknowledgement.",
       "delivery": {
@@ -12373,10 +12384,10 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "consumer_needed",
-        "basis": "No declared repository consumer for a product outcome or unclassified scenario.",
-        "limitation": "The source scan cannot exclude external or ad hoc consumers.",
-        "next_action": "Review the outcome and add or document an appropriate consumer."
+        "category": "declared_consumer",
+        "basis": "A repository dashboard or alert has a source-level reference.",
+        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
+        "next_action": "Verify the query and stored signal in the intended environment."
       }
     },
     {
@@ -12397,7 +12408,13 @@
       "attribute_scope": "Literal attribute keys in producer; flow/session metadata may additionally come from shared binding helpers. No metric labels.",
       "frequency": "per actual stage/attempt/state transition; no event per frame or regular heartbeat",
       "storage": "private Tempo",
-      "consumers": [],
+      "consumers": [
+        {
+          "path": "docker/observability/dashboards/traces.json",
+          "dashboard_uid": "boohtacord-traces",
+          "panel": 84
+        }
+      ],
       "decision": "add",
       "reason": "Keep actual transition/worker outcome and causal links separate from polling and HTTP acknowledgement.",
       "delivery": {
@@ -12407,10 +12424,10 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "consumer_needed",
-        "basis": "No declared repository consumer for a product outcome or unclassified scenario.",
-        "limitation": "The source scan cannot exclude external or ad hoc consumers.",
-        "next_action": "Review the outcome and add or document an appropriate consumer."
+        "category": "declared_consumer",
+        "basis": "A repository dashboard or alert has a source-level reference.",
+        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
+        "next_action": "Verify the query and stored signal in the intended environment."
       }
     },
     {
@@ -12431,7 +12448,13 @@
       "attribute_scope": "Literal attribute keys in producer; flow/session metadata may additionally come from shared binding helpers. No metric labels.",
       "frequency": "per actual stage/attempt/state transition; no event per frame or regular heartbeat",
       "storage": "private Tempo",
-      "consumers": [],
+      "consumers": [
+        {
+          "path": "docker/observability/dashboards/traces.json",
+          "dashboard_uid": "boohtacord-traces",
+          "panel": 84
+        }
+      ],
       "decision": "add",
       "reason": "Keep actual transition/worker outcome and causal links separate from polling and HTTP acknowledgement.",
       "delivery": {
@@ -12441,10 +12464,10 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "consumer_needed",
-        "basis": "No declared repository consumer for a product outcome or unclassified scenario.",
-        "limitation": "The source scan cannot exclude external or ad hoc consumers.",
-        "next_action": "Review the outcome and add or document an appropriate consumer."
+        "category": "declared_consumer",
+        "basis": "A repository dashboard or alert has a source-level reference.",
+        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
+        "next_action": "Verify the query and stored signal in the intended environment."
       }
     },
     {
@@ -12465,7 +12488,13 @@
       "attribute_scope": "Literal attribute keys in producer; flow/session metadata may additionally come from shared binding helpers. No metric labels.",
       "frequency": "per actual stage/attempt/state transition; no event per frame or regular heartbeat",
       "storage": "private Tempo",
-      "consumers": [],
+      "consumers": [
+        {
+          "path": "docker/observability/dashboards/traces.json",
+          "dashboard_uid": "boohtacord-traces",
+          "panel": 84
+        }
+      ],
       "decision": "add",
       "reason": "Keep actual transition/worker outcome and causal links separate from polling and HTTP acknowledgement.",
       "delivery": {
@@ -12475,10 +12504,10 @@
         "proof": "Source contract only. Final-SHA evidence must name stored series/trace, versions, source and result independently."
       },
       "consumer_review": {
-        "category": "consumer_needed",
-        "basis": "No declared repository consumer for a product outcome or unclassified scenario.",
-        "limitation": "The source scan cannot exclude external or ad hoc consumers.",
-        "next_action": "Review the outcome and add or document an appropriate consumer."
+        "category": "declared_consumer",
+        "basis": "A repository dashboard or alert has a source-level reference.",
+        "limitation": "A reference does not prove execution, runtime delivery or useful results.",
+        "next_action": "Verify the query and stored signal in the intended environment."
       }
     },
     {
