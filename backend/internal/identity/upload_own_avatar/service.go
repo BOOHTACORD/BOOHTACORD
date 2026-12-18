@@ -22,7 +22,6 @@ const (
 var (
 	ErrInvalidImage       = errors.New("invalid avatar image")
 	ErrProfileUnavailable = errors.New("profile unavailable")
-	ErrAvatarNotFound     = errors.New("avatar not found")
 )
 
 type Input struct {

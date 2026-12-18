@@ -5,8 +5,12 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+
+	"go.opentelemetry.io/otel/trace"
 	"voice-platform/backend/internal/identity/authenticate_session"
 	"voice-platform/backend/internal/identity/session"
+	bindflow "voice-platform/backend/internal/observability/bind_flow"
+	correlatesession "voice-platform/backend/internal/observability/correlate_session"
 	requestid "voice-platform/backend/internal/security/request_id"
 )
 
@@ -42,6 +46,11 @@ func allowAccountLogout(w http.ResponseWriter, r *http.Request, authenticators [
 	if principal.AccountID != expected {
 		accountChanged(w, r)
 		return false
+	}
+	trace.SpanFromContext(r.Context()).SetAttributes(
+		correlatesession.NamedAttributes(principal.AccountID, principal.SessionDigest, principal.DisplayName)...)
+	if identity := correlatesession.Attributes(principal.AccountID, principal.SessionDigest); len(identity) > 1 {
+		bindflow.Bind(r.Context(), r.Header, identity[1].Value.AsString())
 	}
 	return true
 }
