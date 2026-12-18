@@ -3697,7 +3697,10 @@
       "backend/internal/observability/**",
       "docker/observability/**",
       "docs/observability/signal-catalog.json",
-      "tools/observability/signal_catalog/**"
+      "tools/observability/signal_catalog/**",
+      "clients/flutter/test/updates/desktop/coordinator_test.dart",
+      "clients/flutter/test/updates/desktop/telemetry_fixture.dart",
+      "clients/flutter/test/updates/desktop/telemetry_readback.dart"
     ],
     "web": [
       "tests/accessibility/playwright.config.ts"
@@ -3722,7 +3725,8 @@
       "test/client_telemetry_polling_test.dart",
       "test/client_telemetry_attribution_test.dart",
       "test/client_telemetry_relay_test.dart",
-      "test/features/telemetry/stale_context_test.dart"
+      "test/features/telemetry/stale_context_test.dart",
+      "test/updates/desktop/coordinator_test.dart"
     ],
     "acceptance": {
       "issue835_http_client_attribution": {
@@ -3820,6 +3824,15 @@
         ],
         "runtime": "tools/qa/tracing_flow/README.md",
         "scope": "Successful unscoped presence polling is omitted without losing errors, stops, flow attempts or server aggregate metrics; cancellation/timeout and account-generation ownership remain truthful. Real SDK -> authenticated sanitizer -> Collector -> Tempo proof and deployed Grafana UID/org readback/rollback are separate required evidence; component screenshots do not imply native/media acceptance."
+      },
+      "issue835_desktop_update_phase_telemetry": {
+        "focused": [
+          "clients/flutter/test/updates/desktop/coordinator_test.dart",
+          "backend/internal/observability/ingest_client_traces/desktop_update/attributes_test.go",
+          "tools/verify/trace_dashboard/test_desktop_update_dashboard.py"
+        ],
+        "runtime": "tools/qa/tracing_flow/README.md",
+        "scope": "Windows/macOS-only legacy updater phase telemetry distinguishes the running client version and target package. TestNativeSDKExportsDesktopUpdateToTempo drives the real coordinator on the Windows Flutter test engine with a synthetic package and injected native apply failure through the relay into stored Tempo and verifies global Grafana query. Installed N-to-N+1, macOS runtime and production delivery require independent acceptance."
       }
     },
     "parity": [
@@ -3915,7 +3928,8 @@
       "issue648_recovery_20261130": "Issue #648 bounds voice admission and cleanup requests, reconciles a lost recovery response using a session-scoped intent and keeps cancellation visible during recovery. Existing non-voice behavior is preserved. Focused/isolated checks are separate from installed/physical or Apple media acceptance; missing runtime targets remain NOT_RUN.",
       "issue876_web_attempt_owner": "Issue #876 Web packet consolidates join/leave/revocation/lifecycle phase writes under one per-store owner, exposes shallow read-only active/phase views and fences account/disposal boundaries. PTT reports through a guarded command. Shared Dart corpus adds account-switch cases without Flutter production changes. Retry/deadline/ACL/AFK/screen policy is preserved; native ownership migration and device/physical acceptance remain pending. Selection also covers this scenario through its existing shared connection/registry paths; its independent policy and UI are preserved. Final diagnostic-only follow-up: API/SDK cleanup ends media correlation only for its captured account/generation/media/lease/flow; no trace fields, outcomes, templates, controls or SDK media behavior change. Three controlled actual-controller regressions plus current full suite/build cover the follow-up; prior registered UI/runtime receipt keeps its original source identity, exact-current hosted runtime gates remain required.",
       "issue689_web_logout_recovery": "Issue #689 explicitly cancelled realtime session authorization finishes its ActionScope and cannot publish a stale auth outcome or schedule retry. The Web ownership regression checks cancellation; existing telemetry schema and runtime checks remain applicable.",
-      "issue835_observability": "Issue #835 adds bounded realtime recovery reasons and Flutter background-playback outcomes, API source version propagation and separate HTTP outcome views. Local unit and isolated relay/storage checks do not prove deployed dashboard readback. Flutter background playback distinguishes authorize/request, expected lifecycle rejection, startup deadlines, cancellation and dependency failure through the existing flow contract."
+      "issue835_observability": "Issue #835 adds bounded realtime recovery reasons and Flutter background-playback outcomes, API source version propagation and separate HTTP outcome views. Local unit and isolated relay/storage checks do not prove deployed dashboard readback. Flutter background playback distinguishes authorize/request, expected lifecycle rejection, startup deadlines, cancellation and dependency failure through the existing flow contract.",
+      "issue835_desktop_update_phase_telemetry": "Windows and macOS updater telemetry only. The bounded running version claim is additive; existing legacy privacy, update lifecycle, native trust, and Web/Android/iOS behavior are preserved. Controlled native engine and exact stored phase evidence cover the telemetry change; installed/physical and deployed checks remain separate."
     }
   },
   "support": {

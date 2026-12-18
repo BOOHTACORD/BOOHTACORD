@@ -17,6 +17,17 @@ AUDIO_INPUT_RELAY_CONTRACT = {
                        'and raw audio are never exported.',
 }
 
+DESKTOP_UPDATE_RELAY_CONTRACT = {
+    'attributes_or_labels': ['platform', 'phase', 'reason', 'version',
+                             'app.client.version', 'duration_ms'],
+    'attribute_contract': 'backend/internal/observability/ingest_client_traces/desktop_update/attributes.go',
+    'attribute_scope': 'Legacy global phase observations. Platform is supplied by the relay; '
+                       'phase and reason are bounded enums, version is the optional target package, '
+                       'app.client.version is the optional bounded running client claim, and '
+                       'duration_ms is elapsed time since the preceding coordinator transition. '
+                       'User/session and arbitrary attributes are stripped.',
+}
+
 # Full authority: backend/internal/observability/ingest_client_traces/voice_disconnect/attributes.go.
 VOICE_DISCONNECT_RELAY_CONTRACT = {
     'attributes_or_labels': ['client.platform', 'voice.disconnect.reason',
@@ -70,6 +81,8 @@ def span_inventory(root, producer, consumers, delivery):
             'delivery': {**delivery('client-relay'), 'boundary': 'Client SDK -> authenticated session/origin/generation-bound relay sanitization -> Collector -> private Tempo'}}
         if name == 'audio.input.switch':
             signal.update(AUDIO_INPUT_RELAY_CONTRACT)
+        if name == 'desktop.update':
+            signal.update(DESKTOP_UPDATE_RELAY_CONTRACT)
         if name == 'voice.disconnect':
             signal.update(VOICE_DISCONNECT_RELAY_CONTRACT)
         if name == 'voice.volume.preference':

@@ -13,6 +13,8 @@ import 'package:boohtacord_desktop/src/features/updates/desktop/coordinator.dart
 import 'package:boohtacord_desktop/src/features/updates/desktop/native_adapter.dart';
 import 'package:boohtacord_desktop/src/features/updates/desktop/staging.dart';
 
+import 'telemetry_fixture.dart';
+
 class Native implements DesktopNativeUpdater {
   int staged = 0, applied = 0;
   bool support = true, failApply = false;
@@ -148,6 +150,16 @@ void main() {
     coordinator.dispose();
     await coordinator.store.releaseWriter();
     await root.delete(recursive: true);
+  });
+  test('update phases retain the running client version across native apply failure', () async {
+    await verifyCoordinatorTelemetry(() async {
+      await coordinator.prepare(target);
+      expect(coordinator.phase, DesktopUpdatePhase.readyToRestart);
+      native.failApply = true;
+      await coordinator.restart();
+      expect(coordinator.phase, DesktopUpdatePhase.failed);
+      expect(coordinator.failure, 'native_apply');
+    });
   });
   test(
     'repeated Update clicks prepare once; Later never launches native apply',

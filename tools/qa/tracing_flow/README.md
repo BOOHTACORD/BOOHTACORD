@@ -54,6 +54,13 @@ Web uses actual Vue message components but synthetic business API responses/vide
 Flutter uses the native test engine and actual SDK/frame observer, not a packaged
 Windows/Android app. SFU confirms participant absence, not physical peer silence.
 
+On Windows, `TestNativeSDKExportsDesktopUpdateToTempo` exercises the existing
+desktop update coordinator with an owned package fixture and an injected native
+apply failure. It checks all five emitted phase records, running client and
+target versions, and bounded failure reason against stored Tempo. The private
+relay uses a synthetic authenticated principal. Installed package application,
+restart and physical-device acceptance require separate evidence.
+
 The restart test uses two independent test processes with the production
 dispatcher. Allow the real 15-second database retry delay. The first call
 receives an injected 503. The second calls the pinned LiveKit API. Set

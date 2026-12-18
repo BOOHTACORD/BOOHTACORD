@@ -1,9 +1,11 @@
 import 'dart:typed_data';
 
+import '../app_version.dart';
 import '../features/telemetry/action_scope/session.dart';
 import '../features/telemetry/action_scope/runtime.dart';
 import '../features/telemetry/action_scope/sampling.dart';
 import '../features/telemetry/export/session_processor.dart';
+import '../features/telemetry/flow_contract/validate.dart';
 
 import 'package:flutter/foundation.dart' show kIsWeb, defaultTargetPlatform;
 
@@ -83,14 +85,19 @@ class ClientTelemetry {
     );
     span.setStringAttribute('platform', platform);
     span.setStringAttribute('phase', phase);
-    if (reason != null)
+    if (validFlowField('app.client.version', appVersionName)) {
+      span.setStringAttribute('app.client.version', appVersionName);
+    }
+    if (reason != null) {
       span.setStringAttribute(
         'reason',
         reasons.contains(reason) ? reason : 'other',
       );
+    }
     if (version != null &&
-        RegExp(r'^\d{1,6}\.\d{1,6}\.\d{1,6}$').hasMatch(version))
+        RegExp(r'^\d{1,6}\.\d{1,6}\.\d{1,6}$').hasMatch(version)) {
       span.setStringAttribute('version', version);
+    }
     span.setIntAttribute('duration_ms', durationMs.clamp(0, 1800000));
     if (phase == 'failed') span.setStatus(SpanStatusCode.Error);
     span.end();
