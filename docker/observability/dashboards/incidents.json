@@ -21,7 +21,8 @@
         "name": "DS_PROMETHEUS",
         "label": "Prometheus",
         "type": "datasource",
-        "query": "prometheus"
+        "query": "prometheus",
+        "current": {"text": "BOOHTACORD Metrics", "value": "boohtacord_metrics"}
       }
     ]
   },

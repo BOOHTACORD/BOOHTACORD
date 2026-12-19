@@ -13,8 +13,10 @@ include:
 services:
   screen-preview-storage-init:
     image: busybox:1.37.0
-    command: ["sh", "-ec", "mkdir -p /var/lib/voice-platform/screen-previews && chmod 0777 /var/lib/voice-platform/screen-previews"]
+    command: ["sh", "/usr/local/bin/screen-preview-storage-init.sh", "/var/lib/voice-platform/screen-previews"]
+    read_only: true
     volumes:
+      - ./screen-preview-storage-init.sh:/usr/local/bin/screen-preview-storage-init.sh:ro
       - screen-previews-data:/var/lib/voice-platform/screen-previews
     networks: [private]
     restart: "no"

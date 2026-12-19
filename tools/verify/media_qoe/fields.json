@@ -46,6 +46,7 @@
     "media.capture_width",
     "media.capture_height",
     "media.capture_fps",
+    "media.captured_fps",
     "media.target_fps",
     "media.target_resolution",
     "media.bitrate_kbps",

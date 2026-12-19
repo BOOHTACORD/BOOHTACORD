@@ -41,8 +41,8 @@ func (m *Metrics) Observe(ctx context.Context, s Sample) {
 			m.hist[name].Record(ctx, *value, metric.WithAttributes(append(attrs, extra...)...))
 		}
 	}
-	for stage, value := range map[string]*float64{"encoded": s.Encoded, "decoded": s.Decoded, "presented": s.Presented} {
-		if (s.Direction == "sender") != (stage == "encoded") {
+	for stage, value := range map[string]*float64{"captured": s.Captured, "encoded": s.Encoded, "decoded": s.Decoded, "presented": s.Presented} {
+		if (s.Direction == "sender") != (stage == "encoded" || stage == "captured") {
 			continue
 		}
 		a := attribute.String("stage", stage)

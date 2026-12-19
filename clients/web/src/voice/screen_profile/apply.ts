@@ -6,7 +6,7 @@ export async function applyScreenProfile(track: ProfileTrack, profile: ScreenPro
   const valid = () => current() && sameBinding(track, binding)
   if (!valid()) throw abortProfile()
   const dimensions = profileDimensions(profile, binding.capture.getSettings())
-  await binding.capture.applyConstraints({ width: { max: dimensions.width }, height: { max: dimensions.height }, frameRate: { max: target.frameRate } })
+  await binding.capture.applyConstraints({ width: { max: dimensions.width }, height: { max: dimensions.height }, frameRate: { ideal: target.frameRate, max: target.frameRate } })
   if ('contentHint' in binding.capture) binding.capture.contentHint = target.frameRate === 60 ? 'motion' : 'text'
   if (!valid()) throw abortProfile()
 }

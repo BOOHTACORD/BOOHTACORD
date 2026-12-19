@@ -1596,6 +1596,7 @@
       }
     ],
     "parity_review": {
+      "production_20261219_capture_cadence": "2026-12-19 Web sender regression: preserve the requested screen profile cadence and add optional measured capture FPS to screen reports. Existing voice activity and native client behavior are preserved. Web screen and voice regression coverage applies; physical media acceptance is separate.",
       "issue835_afk_join_trigger": "Issue #835: Web and Flutter tag only the terminal voice.join attempt initiated by accepted AFK_MOVE with optional bounded afk_move trigger. Ordinary listener joins stay untagged; routing, activity, screen/audio, view layout and recovery policy retain their existing contract. Relay strips unknown fields on old versions and rejects invalid values on the new version. Focused client and relay checks and the isolated AFK arrival runner verify scoped diagnostics; physical, independently native and deployed acceptance are separate.",
       "issue648_deafen_recovery_order": "Shared Flutter restores deafen before recovery admission reaches listener readiness and retains mute. A rejected lease update retries recovery; explicit Leave fences the late acknowledgement. Web already restores this intent in its own admission path. Focused delayed-ack and native real-outage regressions are registered. Physical audibility and deployed restart acceptance remain separate.",
       "issue835_web_voice_transfer_flow": "Web correlates the rejected voice lease and successful explicit handoff as attempts 1 and 2 of one flow. Listener mode, cancellation and no-transfer automatic recovery keep their existing behavior. Focused Vitest and owned Chromium/LiveKit/Tempo confirmed the local scenario. Flutter and physical media remain outside this check.",
@@ -1660,6 +1661,8 @@
   },
   "screen": {
     "paths": [
+      "clients/web/src/voice/screen_profile/apply.ts",
+      "clients/web/src/voice/screen_profile/apply.spec.ts",
       "clients/flutter/packages/livekit_client/lib/src/core/transport.dart",
       "clients/flutter/packages/livekit_client/lib/src/core/transport_types.dart",
       "clients/flutter/packages/livekit_client/lib/src/core/transport_remote.dart",
@@ -2239,6 +2242,7 @@
       }
     ],
     "parity_review": {
+      "production_20261219_capture_cadence": "2026-12-19 production investigation: Web preserves the requested ideal frame rate on profile changes and reports the measured media-source frame cadence separately from encoder output. Native sender protocol remains compatible with the optional field. Focused Web and backend tests and the local two-browser 1080p60 sample pass. Production and other platform media acceptance require actual devices.",
       "issue835_afk_join_trigger": "Issue #835 selector overlap: shared composition and admission paths forward only the optional AFK join trigger into the existing terminal telemetry. Screen, shell, realtime recovery and product UI contracts are unchanged. Existing platform checks retain their scope; AFK diagnostics are verified under telemetry and idle_afk.",
       "issue664_windows_missing_thumbnail": "Windows screen setup accepts an enumerated and explicitly selected source without a preview. The Windows capture path uses measured frame geometry before publication when neither selection nor track settings provide dimensions, and cancels stale completion. macOS native confirmation and Android/iOS/Web source selection preserve their existing behavior. Full physical matrix remains open.",
       "issue648_deafen_recovery_order": "Shared Flutter voice recovery retains deafen before acknowledging listener readiness. The established screen-audio exception and selected-screen subscription behavior are unchanged. Existing screen regressions remain required; physical screen and released clients have their own acceptance.",
@@ -2292,6 +2296,12 @@
   },
   "screen_metrics": {
     "paths": [
+      "clients/web/src/voice/screen_livekit_sender_stats.ts",
+      "clients/web/src/voice/screen_sender_layers.ts",
+      "clients/web/src/voice/screen_capture_rate.spec.ts",
+      "clients/web/src/voice/report_media/types.ts",
+      "clients/web/src/voice/report_media/measurements.ts",
+      "clients/web/src/voice/report_media/capture.spec.ts",
       "clients/flutter/lib/src/features/screen/metrics/*",
       "clients/flutter/lib/src/features/media/report_metrics/*",
       "clients/flutter/lib/src/telemetry/report_media/sender.dart",
@@ -2425,6 +2435,7 @@
       }
     ],
     "parity_review": {
+      "production_20261219_capture_cadence": "2026-12-19 production investigation: Web preserves the requested ideal frame rate on profile changes and reports the measured media-source frame cadence separately from encoder output. Native sender protocol remains compatible with the optional field. Focused Web and backend tests and the local two-browser 1080p60 sample pass. Production and other platform media acceptance require actual devices.",
       "issue648_web_full_room_recovery": "Web stops local screen capture during a full LiveKit media reconnect. Signal-only reconnect keeps the current publication. Focused publisher tests and the local Chromium/API/LiveKit recovery scenario cover both branches. The Flutter change in this integration concerns thumbnail lease ordering; physical and production media remain unverified.",
       "issue790_bounded_voice_cleanup": "Web voice admission now bounds failed-room SDK teardown and preserves the original error; screen telemetry behavior is unchanged. Focused voice tests and Web build pass; registered Web and Android regressions are recorded separately, with physical media acceptance still NOT_RUN.",
       "issue": 518,
@@ -4333,6 +4344,7 @@
       }
     },
     "parity_review": {
+      "production_20261219_capture_cadence": "2026-12-19 Web sender regression: preserve the requested screen profile cadence and add optional measured capture FPS to screen reports. Existing voice activity and native client behavior are preserved. Web screen and voice regression coverage applies; physical media acceptance is separate.",
       "issue835_afk_join_trigger": "Issue #835: Web and Flutter tag only the terminal voice.join attempt initiated by accepted AFK_MOVE with optional bounded afk_move trigger. Ordinary listener joins stay untagged; routing, activity, screen/audio, view layout and recovery policy retain their existing contract. Relay strips unknown fields on old versions and rejects invalid values on the new version. Focused client and relay checks and the isolated AFK arrival runner verify scoped diagnostics; physical, independently native and deployed acceptance are separate.",
       "issue648_deafen_recovery_order": "Shared Flutter recovery waits for the retained deafen acknowledgement on the new lease. Idle/AFK timers, eligibility and channels are unchanged; recovery cancellation and no-transfer ownership stay covered by their existing regressions.",
       "issue835_web_voice_transfer_flow": "The shared Web voice admission owner passes a local trace context for explicit handoff. The idle/AFK policy and automatic recovery transfer guard retain their existing decisions. Focused recovery Vitest passed; native and physical idle/AFK were not exercised.",
