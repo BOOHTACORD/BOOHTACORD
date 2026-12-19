@@ -27,24 +27,28 @@ func reconcileEgressTerminal(status livekit.EgressStatus) bool {
 	}
 }
 
-// stopEgressForReconcile stops one egress job and only succeeds once the
+// stopEgressAndWait stops one egress job and only succeeds once the
 // exact job reports a terminal status. StopEgress alone can leave the job in
 // EGRESS_ENDING while LiveKit still writes a final capture, so generation
 // directories must not be removed until the terminal state is confirmed.
 // RPC failures, timeouts, and jobs that stay unconfirmed normalize to
 // ErrUnavailable so cleanup remains pending.
-func (capture *Capturer) stopEgressForReconcile(ctx context.Context, service livekit.Egress, egressID string) error {
+func (capture *Capturer) stopEgressAndWait(ctx context.Context, service livekit.Egress, job *livekit.EgressInfo) error {
+	egressID := job.GetEgressId()
 	if egressID == "" {
+		return ErrUnavailable
+	}
+	if reconcileEgressTerminal(job.GetStatus()) {
 		return nil
 	}
 	stopCtx, cancel := context.WithTimeout(ctx, reconcileEgressStopTimeout)
 	defer cancel()
-	response, err := service.StopEgress(stopCtx, &livekit.StopEgressRequest{EgressId: egressID})
-	if err != nil || response == nil {
-		return ErrUnavailable
-	}
-	if reconcileEgressTerminal(response.GetStatus()) {
-		return nil
+	if job.GetStatus() != livekit.EgressStatus_EGRESS_ENDING {
+		// A lost Stop response is not proof of failure or completion; read the exact job.
+		response, err := service.StopEgress(stopCtx, &livekit.StopEgressRequest{EgressId: egressID})
+		if err == nil && response != nil && response.GetEgressId() == egressID && reconcileEgressTerminal(response.GetStatus()) {
+			return nil
+		}
 	}
 	request := &livekit.ListEgressRequest{EgressId: egressID}
 	ticker := time.NewTicker(reconcileEgressPollInterval)

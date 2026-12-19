@@ -8,6 +8,8 @@ export function senderMeasurements(d: ScreenDiagnostics): ScreenMeasurementField
   if (!layer || !window) return { stats_source: 'unsupported', collection_state: d.collectionState ?? 'unavailable' }
   const fields: ScreenMeasurementFields = { stats_source: 'webrtc_interval', stats_window_ms: window,
     collection_state: typeof document !== 'undefined' && document.visibilityState === 'hidden' ? 'hidden' : d.collectionState ?? 'unknown' }
+  const capturedFps = bounded(layer.capturedFramesPerSecond, 240)
+  if (capturedFps !== undefined && fields.collection_state === 'active') fields.captured_fps = capturedFps
   const candidates = { total_bitrate_kbps: d.totalBitrateBps === undefined ? undefined : d.totalBitrateBps / 1000,
     selected_layer_bitrate_kbps: layer.bitrateBps === null ? undefined : layer.bitrateBps / 1000,
     retransmitted_bitrate_kbps: layer.retransmittedBps === null ? undefined : layer.retransmittedBps / 1000,

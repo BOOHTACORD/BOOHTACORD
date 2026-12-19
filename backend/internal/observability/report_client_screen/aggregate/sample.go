@@ -5,11 +5,11 @@ import "math"
 // Sample is anonymous. Callers must validate the existing report contract first.
 // No session, user, room, track, codec or arbitrary diagnostic string is stored.
 type Sample struct {
-	Platform, Direction, State, Quality, Adaptation    string
-	Encoded, Decoded, Presented, Bitrate, RTT, Jitter  *float64
-	Loss, LossWindow, TargetFPS, TargetResolution, Age *float64
-	Width, Height                                      *int
-	Dropped                                            *int64
+	Platform, Direction, State, Quality, Adaptation             string
+	Captured, Encoded, Decoded, Presented, Bitrate, RTT, Jitter *float64
+	Loss, LossWindow, TargetFPS, TargetResolution, Age          *float64
+	Width, Height                                               *int
+	Dropped                                                     *int64
 }
 
 func (s Sample) bounded() bool {

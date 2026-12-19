@@ -10,7 +10,7 @@ import (
 func recordQoE(ctx context.Context, metrics *aggregate.Metrics, r httpmetrics.ClientScreenReport) {
 	metrics.Observe(ctx, aggregate.Sample{
 		Platform: r.Platform, Direction: r.Direction, State: r.State,
-		Encoded: r.EncodedFPS, Decoded: r.DecodedFPS, Presented: r.PresentedFPS,
+		Captured: r.CapturedFPS, Encoded: r.EncodedFPS, Decoded: r.DecodedFPS, Presented: r.PresentedFPS,
 		Bitrate: r.BitrateKbps, RTT: r.RTTMs, Jitter: r.JitterMs,
 		Loss: r.PacketLossPercent, LossWindow: r.PacketLossWindowMs,
 		TargetFPS: r.TargetFPS, TargetResolution: r.TargetResolution, Age: r.SampleAgeMs,

@@ -101,6 +101,7 @@ def main():
         "evidence/media/livekit-network-afk-join-trigger-2026-12-17.json",
         "evidence/media/livekit-network-http-client-attribution-2026-12-18.json",
         "evidence/media/livekit-network-notification-metrics-2026-12-18.json",
+        "evidence/media/livekit-network-preview-storage-2026-12-19.json",
     ):
         expected_artifacts |= read(root, supplement)["repository_artifacts"]
     for path, expected in expected_artifacts.items():

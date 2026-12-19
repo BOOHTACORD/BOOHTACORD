@@ -1,0 +1,16 @@
+{
+  "kind": "source-only-livekit-network-revalidation",
+  "observed_at": "2026-12-19",
+  "tested_base_commit": "44ed81a496ed29b4e880c4e91b5d74b152b7516a",
+  "worktree_changes_present": true,
+  "scope": "Screen-preview storage startup repairs only existing UUID lease/generation directory permissions in the private preview volume. The same pinned BusyBox service, private network, volume, and startup dependency are preserved. No LiveKit ports, network boundaries, telemetry peers, scrape targets, or alert rules change.",
+  "local_verification": {
+    "preview_storage": "The real BusyBox fixture passed with a writer-owned generation directory and retained its frame contents, mode, owner, unrelated paths, and symlinks. The Compose production and development topology checks and configuration resolution passed.",
+    "egress": "Focused Go preview tests passed including terminal stop, uncertain completion, and safe replacement after ending."
+  },
+  "physical_acceptance": "NOT_RUN for this candidate; production and physical media acceptance remain open.",
+  "repository_artifacts": {
+    "deploy/compose.yaml": "sha256:702cae3275ab8dbeb6bb5397336691538b440dc625f55a19aec5dd6024bde37e",
+    "deploy/screen-preview-storage-init.sh": "sha256:176fa54a33e481cff79b9826bc7abc29184c140c9df72b134e8234cdec401e60"
+  }
+}
