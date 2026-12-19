@@ -24,7 +24,7 @@
     {"id":"cmp.flutter.session","source":{"parity_id":"auth.session","platform":"android"}},
     {"id":"cmp.flutter.conversation","source":{"parity_id":"chat.text-dm","platform":"android"}},
     {"id":"cmp.flutter.screen_viewer","source":{"parity_id":"screen.viewer.commands","platform":"android"}},
-    {"id":"cmp.backend.screen_preview_egress","paths":["backend/internal/media/screen_preview/livekit/egress.go","backend/internal/media/screen_preview/livekit/egress_reconcile_stop.go","backend/internal/media/screen_preview/capture_poll.go","backend/internal/media/screen_preview/capture_metrics.go"]},
+    {"id":"cmp.backend.screen_preview_egress","paths":["backend/internal/media/screen_preview/livekit/egress.go","backend/internal/media/screen_preview/livekit/egress_ensure.go","backend/internal/media/screen_preview/livekit/egress_latest.go","backend/internal/media/screen_preview/livekit/egress_paths.go","backend/internal/media/screen_preview/livekit/egress_reconcile.go","backend/internal/media/screen_preview/livekit/egress_service.go","backend/internal/media/screen_preview/livekit/egress_stop.go","backend/internal/media/screen_preview/livekit/egress_reconcile_stop.go","deploy/screen-preview-storage-init.sh","backend/internal/media/screen_preview/capture_poll.go","backend/internal/media/screen_preview/capture_metrics.go"]},
     {"id":"cmp.web.screen_participants","source":{"parity_id":"screen.viewer.compact_participants","platform":"web"}},
     {"id":"cmp.flutter.screen_participants","source":{"parity_id":"screen.viewer.compact_participants","platform":"android"}},
     {"id":"cmp.flutter.native_notifications","source":{"parity_id":"notifications.foreground","platform":"android"}},
