@@ -8,6 +8,8 @@ export interface RawScreenLayerStats {
   frameWidth?: number
   frameHeight?: number
   capturedFrames?: number
+  captureSourceId?: string
+  captureTimestamp?: number
   framesEncoded?: number
   bytesSent?: number
   retransmittedBytesSent?: number
@@ -31,6 +33,7 @@ export interface ScreenLayerDiagnostics {
   frameHeight?: number
   windowMs: number | null
   framesPerSecond: number | null
+  capturedFramesPerSecond?: number
   bitrateBps: number | null
   retransmittedBps: number | null
   nackPerSecond: number | null
@@ -75,6 +78,10 @@ export class ScreenSenderLayerSampler {
       const delta = (current: number | undefined, before: number | undefined): number | null =>
         validInterval && counter(current) && counter(before) && current! >= before! ? current! - before! : null
       const frames = delta(row.framesEncoded, previous?.framesEncoded)
+      const captured = row.captureSourceId && row.captureSourceId === previous?.captureSourceId ? delta(row.capturedFrames, previous?.capturedFrames) : null
+      const captureWindow = (row.captureTimestamp ?? NaN) - (previous?.captureTimestamp ?? NaN)
+      const captureAge = now - (row.captureTimestamp ?? NaN)
+      const captureFps = captured !== null && captureWindow > 0 && captureWindow <= maximumAgeMs && captureAge >= 0 && captureAge <= maximumAgeMs ? captured * 1000 / captureWindow : null
       const bytes = delta(row.bytesSent, previous?.bytesSent)
       const retransmitted = delta(row.retransmittedBytesSent, previous?.retransmittedBytesSent)
       const sent = delta(row.packetsSent, previous?.packetsSent)
@@ -97,6 +104,7 @@ export class ScreenSenderLayerSampler {
         ...(counter(row.frameWidth) && row.frameWidth! > 0 ? { frameWidth: row.frameWidth } : {}),
         ...(counter(row.frameHeight) && row.frameHeight! > 0 ? { frameHeight: row.frameHeight } : {}),
         windowMs: validInterval ? elapsed : null, framesPerSecond: rate(frames, 1000), bitrateBps: validInterval && bytes !== null ? bytes * 8000 / elapsed : null, retransmittedBps: rate(retransmitted, 8000), packetLossPercent,
+        ...(state === 'ACTIVE' && captureFps !== null && captureFps <= 240 ? { capturedFramesPerSecond: captureFps } : {}),
         nackPerSecond: rate(nacks, 1000), pliPerSecond: rate(plis, 1000), firPerSecond: rate(firs, 1000),
         encodeMsPerFrame: frames !== null && frames > 0 && encodeTime !== null ? encodeTime * 1000 / frames : null,
         roundTripTimeMs: counter(row.roundTripTime) && row.roundTripTime! <= 60 ? row.roundTripTime! * 1000 : null,

@@ -2,6 +2,7 @@ import type { ScreenReceiverMetrics } from '../screen_receiver_diagnostics'
 
 export type WebPlatform = 'ios_web' | 'android_web' | 'desktop_web'
 export interface ScreenMeasurementFields {
+  captured_fps?: number
   total_bitrate_kbps?: number
   selected_layer_bitrate_kbps?: number
   retransmitted_bitrate_kbps?: number

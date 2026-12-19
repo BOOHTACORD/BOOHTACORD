@@ -14,6 +14,7 @@ bash tools/release/preflight/preflight.test.sh
 python3 -m unittest tools.verify.oci.test_verify_oci
 bash tools/verify/running_images/verify_running.test.sh
 bash tools/release/rollout/deploy-images.test.sh
+sh tools/release/rollout/screen-preview-storage-init.test.sh deploy/screen-preview-storage-init.sh
 bash tools/release/rollout/deploy-images-volume-guard.test.sh
 bash tools/release/rollout/deploy-images-rollback.test.sh
 bash tools/qa/legacy_rollback/image_ref.test.sh

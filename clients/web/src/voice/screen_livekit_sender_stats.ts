@@ -58,6 +58,8 @@ export async function readLiveKitScreenSenderStats(video: LiveKitScreenVideoTrac
       active: typeof row.active === 'boolean' ? row.active : undefined,
       frameWidth: number(row, 'frameWidth'), frameHeight: number(row, 'frameHeight'),
       capturedFrames: source?.type === 'media-source' ? number(source, 'frames') : undefined,
+      captureSourceId: source?.type === 'media-source' ? sourceId : undefined,
+      captureTimestamp: source?.type === 'media-source' ? number(source, 'timestamp') : undefined,
       framesEncoded: number(row, 'framesEncoded'), bytesSent: number(row, 'bytesSent'),
       retransmittedBytesSent: number(row, 'retransmittedBytesSent'), packetsSent: number(row, 'packetsSent'),
       packetsLost: number(remote ?? {}, 'packetsLost'), roundTripTime: number(remote ?? {}, 'roundTripTime'),

@@ -20,6 +20,13 @@ MATCH = 'on (job,instance,service_name,service_version,service_instance_id)'
 
 
 class OperationalMetricConsumersTest(unittest.TestCase):
+    def test_standalone_dashboards_select_boohtacord_metrics_by_default(self):
+        for name in ('incidents.json', 'notifications.json', 'voice-roster.json'):
+            with self.subTest(dashboard=name):
+                dashboard = json.loads((ROOT / 'docker/observability/dashboards' / name).read_bytes())
+                source = next(item for item in dashboard['templating']['list'] if item['name'] == 'DS_PROMETHEUS')
+                self.assertEqual(source['current']['value'], 'boohtacord_metrics')
+
     def test_counters_use_one_collector_source_and_fresh_instance(self):
         dashboard = json.loads((ROOT / 'docker/observability/dashboards/incidents.json').read_bytes())
         panels = {p['id']: p for p in dashboard['panels']}
