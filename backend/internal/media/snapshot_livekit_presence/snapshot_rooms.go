@@ -61,7 +61,7 @@ func (client Client) SnapshotRooms(ctx context.Context, channelIDs []string) (ma
 		if err != nil {
 			return nil, unavailable("token")
 		}
-		participants, err := client.service(participantToken).ListParticipants(ctx, &livekit.ListParticipantsRequest{Room: name})
+		participants, err := client.readListedRoomParticipants(ctx, name, participantToken)
 		if err != nil || participants == nil {
 			return nil, unavailableCause("participants", err)
 		}

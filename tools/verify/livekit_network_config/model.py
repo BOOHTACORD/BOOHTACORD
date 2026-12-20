@@ -1,4 +1,5 @@
 """Fail-closed checks for the repository's LiveKit media and metrics boundaries."""
+from .configuration import _network_list, metrics_reachable_peers
 from .metric_contract import validate_metric_contract
 
 
@@ -20,20 +21,11 @@ def _port_mapping(spec):
     return _range(fields[-2]), _range(fields[-1]), protocol or "tcp"
 
 
-def _network_list(service):
-    networks = service.get("networks", [])
-    return list(networks) if isinstance(networks, list) else list(networks)
-
-
-def metrics_reachable_peers(deploy, observability_compose):
-    services = dict(deploy.get("services", {}))
-    services.update(observability_compose.get("services", {}))
-    server_networks = set(_network_list(services.get("livekit", {})))
-    return {name for name, service in services.items() if name != "livekit" and
-            server_networks.intersection(_network_list(service))}
-
-
 def validate(livekit, deploy, observability_compose, prometheus, alerts):
+    api = livekit.get("api", {})
+    if not isinstance(api, dict) or api.get("enable_psrpc_for_get_list_participants") is not True:
+        raise ValueError("LiveKit must query the live participant roster")
+
     rtc = livekit.get("rtc", {})
     start, end = rtc.get("port_range_start"), rtc.get("port_range_end")
     tcp = rtc.get("tcp_port")

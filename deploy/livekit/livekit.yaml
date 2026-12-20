@@ -4,6 +4,9 @@ prometheus_port: 6789
 # Faster active-speaker updates; retain LiveKit sensitivity and smoothing defaults.
 audio:
   update_interval: 150
+# Use active room RPCs for participant state after restart.
+api:
+  enable_psrpc_for_get_list_participants: true
 redis:
   address: redis:6379
 rtc:

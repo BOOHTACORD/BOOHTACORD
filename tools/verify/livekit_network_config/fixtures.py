@@ -6,6 +6,7 @@ def valid_model():
     livekit = {
         "port": 7880,
         "prometheus_port": 6789,
+        "api": {"enable_psrpc_for_get_list_participants": True},
         "rtc": {"tcp_port": 7882, "port_range_start": 50000,
                "port_range_end": 50100, "use_external_ip": False},
     }

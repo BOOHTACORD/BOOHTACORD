@@ -41,7 +41,7 @@ func (client Client) Remove(ctx context.Context, leaseID, channelID string) erro
 	if uuid.Validate(leaseID) != nil || uuid.Validate(channelID) != nil {
 		return ErrInvalidInput
 	}
-	if count, err := client.presence.CountRoomParticipants(ctx, channelID); err == nil && count == 0 {
+	if present, err := client.presence.HasRoomParticipant(ctx, channelID, leaseID); err == nil && !present {
 		return ErrParticipantAbsent
 	}
 	token, err := auth.NewAccessToken(client.config.APIKey, client.config.APISecret).
