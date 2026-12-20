@@ -54,7 +54,7 @@ func (client Client) Snapshot(ctx context.Context) (Snapshot, error) {
 		if err != nil {
 			return Snapshot{}, ErrUnavailable
 		}
-		participants, err := client.service(participantToken).ListParticipants(ctx, &livekit.ListParticipantsRequest{Room: name})
+		participants, err := client.readListedRoomParticipants(ctx, name, participantToken)
 		if err != nil || participants == nil {
 			return Snapshot{}, ErrUnavailable
 		}

@@ -1,0 +1,19 @@
+{
+  "kind": "source-and-isolated-livekit-revalidation",
+  "observed_at": "2026-12-20",
+  "tested_base_commit": "f129d045ee3b32ce25bd653b82ac22d610b99184",
+  "worktree_changes_present": true,
+  "scope": "LiveKit 1.13.7 participant lookups use the running room. An exact lease can be confirmed absent from a successful live roster in an occupied room. A listed room with the pinned unavailable/no-response error is restored by idempotent CreateRoom using its existing name, followed by one fresh roster read. Unrelated errors, cancellation, an unexpected room name, and a failed retry remain unavailable.",
+  "local_verification": {
+    "production_baseline": "19.12.2026: production stored five participants while direct SFU metrics reported two, and three revoked leases repeatedly received 503. On a dedicated pinned LiveKit + Redis and real Chromium participants, an abrupt SFU restart reproduced the stale participant. Enabling PSRPC returned only the current participant; the abandoned stored room still returned 503.",
+    "abandoned_room": "20.12.2026: exact pinned LiveKit + Redis isolated RoomService fixture, abrupt SFU stop with Redis retained. After restart the stored room remained listed; live ListParticipants returned 503 with the actual wrapped no-responder error. Actual candidate Go Snapshot restored the exact room and returned a valid aggregate in 3290ms under its normal 5s limit; SnapshotRooms and exact lease absence passed. A second room remained readable. Generic failure and failed recovery stayed fail-closed in focused Go regression tests.",
+    "focused_tests": "Go tests passed for snapshot_livekit_presence, remove_livekit_participant, dispatch_voice_sfu_revocation, inspect_voice_closure and finalize_closed_voice_channel. Positive tests cover metrics, roster and exact-lease recovery. Negative tests cover generic unavailability, incorrect CreateRoom response and a failed retry."
+  },
+  "physical_acceptance": "NOT_RUN on the proposed production revision; the physical restart, speech and cross-client acceptance for #648 remain open.",
+  "repository_artifacts": {
+    "deploy/livekit/livekit.yaml": "sha256:4631743891f5ea95273b45223524f033681f2eec4a57c464b11ed76e5e4a3e30",
+    "tools/verify/livekit_network_config/model.py": "sha256:5f938b9c01fd6a9fc40419e8bfcfa7b7847484ce416e41aa61c4827258be3a60",
+    "tools/verify/livekit_network_config/fixtures.py": "sha256:bdce576a83b9eb7b3e33e51ab16e9aae303b3522f3c7c597fbdcb945fd567d99",
+    "tools/verify/livekit_network_config/configuration.py": "sha256:138cf30c882a289cd03cb3f82d1b72942a84822e6f0132a7a5596ec03c307e99"
+  }
+}

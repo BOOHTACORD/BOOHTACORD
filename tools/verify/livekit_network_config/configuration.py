@@ -18,3 +18,16 @@ def load_configs(root):
     prometheus = read(root, "docker/observability/prometheus.yaml")
     alerts = read(root, "docker/observability/livekit-network-alerts.yaml")
     return livekit, deploy, observability, prometheus, alerts
+
+
+def _network_list(service):
+    networks = service.get("networks", [])
+    return list(networks) if isinstance(networks, list) else list(networks)
+
+
+def metrics_reachable_peers(deploy, observability_compose):
+    services = dict(deploy.get("services", {}))
+    services.update(observability_compose.get("services", {}))
+    server_networks = set(_network_list(services.get("livekit", {})))
+    return {name for name, service in services.items() if name != "livekit" and
+            server_networks.intersection(_network_list(service))}
