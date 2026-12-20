@@ -1,0 +1,49 @@
+{
+  "evidence": "2026-12-13-issue835-historical-preview-retention",
+  "replaces_status": "UNREVIEWED",
+  "issue": "835",
+  "work_package": "WP0",
+  "historical_reference": "historical #601 preview-retention leaf",
+  "scope": "in-memory JPEG preview cache retention only",
+  "release_source": "0703ae58db20f7aa7e21e67691114867b3c81c94",
+  "audited_on": "2026-12-13",
+  "status": "REVIEWED_WITH_SOURCE_FINDING",
+  "method": "static source audit; no shell, network, Git, product edits, or runtime execution used for this report",
+  "configured_limits": {
+    "current_entries": 256,
+    "client_ttl_seconds": 90,
+    "payload_cap": "14 KiB",
+    "fact_sources": [
+      "memory/store.go: 256 current entries",
+      "contract.go: 90-second client TTL",
+      "jpeg.go: 14 KiB payload cap"
+    ]
+  },
+  "audited_behavior": {
+    "begin": "reuses the same track+channel entry and renews it; a changed generation replaces the entry with cleanup",
+    "read": "returns a copy of the cached payload",
+    "capture": "retains an owned copy, clears previous bytes, deduplicates by fingerprint, and does not renew TTL",
+    "commit": "resets TTL",
+    "renew": "resets TTL",
+    "lifecycle": "memory/store_lifecycle.go deletes the current entry on expiry or generation-matched invalidation, and clears owned bytes on expiry, replacement, invalidation and Close"
+  },
+  "findings": [
+    {
+      "id": "F-1",
+      "kind": "source_finding_not_observed_runtime_failure",
+      "summary": "An already-started timer callback can be waiting on the mutex during a same-entry renewal; checking only entry identity cannot distinguish that callback from the newly armed timer.",
+      "deterministic_regression": "not executed; recorded for follow-up",
+      "observed_runtime_failure": false
+    }
+  ],
+  "explicitly_not_claimed": [
+    "filesystem egress lifecycle",
+    "production behavior",
+    "full PR conformance",
+    "whole-process memory erasure"
+  ],
+  "verification": {
+    "native_tests": "executing independently; results deferred to the Codex receipt",
+    "this_audit": "static review only; no commands run"
+  }
+}

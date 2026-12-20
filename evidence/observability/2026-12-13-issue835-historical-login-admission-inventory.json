@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "issue": 835,
+  "workpack": "WP0",
+  "packet": "historical-login-admission",
+  "source_base": "dd08be64dd520058b3a425e36c68ee84a2d17620 (branch codex/web-835-post-audit-delta per conversation-start git snapshot; only untracked evidence files present)",
+  "scope": "Read-only historical inventory for the #835 WP0 authentication admission leaf: bounded login admission (#670) and the corresponding user-visible manual retry acceptance (#673). Audit history is kept separate from current deployed signal proof. This run used no shell, no networking, no GitHub mutations, no product traffic and no unrelated edits; sensitive fixture data and operational load reproduction instructions are excluded.",
+  "merge_confirmation": "Both merges are exact first-parent merges independently confirmed in GitHub and Git and are ancestors of r64 source 0703ae58db20f7aa7e21e67691114867b3c81c94 (confirmed per task instruction; not re-verified in this run because no shell is used).",
+  "catalog_contract": {
+    "source": "docs/observability/signal-catalog.json, auth scenario (login/logout/restore, expiry and revoke)",
+    "statement": "The current catalog declares application auth events and bounded login metrics. The audit attributes no new exported signal to either merge. Account failure-budget changes in #672 are indexed separately."
+  },
+  "reviews": [
+    {
+      "pr": 670,
+      "merge_sha": "1e78394fa3a6e7026e6943f8c059ec2718d6a330",
+      "changed_files": 12,
+      "capability": "The API applies both per-source and shared deployment admission controls before account work, preserving bounded resource use and the existing Retry-After response contract. The exact route is wired through backend/internal/app/auth_routes/login_limits.go and register.go.",
+      "producer": "Server-side API admission middleware only; no telemetry producer in the merge. The current limiter source performs in-memory allow/deny with 429 + Retry-After and emits no metrics.",
+      "signal": "No new exported signal demonstrated. Admission outcomes are HTTP results (204/400/401/429/503 with Retry-After) in historical runs; route wiring and the historical test receipt alone do not prove a new exported signal, records stored in a telemetry destination or current deployed evidence.",
+      "consumer": "Protected account work (KDF/PostgreSQL admission) and the user-visible login form; no telemetry consumer demonstrated.",
+      "test_edge": "TestLoginBudgetsRouteComposition exercises both independent admission bounds, Retry-After and denial before invoking the account handler.",
+      "evidence_path": "evidence/qa/issue-137-nat20-2026-11-07.md; backend/internal/app/auth_routes/login_limits.go; backend/internal/app/auth_routes/login_limits_test.go; backend/internal/security/rate_limit/limiter.go",
+      "historical_verification": "The historical production-like local stack used the project API and PostgreSQL on loopback. The baseline rejected part of a legitimate same-source cohort. The candidate admitted both fixture cohorts and exercised bounded admission, window recovery and quota independence. Package checks passed on Windows and selected auth packages also passed race checks on Linux. Physical NAT, transfers and deployed capacity were outside scope.",
+      "current_boundary": "Historical fixture HTTP evidence only, with no production signal or delivery proof. #672 account-failure-budget behavior and telemetry are independent and already indexed."
+    },
+    {
+      "pr": 673,
+      "merge_sha": "cc4fbb4265709104c92d9ff085384bfb1ad2dbee",
+      "changed_files": 3,
+      "merge_scope": "All three changed files are under evidence/qa/issue-137-real-clients; no product emitter changed in that merge.",
+      "capability": "Real-client manual retry acceptance of the bounded admission window, distinguishing real Chromium and physical Samsung Android from the synthetic stack evidence.",
+      "producer": "No telemetry producer; evidence-only merge. The clients' existing 429 handling displayed manual retry guidance: the browser warning is readable and fits the form; the Android warning wraps over two lines, remains readable without clipping and credentials remain masked.",
+      "signal": "None new; no product emitter or exported signal changed or demonstrated by this merge.",
+      "receipt": "The two runner snapshots are text evidence: web-test.mjs.txt (SHA-256 d9735625402e734ff240b6f3115bcf322f2a93101c35595bc6ed5b18b46994f8) and android-test.dart.txt (SHA-256 54b452429a97caafbfe059a52678c8708fabaf028acbb8fdf3df9794f3596a2f). The main receipt's Git blobs are identical in the historical merges and release for both rows.",
+      "consumer": "Web and Android login forms showed the manual retry message on a real HTTP 429 with positive Retry-After. Both clients made no automatic login request during the wait. The next user-initiated retry returned HTTP 204 and opened the workspace.",
+      "evidence_path": "evidence/qa/issue-137-real-clients/README.md (cross-references ../issue-137-nat20-2026-11-07.md, ../issue-137-failure-window-2026-11-07.md, the original upload evidence linked in #137 and merged PR #670 and #672; only this README was read in this scope)",
+      "historical_verification": "The 2026-11-07 run used a disposable API/PostgreSQL/LiveKit stack and synthetic fixtures. A built Web client ran in headless Chromium and a physical Samsung phone ran an Android Debug integration build. Local screenshots showed readable retry guidance. This was scoped functional acceptance, with packaged builds, production, and capacity outside the test.",
+      "current_boundary": "Evidence-only merge with no deployed signal proof. Real physical NAT, every supported OS, production load capacity and signed-release binaries are outside these scoped results. Issue #137 is closed on GitHub since 2026-11-08T21:56:29Z; the open phrasing in the baseline document is historical."
+    }
+  ],
+  "deployed_signal_proof": "Neither merge demonstrates a new exported signal, records stored in a telemetry destination or current deployed evidence. All results above are historical fixture, owned/isolated test-stack or disposable real-client runs, kept distinct from deployed outcomes; production delivery is unverified and no live or production test was run in this packet.",
+  "remaining_gates": [
+    "Current deployed admission behavior, telemetry emission and stored records remain unproven for #670; route wiring and historical test receipts alone do not close a delivery or signal gate.",
+    "Catalog login admission/budget metric families are declared in docs/observability/signal-catalog.json but their emission and stored records are not demonstrated here; #672 account-failure-budget metrics are separately indexed.",
+    "Real physical NAT, every supported OS, production load capacity and signed-release binaries remain outside scope; the Android row is a debug integration build, not a signed shipping package."
+  ]
+}

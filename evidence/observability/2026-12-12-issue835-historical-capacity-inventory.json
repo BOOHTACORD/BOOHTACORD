@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "issue": 835,
+  "source_base": "dd08be64dd520058b3a425e36c68ee84a2d17620",
+  "scope": "Selected issue 689 records: roster WebSocket observation, isolated session pool under load, and bounded Web readiness and session checks. Current catalog attribution is distinct from historical behavior and from live delivery.",
+  "reviews": [
+    {
+      "pr": 698,
+      "merge_sha": "a93965f4ceb435ef08d3e3011340f397f7c5af17",
+      "capability": "WebSocket roster observation",
+      "runtime_producer": [
+        "backend/internal/observability/roster_ws_metrics/metrics.go",
+        "backend/internal/observability/roster_ws_metrics/export.go"
+      ],
+      "signal": "voice_platform_voice_roster_ws_initial_total (current catalog maps to private Prometheus when configured)",
+      "consumer": [
+        "docker/observability/dashboards/voice-roster.json",
+        "docker/observability/voice-roster-alerts.yaml"
+      ],
+      "evidence_path": "evidence/media/livekit-network-roster-ws-source-2026-11-09.json",
+      "verification": "Source-only binding of the roster WebSocket alert source replacing SSE and adding a blackout alert.",
+      "remaining": "Deployed alerts, runtime and physical media are NOT_RUN."
+    },
+    {
+      "pr": 773,
+      "merge_sha": "b46b79c000bc3168983af27b304c4443a3773ed4",
+      "capability": "Isolation of session pool under load",
+      "runtime_producer": [
+        "backend/internal/database/pool/metrics.go"
+      ],
+      "signal": "voice_platform_database_pool_acquired (current catalog maps to private Prometheus when configured)",
+      "consumer": [],
+      "evidence_path": "evidence/realtime/2026-11-13-issue-689-session-pool.md",
+      "verification": "Two isolated 100-account reconnect runs at their own source revisions with zero delivery errors and pool max 20; disposable DB test confirmed usable session lookup under main pool saturation, revoked session rejection and metrics for both pools.",
+      "remaining": "No baseline latency comparison, real-client, physical or production delivery claim."
+    },
+    {
+      "pr": 839,
+      "merge_sha": "b046c18daae89ec4d66135f856fd8fc59b867ba6",
+      "capability": "Bounded Web readiness and session checks",
+      "runtime_producer": [
+        "clients/web/src/realtime/connection_lifecycle/session_recovery.ts"
+      ],
+      "signal": "realtime.session_check (current catalog maps to private Tempo)",
+      "consumer": [
+        "docker/observability/dashboards/traces.json"
+      ],
+      "evidence_path": "evidence/qa/issue689-r2-bounded-connect-2026-11-21.md",
+      "verification": "96 Web tests; CONNECTED only after typed ready; unchanged 15s opening-to-ready and 10s session-check budgets; bounded actual Web, Windows and Android emulator cases; critical mobile and desktop viewport reruns.",
+      "remaining": "Scoped historical evidence; do not infer iOS, installed release, physical audio or deployed Tempo data."
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "status": "AUDITED",
+  "verdict": "RETENTION_LEAF_COHERENT_WITHIN_APP_MANAGED_SCOPE_CONDITIONAL_ON_NATIVE_CHECKS",
+  "record": "Issue #835 WP0 historical PR #601 - server LiveKit Egress temporary JPEG filesystem retention leaf",
+  "base": "0703ae58db20f7aa7e21e67691114867b3c81c94",
+  "audited": "2026-12-13",
+  "scope": {
+    "in_scope": "server LiveKit Egress temporary JPEG filesystem retention leaf only, per Codex-verified egress.go facts",
+    "out_of_scope": "all other subsystems; no source edits, no shell, no network, no git in this pass"
+  },
+  "verified_facts": [
+    "PNG output is not requested",
+    "Egress uses 30-second JPEG outputs with overwrite suffix, no manifest, in the lease/generation directory",
+    "Latest selects the newest regular-frame JPEG up to 5 MiB and uses metadata/fingerprint to reject duplicates",
+    "Stale owned restart clears its generation path before starting; failed/ambiguous start attempts cleanup but keeps control entry for the subsequent Stop",
+    "Stop matches room, identity and prefix; list or setup failure returns early, otherwise local removal is attempted even if the stop request failed",
+    "Reconcile attempts orphan or duplicate stops and removes unwanted UUID generation directories only after a successful enumeration/stop pass; wanted or non-managed paths are left alone"
+  ],
+  "distinctions": {
+    "application_controlled_stop_retry": "Verified: the stop/retry lifecycle plus conservative reconcile bound app-managed generation directories; directories are removed only after a successful enumeration/stop pass and wanted or non-managed paths are left alone",
+    "external_livekit_healthy_full_filesystem_retention": "Not established: the facts cover the app-managed egress lifecycle only; an externally healthy LiveKit retaining the full filesystem is a separate claim that app-side stop/retry must not be read as guaranteeing",
+    "stub_fixture_proof_vs_real_egress": "Current proof is code-path/stub-fixture level against egress.go; end-to-end behavior against a real LiveKit Egress deployment is not yet demonstrated"
+  },
+  "conclusion": "The retention leaf is internally consistent and bounded within app-managed scope; unconditional filesystem-retention claims still require real-Egress evidence",
+  "pending": {
+    "independent_native_checks": "Codex is running independent native checks and may add targeted evidence to this record",
+    "real_egress_end_to_end": "open until those checks land"
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "kind": "issue835-wp0-historical-voice-attempt-baseline-inventory",
+  "generated": "2026-12-13",
+  "sources": {
+    "baseline": "evidence/voice/issue876-baseline-2026-11-30.md",
+    "corpus": ".out/835-historical-evidence-source/pr-883-voice-attempt-corpus.json",
+    "corpusNote": "exact historical Git bytes; live corpus has since changed",
+    "baselineMaster": "d6ef0044b8c8b69195ae3e2eeece15fc02d367af"
+  },
+  "provenance": {
+    "merge": "#883",
+    "mergeCommit": "0981aeaac4cf6f92c8addb4a8ed81076c6a2b2ac",
+    "mergePaths": 13,
+    "release": "0703ae58db20f7aa7e21e67691114867b3c81c94",
+    "independentlyVerified": true
+  },
+  "controllerScope": {
+    "controller": "actual app voice controller; production logic under test, not faked",
+    "ports": "synthetic API/SDK boundaries: credentials, room connection, boohtacord/audio_devices method-channel",
+    "note": "adapters synthetic; production code not changed to hide a failure"
+  },
+  "cases": [
+    { "id": "listener-ready", "pause": "connect", "boundary": "none", "listen": true, "microphoneAllowed": true, "outcome": "ready", "rooms": 1 },
+    { "id": "restricted-microphone-ready", "pause": "connect", "boundary": "none", "listen": false, "microphoneAllowed": false, "outcome": "ready", "rooms": 1 },
+    { "id": "leave-before-credential", "pause": "credential", "boundary": "leave", "listen": true, "microphoneAllowed": true, "outcome": "cancelled", "rooms": 0 },
+    { "id": "logout-before-credential", "pause": "credential", "boundary": "logout", "listen": true, "microphoneAllowed": true, "outcome": "cancelled", "rooms": 0 },
+    { "id": "leave-during-connect", "pause": "connect", "boundary": "leave", "listen": true, "microphoneAllowed": true, "outcome": "cancelled", "rooms": 1 },
+    { "id": "logout-during-connect", "pause": "connect", "boundary": "logout", "listen": true, "microphoneAllowed": true, "outcome": "cancelled", "rooms": 1 },
+    { "id": "repeated-leave-during-connect", "pause": "connect", "boundary": "leave-twice", "listen": true, "microphoneAllowed": true, "outcome": "cancelled", "rooms": 1 },
+    { "id": "kick-during-connect", "pause": "connect", "boundary": "kick", "listen": false, "microphoneAllowed": true, "outcome": "revoked", "rooms": 1 }
+  ],
+  "posture": "GREEN preservation baseline; not a new product fix or full acceptance",
+  "passed": [
+    "Web 76 tests PASS (Node 24.18.0 / Vitest 5.0.1, Linux checkout)",
+    "Flutter 83 tests PASS no skips (Flutter 3.47.7 / Dart 3.13.5, Windows SDK)",
+    "8 shared corpus cases PASS in each adapter (Web and Flutter)",
+    "Full Web suite 627 files / 2171 tests PASS no skips; typecheck and production build PASS",
+    "Flutter corpus analyzer PASS",
+    "Native Contracts on Linux exit 0; 1981 Python tests, 28 pre-existing conditional skips"
+  ],
+  "pending": [
+    "private writers",
+    "stale successor/recovery scenarios",
+    "native real-stack runs",
+    "runtime ownership implementation; new ownership row stays PLANNED",
+    "missing runtime evidence stays NOT_RUN/NOT_VERIFIED",
+    "Apple/Android runtime not inferred (Windows only)"
+  ],
+  "notAttested": [
+    "hardware audio",
+    "physical devices",
+    "installed releases",
+    "deployment"
+  ],
+  "snapshotNote": "PLANNED and pending items reflect the PR #883 snapshot only",
+  "constraints": "no new runtime producer, telemetry, release, physical devices, or deployed proof; no secrets or raw fixture IDs"
+}

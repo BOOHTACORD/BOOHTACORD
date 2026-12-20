@@ -1,0 +1,63 @@
+{
+  "audit": "WP0 bounded web source audit for issue 835 (historical issue 591 participant stream preview card)",
+  "date": "2026-12-13",
+  "provenance": {
+    "historical_merge": "4511c532743e209529db3dd8984f7542e0baa866",
+    "release_source": "0703ae58db20f7aa7e21e67691114867b3c81c94",
+    "note": "Hashes as supplied by the task input; not independently re-verified (no Git or shell used)."
+  },
+  "sources_read": [
+    "clients/web/src/voice/ParticipantScreenPreview.vue (entire component)",
+    "clients/web/src/design/voice_participant_screens.css lines 1-110 of 120",
+    "clients/web/tests/screen_share_ui/disclosure.browser.spec.ts lines 100-192 of 888",
+    "docs/observability/signal-catalog.json lines 13755-13833 of 14930 (screen.view entry)"
+  ],
+  "preview_link_button_semantics": {
+    "element": "Native <button type=button> with class participant-screen-preview and data-testid participant-screen-preview; it is not an anchor and carries no navigation URL.",
+    "interaction": "Click emits select(screen.id) to the parent; aria-pressed mirrors the selected prop; aria-label reads 'Открыть трансляцию <participant name>' with fallback 'участника'.",
+    "replaces_legacy_entry": "The reviewed browser fixture asserts .screen-rail-section and a 'Смотреть экран' button are absent, i.e. the preview card itself is the stream entry point.",
+    "selected_state": "Selected cards add is-selected; CSS gives an inset 2px accent box-shadow.",
+    "visibility_hook": "An IntersectionObserver (threshold 0.25) records card visibility through screenPreviewCardVisibility keyed by a per-participant lease id (derived from participantId; module not reviewed), exposed as data-screen-preview-lease; observer disconnects on unmount.",
+    "no_emission_here": "The reviewed component contains no telemetry call; catalog source references point to clients/web/src/telemetry/observe_render/screen.ts, which was not in scope."
+  },
+  "caption_and_thumbnail_treatment": {
+    "thumbnail": "When screen.thumbnailUrl is set, renders <img class=participant-screen-preview__image> with empty alt (decorative); CSS fills the 16/9 card with object-fit: cover.",
+    "placeholder": "Without a thumbnail URL, an aria-hidden placeholder renders: monitor SVG, title 'Трансляция идёт', hint 'Предпросмотр скоро появится'.",
+    "caption": "Caption comes from screenPreviewCaptionLabel(descriptor.mode, targetProfile) (imported module not reviewed) and renders only when truthy; absolutely positioned top/left 10px, single-line ellipsis, pointer-events: none.",
+    "live_badge": "An 'ЭФИР' badge with aria-hidden dot is always rendered, top/right 10px, pointer-events: none.",
+    "play_overlay": "aria-hidden circular play overlay renders only when a thumbnail exists, centered via CSS transform.",
+    "focus": "focus-visible draws a 2px var(--gc-focus) outline with -3px offset (source-visible only; no accessibility audit performed)."
+  },
+  "fixture_tests": {
+    "file": "clients/web/tests/screen_share_ui/disclosure.browser.spec.ts (Playwright browser spec), reviewed lines 100-192",
+    "tests": [
+      {
+        "title": "screen viewer keeps participant cards compact without horizontal scrolling",
+        "relevance": "Context only: viewer-strip cards stay <= 560px wide with no roster or page horizontal scroll at 320/390/1440 widths; asserts stage labels 'Ваш экран'/'ЭФИР' and avatar decode, not the preview card."
+      },
+      {
+        "title": "listener room embeds the stream preview in an equal-sized participant card",
+        "relevance": "Direct coverage with mocked routes: preview testid visible; thumbnail img src /synthetic-screen.svg with naturalWidth 640 (decoded in fixture); caption text 'Цель: 1080p · 60 FPS'; live badge CSS top/right 10px; caption.right <= live.left; play overlay visible, opacity 1, centered within 1px; voice-only placeholder visible.",
+        "caveat": "Test continues past line 192 (outside reviewed range); mocked synthetic assets prove fixture behavior only, not production asset delivery."
+      }
+    ]
+  },
+  "screen_view_assessment": {
+    "catalog_entry": "screen.view, type span/event, storage private Tempo, transport client-relay; consumers are dashboard boohtacord-traces panels 41, 42, 43, 48, 50; decision keep.",
+    "attributes": "Flow/session metadata only (session.id, app.visit.id, app.flow.*, app.provenance, app.client.version, app.media.session.id); nothing ties the signal to preview rendering, CSS delivery, or thumbnail loading.",
+    "verdict": "screen.view by itself does NOT prove preview display, CSS delivery, or thumbnail delivery.",
+    "reasons": [
+      "Catalog producer_scope: a source reference may be a type or call site and is not proof of execution.",
+      "Catalog reason: allowlisting and source references do not prove live storage.",
+      "delivery.runtime_status is NOT_RUN; the proof field requires final-SHA evidence naming stored series/trace, versions, source and result independently.",
+      "The reviewed Vue component emits nothing; the referenced producer file was outside the audit scope.",
+      "The in-repo browser fixtures assert DOM/CSS/image-decode behavior only and query no Tempo/Grafana."
+    ]
+  },
+  "not_run": [
+    "Preview load on the actual deployed product (real thumbnail URLs and production CSS bundle delivery)",
+    "Deployed Tempo storage/query verification and Grafana dashboard rendering",
+    "Runtime, performance, and accessibility audits beyond source-visible markup"
+  ],
+  "constraints_honored": "Only the four specified locations were read (plus this placeholder); no shell, Git, source edits, or broad discovery; no raw user/session/trace identifiers embedded; accessibility statements limited to attributes present in reviewed source."
+}

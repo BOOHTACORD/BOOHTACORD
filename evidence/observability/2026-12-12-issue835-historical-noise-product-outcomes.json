@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "issue": 835,
+  "source_base": "dd08be64dd520058b3a425e36c68ee84a2d17620",
+  "scope": "Issue 835 historical delta: product outcomes for Web noise-suppression PRs 708 and 798 at source base dd08be64d. signal_catalog_match is [] on each row because the exact changed paths have no declared producer or consumer match in the audited catalog; that exact-path absence is not equated with lack of telemetry. Rows keep historical local behavior, current production delivery of public bytes, and sound quality or live telemetry outcomes distinct.",
+  "reviews": [
+    {
+      "pr": 708,
+      "merge_sha": "a09c9d7539f399759ec760ef412f121afaf0f960",
+      "capability": "Historical Web noise settings and audio check with experimental DeepFilter browser processing; research-stage code, not shipping research assets.",
+      "product_paths": [
+        "clients/web/src/voice/AudioProcessingSettings.vue",
+        "clients/web/src/voice/NoiseSuppressionSelect.vue",
+        "clients/web/src/voice/audio_check.ts",
+        "clients/web/src/voice/audio_processing_diagnostics.ts"
+      ],
+      "product_outcome": "Per evidence/voice/issue-687-deepfilternet-browser-2026-11-13.md: synthetic AudioWorklet tests in Chromium and Firefox, observed mute/reset/disposal, rejection of a corrupt model without raw passthrough, and independent synthetic nodes.",
+      "signal_catalog_match": [],
+      "evidence_path": [
+        "evidence/voice/issue-687-deepfilternet-browser-2026-11-13.md"
+      ],
+      "verification": "Historical local behavior only: synthetic AudioWorklet runs in Chromium and Firefox with observed mute/reset/disposal, corrupt-model rejection without raw passthrough, and independent synthetic nodes, as recorded in the issue-687 report.",
+      "remaining": [
+        "No LiveKit publication established in that particular report",
+        "No physical microphone established",
+        "No release delivery established",
+        "No acoustic quality established"
+      ]
+    },
+    {
+      "pr": 798,
+      "merge_sha": "fbeb51b39f51eacc91c607e3be96f0e6fd550830",
+      "capability": "Ordinary Web noise suppression offering RNNoise 0.2, DeepFilterNet3 and Auto with selected model identity.",
+      "product_paths": [
+        "clients/web/src/voice/NoiseSuppressionSelect.vue",
+        "clients/web/src/voice/noise_suppression/capabilities.ts",
+        "clients/web/src/voice/noise_suppression/rnnoise_loader.ts",
+        "clients/web/src/voice/noise_suppression/rnnoise_model.ts"
+      ],
+      "product_outcome": "Ordinary Web offers RNNoise 0.2, DeepFilterNet3 and Auto with selected model identity; evidence/noise-suppression/production-engines-2026-11-15/README.md reports historically local 1998 Web tests, production build, seven browser runtime tests, three actual local LiveKit cases (RNNoise, DeepFilter and Auto with receiver and mute), 26 complete browser/SFU regression tests, and scoped Windows capture with two independent RTC peers and muted receiver.",
+      "signal_catalog_match": [],
+      "evidence_path": [
+        "evidence/noise-suppression/production-engines-2026-11-15/README.md"
+      ],
+      "verification": "Historical local behavior as reported in the README above, distinct from acoustic or entire Windows installed-UI acceptance; separated from that, the latest production artifact check by Codex matched exact bytes and MIME for six engine assets on 0703ae58, which is current production delivery parity of public bytes only.",
+      "remaining": [
+        "Acoustic or sound quality outcome not established",
+        "Entire Windows installed-UI acceptance not established",
+        "Fresh physical microphone acceptance not established",
+        "Live telemetry outcome not established",
+        "The 0703ae58 byte and MIME parity check is delivery parity only and does not establish fresh acoustic, physical or telemetry acceptance"
+      ]
+    }
+  ]
+}

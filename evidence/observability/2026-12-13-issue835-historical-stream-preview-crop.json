@@ -1,0 +1,43 @@
+{
+  "status": "REVIEWED",
+  "issue": "web-835",
+  "work_package": "WP0-bounded-source-audit",
+  "date": "2026-12-13",
+  "scope": "Single bounded audit of historical PR #626 against current source; evidence file edit only; no product, test, or code changes; no GitHub or shell operations.",
+  "historical_change": {
+    "pull_request": 626,
+    "verified_merge_commit": "fe1a1260291d102e18bbffffc6b0fb6115c161ee",
+    "change": "clients/web/src/design/voice_participant_screens.css: .participant-screen-preview__image object-fit contain -> cover"
+  },
+  "current_source": {
+    "commit": "0703ae58db20f7aa7e21e67691114867b3c81c94",
+    "css_file": "clients/web/src/design/voice_participant_screens.css (lines 1-40)",
+    "preview_card_rule": ".participant-screen-preview sets width:100%, aspect-ratio:16/9, overflow:hidden, centered flex layout, stream-canvas background; shared with .participant-voice-placeholder.",
+    "preview_image_rule": ".participant-screen-preview__image is display:block; width:100%; height:100%; object-fit:cover (cover confirmed present in current source).",
+    "component_file": "clients/web/src/voice/ParticipantScreenPreview.vue",
+    "component_behavior": "Renders img.participant-screen-preview__image with src=screen.thumbnailUrl when a thumbnail exists, otherwise .screen-preview-placeholder; caption derived from screenPreviewCaptionLabel(descriptor.mode, targetProfile)."
+  },
+  "behavior_review": {
+    "preview_image": "object-fit:cover scales the thumbnail to fill the full image box while preserving aspect ratio: no letterboxing, no distortion, content outside the card's aspect ratio is cropped (center crop).",
+    "aspect_16_9_card": "The card is fixed at 16:9 via aspect-ratio:16/9; any thumbnail aspect fills the card under cover, whereas contain would letterbox and fill would stretch/distort.",
+    "overflow_boundary": "The card's overflow:hidden is the clipping boundary; the img element itself is 100%x100% of the card and cover cropping happens in object-fit rendering, not layout overflow.",
+    "product_preview_vs_screen_media": "This is product preview rendering of a thumbnail image in a voice-room participant card; it is not the actual screen-share media stream and proves nothing about live media delivery.",
+    "cover_vs_alternatives": "cover = fill + crop, aspect preserved; stretch (fill) = fill, aspect distorted; contain = fit, letterboxed, no crop. Current source uses cover only."
+  },
+  "in_tree_fixture_limitation": {
+    "file": "clients/web/tests/screen_share_ui/disclosure.browser.spec.ts (lines 144-218)",
+    "fixture": "synthetic-screen.svg routed as 640x360 SVG (16:9), matching the card's 16:9 aspect; test asserts naturalWidth=640, caption text, play-overlay centering, equal card sizes, preview height >= 140, and does not assert computed object-fit.",
+    "explicit_limitation": "The 640x360 (16:9) fixture cannot prove cropping for mismatched aspect ratios: on a 16:9 card, cover, contain, and stretch all render identically, so the in-tree test provides no crop evidence for non-16:9 thumbnails.",
+    "pending_runtime_proof": "A real Chromium mismatched-aspect fixture is run independently by Codex; it was not executed in this audit and is not claimed here."
+  },
+  "telemetry_screen_view": {
+    "catalog": "docs/observability/signal-catalog.json, screen.view entry around line 13773 (within reviewed range 13755-13832)",
+    "catalog_facts": "screen.view is typed span/event; producer_scope states references are candidates, not proof of execution; delivery.runtime_status is NOT_RUN; delivery.proof is source contract only; reason states allowlisting and source references do not prove live storage.",
+    "no_production_claim": "No production thumbnail or telemetry proof is claimed from screen.view: the catalog disclaims execution/live-storage proof, its attributes are flow-level with no thumbnail/crop fields, and the signal concerns flow spans, not preview rendering."
+  },
+  "verdict": {
+    "current_behavior": "The historical contain->cover change is present and coherent in current source: cover fills the 16:9 card without distortion or letterboxing, with overflow:hidden as the clipping boundary.",
+    "proof_gaps": "In-tree 640x360 fixture cannot demonstrate crop for mismatched aspect ratios; browser runtime proof is pending Codex's independent Chromium fixture; no production thumbnail or telemetry proof exists.",
+    "edits": "This evidence file only."
+  }
+}

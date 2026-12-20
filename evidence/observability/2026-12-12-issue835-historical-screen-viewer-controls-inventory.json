@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "issue": 835,
+  "workpack": "WP0",
+  "packet": "historical-screen-viewer-controls",
+  "source_base": "dd08be64dd520058b3a425e36c68ee84a2d17620",
+  "deployed_release": "0703ae58db20f7aa7e21e67691114867b3c81c94",
+  "replay_web_tree": "a8e35b58c8c4a6ad88d03695aa21f75dce6d022d",
+  "scope": "Read-only historical review packet for the Web screen viewer fullscreen (#538) and overlay controls (#539) in the isolated issue835 worktree. Codex verified the GitHub merge SHAs, complete file lists, and inclusion in deployed 0703ae58db20f7aa7e21e67691114867b3c81c94 before this packet. Historical fixture PASS results are kept distinct from deployed outcomes. No product edits and no GitHub mutations.",
+  "catalog_contract": {
+    "source": "docs/observability/signal-catalog.json, scenario screen",
+    "statement": "Fullscreen/mini do not imply a new media session. screen.view terminal is the actual presented first frame where supported, not an HTTP ack. First-frame screen.view terminal, boohtacord_media_* stream families, and QoE statements cannot establish fullscreen action or idle overlay state. Dedicated export and Grafana effect are unproven, and per-pointer-event instrumentation is not proposed."
+  },
+  "reviews": [
+    {
+      "pr": 538,
+      "merge_sha": "98fc21f0c24866b7dcda8942692ad7363073b1f3",
+      "user_outcome": "The screen viewer overlay control enters and exits browser native fullscreen and stops viewing while fullscreen is active. App-area expansion (.voice-room--screen-expanded) remains a separate menu action and stays off during fullscreen.",
+      "runtime_entry_points": [
+        "clients/web/src/voice/ScreenViewer.vue",
+        "clients/web/src/voice/screen_fullscreen_controls.ts (requestFullscreen/exitFullscreen, fullscreenchange listener)"
+      ],
+      "test_edge": "clients/web/tests/screen_share_ui/disclosure.browser.spec.ts",
+      "producer": "Stop watching is real client wiring, not DOM-only: ScreenViewer.vue::stopWatching exits fullscreen and calls clearViewing, which emits clear; ConversationPane.vue::clearScreenPreview forwards clearScreenStream; WorkspaceMain.vue calls voiceConnection.clearScreenStream; the controller binds screenViewer.clear, which ends the local observation and clears the viewer via clients/web/src/voice/screen_viewer_controls.ts and clients/web/src/voice/screen_viewer_controller.ts. This is ordinary viewing shutdown, distinct from fullscreen state; no server delivery is claimed from the fixture.",
+      "signal": "Fullscreen changes lack a dedicated signal. Catalog screen.view, screen.share.start/stop, and boohtacord_media_* cover publication, first frame, and QoE and cannot establish fullscreen action. The catalog lists app.screen.viewer.stopped from backend/internal/media/screen_viewer_presence/service.go on actual unwatch, and that source event is not equated with a proven event from this web run.",
+      "consumer": "none declared in the current catalog for fullscreen state; app.screen.viewer.stopped has no declared consumer and NOT_RUN delivery",
+      "evidence_path": "evidence/qa/web-screen-viewer-fullscreen-2026-10-22.md",
+      "verification": "Historical browser fixture: focused Playwright behavior and responsive checks PASS (2 scenarios) - entered fullscreen, returned to window mode on second click, stopped viewing while fullscreen active with the expansion state off. Local-feature unit/build/accessibility and selected browser suites PASS. Visual review of the changed controls PASS at 1280x800. Real API/SFU at 1440/393 CSS px failed during environment setup (Colima docker socket unavailable); no real publisher session.",
+      "remaining": "No real API/SFU or deployed telemetry proof in the recorded fixture runs; fullscreen action is verified only by local browser fixture evidence."
+    },
+    {
+      "pr": 539,
+      "merge_sha": "1f7a44416d6e1f9ee6dc256988d04b770059669a",
+      "user_outcome": "The viewer action panel hides when idle and reveals on pointer movement/press; keyboard focus keeps it visible; touch layouts keep it available; labels wrap without horizontal overflow at narrow viewports and 200% text.",
+      "runtime_entry_points": [
+        "clients/web/src/voice/ScreenViewer.vue (overlay action panel)",
+        "clients/web/src/design/design_v2_screen_viewer.css (.screen-stage-actions idle/focus styles)"
+      ],
+      "test_edge": "clients/web/tests/screen_share_ui/disclosure.browser.spec.ts (shared edge for fullscreen and overlay cases)",
+      "producer": "no dedicated telemetry producer: idle hide/reveal and focus visibility are CSS/pointer/focus state only",
+      "signal": "no dedicated signal. Stream and QoE statements cannot establish idle overlay state, and per-pointer-event instrumentation is not proposed.",
+      "consumer": "none declared in the current catalog for overlay visibility",
+      "evidence_path": "evidence/qa/web-screen-viewer-controls-2026-10-21.md",
+      "verification": "Historical browser fixture: focused Playwright PASS (2 scenarios). Pointer reveal PASS - hidden until pointer movement/press, fades and slides after 1.8s idle, keyboard focus keeps it visible. screen_share_ui Vitest 16 plus Playwright 26 (including fullscreen idle-hide, narrow-window and keyboard-focus regressions) PASS. Web unit/build/accessibility and selected browser suites PASS. Real API/SFU failed during environment setup in the recorded runs; the evidence cites both a missing configured Colima Docker socket and a run where docker buildx was missing; no live publisher/viewer session in those runs. Android/iOS BLOCKED. Full local-feature report FAIL with full visual review NOT_RUN; the four viewer-control captures were reviewed separately at source resolution (synthetic first-frame placeholders, not live media).",
+      "remaining": "Real API/SFU never started in the recorded runs; the full local-feature visual review remains NOT_RUN; native devices are blocked; no deployed telemetry proof."
+    }
+  ],
+  "local_replay": {
+    "by": "Codex",
+    "web_tree": "a8e35b58c8c4a6ad88d03695aa21f75dce6d022d",
+    "present_in_release": "0703ae58db20f7aa7e21e67691114867b3c81c94",
+    "cases_passed": [
+      "Fullscreen enter/exit with stop",
+      "Keyboard focus after idle",
+      "Narrow layout at 200% text"
+    ],
+    "screenshots_captured": 4,
+    "limits": "The fixture still shows the waiting-for-first-frame state; this is current local UI evidence with no API/SFU or deployed telemetry proof."
+  },
+  "remaining_gates": [
+    "Real API/SFU sessions for both changes failed at environment setup in the recorded historical/fixture runs; no live publisher/viewer session was established in those runs.",
+    "Fullscreen action and idle overlay state have no dedicated catalog signal; deployed telemetry proof is absent.",
+    "Dedicated export and Grafana effect remain unproven.",
+    "#539 full local-feature visual review is NOT_RUN and Android/iOS runtime checks are BLOCKED.",
+    "Historical fixture PASS and the local replay are distinct from deployed outcomes and must not be quoted as deployed proof."
+  ]
+}

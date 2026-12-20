@@ -1,0 +1,82 @@
+{
+  "audit": "issue-835-wp0-review-gate",
+  "workPackage": "WP0",
+  "gate": "review_gate_only",
+  "date": "2026-12-13",
+  "issue": 835,
+  "pr": 574,
+  "mergeSha": "1f8f027adc2b4014216051d6163f2455a405f77b",
+  "currentSource": "0703ae58db20f7aa7e21e67691114867b3c81c94",
+  "provenance": "issue/pr/mergeSha/currentSource supplied by the task; not re-verified here. No shell, Git/GitHub, or network used; no identifier copied from historical documents as a verified fact.",
+  "historicalEvidence": {
+    "file": "evidence/2026-10-25-web-automatic-voice-handoff.md",
+    "status": "historical record read as-is; its PASS acceptance runs and internal source-base reference are not re-verified against current source; its remaining acceptance lists paired real-browser/tab media handoff as NOT_RUN and Android/iOS runtime checks as BLOCKED"
+  },
+  "reads": [
+    "evidence/2026-10-25-web-automatic-voice-handoff.md",
+    "clients/web/src/voice/attempt_owner/controller.ts lines 341-460 of 663",
+    "clients/web/src/voice/connection_state/join_transfer.spec.ts (full file)",
+    "clients/web/tests/voice_interface/controls.browser.spec.ts lines 1-65 of 512",
+    "docs/observability/signal-catalog.json bounded entries only: app.voice.lease.acquired (~line 12243) and voice.join (~line 14421)",
+    "clients/web/src/voice/voice_session_admission.ts (import follow, to identify the current voice.join emitter)"
+  ],
+  "voiceJoinEmitter": {
+    "emitter": "clients/web/src/voice/voice_session_admission.ts VoiceSessionAdmission.join wraps the join in tracedOperation('voice.join', ...); it imports ../telemetry/client_tracing and ../telemetry/action_scope/scope, both named in the catalog producer list",
+    "stagesInSource": ["lease", "credential", "connect", "ready"],
+    "controllerLink": "controller performJoin calls context.session.join(channelId, transfer, joinMode, isCurrent, intentId?); VoiceSession constructs VoiceSessionAdmission and delegates join in clients/web/src/voice/voice_session.ts:43,79-80"
+  },
+  "cataloguedSignals": {
+    "voice.join": "client span/event, client-relay transport, private Tempo; attributes include app.flow.attempt/stage/outcome/reason; declared consumers traces.json panels 41, 42, 43, 48, 50; delivery.runtime_status NOT_RUN",
+    "app.voice.lease.acquired": "server span/event on POST /api/v1/voice/channels/{channelID}/leases, OTLP-trace, private Tempo; exported names app.voice.lease.acquired/.rejected/.failed emitted once per mapped HTTP completion (2xx/4xx/5xx); attributes fixed event name + http.route/method/status_code only; declared consumer traces.json panel 26; delivery.runtime_status NOT_RUN"
+  },
+  "cases": [
+    {
+      "id": "local-controller-transfer",
+      "path": "clients/web/src/voice/attempt_owner/controller.ts createConnectionJoin/performJoin: ownership.claim(channel,false) fails, then an immediate ownership.claim(channel,true) yields the browser controller; join proceeds with transfer=true and transferRequired=true; failed second claim or disallowed transfer throws VoiceRequestError 409 ORIGIN_MEDIA_BUSY",
+      "namedTest": "join_transfer.spec.ts 'immediately yields the browser controller and retries when another tab owns media': claim called (channel,false) then (channel,true), join with transfer=true, transferRequired true then false, state LISTENER",
+      "signal": "one voice.join operation after the local yield (source-visible stages lease/credential/connect/ready); server-side lease acquisition catalogued under app.voice.lease.acquired",
+      "gaps": ["server lease.acquired carries no transfer/yield attribution attribute (fixed event name + HTTP attributes only)", "delivery.runtime_status NOT_RUN; panel 26 is a declared reference and does not prove execution or runtime delivery"]
+    },
+    {
+      "id": "server-lease-rejection-and-one-retry",
+      "path": "controller.ts performJoin session.join catch: requiresTransfer matches VoiceRequestError status 409 with code ACTIVE_VOICE_LEASE or ORIGIN_MEDIA_BUSY; when not already transferring and allowTransfer, exactly one retry session.join(channel,true,joinMode,isCurrent); a second failure propagates to state ERROR with ownership release in finally (no loop)",
+      "namedTest": "join_transfer.spec.ts 'retries an active server lease once with transfer and preserves listener-only intent' (two join calls, claim once, state LISTENER) and 'does not loop if the server still rejects the transferred lease' (two joins then ERROR, error contains ACTIVE_VOICE_LEASE)",
+      "signal": "the retry issues a second voice.join tracedOperation; a 409 on the lease HTTP route emits app.voice.lease.acquired.rejected",
+      "gaps": ["the HTTP event does not distinguish an active lease from other 409 responses", "app.flow.attempt values distinguishing the two voice.join operations: UNKNOWN", "delivery.runtime_status NOT_RUN"]
+    },
+    {
+      "id": "progress-ui-and-listener-only-preservation",
+      "path": "VoicePrejoin (clients/web/src/voice/VoicePrejoin.vue per join_transfer.spec.ts import) renders transfer progress for state JOINING with voiceTransferRequired; controller passes joinMode unchanged across the retry and sets state LISTENER when the active session microphone mode is not PUBLISHED",
+      "namedTest": "join_transfer.spec.ts 'shows transfer progress without asking for confirmation' (SSR contains 'Переносим голосовое подключение…', no <dialog, no 'Перенести подключение сюда'); controls.browser.spec.ts 'voice lease handoff proceeds without a confirmation dialog' (status role visible, 0 dialogs, 0 .voice-prejoin-actions, screenshot voice-transfer-progress.png; within bounded read through line 65); listener mode preserved in 'retries an active server lease once with transfer and preserves listener-only intent' (second join call keeps joinMode 'listener', state LISTENER)",
+      "signal": "no UI/progress-specific entry in the two bounded catalog reads; the underlying join is covered by voice.join",
+      "gaps": ["progress presentation has no catalogued telemetry in bounded reads", "emitter sets app.voice.mode (listener/participant/microphone_unavailable) on the action span, which is not listed in the bounded voice.join catalog entry; coverage in contracts/telemetry-flow-v1.json#fields UNKNOWN (contract not read)"]
+    },
+    {
+      "id": "automatic-recovery-with-foreign-active-lease",
+      "path": "controller.ts performJoin invoked with allowTransfer=false and recovering=true: ownership.claim failure throws 409 ORIGIN_MEDIA_BUSY without escalating to claim(channel,true); a server 409 is rethrown without retry (transfer retry gated by allowTransfer); recovery bypasses the canJoin gate; one session.join attempt then state ERROR",
+      "namedTest": "join_transfer.spec.ts 'never transfers another active server lease during automatic recovery' (one join call with transfer=false, state ERROR, error contains ACTIVE_VOICE_LEASE) and 'does not steal the media controller from another tab during recovery' (claim only with false, never true; session.join not called; state ERROR)",
+      "signal": "a failed local claim emits neither voice.join nor a lease HTTP event; if a lease HTTP request is made and returns 409, it emits app.voice.lease.acquired.rejected",
+      "gaps": ["failure outcome/reason attribute values: UNKNOWN (tracedOperation and relay failure semantics outside bounded reads)", "the specific lease-denial reason is absent from the fixed HTTP event"]
+    }
+  ],
+  "unknowns": [
+    "the concrete Web producer is VoiceSessionAdmission, called from VoiceSession.join",
+    "server lease HTTP 409 emits app.voice.lease.acquired.rejected via backend/internal/observability/trace_http/application_events.go:40,68-75",
+    "consumer runtime behavior against stored signals: UNKNOWN; the catalog consumer_review states a reference does not prove execution, runtime delivery, or useful results",
+    "catalog producer sha256 references: not verified in this packet (no shell or hashing tooling)",
+    "historical PASS runs and voice-transfer-progress.png: historical record only, not re-executed or re-captured"
+  ],
+  "notRunForThisSourcePacket": {
+    "runtimeDelivery": "NOT_RUN",
+    "independentProductionGrafana": "NOT_RUN",
+    "realDeviceObservation": "NOT_RUN"
+  },
+  "nativeFollowUp": {
+    "scope": "native (Flutter Android/iOS)",
+    "independent": true,
+    "status": "OPEN",
+    "basis": "catalog lists Flutter producers for voice.join (clients/flutter/lib/src/features/voice/admission/observe.dart and clients/flutter/lib/src/features/telemetry/media_sample/record.dart) as candidate references only; historical evidence reports Android/iOS runtime checks BLOCKED (no registered QA devices) and the merged change as Web-only",
+    "action": "Independently verify native voice admission join/transfer behavior and real voice.join emission against production telemetry; not covered by this Web-only audit"
+  },
+  "changes": "none; only this artifact written (no product, contract, catalog, or other file changes)"
+}

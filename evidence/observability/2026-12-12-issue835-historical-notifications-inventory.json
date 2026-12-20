@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "issue": 835,
+  "source_base": "dd08be64dd520058b3a425e36c68ee84a2d17620",
+  "scope": "Issue 835 post-audit delta: historical evidence and catalog attribution for the notifications observability row, separate from current deployed delivery. Current telemetry/export behavior is unchanged.",
+  "reviews": [
+    {
+      "pr": 575,
+      "merge_sha": "25024b4e3d61a9b6df0468525461c0cd4d650bfa",
+      "capability": "Notification and push-relay delivery observability: Prometheus catalog metrics and a private Tempo attempt span.",
+      "runtime_producer": [
+        "backend/internal/notifications/observe_delivery/attempt.go",
+        "backend/internal/notifications/observe_delivery/collector.go",
+        "backend/internal/notifications/observe_delivery/runtime.go",
+        "backend/internal/pushrelay/observe_queue/collector.go"
+      ],
+      "signal": "notification.attempt (private Tempo with no declared consumer; not attributed to the consumer files), boohtacord_notification_processing_seconds, boohtacord_notification_results_total, boohtacord_notification_active_subscriptions, boohtacord_notification_observer_up, boohtacord_notification_oldest_due_seconds, boohtacord_notification_queue, boohtacord_notification_sending_enabled, boohtacord_notification_worker_health, boohtacord_notification_worker_tick_timestamp_seconds, boohtacord_push_relay_results_total, boohtacord_push_relay_observer_up, boohtacord_push_relay_queue_oldest_seconds, boohtacord_push_relay_queue_pending, boohtacord_push_relay_sending_enabled (catalog's private Prometheus when configured).",
+      "consumer": [
+        "docker/observability/dashboards/notifications.json",
+        "docker/observability/notification-alerts.yaml"
+      ],
+      "evidence_path": "evidence/notifications/local-2026-10-25.json",
+      "verification": "Historical local-only evidence at the source snapshot; release/physical provider acceptance not run. Records passing backend (1571 Go tests, no skips), contract, query, Flutter and Web checks (1681 Web tests and four browser tests); real-stack local-feature harness and Go race were blocked.",
+      "remaining": "Release/physical provider acceptance not run: no external provider requests, no physical Android/iPhone or Firefox/Safari/iOS Home Screen provider acceptance, no signed native release, no production telemetry demonstrated."
+    }
+  ]
+}

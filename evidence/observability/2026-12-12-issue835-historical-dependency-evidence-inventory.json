@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "issue": 835,
+  "source_base": "dd08be64dd520058b3a425e36c68ee84a2d17620",
+  "scope": "Historical evidence indexing only, in English: aggregate pass counts and scope of cited bounded local results recorded at source base dd08be64dd520058b3a425e36c68ee84a2d17620. Excludes test steps, fault and authentication inputs, failure-triggering techniques, internal infrastructure identifiers, and payloads. No issue is reproduced and no test or runtime source is changed; hosted acceptance on exact source and live telemetry remain separate evidence where noted.",
+  "reviews": [
+    {
+      "pr": 866,
+      "merge_sha": "3edfb8ff4870778c6ef8aed402058c1d51798ca1",
+      "capability": "Login user service maps the auth.login.server dependency signal in a private tracing backend; no catalog consumer.",
+      "runtime_producer": [
+        "backend/internal/identity/login_user/service.go"
+      ],
+      "signal": "auth.login.server",
+      "consumer": [],
+      "evidence_path": "evidence/qa/issue661-auth-faults-2026-11-29.md",
+      "verification": "Cited bounded local result: final stable local authentication dependency matrix 32/32 with 76 source hashes; owned cleanup and UI registrations 30/30 including 2132 unit tests/build, local responsive stack, and 14/14 complete auth profiles. Several focused Go tests had database-dependent skips and do not provide full real-DB CI acceptance. Superseded/invalidated runs are retained in this historical record.",
+      "remaining": "Exact-source hosted acceptance pending; no broader deployed or physical scope or live trace-export proof."
+    },
+    {
+      "pr": 870,
+      "merge_sha": "6b1d3040ba3d47336c67be54029c0615cb357e73",
+      "capability": "Chat message send services map the message.send.server dependency signal in a private tracing backend; no catalog consumer.",
+      "runtime_producer": [
+        "backend/internal/chat/create_text_message/service.go",
+        "backend/internal/chat/send_direct_message/service.go"
+      ],
+      "signal": "message.send.server",
+      "consumer": [],
+      "evidence_path": "evidence/qa/issue661-dependency-outage-2026-11-29.md",
+      "verification": "Bounded local isolated runtime: 20 cases with 346 source hashes; stable source and owned cleanup reported, with a retained uninspectable stopped container metadata entry excluded from the cleanup claim. Historical Go suite against real disposable PostgreSQL: 2183 pass, zero skip, zero fail. The runtime receipt precedes later contract-whitespace and CI test placement changes. Historical hosted collection rejected the report.",
+      "remaining": "Exact committed-source hosted acceptance and live telemetry are separate evidence and are not established here; no deployed or physical-media capacity claims."
+    }
+  ]
+}

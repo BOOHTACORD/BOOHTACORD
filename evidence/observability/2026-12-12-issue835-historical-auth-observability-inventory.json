@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "issue": 835,
+  "source_base": "dd08be64dd520058b3a425e36c68ee84a2d17620",
+  "scope": "Evidence-only indexing packet for historical auth observability attribution at source_base: PRs 547, 548, 549, 672. The cataloged Prometheus metric names refer to private storage when configured, distinct from the private Tempo span auth.login.server. None of the four historical reports establishes current telemetry export.",
+  "reviews": [
+    {
+      "pr": 547,
+      "merge_sha": "0d6712eff067a570b41911f6d10a3b647606f064",
+      "capability": "Login user service auth trace attribution (historical)",
+      "runtime_producer": [
+        "backend/internal/identity/login_user/service.go"
+      ],
+      "signal": [
+        "auth.login.server"
+      ],
+      "consumer": [],
+      "evidence_path": "evidence/security/sec02-dummy-hash-2026-10-23.md",
+      "verification": "Focused backend verification and spec traceability reported PASS. No network timing or deployment proof.",
+      "remaining": "Current source attribution does not prove that the historical test emitted a trace."
+    },
+    {
+      "pr": 548,
+      "merge_sha": "7624f8685d1b02c42b55c7efb84993d9d1fac298",
+      "capability": "Password KDF admission observability (historical)",
+      "runtime_producer": [
+        "backend/internal/identity/login_user/service.go",
+        "backend/internal/identity/password/admission.go",
+        "backend/internal/identity/password/metrics.go"
+      ],
+      "signal": [
+        "auth.login.server",
+        "voice_platform_auth_kdf_admission_seconds",
+        "voice_platform_auth_kdf_cancelled_total",
+        "voice_platform_auth_kdf_rejected_total",
+        "voice_platform_auth_kdf_work_seconds",
+        "voice_platform_auth_kdf_active",
+        "voice_platform_auth_kdf_capacity",
+        "voice_platform_auth_kdf_waiting"
+      ],
+      "consumer": [],
+      "evidence_path": "evidence/security/sec04-kdf-admission-2026-10-23.md",
+      "verification": "Passing automated implementation checks and local UI observations; some focused database-dependent tests were skipped.",
+      "remaining": "No production deployment, load, or physical-device result established."
+    },
+    {
+      "pr": 549,
+      "merge_sha": "70c803fc12eab18d3e68c03749d7ff140c31c63d",
+      "capability": "Login admission budget observability (historical)",
+      "runtime_producer": [
+        "backend/internal/identity/admit_login/budget.go",
+        "backend/internal/identity/admit_login/metrics.go"
+      ],
+      "signal": [
+        "voice_platform_login_admission_seconds",
+        "voice_platform_login_admission_total",
+        "voice_platform_login_completion_total",
+        "voice_platform_login_budgets_active",
+        "voice_platform_login_budgets_capacity",
+        "voice_platform_login_reservations_active"
+      ],
+      "consumer": [],
+      "evidence_path": "evidence/security/sec01-login-admission-2026-10-23.md",
+      "verification": "Local automated stages and bounded browser service-response presentation reported.",
+      "remaining": "No physical devices, forced-policy native runtime, production load, external storage, or release publication established."
+    },
+    {
+      "pr": 672,
+      "merge_sha": "c2bb5867a87d383921ce5d7159b23532dd1dd484",
+      "capability": "Login failure admission observability (historical)",
+      "runtime_producer": [
+        "backend/internal/identity/track_login_failures/budget.go"
+      ],
+      "signal": [
+        "voice_platform_login_failure_admission_total",
+        "voice_platform_login_failure_completion_total"
+      ],
+      "consumer": [],
+      "evidence_path": "evidence/qa/issue-137-failure-window-2026-11-07.md",
+      "verification": "PASS_SCOPED of isolated acceptance, focused Go and race checks, spec/contract checks, and owned cleanup.",
+      "remaining": "No physical network, shipping-client retry, or production proof established."
+    }
+  ]
+}

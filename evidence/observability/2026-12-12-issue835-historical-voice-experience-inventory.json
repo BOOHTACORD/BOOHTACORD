@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "issue": 835,
+  "source_base": "dd08be64dd520058b3a425e36c68ee84a2d17620",
+  "scope": "Issue 835 post-audit delta inventory of historical voice experience changes (PRs 650 and 678). This packet reviews the original historical evidence documents and the current catalog/source attribution only, and distinguishes each from a live export: it contains no live telemetry and no copied payloads, private log content, identifiers, credentials, or security mechanics.",
+  "reviews": [
+    {
+      "pr": 650,
+      "merge_sha": "e764a3fd38525c250b9593747d6ccc4858a75364",
+      "capability": "Historical #648 Windows listener voice recovery: unaided rejoin of the same room after an owned LiveKit stoppage.",
+      "runtime_producer": [
+        "clients/web/src/voice/voice_reconnect_monitor.ts",
+        "clients/web/src/voice/voice_session_admission.ts"
+      ],
+      "signal": "voice.reconnect and voice.join (private Tempo catalog attribution for the changed Web paths)",
+      "consumer": [
+        "docker/observability/dashboards/traces.json"
+      ],
+      "evidence_path": "evidence/qa/issue648-windows-recovery-2026-11-04.md",
+      "verification": "The historical evidence document records a release-mode Flutter test entrypoint on Windows 1.0.49+85 against isolated API/PostgreSQL/LiveKit. Twice after an owned LiveKit stoppage of at least 130 seconds the client rejoined the same room unaided with a newly acquired lease. This is a Windows runtime proof and is not assigned to any Web span.",
+      "remaining": "No installed-package, microphone, API-only outage, real server cancellation, other platform, 5/15-minute or production coverage. The separate evidence/media/livekit-network-voice-recovery-2026-11-04.json records only source fingerprint revalidation; its runtime is NOT_RUN."
+    },
+    {
+      "pr": 678,
+      "merge_sha": "7c7614e77eb23de04dff73408686e4676be2b889",
+      "capability": "Join and screen cues (voice sound client integration).",
+      "runtime_producer": [
+        "backend/internal/media/issue_livekit_credential/service.go"
+      ],
+      "signal": "voice.credential.server (private Tempo source attribution; no catalog consumers)",
+      "consumer": [],
+      "evidence_path": "evidence/qa/voice-sound-client-integration-2026-11-07.md",
+      "verification": "Catalog attribution: the changed backend path matches the current voice.credential.server private Tempo source path and has no catalog consumers, establishing a source attribution separate from cue playback and remote trace delivery. The historical evidence document records real disposable browser profile flows at 1440/393 CSS pixels with decoded PCM, a real two-browser SFU run with synthetic canvas screen video and authenticated MP3, a Windows full-app profile flow with mocked picker, and a physical Samsung Android profile flow.",
+      "remaining": "Human audibility remains unverified; the actual Windows OS picker and iOS are unverified; local flows do not establish canonical or deployed acceptance."
+    }
+  ]
+}

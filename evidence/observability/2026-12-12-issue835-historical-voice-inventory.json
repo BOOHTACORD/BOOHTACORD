@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "issue": 835,
+  "source_base": "dd08be64dd520058b3a425e36c68ee84a2d17620",
+  "scope": "Three selected historical voice admission/recovery merges at source_base: PR 863 (Web early SFU signaling replacement), PR 871 (long outage recovery Web and Flutter), PR 885 (Web attempt owner). Catalog signal references are source attribution only; behavior is cited from the exact historical evidence record named in each review.",
+  "reviews": [
+    {
+      "pr": 863,
+      "merge_sha": "8adbc439d88c9fe5b3d79703a0566c65ede51b73",
+      "capability": "Web early SFU signaling replacement",
+      "runtime_producer": [
+        "clients/web/src/voice/voice_session_admission.ts"
+      ],
+      "signal": "Existing catalog voice.join private Tempo (source attribution only)",
+      "consumer": [
+        "docker/observability/dashboards/traces.json"
+      ],
+      "evidence_path": "evidence/qa/issue785-web-rejoin-2026-11-28.md",
+      "verification": "Isolated exact repair acceptance recorded one lease, two credential checks and recovered decoded video; final registered Web 29/29",
+      "remaining": "Delivery to deployed dashboards and the historical uncontrolled root cause remain open"
+    },
+    {
+      "pr": 871,
+      "merge_sha": "c97841f281dc4d2e36c15356f42eee5cbc2d20e6",
+      "capability": "Long outage recovery Web and Flutter",
+      "runtime_producer": [
+        "clients/web/src/voice/recovery_telemetry/submit.ts",
+        "clients/flutter/lib/src/features/voice/recovery_telemetry/submit.dart",
+        "backend/internal/observability/ingest_client_traces/voice_recovery/metrics.go"
+      ],
+      "signal": "Existing catalog voice.reconnect to traces.json and existing catalog boohtacord.voice.recovery.attempts to incidents.json (source attribution only)",
+      "consumer": [
+        "docker/observability/dashboards/traces.json",
+        "docker/observability/dashboards/incidents.json"
+      ],
+      "evidence_path": "evidence/voice/issue648-recovery-2026-11-30.md",
+      "verification": "Issue-648 record documents the 120/120/300/900-second early owned Chromium matrix predating the final unrelated event fix, and separately the final Windows and Android paired 120-second receipt",
+      "remaining": "Exact final full matrix, physical hearing and deployed stored telemetry remain separate open items"
+    },
+    {
+      "pr": 885,
+      "merge_sha": "7d41ac4fc012dacc9561021a280f9833b1b548bc",
+      "capability": "Web attempt owner",
+      "runtime_producer": [
+        "clients/web/src/voice/voice_session_admission.ts",
+        "clients/web/src/voice/voice_session_shutdown.ts"
+      ],
+      "signal": "Existing catalog voice.join and voice.leave private Tempo (source attribution only)",
+      "consumer": [
+        "docker/observability/dashboards/traces.json"
+      ],
+      "evidence_path": "evidence/voice/issue876-web-owner-2026-12-01.md",
+      "verification": "Controlled Room identity, logout/dispose and successor races. Earlier local browser run retained a conditional skip, then registered Web passed 29/29 on its own source. The diagnostic follow-up recorded 2183 Web unit tests, typecheck and build.",
+      "remaining": "Installed, physical and deployed acceptance remains open. The earlier 29/29 runtime receipt does not cover the diagnostic follow-up."
+    }
+  ]
+}

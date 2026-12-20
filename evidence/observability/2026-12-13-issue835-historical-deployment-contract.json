@@ -1,0 +1,47 @@
+{
+  "audit": "#835 WP0 historical PR #601 deployment integration",
+  "status": "REVIEWED",
+  "source_commit": "0703ae58db20f7aa7e21e67691114867b3c81c94",
+  "merge_commit": "c0af3e7a42db1dd0435a50d215cbb27b3a7f1df1",
+  "date": "2026-12-13",
+  "method": "static source/config verification; no runtime, production, network, or Git execution claims",
+  "compose_topology": {
+    "entry": "deploy/compose.yaml includes ./operators.yaml and ./livekit/compose.yaml (resolved)",
+    "volume": "single named volume screen-previews-data declared once in deploy/compose.yaml",
+    "mount_target": "/var/lib/voice-platform/screen-previews",
+    "mounted_in": ["screen-preview-storage-init", "api", "egress"],
+    "api_env": "api sets SCREEN_PREVIEW_DIRECTORY=/var/lib/voice-platform/screen-previews, matching the mount target",
+    "initializer": "one-shot busybox screen-preview-storage-init (restart: no) runs mkdir -p and chmod 0777 on the mount point inside the private shared named volume; no claim that the path is world-readable outside these mounts and no claim of hardened mount permissions",
+    "ordering": "api and egress both depend on screen-preview-storage-init with condition service_completed_successfully"
+  },
+  "egress_service": {
+    "image": "ghcr.io/boohtacord/egress@sha256:5900cca3897505ed264ad887a70dde4d26be9bea3f6a203f803e611772a09040 (digest-pinned)",
+    "depends_on": {"redis": "service_healthy", "livekit": "service_started", "screen-preview-storage-init": "service_completed_successfully"},
+    "config": "deploy/livekit/egress.yaml mounted read-only at /etc/egress.yaml; targets internal ws://livekit:7880 and redis:6379",
+    "published_ports": "none",
+    "networks": ["private", "telemetry-egress"]
+  },
+  "release_topology": "tools/build/server/inputs.py TOPOLOGY_PATHS includes deploy/compose.yaml, deploy/livekit/compose.yaml and deploy/livekit/egress.yaml, so the archive includes both Compose paths and the Egress YAML",
+  "screen_preview_contract": {
+    "path": "tools/verify/contracts/screen_preview.ps1",
+    "server_owns_capture": true,
+    "ttl_seconds": 90,
+    "refresh_seconds": 30,
+    "client_upload_status": 410,
+    "jpeg": "private, no-store, <= 14 KiB",
+    "no_update_status": 204,
+    "realtime": "metadata-only hints"
+  },
+  "codex_verification": [
+    "rendered Compose model resolved independently",
+    "four native archive config entries",
+    "focused OpenAPI/realtime assertions",
+    "21 Python tests",
+    "11 Go tests"
+  ],
+  "limitations": [
+    "source/config verification only; no production or runtime claims",
+    "actual production deployment acceptance is separate",
+    "Flutter sender acceptance is separate"
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "schema": "issue835-historical-inventory/v1",
+  "issue": 835,
+  "work_package": "WP0",
+  "recorded": "2026-12-13",
+  "source_record": "evidence/qa/web-dm-clipboard-2026-11-26.md",
+  "feature": "FE-55 Web DM image clipboard: structured 507 error, scoped draft retention, explicit retry leaf",
+  "merge_verification": {
+    "pull_request": 860,
+    "merge_commit": "0173e6a82b43497c7a7ba79a967c83a2aa429b30",
+    "paths": 26,
+    "release": "0703ae58db20f7aa7e21e67691114867b3c81c94",
+    "status": "independently verified on GitHub; the record's earlier pending CI (remaining registered profiles, authenticated core journeys, exact-head hosted CI) is historical preparation, with final results recorded in the PR before merge"
+  },
+  "scope": {"surface": "web-only", "base_commit": "57bed06e68d26fa835d25bd0c612c69e28631efa", "unchanged": ["existing API/ACL", "dependencies", "native Flutter"]},
+  "structured_507": {
+    "problem": "DM uploader discarded HTTP status/code in a plain Error, so the shared scoped queue could not recognize real 507/INSUFFICIENT_STORAGE",
+    "fix": "legacy diagnostic text preserved and structured status 507 / code INSUFFICIENT_STORAGE added; implementation moved into the child attachment_upload leaf with old-path forwarding; picker imports the native child",
+    "verification": "after the error fix 27 nearest unit cases and 18 TEXT/DM browser cases PASS; final 21 Edge cases PASS including 12 new DM cases",
+    "layout": "4 507 error-layout combinations at 1440/393px and 100/200% text; known error copy wraps without hiding the editor",
+    "pre_fix_baseline": "units 9 PASS / 2 FAIL (missing structured fields, queue explanation); browser 8 PASS / 1 FAIL (507 remained technical text); all 6 existing attachment API tests passed"
+  },
+  "retry_and_draft_retention": {
+    "same_file_retry": "ready retry attachment survives B/A scope navigation with the exact same ID",
+    "retained_draft_on_scope_switch": "drafts for A and B are restored separately; pending A/B scope switch carries no old file IDs",
+    "regression_found_and_fixed": "return-to-scope test reproduced ready attachment loss in TEXT and DM (2 FAIL); both native picker bindings now coalesce scope/token changes",
+    "explicit_send": "no automatic send; explicit Send after 507 retry delivers the retained image",
+    "capacity_scenario": "two held real channel uploads reserve 50MB; another DM participant receives structured 507; release restores capacity and explicit retry succeeds after replacing OS clipboard"
+  },
+  "synthetic_vs_real": {
+    "synthetic": "browser test events are synthetic and not OS clipboard proof; cover selection/co-pasted text, no auto-send, pending A/B scope switch, explicit 507 retry, 11-file rejection, inclusive 25MB/oversize validation; native snapshots show synthetic thumbnails",
+    "real": "isolated owned Go/PostgreSQL/HTTPS acceptance on Chromium 153.0.8010.12 with trusted Ctrl+V, no network mocks, owned resources removed afterward; actual protected download matches actual pasted PNG hash after browser normalization",
+    "failed_harness_runs_retained": "QA-script syntax error, missing navigation-tab action, and 393 account-setup stop are retained and do not certify the full journey"
+  },
+  "historical_group_counts": {
+    "real_dm_groups": {"count": 8, "widths_px": [1440, 393], "mode": "trusted Ctrl+V, no network mocks, owned runtime"},
+    "text_groups": {"count": 6, "widths_px": [1440, 393], "mode": "trusted clipboard/API TEXT helper/binding regression"},
+    "captures_are_distinct": "22 reviewed captures at source resolution = 10 Edge DM states (incl. 4 507/large-text combinations) + 6 actual DM + 6 actual TEXT; capture review is separate from the group counts above"
+  },
+  "delivery_and_privacy_regression": {
+    "authorized_participant": "independent participant receives the message, original bytes, and normalized nosniff preview",
+    "denied_reads_and_uploads": "third MEMBER and nonparticipant ADMINISTRATOR cannot read history/search/original/preview or upload",
+    "cross_dm_isolation": "valid file from DM-A cannot attach to DM-B",
+    "acl_note": "no production rate limit, required role, or ACL assertion was weakened"
+  },
+  "cancellation_caveat": "pending transport cancellation left 0 server-reserved bytes at both widths; zero admitted bytes after scoped cancel does not prove partial server-stream cleanup",
+  "broader_regression": {"web_units": "2096/604 files PASS", "production_build": "PASS", "registered_accessibility": "163/163 PASS", "native_contract_runner": "PASS", "native_python": "28 platform/environment skips declared; no skipped native/media gate inferred as PASS", "geometry": "320/393/1440px and 100/200% text cases PASS; no CSS change made"},
+  "not_inferred": ["new runtime telemetry beyond this record", "Apple or Flutter clipboard acceptance", "physical/native Flutter acceptance", "media acceptance", "current production acceptance", "global shell/media readiness from transient roster/service hints, navigation refresh or tooltips", "screenshot baseline (none approved)"],
+  "excluded_from_inventory": ["fixture identities", "credentials", "protected payload contents", "operational load reproduction"],
+  "production_fingerprint_paths": ["clients/web/src/direct_message/attachment_upload/client.ts", "clients/web/src/direct_message/direct_message_attachment_upload_client.ts", "clients/web/src/direct_message/DirectMessageAttachmentPicker.vue", "clients/web/src/conversation/TextMessageAttachmentPicker.vue"]
+}

@@ -1,0 +1,83 @@
+{
+  "status": "REVIEWED",
+  "review_type": "one bounded Web source audit (#835 WP0)",
+  "issue": "835",
+  "work_package": "WP0",
+  "reviewed_at": "2026-12-13",
+  "branch": "codex/web-835-window-audio-selection",
+  "historical_reference": {
+    "issue": "569",
+    "merged_commit": "e9531e1659d5cf2a5df7902c77333ba6b45d0fba",
+    "current_release_source": "0703ae58db20f7aa7e21e67691114867b3c81c94",
+    "note": "Provided by the task as verified-merged history; not re-verified here because this audit used no git/shell."
+  },
+  "sources_read": [
+    "clients/web/src/voice/screen_publisher/window_audio_capture.ts",
+    "clients/web/src/voice/screen_publisher/window_audio_capture.spec.ts",
+    "clients/web/src/voice/screen_publisher/livekit_port.ts",
+    "clients/web/src/voice/livekit_screen_publishing.spec.ts",
+    "docs/observability/signal-catalog.json (screen.share.start entry, observed extent lines ~13572-13660)"
+  ],
+  "wrapper_behavior": {
+    "entry_point": "withWindowAudioPreference(capture, mediaDevices?) wraps one capture callback; defaults to navigator.mediaDevices and runs capture unpatched when mediaDevices is absent",
+    "patch_window": "Defines a wrapper over mediaDevices.getDisplayMedia only for the duration of one capture(); it enriches at most one request (only when that request asks for audio), then restores before invoking the native method so the browser picker never runs while patched",
+    "restoration": "Idempotent via a restored flag; re-applies the saved property descriptor with Object.defineProperty when one existed, otherwise Reflect.deleteProperty; also runs in finally on rejection",
+    "port_integration": "livekit_port.ts port.start wraps participant.setScreenShareEnabled(true, screenCapturePlan(profile), publicationPlan(profile)) in withWindowAudioPreference"
+  },
+  "preference_vs_capability": {
+    "finding": "windowAudio:'window' is sent only as a getDisplayMedia preference hint when options.audio is truthy; the wrapper performs no capability detection",
+    "implication": "Browsers without windowAudio support ignore the hint, so a successful capture call does not prove window-sourced audio was obtained"
+  },
+  "behavior_coverage": {
+    "audio_requested": "options.audio truthy -> options spread with windowAudio:'window'; named native test asserts audio:true, video:true, windowAudio:'window' reaches getDisplayMedia exactly once and the method is already restored inside the call",
+    "audio_disabled": "options.audio falsy -> native method called with unchanged options (named test 'leaves a video-only capture request unchanged')",
+    "no_invocation": "mediaDevices undefined or getDisplayMedia not a function -> capture() runs unpatched (source review only; no dedicated native test)",
+    "rejection": "Failure before getDisplayMedia and browser picker rejection (AbortError) propagate with restoration intact via finally (two named native tests)",
+    "non_configurable_fallback": "If Object.defineProperty throws for a non-configurable property, the catch branch runs capture() unpatched and without the preference (source review only; no dedicated native test)"
+  },
+  "native_tests": {
+    "clients/web/src/voice/screen_publisher/window_audio_capture.spec.ts": [
+      "asks the browser for selected-window audio and restores its capture method immediately",
+      "leaves a video-only capture request unchanged",
+      "restores the capture method when the screen-share operation fails before requesting capture",
+      "restores the capture method if the browser rejects the selected window"
+    ],
+    "clients/web/src/voice/livekit_screen_publishing.spec.ts": [
+      "prefers audio from the selected window for the browser capture (stubs global navigator.mediaDevices, exercising the wrapper default path at port level)"
+    ],
+    "execution": "NOT_RUN in this audit; Codex runs focused native tests next"
+  },
+  "signal_screen_share_start": {
+    "catalog": "docs/observability/signal-catalog.json",
+    "source_name": "screen.share.start",
+    "type": "span/event",
+    "producers_listed_by_catalog": [
+      "clients/flutter/lib/src/telemetry/traced_app_state.dart",
+      "clients/web/src/telemetry/action_scope/scope.ts",
+      "clients/web/src/telemetry/client_tracing.ts",
+      "clients/web/src/voice/voice_screen_session.ts"
+    ],
+    "attribute_contract": "contracts/telemetry-flow-v1.json#fields; bounded flow attributes only (names such as app.flow.stage/outcome/reason, app.media.session.id; no values recorded here)",
+    "storage_declared": "private Tempo",
+    "declared_consumers": "docker/observability/dashboards/traces.json (uid boohtacord-traces, panels 41, 42, 43, 48, 50)",
+    "explicitly_shows": "A bounded screen.share.start span/event source contract with flow attributes; catalog decision 'keep'; delivery transport client-relay with runtime_status NOT_RUN",
+    "cannot_prove": [
+      "That the windowAudio preference was sent or honored by any browser",
+      "That window audio was actually captured or mixed into the publication",
+      "Any window-audio-specific outcome: the bounded attribute list carries no window-audio state",
+      "Runtime delivery to Tempo or dashboard results; the catalog marks references as declared_consumer only and proof as source contract only"
+    ]
+  },
+  "not_run": {
+    "real_os_picker_capture": "NOT_RUN",
+    "independent_hearing_local_levels": "NOT_RUN",
+    "deployed_tempo_grafana": "NOT_RUN"
+  },
+  "constraints_honored": {
+    "files_modified": "This evidence file only",
+    "unchanged": "Source products, tests, contracts, generated files unchanged",
+    "data": "No high-cardinality values recorded; repository paths and attribute names only",
+    "no_github_no_shell_no_broad_discovery": true,
+    "next": "Codex runs focused native tests: clients/web/src/voice/screen_publisher/window_audio_capture.spec.ts and clients/web/src/voice/livekit_screen_publishing.spec.ts"
+  }
+}

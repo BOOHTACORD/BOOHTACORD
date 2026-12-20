@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "issue": 835,
+  "source_base": "dd08be64dd520058b3a425e36c68ee84a2d17620",
+  "scope": "One selected historical Flutter startup merge at source_base: PR 856. Historical FE-67 retry-generation scope. This mapping does not prove runtime telemetry delivery.",
+  "reviews": [
+    {
+      "pr": 856,
+      "merge_sha": "73912f20a5b729a4f8175669ec30cb4bbfbdc9c4",
+      "capability": "Expired startup retry generation isolation (FE-67)",
+      "runtime_producer": [
+        "clients/flutter/lib/src/features/session/lifecycle/restore.dart"
+      ],
+      "signal": "session.restore and startup in private Tempo (source attribution only)",
+      "consumer": [
+        "docker/observability/dashboards/traces.json"
+      ],
+      "evidence_path": "evidence/qa/flutter-startup-timeout-2026-11-25.md",
+      "verification": "Seven focused retry-generation tests and 162 neighboring session/app-state/realtime tests pass. Android emulator acceptance used the real loopback API, PostgreSQL, WebSocket and real storage. The Windows case used the real API, PostgreSQL and WebSocket, but preferences and secure storage were in-memory. The original Android captures were reviewed.",
+      "remaining": "Neither an installed Windows release nor physical device or media acceptance. macOS Keychain/signed release and physical iOS not run. The wider Web gate retained initial fixture failures which passed targeted reruns, not a clean full-pass claim. Exact-head hosted and deployed telemetry are separate evidence."
+    }
+  ]
+}

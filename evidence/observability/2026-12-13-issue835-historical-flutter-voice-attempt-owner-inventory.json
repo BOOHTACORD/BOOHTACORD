@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "issue": 835,
+  "workpack": "WP0",
+  "packet": "historical-flutter-voice-attempt-owner",
+  "inventory_date": "2026-12-13",
+  "source_base": "Branch codex/web-835-post-audit-delta per the conversation-start git snapshot (only untracked evidence files). This inventory was written from read-only file reads only: no shell, network or Git commands and no product edits. Historical facts come from evidence/voice/issue876-flutter-owner-2026-12-01.md and clients/flutter/lib/src/features/voice/attempt_owner/attempt_state.dart; anything beyond those records plus the workpack's verified merge is recorded as unverified.",
+  "merge": {
+    "pr": 886,
+    "merge_commit": "c259716559d84684746571f232ce114c9e03aead",
+    "changed_paths": 105,
+    "release": "0703ae58db20f7aa7e21e67691114867b3c81c94",
+    "state": "The Flutter attempt-owner PR reached GitHub merged state; merge c259716559d84684746571f232ce114c9e03aead (105 paths) was independently verified for this workpack and is contained in release 0703ae58db20f7aa7e21e67691114867b3c81c94."
+  },
+  "dated_preparation_wording": "The 2026-12-01 evidence text carries 'exact-head CI/merge PENDING', hosted Windows GUI/SFU plus final Contracts/preflight and merge as still required, and 'Web head 4a2e6a7d integrated for preparation; its CI/merge and the separate Flutter PR CI/merge still required'. That is preparation wording dated before the merge; the PR has since reached merged state, so those pending clauses are historical, not current gates.",
+  "owner_surface": "attempt_state.dart defines mixin VoiceAttemptState (part of controller.dart): all attempt state is private with read-only public getters - closing, pendingRoom, voicePhase, voiceChannel, room, voiceEvents, voiceAdmissionPending, disposed, operationRevision, voiceRecoveryGeneration/Active/UnreleasedLease/IntentId/IntentChannelId, lastVoiceAdmissionFailure, leaseId; the join-time revoked-lease map and recovery released-lease set are exposed only through UnmodifiableMapView/UnmodifiableSetView; the single setter _leaseId notifies screen.previewLeaseChanged. Only this owner library mutates an attempt; SDK objects retain identity.",
+  "terminal_view_encapsulation": "The first candidate exposed its mutable disconnect tracker (lease binding and generation) and a focused public-view test was RED on a foreign-lease assignment; the tracker is now private behind a live read-only VoiceDisconnectView. All 18 terminal commands and the one direct channel-binding write stay inside the owner library; public property writes and tracker mutation commands are rejected, while real join/Leave still update the same held view.",
+  "stale_completions_and_cleanup": "Captured-scope guards: successor interleavings (obsolete failure/global screen effects, and stale microphone-permission adoption in the credential case) were RED then PASS after guards. Dispose lease regression was RED (no release) then PASS with captured cleanup: a replaced/disposed authentication scope must not send an old lease operation using successor credentials. Captured local Room/listener cleanup still runs; AppState tears down its authentication scope before the voice owner, and the best-effort dispose release is conditional on a still-current session.",
+  "preserved_policy": "Lease ownership/transition policy, voice recovery generation and lease accounting, join-time revocation tracking and the server disconnect/expiry policy are preserved unchanged; leave/logout/account switch stay covered by existing admission/close barriers. Fixture audit preserved original assertions and non-setup text across all 31 affected test libraries/parts, with 138 setup assignments migrated through the hidden fixture capability and zero production consumers. No new telemetry is claimed: VoiceRecoveryTelemetry remains an owner field and the opt-in relay test stays skipped.",
+  "tests_final": {
+    "focused_suite": "117 PASS (expanded focused suite plus the new terminal regression 1/1)",
+    "full_app_suite": "2123 PASS plus three pre-existing conditional skips (opt-in telemetry relay, two macOS-only updater tests); no owner/corpus test skipped",
+    "analyzer": "flutter analyze --no-pub --no-fatal-infos exit 0, no errors/warnings (109 informational diagnostics)",
+    "earlier_checkpoints": "Chronological: 80 focused voice scope/recovery/revocation PASS; privacy tests 8 RED then PASS; structural migration 98 PASS; 106 focused PASS; 2117 full PASS - all before final terminal-view encapsulation"
+  },
+  "native_runtime_final": {
+    "drivers": "14/14 original drivers completed with exit 0 on the final candidate: 12 PASS and 2 PASS_SCOPED (issue785 background listener pair, issue785 background microphone uplink). Windows targets are roster and startup-retry; Android targets cover local QA, RNNoise SFU, issue689 delivery revocation/envelope/heartbeat/listener/roster/topology-history, issue786 deafen and startup retry.",
+    "platforms": "Two Windows targets (harness-reported preferences/secure-storage replacements; Windows media/SFU remains a hosted gate) and twelve Android targets on an API35 x86_64 AOSP emulator; API, PostgreSQL, WebSocket and SFU are disposable real services; the paired Web peer is the preceding dc442298 Web owner.",
+    "pass_scoped_note": "The private queue's final summary initially rejected PASS_SCOPED on an analysis-only plain-PASS assumption, not an app failure; original statuses/results are retained unchanged and the 12 plain PASS plus 2 PASS_SCOPED are accepted only in their documented pilot scope.",
+    "scoped_outcomes": "Background listener: same Room and listener phase, no microphone publication, decoded duration advanced 125.16 s during the 120 s background period with mediaPlayback FGS at all five samples. Background uplink: same Room/microphone track, sender packets 13 -> 609 and bytes 3311 -> 50545 with the independent receiver advancing. These are transport/FGS proofs only, not intelligibility, acoustic output, physical-device, keyguard or network-handover acceptance."
+  },
+  "checkpoint_distinction": [
+    "Historical earlier checkpoint: the earlier bounded native proof (Windows smoke, Android listener/deafen, 57 changed-file byte match and its artifact hashes) identifies the preceding candidate, not the final private terminal view; those results and hashes stay preserved and are not relabelled final-source evidence.",
+    "Final candidate runtime: all 57 changed production Dart files match the normalized frozen runtime manifest, and the 14/14 driver run above belongs to this candidate.",
+    "Current release: merge #886 c259716559d84684746571f232ce114c9e03aead (105 paths) is independently verified in release 0703ae58db20f7aa7e21e67691114867b3c81c94; the evidence's branch, baseline and accepted-master hashes are historical."
+  ],
+  "not_inferred": [
+    "No physical-device or installed-release acceptance; physical speech/audibility and installed release remain NOT_RUN.",
+    "No iOS/macOS runtime evidence; the two macOS updater tests are pre-existing skips and no Apple device run is recorded.",
+    "No deployed signal proof: no production deployment, release publication or production telemetry delivery is claimed.",
+    "No new telemetry beyond preserved owner state; hosted exact-head Windows GUI/SFU and final Contracts/preflight were pilot-completion gates at preparation time.",
+    "No physical microphone audibility, intelligibility, acoustic output, keyguard or network-handover acceptance is inferred from the scoped emulator uplink and listener results."
+  ]
+}

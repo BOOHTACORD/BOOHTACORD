@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "issue": 835,
+  "source_base": "dd08be64dd520058b3a425e36c68ee84a2d17620",
+  "scope": "Historical background playback and resume receipts for issue 785. Catalog signals are source attribution only; each historical behavioral receipt keeps its own tested source and limits. No new exported signals are claimed.",
+  "reviews": [
+    {
+      "pr": 824,
+      "merge_sha": "daa96b53ff1cee6d8629428e85afeb76bdb7c553",
+      "capability": "Web foreground voice resume",
+      "runtime_producer": ["clients/web/src/voice/voice_session_admission.ts"],
+      "signal": "voice.join (private Tempo, catalog source attribution only)",
+      "consumer": ["docker/observability/dashboards/traces.json"],
+      "evidence_path": "evidence/qa/issue785-mobile-web-resume-2026-11-17.json",
+      "verification": "Receipt records registered voice interface and actual stack 1440/393 PASS; broad Web status BLOCKED due to skipped screen-profile baseline; single-listener Android Chrome emulator scoped resume showed connected UI.",
+      "remaining": "Paired physical media and iOS, full registered gate and deployed signals are unproven."
+    },
+    {
+      "pr": 832,
+      "merge_sha": "0e9bcd9c335bf95bbdc0deddc5fd814c4093f10b",
+      "capability": "Flutter listener foreground playback service",
+      "runtime_producer": ["clients/flutter/lib/src/features/voice/background_playback/sync.dart"],
+      "signal": "voice.background (private Tempo, catalog source attribution only)",
+      "consumer": ["docker/observability/dashboards/traces.json"],
+      "evidence_path": "evidence/qa/issue785-android-background-playback-2026-11-20.json",
+      "verification": "Receipt records a paired Chromium sender and Android Flutter API35 emulator receiver; 120.002 seconds observed background, 125.12 seconds decoded duration during background, one subscribed track and zero local publications.",
+      "remaining": "Acoustic and physical-device acceptance and deployed signals are unproven."
+    },
+    {
+      "pr": 862,
+      "merge_sha": "536f39c5dbede4e8b73f43178d80c468119b3b01",
+      "capability": "Flutter background playback start and sync fencing",
+      "runtime_producer": ["clients/flutter/lib/src/features/voice/background_playback/sync.dart"],
+      "signal": "voice.background (private Tempo, catalog source attribution only)",
+      "consumer": ["docker/observability/dashboards/traces.json"],
+      "evidence_path": "evidence/qa/issue785-playback-recovery-2026-11-28.md",
+      "verification": "Receipt records isolated API33/34/35 emulator paired listener checks, API33 SFU and API34 API controlled fault cases, 37 focused Flutter checks and 29/29 registered Web rerun after preserved historical Web rejoin failure.",
+      "remaining": "No claim about its cause or repair; separate 60-minute physical audibility, keyguard/Doze, iOS/mobile browser and production delivery remain open."
+    }
+  ]
+}

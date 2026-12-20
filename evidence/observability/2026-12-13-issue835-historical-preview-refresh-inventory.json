@@ -1,0 +1,92 @@
+{
+  "inventory": "2026-12-13-issue835-historical-preview-refresh",
+  "issue": 835,
+  "workPackage": "WP0",
+  "generatedAt": "2026-12-13",
+  "method": "read-only inventory; only cited paths read; no product edits, shell, networking or GitHub mutations",
+  "citedInputs": [
+    "evidence/qa/web-stream-card-preview-quality-2026-10-28.md",
+    "clients/web/src/voice/screen_thumbnail.ts",
+    "clients/web/src/voice/screen_preview/reader.ts",
+    "backend/internal/media/screen_preview/jpeg.go",
+    "clients/web/src/voice/ParticipantScreenPreview.vue (relevant functions only)",
+    "clients/web/src/voice/screen_viewer_controller.ts (relevant functions only)",
+    "clients/web/src/voice/screen_viewer_controller.spec.ts (test 'keeps the last preview thumbnail when the viewer returns to participant cards')"
+  ],
+  "mergeVerification": {
+    "agreement": "GitHub and the source queue agree on both merged PRs and their changed-file counts",
+    "pullRequests": [
+      { "number": 594, "mergeCommit": "9bda19e6db5c754c497dc652a8effa836c75451a", "changedFiles": 12, "subject": "Web participant card size and JPEG preview refresh" },
+      { "number": 617, "mergeCommit": "b0c6b67d6a49a5612a253bb05b0888ac93d35a67", "changedFiles": 11, "subject": "Return from watching a stream to the preview card" }
+    ]
+  },
+  "entries": [
+    {
+      "pullRequest": 594,
+      "verifiedMerge": { "commit": "9bda19e6db5c754c497dc652a8effa836c75451a", "changedFiles": 12, "verifiedBy": "GitHub and source queue agreement" },
+      "userOutcome": "Participant grid capped at 18rem per column with equal-sized stream and voice-only cards; listeners see sharper JPEG previews refreshed on a 30s cadence while visible, within the unchanged 14 KiB payload cap; publisher retries a missing first drawable frame 1s x10 then captures every 30s; visible readers poll at 30s with up to three 1s retries for an empty initial response (QA evidence).",
+      "currentProducer": {
+        "path": "clients/web/src/voice/screen_thumbnail.ts",
+        "detail": "captureLocalScreenThumbnails attaches a hidden video to the local track, scales to <=480x320 over factors [1, 2/3, 1/2, 1/3, 1/4, 1/5] and tries JPEG qualities 0.82/0.74/0.66/0.6 per size (compact <=160px at 0.45), reducing dimensions only after quality is exhausted; hard cap maxBytes 14 KiB; validScreenThumbnail checks length bounds and SOI/EOI markers; screenThumbnailCaptureIntervalMs 30000, initial retries 1s up to 10."
+      },
+      "currentBoundary": {
+        "path": "backend/internal/media/screen_preview/jpeg.go",
+        "detail": "ValidateJPEG enforces the response wire contract (<=14 KiB, <=480x320, full decode, no trailing bytes); NormalizeJPEG bounds Egress-produced frames (input <=5 MiB, capture <=3840x2160), bilinear-resizes above 480x320, then lowers quality 74/62/50/38/28/20 before shrinking dimensions by 4/5 steps, so quality is sacrificed before sharpness-relevant dimensions."
+      },
+      "signalConsumer": {
+        "signal": "JPEG preview frames keyed by leaseId/generationId/revision, read over readScreenPreview",
+        "consumer": "LatestScreenPreviewReader (clients/web/src/voice/screen_preview/reader.ts): visibility-gated pump, 16-lease cap with oldest eviction, ScreenPreviewMissing invalidates the lease; sink.apply feeds ScreenViewerController.setThumbnail; cards() feeds ParticipantScreenPreview.vue <img>; card visibility from IntersectionObserver at 0.25 threshold"
+      },
+      "observedProof": [
+        "evidence/qa/web-stream-card-preview-quality-2026-10-28.md: screen_thumbnail.spec.ts and reader_visibility.spec.ts 14 tests passed, including higher-quality encoding at full preview resolution within the unchanged byte cap",
+        "go test ./internal/media/screen_preview passed in the previous acceptance run; backend code and JPEG contract unchanged by this quality follow-up",
+        "vue-tsc --noEmit and production Vite build passed; client_parity run, JSON validation and git diff --check passed",
+        ".out/local-features/20261028-235956/report.json: all 24 Web stages passed including browser suites and real API/SFU scenarios at 1440 and 393 CSS px; overall status REVIEW_REQUIRED and no approved screenshot baseline",
+        "visual review 2026-10-29: decoded previews present on the streamer card at desktop and mobile sizes; the real-stack stream source is a synthetic canvas"
+      ],
+      "outstandingAcceptance": "Perceived sharpness on real high-detail content is unmeasured; the synthetic paired test stack is capture evidence only (capture, JPEG delivery, decode, card lifecycle); physical-device/media-quality acceptance not established; encoded size/quality constraints must not be equated with perceived sharpness."
+    },
+    {
+      "pullRequest": 617,
+      "verifiedMerge": { "commit": "b0c6b67d6a49a5612a253bb05b0888ac93d35a67", "changedFiles": 11, "verifiedBy": "GitHub and source queue agreement" },
+      "userOutcome": "A listener who leaves a selected stream and returns to the participant cards still sees the last cached JPEG preview on the card instead of the placeholder; the controller retains the cached thumbnail on clear(), while a replacement in setThumbnail, an explicit removeThumbnail and stop() teardown can revoke URLs.",
+      "currentProducer": {
+        "path": "clients/web/src/voice/screen_viewer_controller.ts",
+        "detail": "setThumbnail(participantId, bytes) accepts only validScreenThumbnail-passing bytes, revokes the previous object URL and stores a new image/jpeg blob URL in thumbnailUrls; removeThumbnail revokes and deletes one entry; private clearThumbnails revokes all."
+      },
+      "currentBoundary": {
+        "path": "clients/web/src/voice/screen_viewer_controller.ts and clients/web/src/voice/ParticipantScreenPreview.vue",
+        "detail": "clear() (viewer returns to participant cards) resets watchers and selection but deliberately leaves thumbnailUrls intact; stop() is the only caller of clearThumbnails(); cards() exposes the retained thumbnailUrl; ParticipantScreenPreview.vue renders the retained <img> when thumbnailUrl exists, otherwise the 'Трансляция идёт' placeholder."
+      },
+      "signalConsumer": {
+        "signal": "retained per-participant thumbnailUrl (blob URL) on ScreenViewerCard, propagated via controller notify/listener",
+        "consumer": "ParticipantScreenPreview.vue img v-if=screen.thumbnailUrl; unit coverage in screen_viewer_controller.spec.ts"
+      },
+      "observedProof": [
+        "exact current unit test 'keeps the last preview thumbnail when the viewer returns to participant cards' in screen_viewer_controller.spec.ts: stubs URL.createObjectURL/revokeObjectURL, stores minimal valid JPEG bytes [ff d8 ff d9], selects the stream, invokes controller.clear(), asserts selectedId is null, cards()[0].thumbnailUrl equals 'blob:alice-preview' and revokeObjectURL was not called, then invokes stop() and asserts revokeObjectURL was called with the blob URL; the test proves retention on clear and revocation on stop for its test URL"
+      ],
+      "outstandingAcceptance": "Historical acceptance unverified: no standalone historical run for #617 exists in the cited inputs (the 2026-10-28 QA evidence covers only the #594 size/refresh scope) and no other directories were searched per instruction. Current release-0703ae58 evidence (23 focused Web unit tests) verifies present behavior but is not a historical acceptance run for #617."
+    }
+  ],
+  "currentCodexEvidence": {
+    "release": "0703ae58db20f7aa7e21e67691114867b3c81c94",
+    "passed": [
+      "23 focused Web unit tests",
+      "backend go test ./internal/media/screen_preview",
+      "two focused Chromium fixture cases"
+    ],
+    "separateLocalRealApiSfuPair": "on release-identical code a listener decoded a server thumbnail and saw it refresh after 29,251 ms before selecting the stream",
+    "adjacentRealApiSfuRun": "the already verified local API/SFU pair additionally showed viewer mini-player exit with two unsubscribe requests while the owner was still publishing, return to the room, selection of an available live stream again and positive video width; the selection helper can click a participant-preview button or open the streams panel and the recorded test did not identify that branch or assert JPEG decode after returning; kept separate from the pre-selection thumbnail decode and 29,251 ms refresh and from the unit test of cached thumbnail retention",
+    "phaseLimitation": "the pre-selection decode/refresh phase does not verify return-to-participants with a live publisher"
+  },
+  "observabilityBoundary": {
+    "productState": "the JPEG preview response and the browser blob URL are product state; the reviewed current docs/observability/signal-catalog.json has no dedicated JPEG thumbnail delivery record, no DOM image-decode record and no declared dashboard consumer for those outcomes",
+    "telemetryLimit": "generic HTTP or screen.view first-frame telemetry cannot assert JPEG decode",
+    "productionReceipt": "production receipt of such outcomes remains unverified"
+  },
+  "distinctionsPreserved": [
+    "HTTP/cache success != decoded thumbnail != selected video != stored production delivery",
+    "encoded size/quality constraints != perceived sharpness",
+    "synthetic canvas capture evidence != real-content or physical-device acceptance"
+  ]
+}

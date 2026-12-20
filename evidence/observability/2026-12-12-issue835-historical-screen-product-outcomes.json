@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "issue": 835,
+  "source_base": "dd08be64dd520058b3a425e36c68ee84a2d17620",
+  "scope": "Maps observed UI outcomes and proof boundaries for historical Web screen leaves after repository ancestry reconciliation. signal_catalog_match is [] in each review because the exact changed paths have no declared producer/consumer match in the current audited catalog. That absence is not equated with no telemetry, and no end-to-end exported signal proof from a different leaf is borrowed.",
+  "reviews": [
+    {
+      "pr": 797,
+      "merge_sha": "80e50d79ab4d33573b4817483f553d3228ca05ca",
+      "capability": "Adaptive participant roster: compact wrapping, twenty-person internal scroll, keyboard focus return.",
+      "product_paths": [
+        "clients/web/src/voice/ScreenViewer.vue",
+        "clients/web/src/voice/ScreenViewerParticipantStrip.vue"
+      ],
+      "product_outcome": "Focused Web runs and a real API/LiveKit lifecycle observed the adaptive roster at 1440/393 CSS px: compact wrapping, twenty-person internal scroll, keyboard focus return, with a documented Egress fallback.",
+      "signal_catalog_match": [],
+      "evidence_path": "evidence/qa/issue787-web-roster-2026-11-15.md",
+      "verification": "The evidence reports focused Web coverage and a real API/LiveKit lifecycle at 1440/393 CSS px with a documented Egress fallback. The complete selected local-feature run was blocked by one gated publisher/viewer case. No native device, capacity, or live export claims are made.",
+      "remaining": "One gated publisher/viewer case still blocks the complete selected local-feature run. Native devices, capacity, and live export remain outside this evidence."
+    },
+    {
+      "pr": 811,
+      "merge_sha": "f609c02e7fb9886c5b022470f0987cd418942ba5",
+      "capability": "Compact viewer diagnostics with truthful receiver-side observations and a details disclosure.",
+      "product_paths": [
+        "clients/web/src/voice/ScreenReceiverDiagnosticsPanel.vue",
+        "clients/web/src/voice/screen_receiver_diagnostics.ts",
+        "clients/web/src/voice/screen_receiver_reader.ts"
+      ],
+      "product_outcome": "A compact viewer diagnostics panel presenting truthful receiver-side observations together with a details disclosure.",
+      "signal_catalog_match": [],
+      "evidence_path": "evidence/qa/issue787-web-diagnostics-2026-11-16.md",
+      "verification": "The evidence records 2002 Web tests, browser groups 4/2/56, and a local lifecycle at 1440/393. The full Web feature remains blocked by an isolated subscriber baseline.",
+      "remaining": "The isolated subscriber baseline still blocks the full Web feature. Sender relay and device quality remain outside this evidence."
+    },
+    {
+      "pr": 818,
+      "merge_sha": "49dfa27b14b21fc5c7534f16baf631876502a3bd",
+      "capability": "Preview caption identifies the target profile as a target, distinct from observed quality.",
+      "product_paths": [
+        "clients/web/src/voice/ParticipantScreenPreview.vue",
+        "clients/web/src/voice/screen_profile_metadata/presentation.ts"
+      ],
+      "product_outcome": "The preview caption identifies the target profile as a target, distinct from observed quality.",
+      "signal_catalog_match": [],
+      "evidence_path": "evidence/qa/issue787-web-acceptance-matrix-2026-11-16.md",
+      "verification": "The evidence is a broader Web retest on separate snapshot 6003eb94, not an exact merge-SHA run. It records 58 screen UI tests, 24 mini-player tests, a real-stack lifecycle at 1440/393, and a bounded paired Web telemetry observation. The generic feature gate remained blocked on the isolated subscriber baseline.",
+      "remaining": "The generic feature gate remains blocked on the isolated subscriber baseline. Physical devices, production export, and capacity remain outside that result, and the retest snapshot is not the exact merge SHA."
+    }
+  ]
+}

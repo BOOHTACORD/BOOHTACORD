@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "issue": 835,
+  "workpack": "WP0",
+  "packet": "historical-viewer-roster-and-switcher",
+  "source_base": "dd08be64dd520058b3a425e36c68ee84a2d17620",
+  "deployed_release": "0703ae58db20f7aa7e21e67691114867b3c81c94",
+  "replay_web_tree": "a8e35b58c8c4a6ad88d03695aa21f75dce6d022d",
+  "scope": "Read-only historical inventory for the #835 WP0 Web viewer roster, return and stream-selection leaf: #583 compact participant roster (6 files), #625 simplified stream viewer actions (5 files), #631 persistent return-to-participants control (4 files) and #809 adaptive stream switcher (7 files). GitHub and the source queue agree on the merge SHAs and file counts. No exact primary historical test record for #583/#625/#631 was found in the scoped read, so their historical acceptance stays unverified and only the named current Chromium fixture outcomes are credited. No product edits, no shell, no networking, no GitHub mutations.",
+  "catalog_contract": {
+    "source": "docs/observability/signal-catalog.json, scenario screen (lines 190-245)",
+    "statement": "screen.view terminal is the actual presented first frame where supported, not an HTTP ack; fullscreen/mini do not imply a new media session and unsupported cross-publication correlation remains explicit; boohtacord_media_* and voice_platform_client_screen_* families cover publication and QoE. Roster strip, switcher popup/toolbar presentation and the return control are local UI states with no dedicated catalog signal; dedicated export and Grafana effect are unproven and no deployed storage delivery is claimed."
+  },
+  "shared_contract": "Return-to-participants follows the ordinary viewing-shutdown chain documented in evidence/observability/2026-12-13-issue835-historical-compact-viewer-inventory.json: stopWatching exits browser fullscreen when active, then clearViewing emits clear through ConversationPane.vue, WorkspaceMain.vue and voiceConnection.clearScreenStream. That packet's code and QA reports keep ordinary shutdown and local playback pause separate; backend app.screen.viewer.stopped (backend/internal/media/screen_viewer_presence/service.go) is not equated with a proven web event, has no declared consumer and NOT_RUN delivery.",
+  "reviews": [
+    {
+      "pr": 583,
+      "merge_sha": "8a2cda38bee5a4d8f7988eb4eefbfa176a62c43a",
+      "changed_files": 6,
+      "user_outcome": "The screen viewer exposes a compact participant roster in an on-demand 'Участники' popup: self plus voice participants with avatars, speaking/mute indicators, screen-sharing and watching icons, a room count and a watcher count whose accessible label states it is not an attention confirmation; overflowing names expose full text via tooltip and aria attributes without widening the page.",
+      "current_source_edge": ["clients/web/src/voice/ScreenViewerParticipantStrip.vue (roster list, ResizeObserver name-overflow tooltips, watcher/screen indicators, audience status label)", "clients/web/src/voice/ScreenViewer.vue (auxiliaryPanel 'participants' toggle, #screen-viewer-auxiliary-panel region, Escape/outside-pointer dismissal with focus return to the trigger)", "clients/web/tests/screen_share_ui/disclosure.browser.spec.ts (participant-focused cases: compact strip, four/six/twenty-member rosters, container-width popup with keyboard name tooltips)"],
+      "producer": "No telemetry producer: local UI-only behavior. The strip renders props (participants, screenWatcherIds, selectedId, self flags); overflow tooltips and grid layout are explicit DOM/CSS state; server-side watcher transitions are not proven from these runs.",
+      "signal": "None dedicated. Catalog screen.share.start/stop, screen.view and boohtacord_media_*/voice_platform_client_screen_* cover publication, first frame and QoE and cannot establish roster presentation.",
+      "consumer": "None declared in the current catalog for roster presentation.",
+      "evidence_path": "No exact primary historical test record found in the scoped read; historical acceptance unverified. Current source and test edge listed above.",
+      "verification": "Credited current Chromium check on the shipped tree: the four-member roster grid case 'participant overlay wraps a four-member roster into a compact grid' (compact wrapping without horizontal scrolling across 320/390-200%-text/640/720/1024/1440 widths). The other participant cases in disclosure.browser.spec.ts are source-reviewed but not separately credited in this packet.",
+      "remaining": "Historical acceptance unverified for merge 8a2cda38 (6 files): no exact primary record located. Native devices, capacity and live export remain outside this evidence and no deployed telemetry proof exists."
+    },
+    {
+      "pr": 625,
+      "merge_sha": "5327a51a65139b9f3ea5df548d88ca75c2f0705d",
+      "changed_files": 5,
+      "user_outcome": "The stream viewer action row is simplified for viewers: the bottom toolbar keeps one neutral 'К участникам' return control and no longer carries the 'Прекратить просмотр' stop-watching button or a viewing-diagnostics button; owner-only quality control and 'Остановить свою трансляцию' remain in the additional-actions overflow.",
+      "current_source_edge": ["clients/web/src/voice/ScreenViewer.vue (.screen-stage-actions toolbar with the single .stream-return-to-participants button, owner-gated .stream-more-actions overflow, no stop-watching or diagnostics toolbar buttons)", "clients/web/tests/screen_share_ui/compact.browser.spec.ts (named toolbar scenario)"],
+      "producer": "No telemetry producer: toolbar composition is local UI-only state. The return button calls stopWatching, which exits fullscreen when active and then clearViewing emits clear (ordinary viewing shutdown per the shared contract, distinct from local pause); owner stop emits stopScreen.",
+      "signal": "None dedicated. Return-to-participants follows the shared viewing-shutdown contract; catalog stream and QoE statements cannot establish toolbar presentation.",
+      "consumer": "Viewer clear follows the shared contract with no declared consumer and NOT_RUN delivery; the stopScreen downstream consumer is not proven in the cited files.",
+      "evidence_path": "No exact primary historical test record found in the scoped read; historical acceptance unverified. Current behavior is source-bound to shipped Web tree a8e35b58c8c4a6ad88d03695aa21f75dce6d022d, included in release 0703ae58db20f7aa7e21e67691114867b3c81c94.",
+      "verification": "Credited current Chromium check: the exact test 'stream viewer keeps return to participants visible in the bottom toolbar' passes at 390 and 1440 px - exactly one visible 'К участникам' button in the bottom toolbar with title and screen-reader text, no 'Прекратить просмотр', no viewing-diagnostics button and no owner overflow for a remote viewer; clicking it emits clear. Other #625 simplification changes remain source-reviewed unless covered by a named scenario.",
+      "remaining": "Historical acceptance unverified for merge 5327a51a (5 files); the owner-overflow assertions in compact.browser.spec.ts are not separately credited; no deployed telemetry or production delivery proof."
+    },
+    {
+      "pr": 631,
+      "merge_sha": "fc3668be810803b7c3eed8d1e387244b928fc283",
+      "changed_files": 4,
+      "user_outcome": "A persistent return-to-participants control stays visible in the bottom toolbar for any viewer instead of transient stop-watching wording: it returns the viewer to participants (exiting browser fullscreen first when active) and is distinct from the owner-only stop-broadcast action and from local playback pause.",
+      "current_source_edge": ["clients/web/src/voice/ScreenViewer.vue (stopWatching/clearViewing behind the persistent .stream-return-to-participants button; the expanded-focus fallback also targets that control)", "clients/web/tests/screen_share_ui/compact.browser.spec.ts (named toolbar scenario)"],
+      "producer": "No telemetry producer: the persistent visible control is local UI-only state; activation follows the shared ordinary viewing-shutdown chain and stays separate from local pause and from browser fullscreen state.",
+      "signal": "None dedicated. Return-to-participants follows the shared viewing-shutdown contract; catalog stream and QoE statements cannot establish toolbar presentation.",
+      "consumer": "Viewer clear follows the shared contract with no declared consumer and NOT_RUN delivery; the owner stopScreen downstream consumer is not proven in the cited files.",
+      "evidence_path": "No exact primary historical test record found in the scoped read; historical acceptance unverified. Current behavior is source-bound to shipped Web tree a8e35b58c8c4a6ad88d03695aa21f75dce6d022d, included in release 0703ae58db20f7aa7e21e67691114867b3c81c94.",
+      "verification": "Credited current Chromium check: the same exact named test 'stream viewer keeps return to participants visible in the bottom toolbar' verifies the persistent visible return control at 390 and 1440 px for #631 as well. The fullscreen return case in disclosure.browser.spec.ts and the owner-overflow case exist in source but are not separately credited here.",
+      "remaining": "Historical acceptance unverified for merge fc3668be (4 files); the cumulative toolbar state in the current tree also carries later changes (for example #810) that are not attributed to this merge; no deployed telemetry or production delivery proof."
+    },
+    {
+      "pr": 809,
+      "merge_sha": "9e7113fc68e0ce07018436f4112bb1027ede686a",
+      "changed_files": 7,
+      "user_outcome": "An adaptive stream switcher: the 'Трансляции · N' popup lists every publication as a 16:9 preview card - one large card when unselected, equal-width cards distinguishing live from selected with a target-profile caption, and a responsive two-column desktop / one-column mobile grid with internal scrolling for eight streams - with loading/failure placeholders that keep the live publication selectable, without taking video height.",
+      "current_source_edge": ["clients/web/src/voice/ScreenViewerRail.vue (popover mode, thumbnail loading/available/unavailable states, preview-lease IntersectionObserver, aria-pressed cards with target caption)", "clients/web/src/voice/ScreenViewer.vue ('Трансляции · N' panel toggle; select() emits the selection with the video/audio elements, marks it and replays from gesture; the popover closes and focus returns to the trigger)", "clients/web/tests/screen_share_ui/compact.browser.spec.ts (switcher cases)"],
+      "producer": "No telemetry producer for popup presentation: local UI-only state. Selection is viewer-media wiring on the client (select event, markScreenSelected, gesture replay); the fixture records a local select event. No server delivery is claimed from these runs.",
+      "signal": "None dedicated to the switcher. Catalog screen.view terminal is the actual presented first frame where supported, not an HTTP ack; boohtacord_media_* and voice_platform_client_screen_* cover QoE. First-frame timing and any stored/delivered state are separate outcomes not established by the switcher changes.",
+      "consumer": "None declared in the current catalog for switcher presentation.",
+      "evidence_path": "evidence/qa/issue787-web-stream-switcher-2026-11-16.md (source-bound historical note).",
+      "distinct_outcomes": {
+        "popup_visibility_layout": "Local presentation only: popup open/close, 16:9 card sizing, responsive grid and internal scrolling; the credited current fixture cases and the historical visual review verify layout, not media or capacity.",
+        "selected_stream_change": "Viewer-media selection wiring: one video element, selection event, stage-label update and focus restoration; not a new media-session claim and cross-publication correlation stays explicit.",
+        "first_rendered_frame": "Separate outcome: screen.view terminal is the actual presented first frame where supported; the fixture's canvas captureStream and synthetic cached images do not establish real first-frame timing.",
+        "stored_delivery": "No deployed storage or delivery claim: nothing in the switcher evidence establishes stored or delivered state; production delivery remains unverified."
+      },
+      "verification": "Historical source-bound note: 53/53 registered screen_share_ui Web UI tests and 24/24 reference tests passed, TypeScript and production build passed, both owned Web-to-SFU lifecycle viewport checks at 1440 and 393 px passed, and the complete local-feature gate failed as a full gate because other stages were blocked/failed (web-screen_profile blocked by one skipped minimal publisher/viewer test, Flutter unit and iOS blocked by a skip, an unrelated Android issue786 deafen test failed). Visual review passed at source resolution for one/two/eight-stream desktop and 390 px mobile captures using synthetic cached images. Credited current Chromium checks: 'many streams use a responsive grid with internal vertical scrolling' and 'keyboard selection changes one viewer stream, closes the popover and restores focus'.",
+      "remaining": "The blocked/failed gate stages keep their separate gates open; physical devices, capacity, media quality, native acceptance and deployed telemetry remain outside this evidence."
+    }
+  ],
+  "remaining_gates": [
+    "#583/#625/#631 historical acceptance is unverified: no exact primary historical test record was found in the scoped read; only the named current Chromium outcomes are credited and must not be quoted as historical or deployed proof.",
+    "Roster strip, switcher popup and toolbar presentation have no dedicated catalog signal or declared consumer; dedicated export and Grafana effect are unproven.",
+    "Selected-stream change, first-frame timing and stored delivery are separate outcomes; no deployed storage delivery is claimed and production delivery is unverified for all four PRs.",
+    "#809 complete feature gate failed at other blocked/failed stages (web-screen_profile skip, Flutter unit and iOS blocks, unrelated Android deafen failure); physical, capacity and native acceptance remain open.",
+    "Current Chromium credits are bound to shipped tree a8e35b58c8c4a6ad88d03695aa21f75dce6d022d in release 0703ae58db20f7aa7e21e67691114867b3c81c94; they are local UI evidence, not deployed outcomes."
+  ]
+}
