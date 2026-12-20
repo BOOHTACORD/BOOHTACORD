@@ -1,0 +1,55 @@
+{
+  "schema": "issue835-historical-inventory/v1",
+  "issue": 835,
+  "workPackage": "WP0",
+  "date": "2026-12-13",
+  "topic": "Participant-card volume controls (#618) and screen preview parity (#639)",
+  "mergeContext": {
+    "firstParentMerge": "0703ae58db20f7aa7e21e67691114867b3c81c94",
+    "pairs": [ { "pr": 618, "mergeCommit": "ec5d9251c4c024610f03eb8b568e26186445a6ed", "paths": 7 }, { "pr": 639, "mergeCommit": "e42dc22b96e0824c271c4462d53ec4683f98773d", "paths": 23 } ],
+    "note": "Pairing supplied as task context; not re-verified, no git commands run in this pass."
+  },
+  "basisLegend": { "archivedSource": "directly observable in the listed archived file(s)", "historicalPrReport": "reported by the PR at merge time; not re-run here", "currentProductionBehavior": "not asserted in this inventory", "exporterDelivery": "no exporter/telemetry data asserted; this JSON file is the only artifact delivered" },
+  "pr618": {
+    "archive": ".out/835-historical-evidence-source/618-VoiceParticipantVolumes.vue",
+    "archivedSource": [
+      "Per-participant volume menu (details.participant-volume, only when accountId present): summary aria-label 'Настройки громкости ...', emits setVolume(id, percent).",
+      "Slider: input type=range min=0 max=200 step=1 with aria-label and aria-valuetext; label 'Громкость · N%'.",
+      "Dismissal: document pointerdown closes menus whose target lies outside; Escape closes open menus, preventDefault, refocuses first summary; listeners added on mount, removed on unmount.",
+      "Menu sits in the card action area (.participant-card-actions); self card shares the card layout without a self volume menu; no styles archived."
+    ],
+    "historicalPrReport": {
+      "claimCorroboration": {
+        "footerVolumeControl": "partial: control present in card action area; 'footer' layout not verifiable without styles",
+        "outsideDismissalAndEscape": "corroborated",
+        "existingSlider": "corroborated (0-200%, step 1)",
+        "accessibleMicrophoneIcon": "not corroborated here: mic state delegated to VoiceParticipantStatus.vue, not archived",
+        "equalHeightNarrowCards": "not corroborated here: no styles in archive"
+      },
+      "reportedChecks": { "webUnit": 1718, "screenBrowser": 41, "focusedConfigurations": 20 },
+      "ownedStack": "stopped before application startup (missing Egress user); end-to-end via owned stack unverified",
+      "related": "Adjacent #617 transfer failure supplies no #618 proof"
+    }
+  },
+  "pr639": {
+    "archives": [ ".out/835-historical-evidence-source/639-ParticipantScreenPreview.vue", ".out/835-historical-evidence-source/639-handler.dart" ],
+    "archivedSource": [
+      "Web card preview button: thumbnail img or pending placeholder ('Трансляция идёт' / 'Предпросмотр скоро появится'), caption, 'ЭФИР' badge; play glyph only when thumbnailUrl present; aria-label 'Открыть трансляцию ...', aria-pressed when selected.",
+      "Web preview gated by IntersectionObserver (threshold 0.25) via screenPreviewCardVisibility with per-participant lease id.",
+      "Flutter card preview: 16/9 AspectRatio; same pending strings, caption chip, 'ЭФИР' badge; circular play overlay only when previewThumbnail present; Image errorBuilder falls back to pending.",
+      "Flutter semantics: 'Участник показывает экран', hint 'Открыть демонстрацию экрана', onTap opens screen; voice-only placeholder 'В голосовом канале' mirrors Web; shared strings/badge/play affordance corroborate render-level parity."
+    ],
+    "historicalPrReport": {
+      "scopeCorroboration": {
+        "webFlutterPreviewParity": "corroborated at render level by the archived Web/Flutter pair",
+        "loadingPlayAfterDisplayableFrame": "corroborated at render level: play overlay/thumbnail only when a frame is present; pending state otherwise",
+        "videoAudioPauseResume": "not corroborated by these archives: card renderers, not playback controllers"
+      },
+      "reportedChecks": { "flutterWidgets": 5, "webUnit": 1726, "screenBrowser": 45, "qaPolicyStackChecks": 5 },
+      "unverified": ["physical Android", "physical iOS", "full owned stack"]
+    }
+  },
+  "currentProductionBehavior": "not asserted; no re-verification performed in this pass",
+  "notClaimed": ["new production behavior", "physical device verification", "real media playback", "telemetry"],
+  "exporterDelivery": { "artifact": "evidence/observability/2026-12-13-issue835-historical-participant-card-controls-inventory.json", "note": "single UTF-8 JSON; only file written; three archived sources read read-only in one batch; no shell, network, git or product edits in this pass" }
+}

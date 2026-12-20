@@ -1,0 +1,49 @@
+{
+  "leaf": "issue835-WP0-review-gate-web-image-build-input",
+  "proof_class": "historical-archive-only; not runtime/exporter or current-production proof; a later Codex build can check the current image separately",
+  "source": {
+    "archive": ".out/835-historical-evidence-source/779-web.Dockerfile (only file read for this packet)",
+    "pull_request": 779,
+    "composes": ["product map #699", "native build metadata #702", "image fix #778"],
+    "integration_merge": "d9c81545792762859c113ae558df0ddd2609c818",
+    "integration_first_parent_changed_paths": 163,
+    "release": "0703ae58db20f7aa7e21e67691114867b3c81c94",
+    "github_reported": ["clean isolated Web production build", "focused browser fixtures", "dependency tests"],
+    "local_container_build": "not performed in the original local environment; Docker did not respond"
+  },
+  "build_stage": {
+    "base": "node:24.18.0-alpine",
+    "workdir": "/app/clients/web",
+    "vite_dependency_chain_copy_inputs": [
+      "COPY clients/web/package.json clients/web/package-lock.json ./",
+      "COPY clients/web/index.html clients/web/tsconfig.json clients/web/vite.config.ts ./",
+      "COPY clients/web/scripts/deepfilter_assets.mjs ./scripts/deepfilter_assets.mjs",
+      "COPY tools/audio/research_dfn_web/stage.mjs /app/tools/audio/research_dfn_web/stage.mjs",
+      "COPY clients/web/src ./src",
+      "COPY clients/web/public ./public",
+      "COPY contracts/client-build.json /app/contracts/client-build.json",
+      "COPY contracts/screen-share-profile-v1.catalog.json /app/contracts/screen-share-profile-v1.catalog.json",
+      "COPY contracts/voice-sound-pcm.fixtures.json /app/contracts/voice-sound-pcm.fixtures.json"
+    ],
+    "dependency_install": "RUN --mount=type=cache,id=boohtacord-${BOOHTACORD_CACHE_SCOPE}-npm,target=/root/.npm,sharing=locked npm ci",
+    "build": "RUN npm run build",
+    "chain_note": "npm ci resolves the Vite dependency chain from the package manifests; the remaining copies are the archived build inputs staged before the build"
+  },
+  "runtime_stage": {
+    "base": "nginx:1.27.4-alpine",
+    "copy_inputs": [
+      "COPY clients/web/nginx.conf /etc/nginx/conf.d/default.conf",
+      "COPY --from=build /app/clients/web/dist /usr/share/nginx/html"
+    ],
+    "expose": 80
+  },
+  "build_args": [
+    {"name": "BOOHTACORD_CACHE_SCOPE", "default": "local-v1", "env_exported": false, "note": "scopes the npm cache mount id"},
+    {"name": "VITE_RNNOISE_ENABLED", "default": "true", "env_exported": true},
+    {"name": "VITE_SCREEN_SHARE_DESCRIPTOR_V1", "default": "true", "env_exported": true},
+    {"name": "VITE_SCREEN_SHARE_BOUNDED_SIMULCAST", "default": "false", "env_exported": true},
+    {"name": "VITE_PUBLIC_ORIGIN", "default": "", "env_exported": true, "note": "no default declared; empty unless overridden"},
+    {"name": "SOURCE_REVISION", "default": "unknown", "env_exported": true}
+  ],
+  "scope_limits": "product-map (#699) and native build-metadata (#702) areas belong to other review leaves; do not infer a complete product map from the integration or native publication from build metadata; credentials, names/IDs and live routes excluded; VITE_PUBLIC_ORIGIN recorded as an arg with no default and no value"
+}

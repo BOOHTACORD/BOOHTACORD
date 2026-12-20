@@ -1,0 +1,53 @@
+{
+  "schema": "issue835-historical-inventory/v1",
+  "date": "2026-12-13",
+  "issue": 835,
+  "work_package": "WP0",
+  "packet": "historical-web-text-clipboard",
+  "source": {
+    "record": "evidence/qa/web-text-clipboard-2026-11-26.md",
+    "recorded": "2026-11-26",
+    "type": "historical pre-commit QA record; final observed CI and expanded-report results are recorded in the PR",
+    "base_commit": "50782f7127749d5876700e3ba215e4815b5a894d",
+    "scope": "FE-54 Web TEXT image clipboard; web only, no API/ACL, dependency, native Flutter or deployment change",
+    "preserved": "historical QA-21 PARTIAL record preserved within the record"
+  },
+  "merge_context": {
+    "note": "supplied as independently verified packet context; this inventory ran no shell, network or Git commands",
+    "merge_request": 859,
+    "merge_commit": "57bed06e68d26fa835d25bd0c612c69e28631efa",
+    "paths": 23,
+    "release": "0703ae58db20f7aa7e21e67691114867b3c81c94"
+  },
+  "narrow_editor_and_507_ux_recovery": {
+    "507_ux_baseline_failure": "Focused baseline: 12 unit PASS / 1 FAIL and 4 browser PASS / 1 FAIL. The failing checks exposed technical error copy for HTTP 507. Actual server-side 507 and same-file retry were later observed separately in the isolated API stack.",
+    "507_ux_recovery": "focused change maps that code/status in both per-file and global queue errors; other diagnostics, retry/send/cancel semantics and file identities preserved",
+    "editor_width_failure": "initial after state (22 nearest unit and 5 Windows Edge browser PASS) still hid a nonempty 393px editor at width 0",
+    "layout_matrix": "stronger six-case layout baseline at 320/393/1440px width and 100/200% text produced 4 FAIL/2 PASS",
+    "editor_width_recovery": "TEXT-only populated-upload-queue minimum editor width fixes the four cases; final 9 browser cases and 23 nearest unit cases PASS including the inclusive 25MB boundary; at 320/393px and 100/200% text names/status/buttons wrap, draft stays readable, Send remains reachable, desktop geometry preserved; no screenshot baseline approved",
+    "retained_file_retry": "after a real 507 the OS clipboard is switched to plaintext; the same retained/queued image is retried explicitly and still downloads with the original pasted hash, compared against the original download hash after browser PNG normalization"
+  },
+  "actual_vs_synthetic": {
+    "actual_isolated_cases": "tools.qa.clipboard_paste.run harness: owned Xvfb display/clipboard, trusted Control+V, real Go/PostgreSQL/HTTPS and a labeled capacity-bounded tmpfs; held real uploads force a genuine 507 for another account; releasing them restores capacity so the same queued file is retried; a real throttled request aborted by channel switch returns reservations to zero; runtime PASS on Chromium 153.0.8010.12 across six desktop/narrow journey groups with trusted clipboard input; all owned resources removed after the run",
+    "synthetic_component_tests": "Windows component ClipboardEvents in Vitest are synthetic and not claimed as OS clipboard proof; the gates are not closed by a build or a synthetic ClipboardEvent",
+    "browser_case_coverage": "the PASS browser cases cover mixed image/text at a selection, no automatic send, failed 507 retry using the same image, A/B scope cancellation with no prepared-ID leak, and eleven-file paste with rejection above 25MB before transmission"
+  },
+  "width_text_size_and_scoped_cancel": {
+    "axes": "widths 320/393/1440px; text sizes 100/200%",
+    "measurement": "corrected scoped cancel measurement records whether 0 or 25MB was admitted before cancel and requires zero after cancel; the runtime pending transport had 0 admitted bytes reserved at both widths and 0 was verified after cancel",
+    "non_equivalence": "Chromium may delay the whole request before API admission, so a zero-admitted cancel before admission is not certified as server-side partial-stream cancellation; cancel before admission must not be equated with partial stream cancellation"
+  },
+  "scope_distinctions": {
+    "original_owned_stack": "the QA journey runs on an owned stack (owned display/clipboard, real backend, labeled tmpfs) and all owned resources are removed afterward; the feature change itself is web only",
+    "unrelated_screen_profile_blocked": "the unrelated screen-profile baseline remains BLOCKED because publisher/viewer tokens were not provided (19 PASS, 1 skipped); no media baseline is certified; the QA stack has no joined SFU, so transient maintenance/roster hints in background captures do not establish voice or global shell recovery",
+    "current_production_evidence": "not performed in this packet; historical record only; remaining registered profiles and exact-head hosted CI were still completing at this pre-commit record; the record's only production-facing anchor is five source-file SHA-256 fingerprints"
+  },
+  "limitations_and_exclusions": [
+    "no new runtime telemetry generated or implied",
+    "no FE-55 DM clipboard acceptance and no native Flutter acceptance claimed or inferred",
+    "no physical mobile/Apple/native Flutter acceptance claimed",
+    "server-side partial-stream cancellation is not certified",
+    "no raw identifiers, credentials, user data or operational load profiles included",
+    "this packet writes only this evidence JSON; no product changes and no shell/network/Git commands"
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "inventory": "2026-12-13-issue835-historical-update-identity",
+  "issue": "835",
+  "work_package": "WP0",
+  "gate": "review_gate",
+  "recorded": "2026-12-13",
+  "confirmed_by": "Codex",
+  "historical_source": {
+    "pull_request": "851",
+    "merge_commit": "6db64afd72b857fbb19213681f10ae7ff52f9d12",
+    "release_commit": "0703ae58db20f7aa7e21e67691114867b3c81c94",
+    "qa_record": "evidence/qa/local-code-rescue-2026-11-22.md"
+  },
+  "sole_route": "update identity under conflicting same release IDs in Web and Flutter",
+  "historical_scope": {
+    "defect": "identical release IDs with conflicting order or known version/build produce identity_conflict",
+    "preserved": [
+      "legitimate Android ABI normalized build evidence",
+      "required update policy"
+    ]
+  },
+  "evidence_layers": {
+    "shared_evaluator_fixture_behavior": "fixture-level history: three conflicting-identity cases failed before the fix and pass afterwards",
+    "historical_tests": "suite runs recorded in the QA record against the historical candidate source",
+    "real_emulator_or_owned_browser": "owned emulator/browser runs appear only in the historical record",
+    "installed_or_current_production_variant": "not exercised here; unproven"
+  },
+  "historical_ci": {
+    "run_id": "45064429019",
+    "commit": "42ce96c90b657bc63155672a2ebec1a0dea8f2a8",
+    "result": "all 27 jobs passed"
+  },
+  "unproven_here": [
+    "current production behavior",
+    "installed/physical update",
+    "current telemetry delivery",
+    "iOS device acceptance"
+  ],
+  "other_leaves_not_reviewed": [
+    "admin permission save",
+    "clipboard",
+    "realtime cadence"
+  ],
+  "constraints": [
+    "historical inventory only; no new implementation claims",
+    "no operator data"
+  ]
+}

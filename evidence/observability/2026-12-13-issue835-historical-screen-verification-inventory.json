@@ -1,0 +1,79 @@
+{
+  "schema": "issue835-wp0-historical-screen-verification-inventory-v1",
+  "date": "2026-12-13",
+  "issue": 835,
+  "work_package": "WP0",
+  "scope_note": "Historical screen-verification records for #835 WP0. All four merges changed only evidence or a QA plan; their first-parent changed-file lists contain no production source, producer, exporter or dashboard changes. Each record stays tied to its QA record, is not recast as current production acceptance, and leaves deployed telemetry delivery unverified. Only the four named evidence files were used.",
+  "issue_states_read_only": {
+    "verified_at": "2026-12-13",
+    "method": "verifier GitHub live check, read-only",
+    "caveat": "Current issue states are recorded separately from the historical statements attributed to the dated QA notes in each record; GitHub closure is not evidence of all runtime conditions or of the technical proof limits retained in the records.",
+    "issues": [
+      { "issue": 584, "state": "closed", "closed_at": "2026-10-28T22:13:10Z" },
+      { "issue": 628, "state": "closed", "closed_at": "2026-11-10T19:00:42Z" },
+      { "issue": 787, "state": "closed", "closed_at": "2026-12-09T19:08:08Z" }
+    ]
+  },
+  "records": [
+    {
+      "merge": "#597",
+      "merge_sha": "5a8f03f6c85245224450e3b18ad093a4575211d0",
+      "changed_file_count": 24,
+      "source_read": ".out/835-historical-evidence-source/pr-597-README.md, lines 1-40 (exact Git blob copy of evidence/qa/android-first-frame-584-2026-10-28/README.md as merged)",
+      "qa_record": "evidence/qa/android-first-frame-584-2026-10-28/README.md - Samsung stationary first image, PASS for this physical Samsung scenario",
+      "observation": "Six corrected-candidate stationary-image cycles (three fast, three with a configured 150-second picker hold) delivered public Display images to two real Chrome 155.0.8059.85 receivers before any source scrolling; the current-master baseline produced a 30-second first-frame failure on both receivers until source motion restored decode/presentation (three observed runs, not a general failure-rate estimate).",
+      "qualification": "The evidence belongs to the physical Samsung fixed candidate from #593, not code introduced by #597. It pins the signed 1.0.47+2082 correction APK (SHA-256 c2a5489368980a66dedd291c2899ed946a86aa400c2229bcc43ba1363029bd8b, unchanged production certificate) and the Chrome 155.0.8059.85 receiver builds on Web source 4511c532743e209529db3dd8984f7542e0baa866, while the backend revision is UNKNOWN; the release copy later changed repository links. Intervals are observation bounds, not calibrated latency, p95 or SLO. No generalization to current hardware, release or media quality.",
+      "test_scope": "One physical Samsung SM-A576B (Android 16/API36) source using app-only public Display picker, two controlled MEMBER Chrome receivers on an owned stack; the official signing run used dry_run=true with a clean source and no release published.",
+      "remaining_proof": "Backend revision unknown; the historical failing runs lacked capture counters, so the initial-image loss window is not uniquely identified; nothing here constitutes current hardware, release or media-quality acceptance.",
+      "producer": "no new runtime change in this merge",
+      "signal": "no new runtime change in this merge",
+      "consumer": "no new runtime change in this merge",
+      "deployed_telemetry_delivery": "unverified"
+    },
+    {
+      "merge": "#691",
+      "merge_sha": "4b96bba1caed983b254962a6a9f69d0c957e3de6",
+      "changed_file_count": 1,
+      "source_read": "evidence/qa/issue-628-preview-2026-11-09.md",
+      "qa_record": "evidence/qa/issue-628-preview-2026-11-09.md - Issue 628 current-source portable-proxy runs; the dated 2026-11-09 QA note records issue #628 as remaining open at that time (historical attribution; current read-only state in issue_states_read_only)",
+      "observation": "Although the merge title mentions mobile navigation, the exact change in this merge is this evidence note. It records the QA drawer issue - the first 393 attempt failed before preview because the test clicked workspace search while the mobile navigation drawer was closed, and a focused QA-only change opens that drawer before the click so the retry passed the original search assertion - and local successful protected-preview refreshes at 1440 and 393 CSS pixels after 33.164s and 28.192s on product source 8306413a84c224a712509d7a059916c95b00bd3c.",
+      "qualification": "File hashes, browser refresh and production Egress delivery stay separate: a passive observer of the owned 393 fixture recorded three different file hashes with JPEG start/end markers at the same hashed preview path (the first two changes 30 seconds apart), which is file evidence only, not proof of the Egress job, decoded source frames or the downstream import/hint/GET chain. The runs replaced the native picker boundary with synthetic animated canvas/audio and changed no production service; dockCoversStage=true at the deliberately short 393x160 viewport is an unresolved visual observation, not an assertion about ordinary screen height.",
+      "test_scope": "Built Web client against isolated Go API/PostgreSQL, LiveKit and configured Egress; python3 -m tools.qa.client_lifecycle.run --critical --portable-proxy exited 0 at 1440 and 393 CSS pixels with the unchanged producer cadence and 45-second preview assertion retained.",
+      "remaining_proof": "Producer frames, backend import/revision, hint and authenticated fetch are not proven as one linked chain; production Egress deployment and OS picker behavior are not established; the historical canonical local_features command failed at selection before runtime; full gallery review remains NOT_RUN.",
+      "producer": "no new runtime change in this merge",
+      "signal": "no new runtime change in this merge",
+      "consumer": "no new runtime change in this merge",
+      "deployed_telemetry_delivery": "unverified"
+    },
+    {
+      "merge": "#819",
+      "merge_sha": "d504224763dbd64cae453e75ad6fe01f3f9a0cef",
+      "changed_file_count": 1,
+      "source_read": "evidence/qa/issue787-web-acceptance-matrix-2026-11-16.md (first 20 lines plus the remaining acceptance lines)",
+      "qa_record": "evidence/qa/issue787-web-acceptance-matrix-2026-11-16.md - Issue #787 Web acceptance matrix retest (2026-11-16); the dated 2026-11-16 QA note records issue #787 as remaining open at that time (historical attribution; current read-only state in issue_states_read_only)",
+      "observation": "The initial registered run was BLOCKED because the generic runner skipped the gated publisher/viewer baseline without publisher/viewer inputs and an isolated test SFU. The follow-up supplied short-lived credentials and an isolated disposable LiveKit fixture, and the skipped generic browser baseline was later exercised PASS 20/20 in that isolated synthetic publisher/viewer run; the follow-up supersedes the initial status only for the synthetic browser baseline.",
+      "qualification": "The evidence change does not erase the original skip and does not attest physical capture: the 20/20 result is synthetic browser/isolated-LiveKit data only (thresholdClaims=false; generated-canvas first frame about 474 ms, encoded FPS P05 59.69, decoded FPS P05 58.91, presented callback FPS P05 52, no gaps over 500 ms), not physical monitor capture, device QoE, hardware or capacity evidence. The retest changed no runtime behavior, transport or server contract.",
+      "test_scope": "Merged Web screen-viewer UX and registered screen Web feature on origin/master 6003eb940edea07e183a805c333272f7385cbb57: screen-share UI 58 passed, mini-player 24 passed, registered real-stack run with Web unit 583 files/2,015 tests passed, build PASS, accessibility 115 passed, 1440/393 real-stack lifecycle and source stability, plus the follow-up isolated synthetic publisher/viewer baseline.",
+      "remaining_proof": "Flutter Android/iOS/macOS/Windows paired sender to Web, native capture-picker and physical-device visual/media checks remain NOT_RUN; hardware media-quality and load/capacity evidence remain NOT_RUN; the 2026-11-16 QA note records issue #787 as remaining open until the remaining platform and release acceptance gates have evidence (historical attribution; current read-only state in issue_states_read_only).",
+      "producer": "no new runtime change in this merge",
+      "signal": "no new runtime change in this merge",
+      "consumer": "no new runtime change in this merge",
+      "deployed_telemetry_delivery": "unverified"
+    },
+    {
+      "merge": "#820",
+      "merge_sha": "fa7a41ec3d220b01d3a407e763ac1fe51a489396",
+      "changed_file_count": 1,
+      "source_read": ".out/835-historical-evidence-source/pr-820-issue787-sender-capability-matrix-2026-11-16.md, final 'Host runtime availability re-check (2026-11-16)' section (exact Git blob copy of the merged evidence record)",
+      "qa_record": "Merged #820 evidence record: issue #787 sender telemetry capability matrix (2026-11-16)",
+      "observation": "The host inventory captures available runtimes only: to choose the next paired Flutter-to-Web acceptance target, flutter devices --machine listed macOS and Chrome only, adb devices -l listed no attached Android device, xcrun simctl list devices booted listed no booted iOS simulator, and no Windows runtime was available on this macOS host.",
+      "qualification": "This is a device-availability check only; it is not paired telemetry, capture, visual, media-quality or capacity evidence, and no platform gate is promoted by this inventory. The current committed copy of the record later gained the same-host macOS-to-Web local paired telemetry receipt in #821, which remains separate from #820's evidence scope.",
+      "test_scope": "QA host runtime availability re-check on 2026-11-16 (flutter devices --machine, adb devices -l, xcrun simctl list devices booted) performed to select the next paired Flutter-to-Web acceptance target.",
+      "remaining_proof": "As of merge #820 (record dated 2026-11-16), Flutter-to-Web runs for Android, iOS, macOS and Windows remained NOT_RUN; the earlier macOS lifecycle attempt did not pair with a viewer and its native visual review was NOT_RUN while the Mac UI was locked. The later #821 same-host macOS-to-Web telemetry receipt remains separate and does not supply the other native Flutter-to-Web pairs or any current production proof.",
+      "producer": "no new runtime change in this merge",
+      "signal": "no new runtime change in this merge",
+      "consumer": "no new runtime change in this merge",
+      "deployed_telemetry_delivery": "unverified"
+    }
+  ]
+}

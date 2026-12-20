@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "issue": 835,
+  "source_base": "dd08be64dd520058b3a425e36c68ee84a2d17620",
+  "scope": "One selected historical media QoE link alert consumer merge at source_base: PR 634. Historical consumer-only source attribution; signal names are current catalog file matches in private Prometheus when configured. This mapping does not prove runtime telemetry delivery.",
+  "reviews": [
+    {
+      "pr": 634,
+      "merge_sha": "2ff4ece2c75a068fc70b74a6673560294728cb2e",
+      "capability": "Media QoE link alerts",
+      "runtime_producer": [],
+      "signal": "boohtacord_media_adaptation_reports, boohtacord_media_fps, boohtacord_media_fps_target_ratio, boohtacord_media_packet_loss_percent, boohtacord_media_report_received_seconds, boohtacord_media_sample_age_at_receipt_seconds, boohtacord_media_sample_age_known, boohtacord_media_sample_age_seconds, boohtacord.incident.api.collection.timestamp, boohtacord.incident.last.success.timestamp, boohtacord.incident.last.successful, boohtacord.incident.livekit.snapshot (current catalog file matches in private Prometheus when configured)",
+      "consumer": [
+        "docker/observability/media-qoe-alerts.yaml"
+      ],
+      "evidence_path": "docker/observability/media-qoe-alerts.yaml",
+      "verification": "Historical comparison only: the exact Git parent diff on docker/observability/media-qoe-alerts.yaml at merge 2ff4ece2c75a068fc70b74a6673560294728cb2e is four runbook_url owner changes from Egkurilov to BOOHTACORD, with no change to PromQL, alert thresholds, duration, labels, or telemetry. No production alert or telemetry delivery was run or inferred by this historical comparison.",
+      "remaining": "A file-level match does not assert changed use of every individual named signal; unrelated files in the larger PR were not reviewed or characterized."
+    }
+  ]
+}

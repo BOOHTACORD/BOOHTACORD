@@ -1,0 +1,94 @@
+{
+  "inventory": "2026-12-13-issue835-historical-macos-web-pair-harness",
+  "issue": 835,
+  "workPackage": "WP0",
+  "generatedAt": "2026-12-13",
+  "method": "read-only inventory; only cited paths read; no product edits, shell, networking or GitHub mutations",
+  "scopeStatement": "merged PRs #816 and #821 changed QA harness and evidence only; user/runtime observations are attributed to their exact source and proof; no product instrumentation and no deployed-signal claim is made from test code",
+  "citedInputs": [
+    "tools/qa/macos_sender/run.py (build-preparation edge prepare_private_macos_build_support)",
+    "tools/qa/macos_sender/test_run.py",
+    ".out/835-historical-evidence-source/pr-816-issue787-sender-capability-matrix-2026-11-16.md (exact merged Git blob snapshot, before later entries)",
+    "evidence/qa/issue787-flutter-macos-web-pair-2026-11-16.md",
+    "tools/qa/macos_sender/stage_receiver_policy.mjs",
+    "tools/qa/macos_sender/test_stage_receiver_policy.mjs"
+  ],
+  "mergeVerification": {
+    "agreement": "GitHub and first-parent Git agree on both merge SHAs and changed-file counts",
+    "pullRequests": [
+      { "number": 816, "mergeCommit": "6003eb940edea07e183a805c333272f7385cbb57", "changedFiles": 4, "subject": "Repository-relative updater hook fix for the isolated QA build" },
+      { "number": 821, "mergeCommit": "f8215f43793a5f4fb8f42b177521b6f79c81638a", "changedFiles": 9, "subject": "macOS Flutter sender to Web receiver paired QA evidence and receiver policy" }
+    ]
+  },
+  "entries": [
+    {
+      "pullRequest": 816,
+      "verifiedMerge": { "commit": "6003eb940edea07e183a805c333272f7385cbb57", "changedFiles": 4, "verifiedBy": "GitHub and first-parent Git agreement" },
+      "harnessChange": {
+        "path": "tools/qa/macos_sender/run.py",
+        "detail": "prepare_private_macos_build_support creates work/clients/flutter, symlinks work/flutter to clients/flutter and copies tools/build/desktop_updater (requires sdk.py, includes Sparkle-2.10.0.txt) into the private work tree, so the isolated QA build resolves its updater hook repository-relative instead of against the live repository root"
+      },
+      "regressionProof": {
+        "path": "tools/qa/macos_sender/test_run.py",
+        "detail": "test_private_macos_source_preserves_repository_relative_updater_hook asserts the hook resolves to the copied work-tree sdk.py (not the repository ROOT), the flutter symlink resolves to clients/flutter and the Sparkle license is copied; the same file covers the bounded QA copy plan and legacy entry adaptation"
+      },
+      "historicalRecord": {
+        "source": ".out/835-historical-evidence-source/pr-816-issue787-sender-capability-matrix-2026-11-16.md (exact merged Git blob; its 2026-11-16 macOS section precedes later entries, which are not attributed to #816)",
+        "observations": [
+          "2026-11-16: the first isolated native build exposed a missing repository-relative updater hook in the private source copy; PR #816 fixed the copied root and its regression test",
+          "python3 -m unittest tools.qa.macos_sender.test_run -v PASS 3 tests; runner qa787-20261116 passed 41 focused Flutter QA tests and the physical macOS Debug build, app bundle SHA-256 1d216baad64141c7cef043f7647d6ed2ccd829a410d75c7a3ab399db12cea1de",
+          "observe healthy case PASS for owned QA login, API/SFU join, capture source discovery, publish and stop with three successful existing sender-report completions; cleanup PASS for the isolated QA Keychain namespace; runtime.json PARTIAL, phase disposed, owned_resources_removed=true"
+        ]
+      },
+      "boundary": "QA build support is not a production macOS build; the recorded run is a lifecycle/build observation only: harness PASS limited to app/publish lifecycle, no viewer, receipt waiting_first_frame, sender collection unsupported, Mac locked so native visual review and visible presentation NOT_RUN"
+    },
+    {
+      "pullRequest": 821,
+      "verifiedMerge": { "commit": "f8215f43793a5f4fb8f42b177521b6f79c81638a", "changedFiles": 9, "verifiedBy": "GitHub and first-parent Git agreement" },
+      "pairRecord": {
+        "source": "evidence/qa/issue787-flutter-macos-web-pair-2026-11-16.md",
+        "setup": "physical same-host macOS Flutter Debug sender with a synthetic QA window, owned API/SFU stack, authenticated headless Web receiver",
+        "observations": [
+          "Web viewer joined QaVoice, selected the native screen publication, decoded video, received one scoped screen_telemetry.updated event and showed a fresh sender sample separate from the configured target",
+          "native healthy sender case 18 PASS on physical macOS: actual capture readback 1280×720; 60 FPS identified as configured",
+          "authenticated Web viewer receipt receiver-18.json PASS: voice connected, selected stream decoded, one scoped native telemetry event received, fresh sender sample visible, configured target labeled separately",
+          "screenshot receiver-18-web-pair.png 1440×900: receiver values, measured sender resolution, configured capture FPS and 'Цель: 1080p · 60 FPS' legible and distinct",
+          "focused QA policy tests 7/7 PASS; owned Keychain cleanup case 0 PASS; runner disposal phase=disposed, owned_resources_removed=true",
+          "build used source base 1a15f8c3b15f2d2f629e095dfbfa1a6eec799732; no Flutter product source changed in this QA follow-up"
+        ]
+      },
+      "receiptAvailability": "the committed receipt is the 110-second same-host telemetry test record; the raw receiver-18.json report and receiver-18-web-pair.png remain under ignored .out/qa787-20261116/ and are not in the current worktree",
+      "policyFixtures": {
+        "path": "tools/qa/macos_sender/stage_receiver_policy.mjs with test_stage_receiver_policy.mjs",
+        "detail": "requireNativeWebTelemetryEvidence enforces the sanitized allowlist (sender_platform macos, sender_client flutter, authenticated web session, voice connected, decoded selected stream, realtime_event_count>0, scoped event, fresh sender sample, target labeled separately, no sensitive fields); isNativeScreenTelemetryEvent validates the scoped screen_telemetry.updated envelope (schema_version 1, platform macos, client_kind flutter, capability_version<=16, positive sequence); observeNativeScreenTelemetry records only the scoped boolean and drops identifiers",
+        "limitation": "policy fixtures encode harness acceptance criteria only; they do not prove a new physical session"
+      },
+      "boundary": "one same-host, 110-second paired flow with a synthetic native QA window and a headless browser that ignored a local test certificate error; this does not test browser trust-chain acceptance and does not establish the five-minute/two-physical-device presentation gate, native capture-picker acceptance, audio fidelity, hardware/network media quality or capacity"
+    }
+  ],
+  "distinctionsPreserved": [
+    "QA build support != production macOS build",
+    "#816-era lifecycle/build observation (no viewer, waiting_first_frame, Mac locked) != later real paired result from #821 (decoded video, one scoped event, fresh sender UI)",
+    "measured 1280×720 capture and configured 60 FPS are independent from the displayed 1080p/60 target ('Цель: 1080p · 60 FPS' is a configured label, not a measurement)",
+    "policy fixtures != proof of a new physical session",
+    "current source proof != historical runtime record (2026-11-16) != production delivery (unverified)"
+  ],
+  "openGatesAndIssueStatus": {
+    "notRun": "Flutter Android/iOS/Windows to Web pairing, native/system capture-picker acceptance, and hardware media-quality/load/capacity evidence are NOT_RUN in the paired record",
+    "issue666": "stays open; its unresolved acceptance is explicit: the current two-device presentation, media/audio, codec and five-minute acceptance are not established by this scope",
+    "issue787": "statements about open issues in the November notes are attributed to their historical date (2026-11-16); #787 was closed on GitHub at 2026-12-09T19:08:08Z"
+  },
+  "currentCodexVerification": {
+    "releaseAlignedQaCode": true,
+    "passed": [
+      "3 Python build-preparation tests",
+      "7 Node receiver-policy tests"
+    ],
+    "platformNote": "native test commands run on Windows while the product test used macOS",
+    "limitation": "current source proof only; no new physical session is proven"
+  },
+  "observabilityBoundary": {
+    "testCode": "run.py, test_run.py, stage_receiver_policy.mjs and their tests are QA harness code; they add no product instrumentation and support no deployed-signal claim",
+    "productSignal": "the screen_telemetry.updated relay is a #787 product feature, but every observation recorded here comes from QA runs and receipts, not from production telemetry"
+  }
+}

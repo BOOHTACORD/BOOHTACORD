@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "issue": 835,
+  "work_package": "WP0",
+  "gate": "review_gate",
+  "status": "HISTORICAL_EVIDENCE_ONLY",
+  "gate_closed": false,
+  "compiled_at_utc": "2026-12-13",
+  "scope": "Android foreground microphone lifecycle in paired AVD/browser sessions after RECORD_AUDIO revoke or background/resume; historical issue-785 QA evidence only.",
+  "provenance": {
+    "pr": 842,
+    "pr_merge_commit": "edf7932dacc7e308ce3fa8db7ca1645e56a76f43",
+    "release_commit": "0703ae58db20f7aa7e21e67691114867b3c81c94",
+    "confirmed_by": "Codex"
+  },
+  "sources": ["evidence/qa/issue785-android-chrome-background-resume-avd-2026-11-22-master.json", "evidence/qa/issue785-android-permission-revoke-process-death-avd-2026-11-22-master.json"],
+  "product_source": {
+    "commit": "db952e8a14be71b7916ce968be961e9861ec9f73",
+    "product_source_modified": false,
+    "qa_harness_modified": true,
+    "qa_harness_committed": false,
+    "note": "Product source unmodified; QA harness carried uncommitted instrumentation at probe time in both runs."
+  },
+  "environment": "Android 15 / API 35 AOSP ARM64 AVD (non-physical); paired synthetic-media sessions using Chrome and Flutter clients against a disposable local QA stack.",
+  "runs": [
+    {
+      "id": "issue785-android-chrome-background-resume",
+      "observed_at": "2026-11-21T21:55:02.464Z",
+      "historical_status": "PASS_SCOPED",
+      "scenario": "Home background ~121.6s with DevTools detached, then the same Chrome tab resumed; visibility visible/hidden/visible (hidden-to-visible 119.346s); no resume gesture needed.",
+      "receiver_media": "One connected peer throughout; RTP audio advanced across the hidden interval (+6089 packets / +2905065 bytes to first resume sample) and kept advancing after (+1505 packets); transport counters only, not continuous-delivery or audibility proof.",
+      "visual": "Post-resume capture shows usable UI (connected voice dock, two participant cards, background-limitation notice, voice controls), not a splash-only screen; no reconnect banner; audible output not proven.",
+      "selector_guard": "Harness pinned AVD-target selection; 4 node tests (timing and AVD-target selection) and 34 python harness tests passed.",
+      "no_app_redirect": "Same tab resumed without redirect or reconnect banner."
+    },
+    {
+      "id": "issue785-android-permission-revoke-process-death",
+      "observed_at": "2026-11-22T00:36:37.964+03:00",
+      "historical_status": "PASS_SCOPED",
+      "scenario": "Flutter publisher microphone foreground service backgrounded via Home; RECORD_AUDIO revoked ~5.0s in; activity manager killed the process (reason: permissions revoked); appops record_audio not started; process absent at ~120s window end.",
+      "service_observations": "Mic FGS active at offset 0s and inactive at 30.3s/60.5s/90.8s/120.0s samples; runner asserted FGS inactivity at all post-revoke samples.",
+      "receiver_media": "Last RTP increase ~1.3s after the kill (+7 packets vs pre-revoke); 53 post-settle samples never increased; inbound audio track absent by ~24s; final sample 0 tracks/0 packets; transport cessation only.",
+      "no_app_redirect": "Process died before any fallback/retry UI could render; cold-start recovery and rejoin NOT_RUN."
+    }
+  ],
+  "distinctions": [
+    "Visible capture shows usable post-resume UI, not a splash-only screen.",
+    "No acoustic physical acceptance: AVD-only runs; speaker audibility, Bluetooth routing and decoded listener audio not measured.",
+    "No iOS coverage: iOS Safari and installed PWA not exercised.",
+    "No real deployed telemetry: disposable local QA stack only; nothing from production.",
+    "Issue 785 release gate remained open after these runs; no gate closure, product change, publication or new test run is claimed."
+  ]
+}

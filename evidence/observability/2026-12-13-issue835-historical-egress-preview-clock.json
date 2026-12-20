@@ -1,0 +1,73 @@
+{
+  "audit_id": "issue-835-wp0-historical-egress-preview-clock",
+  "date": "2026-12-13",
+  "scope": "one bounded read-only source audit of the Web preview Egress clock path; no runtime or deployment checks",
+  "status": "AUDITED_SOURCE_ONLY",
+  "provenance": {
+    "historical_pr": "PR #652 verified merged at 4e4671bfe3aae0939cc007f67e4c24afa05e2050 (provided by audit directive; not re-verified in this run)",
+    "release_source_at_audit": "0703ae58db20f7aa7e21e67691114867b3c81c94 (provided by audit directive; consistent with the local snapshot's most recent commit 0703ae58d)",
+    "diagnosis_record": "evidence/qa/issue628-clock-diagnosis-2026-11-04.json, observed 2026-11-04, status CANDIDATE_PENDING_FINAL_GATE"
+  },
+  "mechanism": {
+    "target": "livekit/egress v1.14.1 at commit 805884c3e65e1583277f93ae616d3bf0dfd35564, file pkg/pipeline/source/sdk/appwriter.go",
+    "change": "tools/build/egress_clock_fix/patch.py replaces the single occurrence of w.buffer.Push(pkt) with w.buffer.PushAt(pkt, receivedAt), passing the original time.Now receipt value so the packet timestamp retains Go monotonic time",
+    "why": "the 2026-11-04 diagnosis attributes stale previews and old-packet drops to wall-clock-based packet age after a wall jump; retaining monotonic receipt time is the recorded fix",
+    "hash_checks": {
+      "upstream_appwriter_sha256": "a0348d65725a5d29541c970e9b6590a76637d6cbeb72b3213b75f311570695d7",
+      "patched_appwriter_sha256": "f04a801c4152725a0b60d57ad36b8b30fa89c6e34f98ee4a9e9d766f6e27b068",
+      "upstream_tarball_checksum": "sha256:999df9fc52ed6f929d8a003bba354699dc6b69e6a376bd32a6b51383340664a0 enforced by Dockerfile ADD --checksum on the codeload tar.gz",
+      "enforcement": "patch.py main() aborts unless the pre-patch digest matches UPSTREAM_SHA256 and the post-patch digest matches PATCHED_SHA256; apply_patch() aborts if the push site is absent, duplicated, or already patched",
+      "build_stages": "all Dockerfile FROM stages digest-pinned: python:3.12.15-slim, golang:1.26.5, livekit/egress-templates:sha-f88afa8, livekit/gstreamer:1.24.12-dev; final base livekit/egress@sha256:bf2b648b947349c3e9ff7aa8c718f00378d5c06af7624652a3653318e00333ce"
+    }
+  },
+  "pin_agreement": {
+    "published_manifest": "ghcr.io/boohtacord/egress@sha256:5900cca3897505ed264ad887a70dde4d26be9bea3f6a203f803e611772a09040",
+    "compose": "deploy/livekit/compose.yaml egress service (L62-L80) pins the same manifest digest",
+    "qa_default": "tools/qa/critical_client_acceptance/stack.py (L1-L30) EGRESS_IMAGE is the same digest; BOOHTACORD_QA_EGRESS_IMAGE override accepted only as an exact sha256:<64 hex> local image ID, else ValueError",
+    "issue628_record": "published_image matches that digest; the record notes an immutable GHCR manifest with tested linux/amd64 and linux/arm64 images, and the Dockerfile upstream commit matches its upstream_egress_revision",
+    "result": "compose pin, QA default, and the published-manifest record agree on one digest; this is source-level consistency only, not a deployment check"
+  },
+  "native_patch_tests": {
+    "file": "tools/build/egress_clock_fix/test_patch.py",
+    "covers": [
+      "apply_patch on a synthetic snippet rewrites the single push site to PushAt(pkt, receivedAt), preserving the receipt timestamp",
+      "ValueError raised for a source missing the push site and for an ambiguous source with duplicate push sites (subTest)"
+    ],
+    "does_not_cover": [
+      "the main() CLI path and UPSTREAM_SHA256/PATCHED_SHA256 digest enforcement",
+      "the real upstream appwriter.go bytes, the Dockerfile build, or any runtime behavior",
+      "execution: not run in this audit; Codex runs the native tests independently per directive"
+    ]
+  },
+  "historical_observations": {
+    "source": "issue628 diagnosis evidence dated 2026-11-04; diagnostic runs on synthetic media",
+    "wall_jump": "unmodified Egress: a ~2.767615s wall-clock jump coincided with fresh RTP packets logged ~2.767625s old; video and audio drops rose and decoded video stopped advancing; one synthetic JPEG was retained unchanged for 46s and the 45s refresh assertion failed",
+    "rejected_workaround": "raising the old-packet threshold to 5s allowed one refresh but the next unchanged 45s predicate failed; recorded as not a fix",
+    "patched_runtime": "patched executable completed the 1440 lifecycle with preview refreshes at 32.558/32.837/32.594s and the 393 lifecycle first refresh at 32.606s; wall-to-monotonic offset grew >10s; the sampled log tail showed no old-packet drops; the pinned recipe and diagnostic image shared rootfs layers and container config with identical executable SHA-256 2c37c04135eb9b86e8fb33fc4b7655d0c200cee687f96a0337207f44670e1bec; ARM64 emulation runs refreshed at 32.990s/32.811s",
+    "limits": [
+      "the fixture replaces the OS screen picker with synthetic video/audio; physical capture and media quality were not verified",
+      "the 1440 sustained run is diagnostic (adds checks after the original 45s assertion), not a complete final-source canonical gate; final-source acceptance and actual deployment were pending in that record",
+      "ARM64 evidence used emulation (GitHub Actions run 41850110415 and local emulation), not a physical ARM host; the executable reports Egress 1.14.1 under temporary emulation; dockCoversStage=true at short height width 393; the full visual report remains REVIEW_REQUIRED"
+    ]
+  },
+  "current_state": {
+    "deployed_running_image": "NOT_RUN - nothing inspected; the compose/QA digest is a configured pin, not proof of what is running in production",
+    "current_runtime_preview_clock": "NOT_RUN - no live Web preview session or production telemetry examined",
+    "public_image_availability": "NOT_RUN - the 2026-11-04 empty-credential pull is historical; current registry state unverified",
+    "native_test_execution": "NOT_RUN in this audit - delegated to Codex per directive"
+  },
+  "guardrails": [
+    "compose/QA pin agreement must not be equated with the currently deployed running image or current production behavior",
+    "historical public GHCR manifest availability must not be equated with current production or registry state",
+    "the 46s stale-JPEG and 45s-failure observations describe the unpatched path under synthetic media; they are not current production or physical-capture evidence",
+    "trace/log-tail references are point-in-time diagnostic samples, not continuous production telemetry"
+  ],
+  "sources_read": [
+    "tools/build/egress_clock_fix/patch.py",
+    "tools/build/egress_clock_fix/test_patch.py",
+    "deploy/livekit/egress-clock-fix/Dockerfile",
+    "deploy/livekit/compose.yaml L62-L80",
+    "tools/qa/critical_client_acceptance/stack.py L1-L30",
+    "evidence/qa/issue628-clock-diagnosis-2026-11-04.json"
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "issue": 835,
+  "source_base": "dd08be64dd520058b3a425e36c68ee84a2d17620",
+  "scope": "Three selected historical idle and AFK merges at source_base: PR 783 (automatic AFK voice routing and microphone-disabled lease), PR 784 (Web direct AFK join honors microphone publication permission), PR 840 (system idle detection and AFK presence/reconnect follow-up). Current catalog attribution is distinct from historical behavior and live delivery. Behavior is cited from the exact historical evidence record named in each review.",
+  "reviews": [
+    {
+      "pr": 783,
+      "merge_sha": "191201d2a79512fd30135c3faf100d36aef41e3f",
+      "capability": "Automatic AFK voice routing and microphone-disabled lease",
+      "runtime_producer": [
+        "backend/internal/media/issue_livekit_credential/service.go",
+        "clients/web/src/voice/voice_session_admission.ts"
+      ],
+      "signal": "Existing catalog voice.credential.server and voice.join private Tempo (source attribution only)",
+      "consumer": [
+        "docker/observability/dashboards/traces.json"
+      ],
+      "evidence_path": "evidence/media/livekit-network-afk-source-2026-11-14.json",
+      "verification": "The source receipt binds the microphone restriction to Flutter admission. The current traces dashboard lists voice.join as its consumer-side signal.",
+      "remaining": "Paired-client observation of AFK relocation, deployed networking and physical media remain open."
+    },
+    {
+      "pr": 784,
+      "merge_sha": "f67209d302a8a419333ead811dc1f21be9fd2b41",
+      "capability": "Web direct AFK join honors microphone publication permission",
+      "runtime_producer": [
+        "clients/web/src/voice/voice_session_admission.ts"
+      ],
+      "signal": "Existing catalog voice.join private Tempo (source attribution only)",
+      "consumer": [
+        "docker/observability/dashboards/traces.json"
+      ],
+      "evidence_path": "evidence/idle-afk-2026-11-14.md",
+      "verification": "The receipt reports 23 focused Web voice tests, typecheck and selected Web stages. The associated real stacks at 1440/393 and Android smoke stopped before AFK assertions due to pinned Egress configuration.",
+      "remaining": "Paired relocation and native device microphone behavior remain unverified."
+    },
+    {
+      "pr": 840,
+      "merge_sha": "9cc96e33612f4560b183d3e53e3ce1484bec29cf",
+      "capability": "System idle detection and AFK presence/reconnect follow-up",
+      "runtime_producer": [
+        "clients/web/src/voice/voice_session_admission.ts"
+      ],
+      "signal": "Existing catalog voice.join private Tempo (source attribution only)",
+      "consumer": [
+        "docker/observability/dashboards/traces.json"
+      ],
+      "evidence_path": "evidence/issue790-system-activity-2026-11-17.md",
+      "verification": "The receipt reports 2051 Web tests, scoped Chromium real IdleDetector using simulated idle/lock state and Firefox fallback, and separately controlled/pair-scoped Windows/Android evidence.",
+      "remaining": "Installed release, physical lock and media, and deployed telemetry remain unverified. macOS was excluded from that historical delivery."
+    }
+  ]
+}

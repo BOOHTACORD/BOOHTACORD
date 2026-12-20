@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "issue": 835,
+  "base_exclusive": "9f48ab343c28c2776b9015ad1049d48ed92c1b0e",
+  "source_base": "dd08be64dd520058b3a425e36c68ee84a2d17620",
+  "scope": "All nine first-parent merges after #928 through #937, with local runtime, source and remaining release evidence for each.",
+  "reviews": [
+    {
+      "pr": 929,
+      "merge_sha": "069dfa6fda8e6984c12d190e461426cd8cd606f1",
+      "capability": "Telemetry-delivery triage and source evidence review",
+      "runtime_producer": null,
+      "signal": null,
+      "consumer": "On-call runbook and contract fixture verification.",
+      "evidence_path": "docs/runbooks/telemetry-delivery-triage.md",
+      "verification": "The change documents four isolated collector and Tempo scenarios and updates the source-to-signal records. The DM history lockfile change pins a contract fixture input.",
+      "remaining": "Deployed Grafana, operator alert delivery and packaged-client acceptance."
+    },
+    {
+      "pr": 930,
+      "merge_sha": "859902992461aa650b306ad7cf43acd5dea131ea",
+      "capability": "Historical and recent observability inventory reconciliation",
+      "runtime_producer": null,
+      "signal": null,
+      "consumer": "Versioned source, failure, delivery, runtime and recent inventory readers.",
+      "evidence_path": "evidence/observability/2026-12-12-issue835-runtime-inventory.json",
+      "verification": "The merge adds five evidence JSON files with source-bound review records. Entries cite their separate runtime or source evidence when available.",
+      "remaining": "Historical merges outside those records and independent deployed and native runtime proof."
+    },
+    {
+      "pr": 931,
+      "merge_sha": "88f0f9d1e46b74dba7508ae884a5f9ef95087889",
+      "capability": "Product: Web AFK arrival after SFU cleanup",
+      "runtime_producer": "clients/web/src/workspace/voice_lease_realtime.ts",
+      "signal": "voice.join success and the HTTP 201 API span in the owned Grafana Tempo.",
+      "consumer": "The AFK destination: before the baseline the client never requested an AFK destination; two local runs confirmed the destination and the same-source control stays.",
+      "evidence_path": "evidence/observability/2026-12-12-issue835-web-afk-arrival.md",
+      "verification": "Two isolated local Chromium runs reached the AFK room on a new connected peer; Grafana returned the successful voice.join terminal and the HTTP 201 span parented to the exact browser destination request.",
+      "remaining": "Deployed and packaged-client acceptance remain open."
+    },
+    {
+      "pr": 932,
+      "merge_sha": "032d68a123d55f6a2fa65da3a2a945cb4730240f",
+      "capability": "QA-only: Web deafen observation",
+      "runtime_producer": null,
+      "signal": "Existing app.voice.deafen.updated event and HTTP 204.",
+      "consumer": "The participant card and the exact API span in Tempo.",
+      "evidence_path": "evidence/observability/2026-12-12-issue835-web-deafen-observation.md",
+      "verification": "QA-only observation of the existing deafen event and API span on the local owned stack.",
+      "remaining": "No live or physical proof."
+    },
+    {
+      "pr": 933,
+      "merge_sha": "ce043f038e68936cc8afccba11776de6eb0eadf1",
+      "capability": "QA-only: Web screen audio",
+      "runtime_producer": null,
+      "signal": null,
+      "consumer": "Browser receiving-track counters and the screen audio element.",
+      "evidence_path": "evidence/observability/2026-12-12-issue835-web-screen-audio.md",
+      "verification": "Receiving-track counters and the screen audio element independently verify synthetic audio across deafen.",
+      "remaining": "Physical playback, OS and native acceptance remain open."
+    },
+    {
+      "pr": 934,
+      "merge_sha": "d9d196ac7e1ee22f4c1ad5c186c55c46e01a56fa",
+      "capability": "QA-only: Web session check",
+      "runtime_producer": null,
+      "signal": "Existing realtime.session_check failed/session_check_inconclusive at authorize and independent application-ready after reconnect.",
+      "consumer": "Local stored Tempo and Grafana readback.",
+      "evidence_path": "evidence/observability/2026-12-12-issue835-web-session-check.md",
+      "verification": "The missed/restored message appeared once after reconnect; the exact failed session check was correlated on the local owned stack.",
+      "remaining": "Production and packaged-client acceptance remain open."
+    },
+    {
+      "pr": 935,
+      "merge_sha": "1408bf2ec86eba92d61b91822516ca99cdcccf24",
+      "capability": "Documentation-only: recent inventory reconciliation",
+      "runtime_producer": null,
+      "signal": null,
+      "consumer": "Versioned observability inventory readers.",
+      "evidence_path": "evidence/observability/2026-12-12-issue835-recent-inventory.json",
+      "verification": "The change reconciles reviewed source history, repository consumers and evidence scope.",
+      "remaining": "Independent runtime acceptance for each audited feature."
+    },
+    {
+      "pr": 936,
+      "merge_sha": "cf4e3599255feb8541a8f141e4bc052e741d0a65",
+      "capability": "QA-only: Web voice capacity with 100 Chromium actors",
+      "runtime_producer": null,
+      "signal": null,
+      "consumer": "RTP and app activity in the owned stack.",
+      "evidence_path": "evidence/capacity/2026-12-12-issue665-voice-capacity.md",
+      "verification": "The owned local stack recorded 100 Chromium actors across five rooms of 20, with RTP progress and TEXT/DM activity.",
+      "remaining": "Physical, soak and production acceptance remain open."
+    },
+    {
+      "pr": 937,
+      "merge_sha": "dd08be64dd520058b3a425e36c68ee84a2d17620",
+      "capability": "QA-only: API restart and HTTP 503 MAINTENANCE recovery probes",
+      "runtime_producer": null,
+      "signal": null,
+      "consumer": "Both clients' roster and recovered channel.",
+      "evidence_path": "tools/qa/voice_recovery/maintenance.mjs",
+      "verification": "The owned fixture exercises API restart and HTTP 503 MAINTENANCE recovery. Its maintenance probe checks the HTTP response, and the paired browser scenario checks fresh rosters and the restored channel on both clients.",
+      "remaining": "Physical/native/deployed acceptance and stored telemetry verification remain separate and open."
+    }
+  ]
+}

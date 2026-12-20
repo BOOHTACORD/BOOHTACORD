@@ -1,0 +1,44 @@
+{
+  "issue": 835,
+  "work_package": "WP0",
+  "audit": "bounded historical source audit; no runtime, device, network, or deployment verification performed",
+  "date": "2026-12-13",
+  "source": {
+    "historical_pr": 601,
+    "release_source": "0703ae58db20f7aa7e21e67691114867b3c81c94",
+    "area": "clients/flutter/lib/src/features/voice/screen_preview"
+  },
+  "product_scope_present": {
+    "flutter_sender_uploader_dart": [
+      "owns lease epoch",
+      "one pending begin",
+      "30s lease refresh",
+      "retry backoff 1/2/4/8/16/30 s",
+      "stop cancels retry/refresh and invalidates current generation",
+      "late results after stale epoch are invalidated without resuming prior lease"
+    ],
+    "flutter_sender_client_dart": "handles server begin and invalidation; no client-side JPEG upload",
+    "rollout_gates": "disable preview work before the request is issued",
+    "native_tests": "independently running for these edges; thumb ownership tracked under old vs replaced"
+  },
+  "acceptance_assessment": {
+    "flutter_sender_tests": "behavior edges confirmed at source level within uploader.dart/client.dart scope",
+    "real_publisher_to_web_decoded_refresh_acceptance": {
+      "android": "not demonstrated in this audit",
+      "macos": "not demonstrated in this audit",
+      "web_decode_and_refresh": "no evidence gathered"
+    },
+    "verdict": "Flutter sender scope exists at source; end-to-end publisher-to-Web acceptance is unverified"
+  },
+  "explicitly_unavailable_scope": [
+    "physical device runs (Android/macOS)",
+    "Web receiver decoded/refresh verification",
+    "runtime or observability evidence",
+    "deployment state"
+  ],
+  "not_claimed": {
+    "deployment": false,
+    "issue_closed": false
+  },
+  "status": "AUDITED_SOURCE_ONLY"
+}

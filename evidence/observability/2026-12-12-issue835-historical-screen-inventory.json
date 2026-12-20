@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "issue": 835,
+  "source_base": "dd08be64dd520058b3a425e36c68ee84a2d17620",
+  "scope": "Historical screen preview and sender capability at source_base: PR 588 (Web listener inline participant-card screen preview) and PR 813 (bounded, best-effort sender telemetry tied to active publication). Both rows changed clients/web/src/voice/voice_screen_session.ts and match the current catalog screen.share.start and screen.share.stop in private Tempo, consumed by docker/observability/dashboards/traces.json. Current catalog attribution is distinct from historical behavior and live delivery; this signature does not establish sender-metric delivery.",
+  "reviews": [
+    {
+      "pr": 588,
+      "merge_sha": "68b6e01b069618c7a79ac5d4cce905081347cfb2",
+      "capability": "Web listener inline participant-card screen preview",
+      "runtime_producer": [
+        "clients/web/src/voice/voice_screen_session.ts"
+      ],
+      "signal": "Current catalog screen.share.start and screen.share.stop private Tempo (source attribution only)",
+      "consumer": [
+        "docker/observability/dashboards/traces.json"
+      ],
+      "evidence_path": "evidence/qa/web-listener-participant-cards-2026-10-28.json",
+      "verification": "Recorded 1688 Web tests, 40 browser cases and 24 registered real-stack stages with decoded thumbnail at 1440 and 393 CSS pixels; four scoped screenshots reviewed and the wider gallery retained REVIEW_REQUIRED",
+      "remaining": "The stack used synthetic screen pixels; physical capture, native and deployed telemetry remain unverified"
+    },
+    {
+      "pr": 813,
+      "merge_sha": "f6d22b348e705f8ca5a6c8d50b7a7c11b540868e",
+      "capability": "Bounded, best-effort sender telemetry tied to active publication",
+      "runtime_producer": [
+        "clients/web/src/voice/voice_screen_session.ts"
+      ],
+      "signal": "Current catalog screen.share.start and screen.share.stop private Tempo (source attribution only)",
+      "consumer": [
+        "docker/observability/dashboards/traces.json"
+      ],
+      "evidence_path": "evidence/qa/issue787-sender-capability-matrix-2026-11-16.md",
+      "verification": "Recorded six focused Web and 15 Dart tests and actual-stack Web viewport profiles at 1440 and 393 CSS pixels on the later owned stack; configured FPS distinguished from measured FPS; the broader screen-profile gate retained a skip and one Android deafen failure was also observed on its baseline; catalog attribution for screen start and stop is kept distinct from the sender relay itself",
+      "remaining": "Paired sender-to-viewer telemetry, hardware/media-quality and deployed telemetry remain unverified"
+    }
+  ]
+}

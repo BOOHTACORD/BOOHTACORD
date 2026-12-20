@@ -1,0 +1,60 @@
+{
+  "schema": "issue835-historical-inventory/1",
+  "issue": 835,
+  "work_package": "WP0",
+  "leaf": "web-ptt-rejoin",
+  "kind": "Historical product repair review; no new runtime telemetry producer or physical release acceptance established",
+  "sources_read_only": [
+    "evidence/qa/web-push-to-talk-2026-11-21.md",
+    ".out/835-historical-evidence-source/pr-841-activation-ptt.ts"
+  ],
+  "source_note": "pr-841-activation-ptt.ts holds exact historical Git bytes of the PR 841 activation module; current activation changed afterwards",
+  "merge_verification": {
+    "merge_request": 841,
+    "merge_commit": "db952e8a14be71b7916ce968be961e9861ec9f73",
+    "paths_changed": 25,
+    "verified_independently": true,
+    "present_in_release": "0703ae58db20f7aa7e21e67691114867b3c81c94"
+  },
+  "historical_baseline_receipt": "b046c18daae89ec4d66135f856fd8fc59b867ba6",
+  "original_failures": [
+    "explicit listener rejoin did not arm PTT",
+    "releasing the key during deafen could restore an open microphone on undeafen"
+  ],
+  "original_failures_context": "ordinary hold/release worked; alleged settings focus trap not reproduced because closing settings left BODY focus",
+  "repair_attribution": {
+    "ownership": "PTT belongs to its activation owner; room.pushToTalk cleared on stop; pre-PTT mute state restored only while the same room is still active",
+    "fresh_key_recovery": "PTT reconnect admission is listener-only, independent of the old microphone publishing state; a fresh key press is required; queued actions cannot unmute a replacement room",
+    "held_key_deafen_explicit_mute": "explicit mute cancels the deafen restore intent, including while its server request is pending; that race was reproduced in the actual browser after the first repair and added as a separate RED/GREEN regression; ordinary VAD deafen restoration preserved; keyboard auto-repeat cannot reopen a released microphone after focus/recovery reset",
+    "transitions": "held inputs reset on room/connection transitions (RECONNECTING/LEAVING/ERROR/IDLE); protected editing/modal targets, AFK/permission checks and touch behavior retained"
+  },
+  "audio_observations": {
+    "count": 26,
+    "nature": "synthetic decoded-audio checkpoints on remote audio; synthetic WAV input, no user recording",
+    "owned_stack_and_dependency_scope": "owned Go API, PostgreSQL, LiveKit SFU and Caddy services with independent authenticated browser contexts",
+    "signal": "positive RMS approx 0.076-0.089; all four samples zero at every silent checkpoint",
+    "coverage": "held signal, release silence, editing/modal exclusion, pending deafen release, listener rejoin, actual headed window focus loss, repeat suppression, owned SFU stop/restart with fresh-key recovery, trusted emulated touch hold/capture/release/cancel",
+    "runner": "python -m tools.qa.push_to_talk.run --output .out/ptt-actual6 -> PASS; failed diagnostic/setup attempts remain in .out/ptt-actual1..5 and are not relabeled"
+  },
+  "registered_stage_receipt": {
+    "stages_passed": 31,
+    "domains": "voice/idle_afk/shell/auth/chat/connection_status/screen, incl. real-stack 1440/393px and source stability",
+    "blocked": "overall BLOCKED solely from one existing conditional broadcast gate: unchanged screen_profile publisher/viewer baseline skip requiring isolated tokens, 19 tests PASS",
+    "attribution": "the 31 stages PASS and the single conditional broadcast gate BLOCKED are attributed to the historical 2026-11-21 receipt only",
+    "supporting_receipt_evidence": "npm test 592 files/2047 tests, focused Web regression 11 files/38 tests, owned SFU-control boundary 2 tests, vue-tsc/Vite build, OpenAPI contract and native contracts 1813 Python tests PASS; one discarded trial selector mapping excluded; seven PTT-specific PNG captures inspected and accepted"
+  },
+  "not_run": [
+    "cross-browser Safari/Firefox",
+    "physical Android",
+    "human audibility",
+    "896 broad-regression visual captures",
+    "fresh production PTT functional acceptance or deployed metrics query"
+  ],
+  "historical_delivery": {
+    "source": "db952e8a14be71b7916ce968be961e9861ec9f73",
+    "verified": "Historical GitHub Build server, route and install succeeded on exact merge. The contemporaneous QA source note preceded that delivery and establishes the owned stack only.",
+    "deployRun": 44942563302,
+    "installJob": 136962848088,
+    "buildRun": 44941637685
+  }
+}
