@@ -1,0 +1,12 @@
+{
+  "version": "webrtc-m150-win-window-cadence-r2",
+  "core_revision": "a545de45259b47dfac5f3635863e47cb601f1bb2",
+  "wrapper_revision": "4515f9ccdca75e2454e204f326f1d7129cad678e",
+  "depot_revision": "45a373a86b62e9e1f2ddb851e93307b582945a7d",
+  "patch_sha256": "6a4fb32290ed5d5917fe22dea84a96f990aa571429f23684002f943f8de3d9db",
+  "architectures": [
+    "x64"
+  ],
+  "gn_args": "target_os=\"win\" target_cpu=\"x64\" is_debug=false is_clang=true use_custom_libcxx=false rtc_libvpx_build_vp9=true enable_libaom=true rtc_include_tests=true rtc_build_examples=false rtc_build_tools=false is_component_build=false rtc_enable_protobuf=false rtc_use_h264=true ffmpeg_branding=\"Chrome\" rtc_use_h265=true symbol_level=0 enable_iterator_debugging=false",
+  "core_patch_diff_sha256": "542330f5f516c2db767624cee9f99f9e9f26d17f71230f9d119c98c5adf7f815"
+}
