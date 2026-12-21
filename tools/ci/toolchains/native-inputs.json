@@ -24,7 +24,7 @@
     "clients/flutter/packages/flutter_webrtc/third_party/CMakeLists.txt": "298d3ceb60ca5ae2fbb110022dadcd1a01a6871bb947748defc6420b453ed248",
     "clients/flutter/packages/flutter_webrtc/third_party/cmake/windows_sdk.cmake": "f4728e0cd4a67f325300c3e67982441642d96cec367f8f2545e54c02e438f4fb",
     "clients/flutter/packages/flutter_webrtc/third_party/cmake/extract_sdk.cmake": "a4bd64732f5e87f369bc58309f6adbda302e67e8c53f297deafbd8591b49fa34",
-    "clients/flutter/packages/flutter_webrtc/windows/CMakeLists.txt": "122be227bf401099008074589af71342133589eb9b1004a432db7b2699d35201"
+    "clients/flutter/packages/flutter_webrtc/windows/CMakeLists.txt": "91afd50c1dd8c99305e7b433bcd945da1d413b14141690f95473c3c67e45505f"
   },
   "hash_format": "UTF-8 with CRLF normalized to LF"
 }

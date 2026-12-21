@@ -7,6 +7,10 @@ when rebasing or restoring the package from pub.dev.
 
 Windows pins libwebrtc.m150.7871.07 separately from Linux and verifies the upstream archive SHA-256. SDK and download caches include version and architecture so an older cached binary cannot silently satisfy a new pin. The desktop factory requests the SDK Windows.Graphics.Capture path for windows, retains its platform-capability fallback and visible system capture border, and does not require foreground focus. Display capture retains the SDK DirectX path. Existing cursor choices and capture-start rollback remain. Local synthetic peer-pair counters are evidence of capture/encode/decode only, not physical scanout, production SFU acceptance or guaranteed 60 FPS. See the 2026-11-24 Windows FPS evidence.
 
+## Desktop one-frame preview capture
+
+The local one-frame capturer uses a bounded condition-variable wait, first-frame ownership and an RAII conversion buffer. This addresses the busy wait, unsafe cross-thread flag and RGBA leak described by [upstream PR 2185](https://github.com/flutter-webrtc/flutter-webrtc/pull/2185). The native test checks the no-frame timeout and first-frame behavior. Windows window-capture FPS acceptance is tracked in #1012.
+
 ## macOS lazy factory readiness
 
 `ensurePeerConnectionFactoryReady` now exercises the Mac lazy ADM path with an

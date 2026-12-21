@@ -7,7 +7,7 @@
 #include "rtc_video_frame.h"
 #include "rtc_video_renderer.h"
 
-#include <mutex>
+#include "screen_capture/frame_capture_latch.h"
 
 namespace flutter_webrtc_plugin {
 
@@ -25,11 +25,9 @@ class FlutterFrameCapturer
  private:
   RTCVideoTrack* track_;
   std::string path_;
-  std::mutex mutex_;
-  scoped_refptr<RTCVideoFrame> frame_;
-  volatile bool catch_frame_;
+  FrameCaptureLatch<scoped_refptr<RTCVideoFrame>> frame_latch_;
 
-  bool SaveFrame();
+  bool SaveFrame(const scoped_refptr<RTCVideoFrame>& frame);
 };
 
 }  // namespace flutter_webrtc_plugin
