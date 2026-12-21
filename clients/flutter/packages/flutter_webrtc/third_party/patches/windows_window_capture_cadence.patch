@@ -28,7 +28,7 @@ index 0000000..87cc782
 +
 +#endif  // BOOHTACORD_WINDOW_CAPTURE_CADENCE_H_
 diff --git a/src/rtc_desktop_capturer_impl.cc b/src/rtc_desktop_capturer_impl.cc
-index 84da594..f467698 100644
+index 84da594..67d3711 100644
 --- a/src/rtc_desktop_capturer_impl.cc
 +++ b/src/rtc_desktop_capturer_impl.cc
 @@ -22,6 +22,10 @@
@@ -42,7 +42,20 @@ index 84da594..f467698 100644
  #include "third_party/libyuv/include/libyuv.h"
  #ifdef WEBRTC_WIN
  #include "modules/desktop_capture/win/window_capture_utils.h"
-@@ -263,6 +267,11 @@ RTCDesktopCapturerImpl::CaptureState RTCDesktopCapturerImpl::Start(
+@@ -189,6 +193,12 @@ RTCDesktopCapturerImpl::RTCDesktopCapturerImpl(
+       if (!use_wgc_) {
+         options_.set_allow_wgc_window_capturer(false);
+       }
++      // Use the same Windows priority as WebRTC's video worker for WGC.
++      // Audio worker priority remains higher and a failed request is harmless.
++      if (use_wgc_ && !::SetThreadPriority(::GetCurrentThread(),
++                                            THREAD_PRIORITY_ABOVE_NORMAL)) {
++        RTC_LOG(LS_WARNING) << "Unable to set WGC video capture thread priority";
++      }
+       // Ask WGC to drop its border only when Windows allows it, so the
+       // border state is known rather than a request that may silently fail.
+       border_hidden_ =
+@@ -263,6 +273,11 @@ RTCDesktopCapturerImpl::CaptureState RTCDesktopCapturerImpl::Start(
    } else {
      capture_delay_ = uint32_t(1000.0 / fps);
    }
@@ -54,7 +67,7 @@ index 84da594..f467698 100644
  
    if (source_id_ != -1) {
      // WGC creates its capture item when the source is selected: do it on
-@@ -424,6 +433,20 @@ void RTCDesktopCapturerImpl::OnWgcFrame(const webrtc::DesktopFrame& frame) {
+@@ -424,6 +439,20 @@ void RTCDesktopCapturerImpl::OnWgcFrame(const webrtc::DesktopFrame& frame) {
  void RTCDesktopCapturerImpl::CaptureFrame() {
    RTC_DCHECK_RUN_ON(thread_.get());
    if (capture_state_ == CS_RUNNING) {

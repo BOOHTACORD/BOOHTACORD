@@ -5,6 +5,8 @@
 #include "flutter_frame_capturer.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include <chrono>
+#include <vector>
 #include "svpng.hpp"
 
 namespace flutter_webrtc_plugin {
@@ -16,59 +18,39 @@ FlutterFrameCapturer::FlutterFrameCapturer(RTCVideoTrack* track,
 }
 
 void FlutterFrameCapturer::OnFrame(scoped_refptr<RTCVideoFrame> frame) {
-  if (frame_ != nullptr) {
-    return;
-  }
-
-  frame_ = frame.get()->Copy();
-  catch_frame_ = true;
+  frame_latch_.Offer(frame);
 }
 
 void FlutterFrameCapturer::CaptureFrame(
     std::unique_ptr<MethodResultProxy> result) {
-  mutex_.lock();
-  // Here init catch_frame_ flag
-  catch_frame_ = false;
-
   track_->AddRenderer(this);
-  // Here waiting for catch_frame_ is set to true
-  while(!catch_frame_){}
-  // Here unlock the mutex
-  mutex_.unlock();
-
-  mutex_.lock();
+  const auto frame = frame_latch_.WaitFor(std::chrono::seconds(2));
+  // The SDK fences renderer callbacks during removal before this stack object
+  // is destroyed. Neither AddRenderer nor RemoveRenderer holds the latch lock.
   track_->RemoveRenderer(this);
 
-  bool success = SaveFrame();
-  mutex_.unlock();
-
-  std::shared_ptr<MethodResultProxy> result_ptr(result.release());
-  if (success) {
-    result_ptr->Success();
+  if (!frame.get()) {
+    result->Error("captureFrame",
+                  "captureFrame() timed out waiting for a video frame");
+  } else if (SaveFrame(frame)) {
+    result->Success();
   } else {
-    result_ptr->Error("1", "Cannot save the frame as .png file");
+    result->Error("1", "Cannot save the frame as .png file");
   }
 }
 
-bool FlutterFrameCapturer::SaveFrame() {
-  if (frame_ == nullptr) {
-    return false;
-  }
-
-  int width = frame_.get()->width();
-  int height = frame_.get()->height();
-  int bytes_per_pixel = 4;
-  uint8_t* pixels = new uint8_t[width * height * bytes_per_pixel];
-
-  frame_.get()->ConvertToARGB(RTCVideoFrame::Type::kABGR, pixels,
-                              /* unused */ -1, width, height);
+bool FlutterFrameCapturer::SaveFrame(
+    const scoped_refptr<RTCVideoFrame>& frame) {
+  const int width = frame->width();
+  const int height = frame->height();
+  if (width <= 0 || height <= 0) return false;
+  std::vector<uint8_t> pixels(static_cast<size_t>(width) * height * 4);
+  frame->ConvertToARGB(RTCVideoFrame::Type::kABGR, pixels.data(),
+                       /* unused */ -1, width, height);
 
   FILE* file = fopen(path_.c_str(), "wb");
-  if (!file) {
-    return false;
-  }
-
-  svpng(file, width, height, pixels, 1);
+  if (!file) return false;
+  svpng(file, width, height, pixels.data(), 1);
   fclose(file);
   return true;
 }

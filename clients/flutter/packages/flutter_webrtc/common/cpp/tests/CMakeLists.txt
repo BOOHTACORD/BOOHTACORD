@@ -62,3 +62,15 @@ if(WIN32 AND LIBWEBRTC_SDK_DIR)
   add_custom_command(TARGET desktop_capture_factory_test POST_BUILD
     COMMAND $<TARGET_FILE:desktop_capture_factory_test> VERBATIM)
 endif()
+
+add_executable(frame_capture_latch_test frame_capture_latch_test.cc)
+target_include_directories(frame_capture_latch_test PRIVATE ../include)
+target_compile_features(frame_capture_latch_test PRIVATE cxx_std_17)
+if(MSVC)
+  target_compile_options(frame_capture_latch_test PRIVATE /UNDEBUG)
+else()
+  target_compile_options(frame_capture_latch_test PRIVATE -UNDEBUG)
+endif()
+add_test(NAME frame_capture_latch_test COMMAND frame_capture_latch_test)
+add_custom_command(TARGET frame_capture_latch_test POST_BUILD
+  COMMAND $<TARGET_FILE:frame_capture_latch_test> VERBATIM)

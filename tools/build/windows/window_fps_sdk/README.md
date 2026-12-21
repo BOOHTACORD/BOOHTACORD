@@ -1,6 +1,6 @@
 # Windows x64 WebRTC window cadence SDK
 
-Source and build identity are pinned in `recipe.json`. The patched wrapper schedules each Windows window capture relative to capture start, accounting for synchronous capture/conversion and avoiding a backlog after an overrun. Desktop display and non-Windows capture use their prior loop. The original SDK deployment artifacts lacked an independently recorded core revision; this recipe selects an explicit fork revision from the upstream release date.
+Source and build identity are pinned in `recipe.json`. The patched wrapper schedules each Windows window capture relative to capture start, accounting for synchronous capture/conversion and avoiding a backlog after an overrun. The confirmed WGC window capture thread uses the same Windows priority as WebRTC video workers (`THREAD_PRIORITY_ABOVE_NORMAL`). A failed request retains its existing scheduling priority. Desktop display and non-Windows capture use their prior loop. The original SDK deployment artifacts lacked an independently recorded core revision; this recipe selects an explicit fork revision from the upstream release date.
 
 ## Build
 

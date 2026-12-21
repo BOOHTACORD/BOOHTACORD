@@ -1,9 +1,9 @@
 {
-  "version": "webrtc-m150-win-window-cadence-r1",
+  "version": "webrtc-m150-win-window-cadence-r2",
   "core_revision": "a545de45259b47dfac5f3635863e47cb601f1bb2",
   "wrapper_revision": "4515f9ccdca75e2454e204f326f1d7129cad678e",
   "depot_revision": "45a373a86b62e9e1f2ddb851e93307b582945a7d",
-  "patch_sha256": "9e0b6e12dc06f0ee85cf7b4f64b3392360a9402bc82dfee3ce63944a2899628e",
+  "patch_sha256": "6a4fb32290ed5d5917fe22dea84a96f990aa571429f23684002f943f8de3d9db",
   "architectures": [
     "x64"
   ],
