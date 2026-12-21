@@ -95,3 +95,4 @@ add_subdirectory(
 )
 add_dependencies(${PLUGIN_NAME} audio_device_selection_test)
 add_dependencies(${PLUGIN_NAME} desktop_capture_factory_test)
+add_dependencies(${PLUGIN_NAME} frame_capture_latch_test)

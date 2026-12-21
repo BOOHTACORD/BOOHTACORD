@@ -12,12 +12,16 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final sceneOnly = Platform.environment['BOOHTACORD_FPS_SCENE_ONLY'] == '1';
   final screen = Platform.environment['BOOHTACORD_FPS_SOURCE_SCREEN'] == '1';
+  final window1080 =
+      Platform.environment['BOOHTACORD_FPS_WINDOW_1080_60'] == '1';
   await windowManager.ensureInitialized();
   await windowManager.setTitle(
     sceneOnly ? 'BOOHTACORD FPS PROBE' : 'BOOHTACORD FPS CONTROLLER',
   );
   await windowManager.waitUntilReadyToShow(
-    const WindowOptions(size: Size(1000, 720)),
+    WindowOptions(
+      size: window1080 ? const Size(1256, 1077) : const Size(1000, 720),
+    ),
     () async {
       await windowManager.show();
       await windowManager.focus();
@@ -47,10 +51,19 @@ Future<void> main() async {
 
     final url = Platform.environment['BOOHTACORD_FPS_SFU_URL'];
     if (url != null) {
-      await probeSfuSequence(source, url, report);
+      await probeSfuSequence(
+        source,
+        url,
+        report,
+        resolution: window1080 ? 1080 : 720,
+        profiles: window1080 ? const [60, 60, 60] : const [15, 30, 60, 15],
+      );
     } else {
-      for (final fps in [15, 30, 60]) {
-        await report(await probeProfile(source, fps));
+      final profiles = window1080 ? [60, 60, 60] : [15, 30, 60];
+      for (final fps in profiles) {
+        await report(
+          await probeProfile(source, fps, resolution: window1080 ? 1080 : 720),
+        );
       }
     }
 

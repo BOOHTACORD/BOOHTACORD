@@ -1771,6 +1771,11 @@
       "clients/flutter/packages/flutter_webrtc/common/darwin/Classes/media_stream_interface.h",
       "clients/flutter/packages/flutter_webrtc/common/cpp/tests/screen_audio_source_test.cc",
       "clients/flutter/packages/flutter_webrtc/common/cpp/tests/CMakeLists.txt",
+      "clients/flutter/packages/flutter_webrtc/common/cpp/include/flutter_frame_capturer.h",
+      "clients/flutter/packages/flutter_webrtc/common/cpp/src/flutter_frame_capturer.cc",
+      "clients/flutter/packages/flutter_webrtc/common/cpp/include/screen_capture/frame_capture_latch.h",
+      "clients/flutter/packages/flutter_webrtc/common/cpp/tests/frame_capture_latch_test.cc",
+      "clients/flutter/packages/flutter_webrtc/windows/CMakeLists.txt",
       "clients/flutter/packages/flutter_webrtc/third_party/apple-sdk.json",
       "clients/flutter/packages/flutter_webrtc/third_party/patches/*",
       "tools/build/webrtc_sdk/*",
@@ -2242,6 +2247,7 @@
       }
     ],
     "parity_review": {
+      "issue1012_native_preview_capture": "The shared Windows/Linux native preview capture waits for one owned frame with a two-second bound, frees temporary conversion memory and detaches its renderer. Flutter preview cadence, ACL, selected source and media publication behavior are preserved. Windows native latch regression is registered; physical stream acceptance remains open in #1012.",
       "production_20261219_capture_cadence": "2026-12-19 production investigation: Web preserves the requested ideal frame rate on profile changes and reports the measured media-source frame cadence separately from encoder output. Native sender protocol remains compatible with the optional field. Focused Web and backend tests and the local two-browser 1080p60 sample pass. Production and other platform media acceptance require actual devices.",
       "issue835_afk_join_trigger": "Issue #835 selector overlap: shared composition and admission paths forward only the optional AFK join trigger into the existing terminal telemetry. Screen, shell, realtime recovery and product UI contracts are unchanged. Existing platform checks retain their scope; AFK diagnostics are verified under telemetry and idle_afk.",
       "issue664_windows_missing_thumbnail": "Windows screen setup accepts an enumerated and explicitly selected source without a preview. The Windows capture path uses measured frame geometry before publication when neither selection nor track settings provide dimensions, and cancels stale completion. macOS native confirmation and Android/iOS/Web source selection preserve their existing behavior. Full physical matrix remains open.",
@@ -2303,6 +2309,10 @@
       "clients/web/src/voice/report_media/measurements.ts",
       "clients/web/src/voice/report_media/capture.spec.ts",
       "clients/flutter/lib/src/features/screen/metrics/*",
+      "clients/flutter/test/screen_share_captured_fps_test.dart",
+      "clients/flutter/test/screen_share_captured_fps_report_test.dart",
+      "clients/flutter/test/screen_share_captured_fps_interval_test.dart",
+      "clients/flutter/test/test_support/capture_source_stats.dart",
       "clients/flutter/lib/src/features/media/report_metrics/*",
       "clients/flutter/lib/src/telemetry/report_media/sender.dart",
       "clients/flutter/lib/src/services/screen_share_diagnostics.dart",
@@ -2327,6 +2337,9 @@
     "web": [],
     "flutter": [
       "test/screen_share_layer_sampling_test.dart",
+      "test/screen_share_captured_fps_test.dart",
+      "test/screen_share_captured_fps_report_test.dart",
+      "test/screen_share_captured_fps_interval_test.dart",
       "test/screen_share_livekit_layers_test.dart",
       "test/screen_share_metrics_generation_gate_test.dart",
       "test/screen_share_metrics_test.dart",
@@ -2435,6 +2448,7 @@
       }
     ],
     "parity_review": {
+      "issue1012_windows_capture_rate": "Windows Native reports measured source FPS only when the selected outbound RTP layer links a unique video media-source frame counter and the interval matches the report. Missing, stale, reset and replacement samples stay unavailable; the configured rate is not reported as measured. Web, Android, iOS and macOS metric behavior is unchanged. Current Windows device/runtime acceptance is tracked in #1012.",
       "production_20261219_capture_cadence": "2026-12-19 production investigation: Web preserves the requested ideal frame rate on profile changes and reports the measured media-source frame cadence separately from encoder output. Native sender protocol remains compatible with the optional field. Focused Web and backend tests and the local two-browser 1080p60 sample pass. Production and other platform media acceptance require actual devices.",
       "issue648_web_full_room_recovery": "Web stops local screen capture during a full LiveKit media reconnect. Signal-only reconnect keeps the current publication. Focused publisher tests and the local Chromium/API/LiveKit recovery scenario cover both branches. The Flutter change in this integration concerns thumbnail lease ordering; physical and production media remain unverified.",
       "issue790_bounded_voice_cleanup": "Web voice admission now bounds failed-room SDK teardown and preserves the original error; screen telemetry behavior is unchanged. Focused voice tests and Web build pass; registered Web and Android regressions are recorded separately, with physical media acceptance still NOT_RUN.",

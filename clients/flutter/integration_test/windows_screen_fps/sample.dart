@@ -34,6 +34,29 @@ Map<String, dynamic> reportCounters(List<rtc.StatsReport> reports) {
       if (v.containsKey(key)) result['${report.type}.$key'] = v[key];
     }
   }
+  final outgoing = reports
+      .where(
+        (row) =>
+            row.type == 'outbound-rtp' &&
+            (row.values['kind'] ?? row.values['mediaType']) == 'video',
+      )
+      .toList();
+  final sourceId = outgoing.length == 1
+      ? outgoing.single.values['mediaSourceId']
+      : null;
+  final linked = reports
+      .where(
+        (row) =>
+            row.type == 'media-source' &&
+            row.id == sourceId &&
+            (row.values['kind'] ?? row.values['mediaType']) == 'video',
+      )
+      .toList();
+  result.remove('media-source.frames');
+  if (linked.length == 1 && linked.single.values['frames'] is num) {
+    result['media-source.frames'] = linked.single.values['frames'];
+  }
+  result['media-source.linked'] = linked.length == 1;
   return result;
 }
 
@@ -68,6 +91,7 @@ Future<Map<String, dynamic>> measureReaders(
   return {
     'requested_fps': requested,
     'seconds': seconds,
+    'captured_fps': rate(before, after, 'media-source.frames'),
     'encoded_fps': rate(before, after, 'outbound-rtp.framesEncoded'),
     'decoded_fps': rate(remoteBefore, remoteAfter, 'inbound-rtp.framesDecoded'),
     'sender': after,
