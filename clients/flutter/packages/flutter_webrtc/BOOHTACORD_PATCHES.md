@@ -5,7 +5,7 @@ when rebasing or restoring the package from pub.dev.
 
 ## Windows compositor window capture and SDK cache
 
-Windows pins libwebrtc.m150.7871.07 separately from Linux and verifies the upstream archive SHA-256. SDK and download caches include version and architecture so an older cached binary cannot silently satisfy a new pin. The desktop factory requests the SDK Windows.Graphics.Capture path for windows, retains its platform-capability fallback and visible system capture border, and does not require foreground focus. Display capture retains the SDK DirectX path. Existing cursor choices and capture-start rollback remain. Local synthetic peer-pair counters are evidence of capture/encode/decode only, not physical scanout, production SFU acceptance or guaranteed 60 FPS. See the 2026-11-24 Windows FPS evidence.
+Windows arm64 pins libwebrtc.m150.7871.07. Windows x64 selects the project-owned `webrtc-m150-win-window-cadence-r1` SDK and verifies its archive SHA-256. The scoped wrapper patch schedules window capture relative to each capture start, accounting for synchronous processing time. The SDK recipe, pinned source and local A/B evidence are linked in `tools/build/windows/window_fps_sdk/README.md` and `evidence/screen-share/windows-window-cadence-sdk-2026-12-22.md`. SDK and download caches include version and architecture so an older cached binary cannot silently satisfy a new pin. The desktop factory requests the SDK Windows.Graphics.Capture path for windows, retains its platform-capability fallback and visible system capture border, and does not require foreground focus. Display capture retains the SDK DirectX path. Existing cursor choices and capture-start rollback remain. Local synthetic peer-pair counters are evidence of capture/encode/decode only, not physical scanout, production SFU acceptance or guaranteed 60 FPS. See the 2026-11-24 Windows FPS evidence.
 
 ## macOS lazy factory readiness
 
@@ -83,7 +83,7 @@ once. This allows a system-level stop to unpublish the local screen track.
 Physical Android receiver and OS-stop acceptance remain open; see [QA-26](../../../../evidence/flutter/qa26-android-media-projection-service-2026-09-27-001.json).
 The capturer also emits low-frequency, content-free log events for projection
 start, captured-content visibility changes, OS stop and normal app teardown to
-support diagnosis of app-only blanking versus capture termination — [QA-208](../../../../evidence/flutter/qa208-android-projection-diagnostic-events-2026-10-02-001.json).
+support diagnosis of app-only blanking versus capture termination вЂ” [QA-208](../../../../evidence/flutter/qa208-android-projection-diagnostic-events-2026-10-02-001.json).
 
 ## Desktop source thumbnail race
 
@@ -174,7 +174,7 @@ Android frame buffers and capture serialization, EGL surface-release barriers,
 and macOS renderer disposal/first-frame propagation. Their JVM/Dart tests are
 listed in the upstream record. The macOS/Darwin texture renderer now emits its
 first-frame event only after copying a pixel buffer and notifying Flutter that
-the texture frame is available — [QA-206](../../../../evidence/flutter/qa206-macos-texture-first-frame-upload-2026-10-02-001.json). When an RTC video track changes, the renderer also releases a pending texture-frame gate left by the old track; otherwise an unsampled frame could block the new track. This lifecycle regression is covered by [QA-209](../../../../evidence/flutter/qa209-macos-renderer-track-replacement-2026-10-02-001.json). Compilation alone does not certify hardware.
+the texture frame is available вЂ” [QA-206](../../../../evidence/flutter/qa206-macos-texture-first-frame-upload-2026-10-02-001.json). When an RTC video track changes, the renderer also releases a pending texture-frame gate left by the old track; otherwise an unsampled frame could block the new track. This lifecycle regression is covered by [QA-209](../../../../evidence/flutter/qa209-macos-renderer-track-replacement-2026-10-02-001.json). Compilation alone does not certify hardware.
 
 Renderer texture, srcObject and first-frame work is generation-gated so late
 native callbacks from an older publication cannot replace the selected viewer.

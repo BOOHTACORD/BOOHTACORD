@@ -1,0 +1,91 @@
+diff --git a/src/internal/windows_window_capture_cadence.h b/src/internal/windows_window_capture_cadence.h
+new file mode 100644
+index 0000000..87cc782
+--- /dev/null
++++ b/src/internal/windows_window_capture_cadence.h
+@@ -0,0 +1,23 @@
++#ifndef BOOHTACORD_WINDOW_CAPTURE_CADENCE_H_
++#define BOOHTACORD_WINDOW_CAPTURE_CADENCE_H_
++
++#include <cstdint>
++
++namespace boohtacord::window_capture {
++
++// Round upward so the requested rate remains a ceiling.
++constexpr int64_t FramePeriodMicros(uint32_t fps) {
++  const uint32_t bounded = fps > 60 ? 60 : fps;
++  return bounded == 0 ? 0 : (1000000 + bounded - 1) / bounded;
++}
++
++// Schedule relative to capture start. An overrun starts a new period without
++// replaying missed deadlines or synthesizing another frame.
++constexpr int64_t RemainingDelayMicros(int64_t period, int64_t elapsed) {
++  if (elapsed < 0) elapsed = 0;
++  return elapsed >= period ? 0 : period - elapsed;
++}
++
++}  // namespace boohtacord::window_capture
++
++#endif  // BOOHTACORD_WINDOW_CAPTURE_CADENCE_H_
+diff --git a/src/rtc_desktop_capturer_impl.cc b/src/rtc_desktop_capturer_impl.cc
+index 84da594..f467698 100644
+--- a/src/rtc_desktop_capturer_impl.cc
++++ b/src/rtc_desktop_capturer_impl.cc
+@@ -22,6 +22,10 @@
+ #include "api/sequence_checker.h"
+ #include "rtc_base/checks.h"
+ #include "rtc_base/logging.h"
++#ifdef WEBRTC_WIN
++#include "rtc_base/time_utils.h"
++#include "internal/windows_window_capture_cadence.h"
++#endif
+ #include "third_party/libyuv/include/libyuv.h"
+ #ifdef WEBRTC_WIN
+ #include "modules/desktop_capture/win/window_capture_utils.h"
+@@ -263,6 +267,11 @@ RTCDesktopCapturerImpl::CaptureState RTCDesktopCapturerImpl::Start(
+   } else {
+     capture_delay_ = uint32_t(1000.0 / fps);
+   }
++#ifdef WEBRTC_WIN
++  if (type_ == kWindow) {
++    window_capture_period_us_ = boohtacord::window_capture::FramePeriodMicros(fps);
++  }
++#endif
+ 
+   if (source_id_ != -1) {
+     // WGC creates its capture item when the source is selected: do it on
+@@ -424,6 +433,20 @@ void RTCDesktopCapturerImpl::OnWgcFrame(const webrtc::DesktopFrame& frame) {
+ void RTCDesktopCapturerImpl::CaptureFrame() {
+   RTC_DCHECK_RUN_ON(thread_.get());
+   if (capture_state_ == CS_RUNNING) {
++#ifdef WEBRTC_WIN
++    if (type_ == kWindow) {
++      const int64_t started = webrtc::TimeMicros();
++      capturer_->CaptureFrame();
++      if (capture_state_ != CS_RUNNING) {
++        return;
++      }
++      const int64_t delay = boohtacord::window_capture::RemainingDelayMicros(
++          window_capture_period_us_, webrtc::TimeMicros() - started);
++      thread_->PostDelayedHighPrecisionTask(
++          [this]() { CaptureFrame(); }, webrtc::TimeDelta::Micros(delay));
++      return;
++    }
++#endif
+     capturer_->CaptureFrame();
+     thread_->PostDelayedHighPrecisionTask(
+         [this]() { CaptureFrame(); },
+diff --git a/src/rtc_desktop_capturer_impl.h b/src/rtc_desktop_capturer_impl.h
+index 43827c9..5610da3 100644
+--- a/src/rtc_desktop_capturer_impl.h
++++ b/src/rtc_desktop_capturer_impl.h
+@@ -87,6 +87,9 @@ class RTCDesktopCapturerImpl : public RTCDesktopCapturer,
+   webrtc::DesktopCapturer::SourceId source_id_;
+   DesktopCapturerObserver* observer_ = nullptr;
+   uint32_t capture_delay_ = 1000;  // 1s
++#ifdef WEBRTC_WIN
++  int64_t window_capture_period_us_ = 1000000;
++#endif
+   webrtc::DesktopCapturer::Result result_ =
+       webrtc::DesktopCapturer::Result::SUCCESS;
+   webrtc::Thread* signaling_thread_ = nullptr;

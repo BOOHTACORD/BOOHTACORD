@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:flutter_webrtc/flutter_webrtc.dart' as rtc;
 import 'package:livekit_client/livekit_client.dart';
-import 'package:boohtacord_desktop/src/features/screen/capture/driver.dart';
 import 'package:boohtacord_desktop/src/features/screen/profile/quality.dart';
 
 import 'sample.dart';
+import 'publish_geometry.dart';
 import 'token.dart';
 
 import 'package:boohtacord_desktop/src/features/screen/lifecycle/controller.dart';
@@ -51,7 +51,7 @@ class SfuFpsPair {
       await renderer.initialize();
       await viewer.connect(url, ownedFpsToken('fps-viewer'));
       await publisher.connect(url, ownedFpsToken('fps-sender'));
-      await NativeScreenShareDriver().publish(publisher, track, quality, null);
+      final dimensions = await publishFpsTrack(track, publisher, quality);
       final remote = await ready.future.timeout(const Duration(seconds: 20));
       renderer.srcObject = remote.mediaStream;
       final owner =
@@ -63,6 +63,7 @@ class SfuFpsPair {
                   publisher.connectionState == ConnectionState.connected,
             )
             ..activeTrack = track
+            ..sourceDimensions = dimensions
             ..quality = quality
             ..phase = ScreenSharePhase.sharing;
       return SfuFpsPair(
