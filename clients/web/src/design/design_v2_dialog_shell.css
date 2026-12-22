@@ -1,0 +1,9 @@
+/* Shared adaptive dialog shell geometry: content-driven surface, pinned chrome, bounded body scroller. */
+.dialog-shell__header { flex: 0 0 auto; }
+.dialog-shell__body { min-height: 0; flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; }
+.dialog-shell__footer { flex: 0 0 auto; }
+@media (max-height: 320px) {
+  /* When the viewport is too short even for the chrome, the whole surface scrolls so no action stays unreachable. */
+  :is(dialog, .topology-dialog):has(.dialog-shell__body) { overflow-y: auto; }
+  :is(dialog, .topology-dialog) > .dialog-shell__body { overflow-y: visible; }
+}

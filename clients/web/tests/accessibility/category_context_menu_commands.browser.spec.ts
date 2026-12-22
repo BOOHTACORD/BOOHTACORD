@@ -1,0 +1,63 @@
+import { expect, test } from '@playwright/test'
+import { counts, focusedMenuLabel, mountNavigation, textChannel } from './category_menu_fixture'
+
+test('category menu keeps disabled delete readable, skipped and inert', async ({ page }) => {
+  await mountNavigation(page, { categories: [{ id: 'qa-general', name: 'General', channels: [textChannel('qa-ch')] }] })
+  const category = page.locator('.channel-category').filter({ hasText: 'General' })
+  const menu = page.locator('.category-context-menu')
+  await category.click({ button: 'right' })
+  await expect(menu).toBeVisible()
+  const deleteItem = menu.getByRole('menuitem', { name: 'Удалить раздел...' })
+  await expect(deleteItem).toBeVisible()
+  await expect(deleteItem).toBeDisabled()
+  await expect(menu.getByText('Сначала уберите каналы из раздела.')).toBeVisible()
+  await page.keyboard.press('End')
+  expect(await focusedMenuLabel(page)).toBe('Переименовать раздел...')
+  const box = (await deleteItem.boundingBox())!
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+  await expect.poll(async () => (await counts(page)).deleteCategory).toBe(0)
+  await expect(menu).toBeVisible()
+})
+
+test('category menu Enter and Space execute only the focused enabled command once', async ({ page }) => {
+  await mountNavigation(page)
+  const category = page.locator('.channel-category').filter({ hasText: 'General' })
+  const menu = page.locator('.category-context-menu')
+  await category.click({ button: 'right' })
+  await expect(menu).toBeVisible()
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('Enter')
+  await expect.poll(async () => (await counts(page)).createGlobal).toBe(1)
+  await expect.poll(async () => (await counts(page)).createInCategory).toBe(0)
+  await expect(menu).toHaveCount(0)
+  await category.click({ button: 'right' })
+  await expect(menu).toBeVisible()
+  await page.keyboard.press(' ')
+  await expect.poll(async () => (await counts(page)).createInCategory).toBe(1)
+  await expect.poll(async () => (await counts(page)).createGlobal).toBe(1)
+  await expect(menu).toHaveCount(0)
+})
+
+test('category menu rename sends one guarded mutation and reports the change', async ({ page }) => {
+  await mountNavigation(page)
+  const mutations: Array<{ method: string; body: unknown }> = []
+  await page.route('**/api/v1/admin/categories/**', async route => {
+    mutations.push({ method: route.request().method(), body: route.request().postDataJSON() })
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ id: 'qa-general', name: 'Новое имя', revision: 2 }) })
+  })
+  const category = page.locator('.channel-category').filter({ hasText: 'General' })
+  const menu = page.locator('.category-context-menu')
+  await category.click({ button: 'right' })
+  await expect(menu).toBeVisible()
+  page.once('dialog', dialog => dialog.accept('Новое имя'))
+  await page.keyboard.press('Home')
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('ArrowDown')
+  expect(await focusedMenuLabel(page)).toBe('Переименовать раздел...')
+  await page.keyboard.press('Enter')
+  await expect.poll(() => mutations.length).toBe(1)
+  expect(mutations[0]).toEqual({ method: 'PATCH', body: { name: 'Новое имя', expected_revision: 1 } })
+  await expect(menu).toHaveCount(0)
+  await expect.poll(async () => (await counts(page)).changed).toBe(1)
+  await expect.poll(async () => (await counts(page)).createInCategory).toBe(0)
+})

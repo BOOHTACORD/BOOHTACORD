@@ -8,6 +8,9 @@ import type { VoiceRoomRoster } from '../../voice/voice_roster_client'
 import type { VoiceNavigationPresence } from '../voice_navigation_presence'
 import ChannelNavigation from '../ChannelNavigation.vue'
 import AdminConfirmation from '../AdminConfirmation.vue'
+import DialogShell from '../../shared/dialog_shell/DialogShell.vue'
+import TextField from '../../shared/text_field/TextField.vue'
+import { containModalTab } from '../../accessibility/modal_tab_focus'
 import { confirmedTargetIsCurrent } from './confirmed_target'
 import { archiveText, closeVoice, createMemberCategory, createMemberChannel, deleteCategory, TopologyMutationError } from './member_topology_client'
 import { requestFailureMessage } from '../../request_feedback'
@@ -16,7 +19,7 @@ const props = defineProps<{ accountId: string; activeVoiceChannelId?: string; se
 const emit = defineEmits<{ select: [channel: TopologyChannel]; changed: [] }>()
 const permissionStore = usePermissionStore()
 const open = ref(false); const name = ref(''); const kind = ref<'CATEGORY' | ChannelKind>('TEXT'); const categoryId = ref('')
-const busy = ref(false); const error = ref(''); const status = ref(''); const nameInput = ref<HTMLInputElement | null>(null)
+const busy = ref(false); const error = ref(''); const status = ref(''); const nameInput = ref<{ focus: () => void } | null>(null)
 const dialogForm = ref<HTMLFormElement | null>(null); const opener = ref<HTMLElement | null>(null)
 const confirmation = ref<{ ask: (message: string) => Promise<boolean>; cancel: () => void } | null>(null); const confirmationLabel = ref('Подтвердить')
 let requestId = ''; const retryKeys = new Map<string, string>()
@@ -44,14 +47,6 @@ watch(() => props.accountId, (accountId, previousAccountId) => {
     error.value = 'Учетная запись изменилась. Диалог закрыт.'
   }
 })
-function containTab(event: KeyboardEvent): void {
-  if (event.key !== 'Tab') return
-  const items = [...(dialogForm.value?.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled), select:not(:disabled)') ?? [])].filter((item) => item.offsetParent !== null)
-  if (!items.length) { event.preventDefault(); dialogForm.value?.focus(); return }
-  const first = items[0]; const last = items.at(-1)
-  if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus() }
-  else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus() }
-}
 async function submit(): Promise<void> {
   if (busy.value) return
   if (!name.value.trim() || !validCodePointLength(name.value, 1, 80)) { error.value = 'Введите имя до 80 символов.'; return }
@@ -108,16 +103,18 @@ async function remove(target: TopologyCategory | TopologyChannel): Promise<void>
   <p v-if="status" class="topology-action-status" aria-live="polite">{{ status }}</p><p v-if="error && !open" class="topology-action-error" role="alert">{{ error }}</p>
   <ChannelNavigation :account-id="accountId" :active-voice-channel-id="activeVoiceChannelId" :selected-channel-id="selectedChannelId" :topology="topology" :permissions="permissions" :voice-presence="voicePresence" :voice-rosters="voiceRosters" @select="emit('select', $event)" @create-global="begin()" @create-in-category="begin" @delete-category="remove" @delete-channel="remove" @changed="emit('changed')" />
   <AdminConfirmation ref="confirmation" id="member-topology-confirm" title="Подтвердите действие" :confirm-label="confirmationLabel" />
-  <Teleport to="body"><div v-if="open" class="topology-dialog-backdrop" @click.self="close()"><form ref="dialogForm" tabindex="-1" :aria-busy="busy" class="topology-dialog" :class="{ 'topology-dialog--category': kind === 'CATEGORY' }" role="dialog" aria-modal="true" aria-labelledby="topology-create-title" @submit.prevent="submit" @keydown.esc.stop.prevent="close()" @keydown.stop="containTab">
-    <header class="topology-dialog-header"><h2 id="topology-create-title">{{ kind === 'CATEGORY' ? 'Создать раздел' : 'Создать канал' }}</h2><button type="button" aria-label="Закрыть" :disabled="busy" @click="close()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></button></header>
+  <Teleport to="body"><div v-if="open" class="topology-dialog-backdrop" @click.self="close()"><form ref="dialogForm" tabindex="-1" :aria-busy="busy" class="topology-dialog" :class="{ 'topology-dialog--category': kind === 'CATEGORY' }" role="dialog" aria-modal="true" aria-labelledby="topology-create-title" @submit.prevent="submit" @keydown.esc.stop.prevent="close()" @keydown.stop="containModalTab($event, dialogForm)">
+    <DialogShell>
+      <template #header><div class="topology-dialog-header"><h2 id="topology-create-title">{{ kind === 'CATEGORY' ? 'Создать раздел' : 'Создать канал' }}</h2><button type="button" aria-label="Закрыть" :disabled="busy" @click="close()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></button></div></template>
     <p class="topology-dialog-description">{{ kind === 'CATEGORY' ? 'Объедините связанные каналы в одном месте.' : 'Новое место для общения в вашей гильдии.' }}</p>
     <div class="topology-dialog-fields">
       <div v-if="kind !== 'CATEGORY'" class="topology-kind-field"><span>Тип канала</span><div class="topology-kind-selector" role="group" aria-label="Тип канала"><button v-for="option in permittedKinds().filter((candidate) => candidate !== 'CATEGORY')" :key="option" type="button" :aria-pressed="kind === option" :disabled="busy" @click="chooseKind(option)"><svg v-if="option === 'TEXT'" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14M4 15h14M11 3 7 21M17 3l-4 18"/></svg><svg v-else viewBox="0 0 24 24" aria-hidden="true"><path d="m11 5-6 4H2v6h3l6 4V5ZM15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14"/></svg>{{ option === 'TEXT' ? 'Текстовый' : 'Голосовой' }}</button></div></div>
-      <label class="topology-name-field">{{ kind === 'CATEGORY' ? 'Название раздела' : 'Название канала' }}<input ref="nameInput" v-model="name" :disabled="busy" maxlength="80" required :aria-invalid="error ? 'true' : undefined" :aria-describedby="error ? 'topology-dialog-error' : undefined" @input="changedIntent"></label>
+      <TextField ref="nameInput" v-model="name" :label="kind === 'CATEGORY' ? 'Название раздела' : 'Название канала'" :error="error" :disabled="busy" maxlength="80" required @input="changedIntent" />
       <label v-if="kind !== 'CATEGORY'" class="topology-category-field">Раздел<select v-model="categoryId" :disabled="busy" @change="changedIntent"><option v-for="category in topology.categories" :key="category.id" :value="category.id">{{ categoryLabel(category.name) }}</option></select></label>
       <p v-if="kind !== 'CATEGORY'" class="topology-dialog-note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Канал будет доступен всем участникам.</p>
-      <p v-if="kind !== 'CATEGORY' && !topology.categories.length" class="topology-action-error">Сначала создайте раздел.</p><p v-if="error" id="topology-dialog-error" class="topology-action-error" role="alert">{{ error }}</p>
+      <p v-if="kind !== 'CATEGORY' && !topology.categories.length" class="topology-action-error">Сначала создайте раздел.</p>
     </div>
-    <div class="topology-dialog-actions"><button type="button" :disabled="busy" @click="close()">Отмена</button><button type="submit" :disabled="busy || (kind !== 'CATEGORY' && !categoryId)">{{ busy ? 'Создаём…' : kind === 'CATEGORY' ? 'Создать раздел' : 'Создать канал' }}</button></div>
+      <template #footer><div class="topology-dialog-actions"><button type="button" :disabled="busy" @click="close()">Отмена</button><button type="submit" :disabled="busy || (kind !== 'CATEGORY' && !categoryId)">{{ busy ? 'Создаём…' : kind === 'CATEGORY' ? 'Создать раздел' : 'Создать канал' }}</button></div></template>
+    </DialogShell>
   </form></div></Teleport>
 </template>

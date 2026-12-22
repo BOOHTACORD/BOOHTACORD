@@ -1,0 +1,12 @@
+/* Shared TextField semantics: typography and disabled/readonly/error states over a native
+   input. Field geometry belongs to the consuming surface; the shared :focus-visible token in
+   foundation.css owns the focus ring, so nothing here may suppress it. */
+.text-field { display: grid; gap: var(--gc-space-2); color: var(--gc-text-primary); font-size: var(--gc-text-body); line-height: var(--gc-line-body); font-weight: 500; }
+.text-field__label { color: inherit; font-size: inherit; line-height: inherit; font-weight: inherit; }
+.text-field__input { width: 100%; min-height: var(--gc-size-field); border: 1px solid var(--gc-border-control); border-radius: var(--gc-radius-md); padding: 0 var(--gc-space-3); color: var(--gc-text-primary); background: var(--gc-input); font-size: var(--gc-text-body); font-weight: 400; }
+.text-field__input::placeholder { color: var(--gc-text-muted); }
+.text-field__input[aria-invalid=true] { border-color: var(--gc-danger); }
+.text-field__input:disabled { color: var(--gc-text-disabled); background: var(--gc-surface); border-color: var(--gc-border-subtle); cursor: not-allowed; }
+.text-field__input[readonly] { color: var(--gc-text-secondary); background: var(--gc-surface); }
+.text-field__helper { margin: 0; color: var(--gc-text-secondary); font-size: var(--gc-text-small); line-height: var(--gc-line-small); font-weight: 400; }
+.text-field__error { margin: 0; color: var(--gc-danger-text); font-size: var(--gc-text-small); line-height: var(--gc-line-small); font-weight: 400; }

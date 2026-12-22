@@ -63,12 +63,12 @@ dialog:not([open]) { display: none; }
   .stream-quality-row { height: 56px; min-height: 56px; align-items: center; gap: 2px; padding: 4px; }
   .screen-cards.stream-rail { height: 84px; align-items: normal; gap: 8px; overflow-y: auto; padding: 2px; }
 }
-.category-context-menu { position: fixed; z-index: 60; display: block; box-sizing: border-box; width: 268px; height: 259px; border: 1px solid var(--gc-border-subtle); border-radius: 12px; padding: 6px; color: var(--gc-text-primary); background: var(--gc-surface-raised); box-shadow: 0 24px 64px #0000007A; }
+.category-context-menu { position: fixed; z-index: 60; display: block; box-sizing: border-box; width: 268px; max-width: calc(100vw - 16px); border: 1px solid var(--gc-border-subtle); border-radius: 12px; padding: 6px; color: var(--gc-text-primary); background: var(--gc-surface-raised); box-shadow: 0 24px 64px #0000007A; }
 .category-context-caption { display: flex; min-height: 32px; align-items: center; padding: 0 10px; color: var(--gc-text-muted); font-size: 0.75rem; }
 .category-context-menu button { min-height: 44px; border: 0; border-radius: 8px; padding: 0 10px; color: var(--gc-text-primary); background: transparent; text-align: left; }
 .category-context-menu button:hover:not(:disabled) { background: var(--gc-surface-hover); }
 .category-context-menu button:disabled { color: var(--gc-text-disabled); }
-.category-context-menu p { margin: 0; color: var(--gc-danger); font-size: 0.75rem; }.category-context-menu { gap: normal; }
+.category-context-menu p { margin: 0; color: var(--gc-danger); font-size: 0.75rem; flex: none; }.category-context-menu { gap: normal; }
 .composer-wrap { position: relative; }
 .mention-autocomplete { position: absolute; z-index: 50; right: auto; bottom: calc(100% + 15px); left: 60px; width: 360px; }
 .mention-popover { display: block; box-sizing: border-box; width: 360px; height: 130px; overflow: hidden; margin: 0; border: 1px solid var(--gc-border-subtle); border-radius: 12px; padding: 8px; color: var(--gc-text-primary); background: var(--gc-surface-raised); box-shadow: 0 24px 64px #0000007A; list-style: none; }

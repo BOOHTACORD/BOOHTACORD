@@ -11,16 +11,14 @@
 .member-popover-identity p, .member-popover-identity small { color: var(--gc-text-muted); }
 .member-popover { min-height: 314px; padding: var(--gc-space-6); }
 .member-popover-identity .member-popover-presence { display: block; margin-top: var(--gc-space-2); color: var(--gc-success); }
-.topology-dialog > header { display: flex; align-items: center; justify-content: space-between; gap: var(--gc-space-3); }
 .topology-dialog > header h2 { font-size: var(--gc-text-section); line-height: var(--gc-line-section); }
 .topology-dialog > header p { margin: var(--gc-space-1) 0 0; color: var(--gc-text-muted); font-size: var(--gc-text-small); }
 .topology-dialog > header button { display: grid; width: var(--gc-size-control); height: var(--gc-size-control); place-items: center; border-radius: var(--gc-radius-sm); color: var(--gc-text-secondary); background: transparent; }
 .topology-dialog > header button:hover { background: var(--gc-surface-hover); }
 .topology-dialog-note { margin: 0; color: var(--gc-text-muted); font-size: var(--gc-text-caption); line-height: var(--gc-line-caption); }
-.admin-confirm-dialog { width: min(var(--gc-layout-dialog), calc(100vw - 32px)); height: 287px; max-width: none; box-sizing: border-box; border-color: var(--gc-border-subtle); border-radius: var(--gc-radius-lg); background: var(--gc-surface-raised); }
+.admin-confirm-dialog { width: min(var(--gc-layout-dialog), calc(100vw - 32px)); max-width: none; box-sizing: border-box; border-color: var(--gc-border-subtle); border-radius: var(--gc-radius-lg); background: var(--gc-surface-raised); }
 .admin-confirm-dialog[open] { max-height: calc(100dvh - 32px); }
-.admin-confirm-dialog > h3, .admin-confirm-dialog .admin-confirm-actions { flex-shrink: 0; }
-.admin-confirm-dialog > p { min-height: 0; overflow-y: auto; overflow-wrap: anywhere; }
+.admin-confirm-dialog .dialog-shell__body { overflow-wrap: anywhere; }
 .admin-confirm-dialog .admin-confirm-actions button:last-child { border-color: var(--gc-danger); color: var(--gc-on-danger); background: var(--gc-danger-solid); }
 .search-aside { width: 380px; border-color: var(--gc-border-subtle); background: var(--gc-sidebar); }
 .search-panel-heading h1 { font-size: var(--gc-text-section); line-height: var(--gc-line-section); }
@@ -57,9 +55,8 @@
 @media (max-width: 720px) {
   .topology-dialog-backdrop { align-items: end; padding: 32px 0 0; }
   .topology-dialog { width: 100%; max-height: calc(100dvh - 32px); overflow: auto; border-radius: var(--gc-radius-shell) var(--gc-radius-shell) 0 0; padding: var(--gc-space-5); }
-  .topology-dialog { height: min(530px, calc(100dvh - 32px)); }
   .topology-dialog-actions button { min-height: 44px; flex: 1; }
-  .admin-confirm-dialog { height: auto; min-height: 240px; }
+  .admin-confirm-dialog { min-height: min(240px, calc(100dvh - 32px)); }
   .search-aside { width: min(100vw, 380px); }
   .update-banner { inset: 56px 0 auto; padding: var(--gc-space-3); }
   .update-banner[aria-live] { inset: 56px 0 auto; width: auto; height: auto; min-height: 44px; padding: var(--gc-space-3); }
@@ -72,7 +69,7 @@
 }
 @media (min-width: 1280px) {
   .gc-shell.search-active { grid-template-columns: var(--gc-layout-nav-wide) minmax(0, 1fr) 380px; }
-  .topology-dialog { height: 513px; box-sizing: border-box; transform: translateY(.5px); }
+  .topology-dialog { box-sizing: border-box; transform: translateY(.5px); }
   .gc-shell.search-active > .search-aside { position: fixed; inset: 64px 0 0 auto; width: 380px; height: calc(100dvh - 64px); margin: 0; }
   .members .member-popover { right: calc(100% + 17px); max-width: min(320px, calc(100vw - 32px)); }
 }

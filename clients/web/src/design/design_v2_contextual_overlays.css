@@ -11,9 +11,9 @@
 #app:has(> .update-banner) .text-conversation .message-list { padding-top: 64px; }
 #app:has(> .update-banner) .members-presence-groups { padding-top: 44px; }
 
-.category-context-menu { display: flex; flex-direction: column; height: 259px; padding: 6px; }
-.category-context-caption { min-height: 32px; margin-bottom: 5px; padding-left: 10px; }
-.category-context-menu button { display: flex; width: 100%; min-height: 40px; flex: 0 0 40px; align-items: center; gap: 10px; padding: 0 10px; font-size: 0.875rem; font-weight: 400; }
+.category-context-menu { display: flex; flex-direction: column; overflow-y: auto; padding: 6px; }
+.category-context-caption { min-height: 32px; margin-bottom: 5px; padding-left: 10px; flex: none; }
+.category-context-menu button { display: flex; width: 100%; min-height: 40px; flex: 0 0 auto; align-items: center; gap: 10px; padding: 0 10px; font-size: 0.875rem; font-weight: 400; }
 .category-context-menu button:first-of-type { background: var(--gc-surface-selected); }
 .category-context-menu button:focus-visible { outline: 0; box-shadow: inset 0 0 0 1px var(--gc-accent); }
 .category-context-icon { display: inline-flex; width: 18px; flex: none; justify-content: center; color: var(--gc-text-secondary); font-size: 1.3125rem; font-weight: 400; }
@@ -46,11 +46,11 @@
 .mention-popover .mention-popover-help { margin-top: 5px; padding: 0 8px; color: var(--gc-text-muted); font-size: 0.75rem; white-space: nowrap; }
 
 
-.topology-dialog--category { height: auto; min-height: min(287px, calc(100dvh - 32px)); max-height: calc(100dvh - 32px); }
+.topology-dialog--category { min-height: min(287px, calc(100dvh - 32px)); }
 .topology-dialog--category .topology-dialog-header { min-height: 36px; margin-top: 20px; }
 .topology-dialog--category .topology-dialog-description { margin: 16px 24px 24px; }
-.topology-dialog--category .topology-dialog-fields { min-height: 0; gap: 0; overflow-y: auto; }
-.topology-dialog--category .topology-dialog-actions { min-height: 69px; flex: 0 0 auto; }
+.topology-dialog--category .topology-dialog-fields { gap: 0; }
+.topology-dialog--category .topology-dialog-actions { min-height: 69px; }
 @media (min-width: 1024px) {
   .text-conversation .message-composer textarea { min-height: calc(var(--gc-line-body) + 14px); height: calc(var(--gc-line-body) + 14px); padding: 7px 0; font-size: 0.9375rem; resize: none; }
   .text-conversation .message-composer .attachment-trigger,
@@ -79,3 +79,12 @@
   .update-banner .update-summary { font-size: 0.75rem; }
   #app:has(> .update-banner) .text-conversation .message-list { padding-top: 60px; }
 }
+
+/* The channel action menu (#948) shares the contextual overlay language;
+   unlike the category menu its height follows the permitted items. */
+.channel-context-menu { position: fixed; z-index: 60; display: flex; flex-direction: column; box-sizing: border-box; width: 268px; max-height: calc(100dvh - 16px); overflow-y: auto; border: 1px solid var(--gc-border-subtle); border-radius: 12px; padding: 6px; color: var(--gc-text-primary); background: var(--gc-surface-raised); box-shadow: 0 24px 64px #0000007A; }
+.channel-context-caption { min-height: 32px; flex-shrink: 0; margin-bottom: 5px; padding-left: 10px; }
+.channel-context-menu button { display: flex; width: 100%; min-height: 44px; flex: 0 0 auto; align-items: center; gap: 10px; border: 0; border-radius: 8px; padding: 0 10px; color: var(--gc-text-primary); background: transparent; font-size: 0.875rem; font-weight: 400; text-align: left; }
+.channel-context-menu button:hover:not(:disabled) { background: var(--gc-surface-hover); }
+.channel-context-menu button:focus-visible { outline: 0; box-shadow: inset 0 0 0 1px var(--gc-accent); }
+.channel-context-separator { height: 1px; flex: 0 0 1px; margin: 5px 6px; background: var(--gc-border-subtle); }

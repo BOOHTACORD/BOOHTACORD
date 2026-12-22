@@ -1,0 +1,96 @@
+{
+  "components": [
+    {"id": "cmp.web.channel_menu", "paths": [
+      "clients/web/src/channel/ChannelContextMenu.vue",
+      "clients/web/src/channel/channel_context_menu_dismissal.ts",
+      "clients/web/src/channel/channel_context_menu_keyboard.ts",
+      "clients/web/src/channel/channel_context_menu_placement.ts",
+      "clients/web/src/channel/channel_row_actions.ts"
+    ]},
+    {"id": "cmp.web.category_menu", "paths": [
+      "clients/web/src/channel/category_menu_focus.ts",
+      "clients/web/src/channel/category_menu_intent.ts",
+      "clients/web/src/channel/category_menu_placement.ts",
+      "clients/web/src/channel/use_category_menu_placement.ts",
+      "clients/web/src/channel/use_category_menu_roving_focus.ts"
+    ]},
+    {"id": "cmp.web.dialog_shell", "paths": [
+      "clients/web/src/shared/dialog_shell/DialogShell.vue",
+      "clients/web/src/design/design_v2_dialog_shell.css"
+    ]},
+    {"id": "cmp.web.text_field", "paths": [
+      "clients/web/src/shared/text_field/TextField.vue",
+      "clients/web/src/design/design_v2_text_field.css"
+    ]}
+  ],
+  "features": [
+    {
+      "id": "navigation.channel_menu",
+      "title": "Меню действий канала",
+      "domain": "navigation",
+      "description": "Командное меню строки канала: открытие правым кликом, кнопкой ⋯ и клавишами Shift+F10/ContextMenu, перепроверка актуальности аккаунта, цели и ревизии топологии перед отправкой команды; деструктивный пункт остаётся permission-gated и делегирует существующему подтверждению.",
+      "target_revision": null,
+      "behavior_revisions": [],
+      "parity_ids": [],
+      "components": ["cmp.web.channel_menu"],
+      "platforms": {
+        "web": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
+        "windows": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
+        "macos": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
+        "android": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
+        "ios": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null}
+      }
+    },
+    {
+      "id": "navigation.category_menu",
+      "title": "Контекстное меню категории",
+      "domain": "navigation",
+      "description": "Контекстное меню категории дерева каналов: клавиатурная навигация с roving tabindex, измеренное размещение с ограниченным внутренним скроллером и инвалидация устаревших интентов при смене аккаунта, ревизии или цели.",
+      "target_revision": null,
+      "behavior_revisions": [],
+      "parity_ids": [],
+      "components": ["cmp.web.category_menu"],
+      "platforms": {
+        "web": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
+        "windows": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
+        "macos": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
+        "android": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
+        "ios": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null}
+      }
+    },
+    {
+      "id": "foundation.dialog_shell",
+      "title": "Адаптивная оболочка диалога",
+      "domain": "foundation",
+      "description": "Общая геометрия диалога: закреплённые шапка и подвал с ограниченной прокруткой содержимого; модальное окно, жизненный цикл и фокус-контейнмент остаются за потребителем.",
+      "target_revision": null,
+      "behavior_revisions": [],
+      "parity_ids": [],
+      "components": ["cmp.web.dialog_shell"],
+      "platforms": {
+        "web": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
+        "windows": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
+        "macos": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
+        "android": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
+        "ios": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null}
+      }
+    },
+    {
+      "id": "foundation.text_field",
+      "title": "Общее текстовое поле",
+      "domain": "foundation",
+      "description": "Общее текстовое поле на основе нативного элемента input: нативная связь с label, события value и input, описания подсказки и ошибки под стабильными уникальными id, aria-invalid/aria-describedby, readonly/disabled и публичный метод фокуса.",
+      "target_revision": null,
+      "behavior_revisions": [],
+      "parity_ids": [],
+      "components": ["cmp.web.text_field"],
+      "platforms": {
+        "web": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
+        "windows": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
+        "macos": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
+        "android": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
+        "ios": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null}
+      }
+    }
+  ]
+}

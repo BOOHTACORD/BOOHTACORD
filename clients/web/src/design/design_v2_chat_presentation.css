@@ -54,6 +54,7 @@
 @media (min-width: 1024px) and (hover: hover) {
   .channel-actions-button { opacity: 0; }
   .channel-row:hover .channel-actions-button,
+  .channel-favorite-row:hover .channel-actions-button,
   .channel-actions-button:focus-visible { opacity: 1; }
 }
 @media (max-width: 1023px) {
