@@ -43,5 +43,7 @@ export function containModalTab(event: KeyboardEvent, root: HTMLElement | null):
     ? event.shiftKey ? focusable.length - 1 : 0
     : (activeIndex + offset + focusable.length) % focusable.length
   event.preventDefault()
-  focusable[nextIndex].focus({ preventScroll: true })
+  const next = focusable[nextIndex]
+  next.focus({ preventScroll: true })
+  next.scrollIntoView({ block: 'nearest' })
 }

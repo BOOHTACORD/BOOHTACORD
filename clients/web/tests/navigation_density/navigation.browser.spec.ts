@@ -1,28 +1,13 @@
 import { test, expect, type Page } from '@playwright/test'
 import { writeFile } from 'node:fs/promises'
-import axe from 'axe-core'
 import {
   ux2026BreakpointViewports,
   ux2026EdgeViewports,
   ux2026RequiredViewports,
 } from '../uiux_2026/viewport_matrix'
-const longName = 'Обсуждение очень длинного названия канала для совместной работы'
-async function open(page: Page, member = false) {
-  await page.route('**/api/v1/**', route => route.fulfill({ json: { members: [] } }))
-  await page.goto(`/tests/navigation_density/fixture.html?member=${member ? 1 : 0}`)
-  await expect(page.locator('.channel-row')).toHaveCount(36)
-  await page.evaluate(() => document.fonts.ready)
-}
+import { open, geometry, longName } from './navigation_fixture'
 async function markerColor(page: Page, selector: string): Promise<string> {
   return page.locator(selector).evaluate(el => getComputedStyle(el).boxShadow.match(/rgba?\([^)]*\)/)?.[0] ?? 'none')
-}
-async function geometry(page: Page) {
-  return page.evaluate(() => {
-    const nav = document.querySelector<HTMLElement>('.nav-content')!
-    const bounds = (selector: string) => { const r = document.querySelector(selector)!.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height, bottom: r.bottom } }
-    return { viewport: { width: innerWidth, height: innerHeight }, row: bounds('.channel-row'), category: bounds('.channel-category h2'), list: bounds('.nav-content'), dock: bounds('.voice-dock'), footer: bounds('.user-footer'),
-      scrolls: [...document.querySelectorAll<HTMLElement>('.sidebar *')].filter(el => ['auto','scroll'].includes(getComputedStyle(el).overflowY) && el.scrollHeight > el.clientHeight + 1).map(el => el.className), horizontal: nav.scrollWidth > nav.clientWidth + 1, documentOverflow: document.documentElement.scrollWidth > innerWidth + 1 }
-  })
 }
 for (const viewport of ux2026RequiredViewports) test(`inventory production navigation ${viewport.width}x${viewport.height}`, async ({ page }, info) => {
   const { width, height } = viewport
@@ -69,17 +54,6 @@ test('hovering a channel does not show a redundant tooltip', async ({ page }) =>
   const next = page.locator('.channel-row .channel-button').nth(1)
   await next.click()
   await expect(next).toHaveAttribute('aria-current', 'page')
-})
-test('channel destructive action is available through the ellipsis, not right-click', async ({ page }, info) => {
-  await page.setViewportSize({ width: 1440, height: 768 }); await open(page)
-  const row = page.locator('.channel-row').first()
-  await row.click({ button: 'right' })
-  await expect(page.getByTestId('result')).toHaveText('')
-  await expect(page.getByRole('dialog')).toHaveCount(0)
-  await expect(page.getByRole('menu')).toHaveCount(0)
-  await page.screenshot({ path: info.outputPath('channel-right-click-no-dialog.png') })
-  await row.getByRole('button', { name: 'Действия с каналом Обсуждение очень длинного названия канала для совместной работы 0' }).click()
-  await expect(page.getByTestId('result')).toHaveText('action:channel-0-0')
 })
 test('one scroll surface, compact desktop rhythm and reachable final row above dock', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 480 }); await open(page)
@@ -160,14 +134,6 @@ test.describe('touch', () => {
     expect(geometry.visualBottomGap).toBe(6)
     await page.screenshot({ path: testInfo.outputPath('mobile-sidebar-tabs-tight-bottom.png') })
   })
-  test('category and channel actions remain painted and hit-testable without hover', async ({ page }) => {
-    await open(page)
-    const action = page.locator('.channel-actions-button').first()
-    expect(await action.evaluate(el => Number(getComputedStyle(el).opacity))).toBe(1)
-    const box = await action.boundingBox(); expect(box!.width).toBeGreaterThanOrEqual(44); expect(box!.height).toBeGreaterThanOrEqual(44)
-    await action.tap(); await expect(page.getByTestId('result')).toHaveText('action:channel-0-0')
-    const g = await geometry(page); expect(g.horizontal).toBe(false); expect(g.scrolls).toEqual(['nav-content'])
-  })
   test('large touch displays keep all navigation hit areas visible and at least 44px', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 768 }); await open(page)
     await page.locator('.sidebar').evaluate(el => el.classList.remove('is-open'))
@@ -229,14 +195,6 @@ test('selected navigation controls use the accent color instead of a white marke
   await selectedTab.focus()
   await expect(selectedTab).toBeFocused()
 })
-test('member ACL presentation and sidebar axe', async ({ page }) => {
-  await open(page, true)
-  await expect(page.locator('.channel-actions-button,.channel-category-actions button')).toHaveCount(0)
-  await page.addScriptTag({ content: axe.source })
-  const results = await page.evaluate(async () => (window as any).axe.run('.channel-navigation', { rules: {} }))
-  expect(results.violations).toEqual([])
-})
-
 for (const viewport of [{ width: 320, height: 480 }, { width: 1024, height: 480 }, { width: 1440, height: 480 }]) test(`last channel remains painted above the dock at ${viewport.width}x${viewport.height}`, async ({ page }) => {
   await page.setViewportSize(viewport); await open(page)
   const last = page.locator('.channel-row .channel-button').last()
@@ -248,26 +206,6 @@ for (const viewport of [{ width: 320, height: 480 }, { width: 1024, height: 480 
   await last.click(); await expect(last).toHaveAttribute('aria-current','page')
 })
 
-test('keyboard selection, disclosure, favorites and contextual actions retain focus', async ({ page }, info) => {
-  await page.setViewportSize({ width: 1440, height: 768 }); await open(page)
-  const first = page.locator('.channel-row .channel-button').first()
-  await first.focus(); await first.press('Enter'); await expect(first).toHaveAttribute('aria-current','page')
-  const favorite = page.locator('.channel-favorite-toggle').first()
-  await favorite.focus(); await expect(favorite).toBeFocused(); expect(await favorite.evaluate(el => getComputedStyle(el).opacity)).toBe('1')
-  await favorite.press('Space'); await expect(favorite).toHaveAttribute('aria-pressed','true')
-  const category = page.locator('.channel-category-disclosure').first()
-  await category.focus(); await expect(page.getByRole('tooltip')).toContainText('Длинное название раздела')
-  await category.press('Enter'); await expect(category).toHaveAttribute('aria-expanded','false')
-  await category.press('Space'); await expect(category).toHaveAttribute('aria-expanded','true')
-  const action = page.locator('.channel-actions-button').first(); await action.focus()
-  expect(await action.evaluate(el => getComputedStyle(el).opacity)).toBe('1')
-  await action.press('Enter'); await expect(page.getByTestId('result')).toHaveText('action:channel-0-0')
-  await page.getByRole('button', { name: 'Личные', exact: true }).press('Enter')
-  const dm = page.locator('.direct-message-navigation > .channel-button').first()
-  await dm.focus(); await expect(page.getByRole('tooltip')).toHaveText(longName)
-  await dm.press('Enter'); await expect(dm).toHaveAttribute('aria-current','page')
-  await page.screenshot({ path: info.outputPath('keyboard-full-name-hint.png') })
-})
 test('resize preserves selected navigation state at viewport edges and breakpoint boundaries', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 768 }); await open(page)
   await page.locator('.channel-favorite-toggle').first().click()

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { containModalTab } from '../accessibility/modal_tab_focus'
+import DialogShell from '../shared/dialog_shell/DialogShell.vue'
 
 const props = defineProps<{ id: string; title: string; confirmLabel: string }>()
 const dialog = ref<HTMLDialogElement | null>(null)
@@ -52,6 +53,12 @@ function containKeys(event: KeyboardEvent): void {
   if (event.key === 'Escape') event.stopPropagation()
   containModalTab(event, dialog.value)
 }
+// A backdrop click targets the dialog element itself; only clicks outside the surface cancel.
+function dismissFromBackdrop(event: MouseEvent): void {
+  if (!dialog.value || event.target !== dialog.value) return
+  const rect = dialog.value.getBoundingClientRect()
+  if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) settle(false)
+}
 
 function cancel(): boolean {
   if (!answer) return false
@@ -62,12 +69,14 @@ defineExpose({ ask, cancel })
 </script>
 
 <template>
-  <dialog ref="dialog" class="admin-confirm-dialog" aria-modal="true" :aria-labelledby="`${props.id}-title`" :aria-describedby="`${props.id}-message`" @cancel.prevent="settle(false)" @close="settle(false)" @keydown="containKeys">
-    <h3 :id="`${props.id}-title`">{{ title }}</h3>
-    <p :id="`${props.id}-message`">{{ message }}</p>
-    <div class="admin-confirm-actions">
-      <button type="button" autofocus @click="settle(false)">Отмена</button>
-      <button type="button" @click="settle(true)">{{ confirmLabel }}</button>
-    </div>
+  <dialog ref="dialog" class="admin-confirm-dialog" aria-modal="true" :aria-labelledby="`${props.id}-title`" :aria-describedby="`${props.id}-message`" @cancel.prevent="settle(false)" @close="settle(false)" @click="dismissFromBackdrop" @keydown="containKeys">
+    <DialogShell>
+      <template #header><h3 :id="`${props.id}-title`">{{ title }}</h3></template>
+      <p :id="`${props.id}-message`">{{ message }}</p>
+      <template #footer><div class="admin-confirm-actions">
+        <button type="button" autofocus @click="settle(false)">Отмена</button>
+        <button type="button" @click="settle(true)">{{ confirmLabel }}</button>
+      </div></template>
+    </DialogShell>
   </dialog>
 </template>

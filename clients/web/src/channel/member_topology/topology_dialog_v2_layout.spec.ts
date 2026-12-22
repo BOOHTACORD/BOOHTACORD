@@ -12,13 +12,15 @@ describe('Design V2 topology creation dialog', () => {
     expect(component).toContain('createMemberCategory(name.value, requestId)')
     expect(component).toContain('props.permissions')
     expect(component).toContain('@keydown.esc.stop.prevent="close()"')
-    expect(component).toContain('@keydown.stop="containTab"')
+    expect(component).toContain('@keydown.stop="containModalTab($event, dialogForm)"')
     expect(component).toContain('opener.value?.focus()')
   })
 
-  it('sets the handoff dialog dimensions for desktop and mobile viewports', () => {
-    expect(styles).toContain('height: 513px;')
-    expect(styles).toContain('height: min(530px, calc(100dvh - 32px));')
+  it('lets the creation surface grow with content inside the viewport instead of a fixed handoff height', () => {
+    expect(styles).not.toContain('height: 513px;')
+    expect(styles).not.toContain('height: min(530px, calc(100dvh - 32px));')
+    expect(presentation).toContain('.topology-dialog { display: flex; width: min(480px, calc(100vw - 32px)); max-height: calc(100dvh - 32px);')
+    expect(presentation).not.toContain('height: 530px;')
   })
 
   it('offers channel kinds as a permission-aware segmented control and orders the form like R08/R09', () => {
@@ -35,6 +37,11 @@ describe('Design V2 topology creation dialog', () => {
 
   it('uses the handoff speaker outline for a voice channel', () => {
     expect(component).toContain('M15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14')
+  })
+
+  it('keeps the shared shell as the only header element of the creation surface', () => {
+    expect(component).toContain('<div class="topology-dialog-header">')
+    expect(component).not.toContain('<header class="topology-dialog-header">')
   })
 
   it('hides background message controls while the creation dialog owns the screen', () => {

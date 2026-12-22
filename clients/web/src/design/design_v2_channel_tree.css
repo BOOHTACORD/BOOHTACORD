@@ -6,6 +6,10 @@
 .channel-navigation .channel-row .channel-favorite-toggle[aria-pressed='true'] { color: var(--gc-accent-text); }
 .channel-navigation .channel-favorites-title { flex: 1; text-align: left; }
 .channel-navigation .channel-favorite-link { width: 100%; }
+/* Favorite shortcuts carry the same action menu entry point as tree rows (#948). */
+.channel-navigation .channel-favorite-row { display: flex; align-items: center; margin-bottom: 2px; }
+.channel-navigation .channel-favorite-row .channel-button { width: auto; min-width: 0; flex: 1 1 0; }
+.channel-navigation .channel-favorite-row .channel-actions-button { position: static; flex: 0 0 32px; margin-right: var(--gc-space-1); }
 .channel-navigation .channel-favorite-parent { overflow: hidden; color: var(--gc-text-secondary); font-size: 0.6875rem; text-overflow: ellipsis; white-space: nowrap; }
 .channel-navigation .channel-navigation-actions button, .channel-navigation .channel-category-actions button { display: inline-flex; width: 36px; height: 36px; align-items: center; justify-content: center; border-radius: 8px; padding: 0; }
 .channel-navigation-actions button svg, .channel-category-actions button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
@@ -40,7 +44,8 @@
 }
 @media (max-width: 1023px) {
   .channel-navigation .channel-row .channel-favorite-toggle,
-  .channel-navigation .channel-row .channel-actions-button { width: 44px; height: 44px; flex: 0 0 44px; }
+  .channel-navigation .channel-row .channel-actions-button,
+  .channel-navigation .channel-favorite-row .channel-actions-button { width: 44px; height: 44px; flex: 0 0 44px; }
 }
 
 /* The navigation owns one scrollbar, including inactive voice-room previews. */
@@ -53,9 +58,11 @@
   .sidebar.is-open .channel-navigation .channel-actions-button { opacity: 1; }
   .channel-navigation .channel-row .channel-favorite-toggle,
   .channel-navigation .channel-row .channel-actions-button,
+  .channel-navigation .channel-favorite-row .channel-actions-button,
   .channel-navigation .channel-navigation-actions button,
   .channel-navigation .channel-category-actions button { width: 44px; height: 44px; flex: 0 0 44px; }
-  .channel-navigation .channel-row .channel-button { min-height: 44px; height: auto; }
+  .channel-navigation .channel-row .channel-button,
+  .channel-navigation .channel-favorite-row .channel-button { min-height: 44px; height: auto; }
 }
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
   .channel-navigation .channel-category-actions,
