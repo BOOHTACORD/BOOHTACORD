@@ -13,6 +13,9 @@ from .review import MARKER
 from .noop_readback.verify import probe
 
 
+def introduced_revision(source, path):
+    return git_bytes('log','-1','--first-parent','--format=%H',source,'--',path).decode().strip()
+
 def main():
     output=ROOT/'.out/windows-promotion-readback/trace.json';output.parent.mkdir(parents=True,exist_ok=True)
     trace={'schema_version':1,'scope':'source-pr-ci-merge-deploy-catalog','status':'FAIL',
@@ -48,7 +51,7 @@ def main():
         intent.require(path==intent.DIRECTORY+intent.identifier(record)+'.json')
         intent.require(re.fullmatch('[0-9a-f]{40}',record.get('base_revision','')))
         before=git_bytes('show',record['base_revision']+':'+intent.PATH)
-        introduced=git_bytes('log','-1','--format=%H',source,'--',path).decode().strip()
+        introduced=introduced_revision(source,path)
         subprocess.run(['git','merge-base','--is-ancestor',introduced,source],cwd=ROOT,check=True,stdout=subprocess.DEVNULL)
         intent.validate(record,before,git_bytes('show',introduced+':'+intent.PATH))
         trace['source']={'status':'PASS','source_revision':source,'catalog_sha256':intent.digest(catalog_raw),
