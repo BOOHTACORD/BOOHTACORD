@@ -30,6 +30,7 @@ abstract final class GcColors {
   static const warningBackground = Color(0xFF3D3020);
   static const danger = Color(0xFFEF4444);
   static const dangerBackground = Color(0xFF2B1116);
+  static const dangerText = Color(0xFFF87171);
   static const dangerSolid = Color(0xFFB91C1C);
   static const onDanger = Color(0xFFFFFFFF);
   static const voice = Color(0xFF06B6D4);
@@ -226,6 +227,7 @@ ThemeData guildTheme() {
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: GcColors.surface,
+      errorStyle: const TextStyle(color: GcColors.dangerText),
       hintStyle: const TextStyle(color: GcColors.muted),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.all(Radius.circular(GcRadii.sm)),
@@ -239,12 +241,25 @@ ThemeData guildTheme() {
         borderSide: BorderSide(color: GcColors.focus, width: 2),
       ),
     ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        foregroundColor: GcColors.accentText,
+        disabledForegroundColor: GcColors.disabled,
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        foregroundColor: GcColors.accentText,
+        disabledForegroundColor: GcColors.disabled,
+      ),
+    ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         backgroundColor: GcColors.accent,
         disabledBackgroundColor: GcColors.surface,
         disabledForegroundColor: GcColors.disabled,
-        foregroundColor: Colors.white,
+        foregroundColor: GcColors.onAccent,
+        overlayColor: Colors.black,
         minimumSize: const Size(GcLayout.control, GcLayout.control),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(GcRadii.md),

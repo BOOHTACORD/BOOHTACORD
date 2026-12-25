@@ -3255,7 +3255,11 @@ void main() {
     await tester.tap(saveButton);
     await tester.pumpAndSettle();
     expect(find.text('Изменения для @peer сохранены.'), findsOneWidget);
-    expect(tester.widget<FilledButton>(saveButton).focusNode?.hasFocus, isTrue);
+    expect(tester.widget<FilledButton>(saveButton).onPressed, isNull);
+    expect(
+      tester.widget<Switch>(find.byType(Switch).first).focusNode?.hasFocus,
+      isTrue,
+    );
 
     final resetButton = find.byKey(const ValueKey('reset-account:account-2'));
     await tester.ensureVisible(resetButton);
@@ -6259,8 +6263,8 @@ class _PortraitApi extends ApiClient {
           accountId: cursor == null ? 'account-2' : 'account-3',
           login: cursor == null ? 'peer' : 'peer-2',
           displayName: cursor == null ? 'Собеседник' : 'Другой собеседник',
-          role: 'MEMBER',
-          blocked: false,
+          role: cursor == null ? savedAdminRole : 'MEMBER',
+          blocked: cursor == null && savedAdminBlocked,
           createdAt: DateTime.utc(2026, 9, 1),
           updatedAt: DateTime.utc(2026, 9, 26, 11),
         ),
@@ -6282,7 +6286,12 @@ class _PortraitApi extends ApiClient {
     if (failAdminUpdate) {
       throw const ApiFailure('Запрос отклонён сервером.');
     }
+    savedAdminRole = role;
+    savedAdminBlocked = blocked;
   }
+
+  String savedAdminRole = 'MEMBER';
+  bool savedAdminBlocked = false;
 
   @override
   Future<AdminPasswordResetLink> createAdminPasswordResetLink(

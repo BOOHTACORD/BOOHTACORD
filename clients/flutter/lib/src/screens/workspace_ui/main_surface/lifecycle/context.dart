@@ -10,6 +10,7 @@ abstract class WorkspaceMainSurfaceContext extends StatelessWidget {
     required this.fullscreenSelection,
     required this.onFullscreenSelectionChanged,
     required this.pinnedScreenIdentity,
+    this.drawerOpen = false,
     this.onToggleNavigation,
     this.onOpenMembers,
     this.onSearch,
@@ -20,6 +21,7 @@ abstract class WorkspaceMainSurfaceContext extends StatelessWidget {
     this.hardwareKeyboardAvailable = false,
   });
   final AppState state;
+  final bool drawerOpen;
   final String? selectedScreenIdentity;
   final ValueChanged<String?> onSelectScreen;
   final bool pinnedMiniVisible;

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../theme.dart';
+import '../../../../design/action_button.dart';
 import '../panel.dart';
 import '../heading/presentation.dart';
 
@@ -21,9 +22,10 @@ extension AdminMembersLayout on AdminMembersPanel {
               ),
             ),
             if (filtersActive)
-              TextButton(
+              ActionButton(
+                variant: ActionButtonVariant.secondary,
                 onPressed: onResetFilters,
-                child: const Text('Сбросить фильтры'),
+                label: 'Сбросить фильтры',
               ),
           ],
         ),
@@ -62,7 +64,10 @@ extension AdminMembersLayout on AdminMembersPanel {
         padding: const EdgeInsets.only(top: 12),
         child: Semantics(
           liveRegion: true,
-          child: Text(error!, style: const TextStyle(color: GcColors.danger)),
+          child: Text(
+            error!,
+            style: const TextStyle(color: GcColors.dangerText),
+          ),
         ),
       ),
   ];

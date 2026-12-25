@@ -1,66 +1,75 @@
 import '../native_bindings.dart';
 import '../lifecycle/context.dart';
 import '../account_draft/model.dart';
+import '../account_draft/actions.dart';
 
 mixin AdminScreenStateAdminLoadAccountsBinding on AdminScreenStateContext {
   @override
-  Future<void> adminLoadAccounts({String? cursor, bool acceptDrafts = false}) =>
-      executeAdminLoadAccounts(cursor: cursor, acceptDrafts: acceptDrafts);
-}
-
-extension AdminScreenStateAdminLoadAccountsBindingAction
-    on AdminScreenStateContext {
-  Future<void> executeAdminLoadAccounts({
-    String? cursor,
-    bool acceptDrafts = false,
-  }) async {
-    if (adminAccountsLoading) return;
+  Future<void> adminLoadAccounts({String? cursor, String? acceptedId}) async {
+    final ticket = widget.state.workspace.scope.capture();
+    while (adminAccountRefresh != null) {
+      final pending = adminAccountRefresh!;
+      if (cursor != null) return;
+      await pending.future;
+      if (!adminAccountsCurrent || !ticket.isActive) return;
+    }
+    if (!adminAccountsCurrent || !ticket.isActive) return;
+    final refresh = Completer<void>();
     adminMutateView(() {
-      adminAccountsLoading = true;
+      adminAccountRefresh = refresh;
       adminAccountsError = null;
     });
     try {
-      final page = await widget.state.api.listAdminAccounts(cursor: cursor);
-      if (!mounted) return;
+      final rows = <AdminAccount>[];
+      final visited = <String?>{};
+      var next = cursor;
+      do {
+        if (!visited.add(next)) throw StateError('Повтор страницы участников.');
+        final page = await widget.state.api.listAdminAccounts(cursor: next);
+        if (!adminAccountsCurrent || !ticket.isActive) return;
+        rows.addAll(page.accounts);
+        next = page.nextCursor;
+        if (page.accounts.isEmpty) break;
+      } while (cursor == null &&
+          next != null &&
+          rows.length < adminAccounts.length);
       adminMutateView(() {
-        adminAccounts = cursor == null
-            ? page.accounts
-            : [...adminAccounts, ...page.accounts];
-        adminAccountCursor = page.nextCursor;
-        for (final account in page.accounts) {
-          final baseline = adminAccountBaselines[account.accountId];
-          final draft = adminAccountDrafts[account.accountId];
-          if (baseline == null || acceptDrafts) {
-            adminAccountBaselines[account.accountId] = account;
-            adminAccountDrafts[account.accountId] = AdminAccountDraft(
-              role: account.role,
-              blocked: account.blocked,
-            );
-            adminAccountConflicts.remove(account.accountId);
-            continue;
-          }
-          if (draft == null || !adminDraftChanged(baseline, draft)) {
-            adminAccountBaselines[account.accountId] = account;
-            adminAccountDrafts[account.accountId] = AdminAccountDraft(
-              role: account.role,
-              blocked: account.blocked,
-            );
-          } else if (baseline.updatedAt != account.updatedAt) {
-            final conflict = adminAccountConflicts.putIfAbsent(
-              account.accountId,
-              () => AdminAccountConflict(before: baseline),
-            );
-            conflict.current = account;
-          } else if (adminAccountConflicts[account.accountId]
-              case final conflict?) {
-            conflict.current = account;
-          }
+        adminAccounts = cursor == null ? rows : [...adminAccounts, ...rows];
+        adminAccountCursor = next;
+        for (final account in rows) {
+          _mergeAccount(account, acceptedId);
         }
       });
     } catch (cause) {
-      if (mounted) adminMutateView(() => adminAccountsError = cause.toString());
+      if (adminAccountsCurrent && ticket.isActive) {
+        adminMutateView(() => adminAccountsError = cause.toString());
+      }
     } finally {
-      if (mounted) adminMutateView(() => adminAccountsLoading = false);
+      if (mounted) adminMutateView(() => adminAccountRefresh = null);
+      refresh.complete();
+    }
+  }
+
+  void _mergeAccount(AdminAccount account, String? acceptedId) {
+    final id = account.accountId;
+    final baseline = adminAccountBaselines[id];
+    final draft = adminAccountDrafts[id];
+    final conflict = adminAccountConflicts[id];
+    if (baseline == null ||
+        draft == null ||
+        (id == acceptedId && !adminDraftChanged(account, draft)) ||
+        (conflict == null && !adminDraftChanged(baseline, draft))) {
+      adminAcceptAccount(account);
+    } else if (conflict != null ||
+        baseline.updatedAt != account.updatedAt ||
+        id == acceptedId) {
+      final review = adminAccountConflicts.putIfAbsent(
+        id,
+        () => AdminAccountConflict(before: baseline),
+      );
+      review.current = account;
+    } else {
+      adminAccountBaselines[id] = account;
     }
   }
 }

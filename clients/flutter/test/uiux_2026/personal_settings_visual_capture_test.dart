@@ -63,7 +63,7 @@ void main() {
       );
       await tester.tap(find.byKey(const ValueKey('profile-tab-security')));
       await tester.pumpAndSettle();
-      final logout = find.widgetWithText(OutlinedButton, 'Выйти из аккаунта');
+      final logout = find.widgetWithText(FilledButton, 'Выйти из аккаунта');
       await tester.ensureVisible(logout);
       await tester.tap(logout);
       await tester.pumpAndSettle();

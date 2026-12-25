@@ -216,6 +216,7 @@
       }
     ],
     "parity_review": {
+      "flutter_desktop_949_956": "#950 routes explicit account logout through confirmation. Session expiry and revocation keep their existing lifecycle. #952 updates reset controls. Web implementation is unchanged. Shared Flutter code requires Android and iOS regression checks. Device acceptance remains open.",
       "issue835_event_validation_relocation": "Issue #835 moves existing Flutter realtime envelope validators into a child capability and rewires maintenance consumers without changing validation or session behavior. Realtime and maintenance unit suites passed locally; full auth real-stack and Android/iOS device acceptance remain separate required checks.",
       "issue661_uniform_login_rejection": "2026-11-29 #661: shared API maps blocked credentials to the same noncacheable 401 as absent/wrong credentials. Web and shared Flutter already handle generic 401; legacy ACCOUNT_BLOCKED consumer branches remain for older servers. No client production code, Origin/ACL, media, session expiry or budget changes. Owned API/TLS acceptance and registered Web regressions are recorded separately; no physical/native acceptance is inferred.",
       "issue661_auth_fault_deadline": "2026-11-29 #661: shared login API has a five-second request/DB budget and safe AUTH_UNAVAILABLE503, while AUTH_BUSY and maintenance errors retain manual retry. Web/shared Flutter production code is unchanged; generic503 handling preserves the editable form and session. Registered Web deadline-message regression and owned API fault matrix are required; no advance physical/native or general outage acceptance.",
@@ -1816,6 +1817,7 @@
       }
     ],
     "parity_review": {
+      "flutter_desktop_949_956": "#949 delays voice selection until consent. #956 retains participant details and volume when voice removal fails. Media transport stays unchanged. Web implementation is unchanged. Shared Flutter code requires Android and iOS regression checks. Device acceptance remains open.",
       "issue965_join_outcome_actions": "Issue #965 Web. The typed outcome and its channel ID are exposed only while the matching join error is current. The prejoin card disables actions for the denied channel, while a separate room stays available. A timeout is reported as uncertain. Web tests cover the owner and browser fixture. Native wording and physical acceptance remain open.",
       "issue965_capacity_transfer_vocabulary": "2026-12-25 (issue #965 U18 B, packet 11): selector overlap through clients/web/src/voice/connection_state/join_error.ts only — the presentation mapping consumed by the attempt owner; the owner, transport, retry, lease, admission and recovery sources are read-only and unchanged, and the dock/prejoin surfaces receive the mapped conflict lines through the existing error prop. The inherited join_transfer.spec and join_error_vocabulary.spec pins were strengthened from raw-code containment to the exact canonical lines (no test weakened). Web-only: Flutter/iOS/Android wording stays until its own packet; the voice feature's existing platform decisions and regressions are preserved (voice_interface 71/71 on native Chromium and Edge, the 19-file / 82-test ownership-recovery regressions, the full 719-file / 2818-test unit suite and vue-tsc pass). Native runtime remains NOT_RUN. See the voice acceptance scenario issue965_capacity_transfer_vocabulary record.",
       "issue965_join_error_vocabulary": "2026-12-25 (issue #965 U18 B, packet 10): selector overlap through clients/web/src/voice/connection_state/join_error.ts only — the presentation mapping consumed by the attempt owner; the owner, transport, retry, lease, admission and recovery sources are read-only and unchanged, and the dock/prejoin surfaces receive the mapped line through the existing error prop. Web-only: Flutter/iOS/Android wording stays until its own packet; the voice feature's existing platform decisions and regressions are preserved (voice_interface 64/64 and connection_status 16/16 on native Chromium and Edge, the full 717-file / 2809-test unit suite and vue-tsc pass). Native runtime remains NOT_RUN. See the voice acceptance scenario issue965_join_error_vocabulary record.",
@@ -2474,6 +2476,7 @@
       }
     ],
     "parity_review": {
+      "flutter_desktop_949_956": "#950 discloses a running screen share before logout. Screen capture and viewer policies stay unchanged. Web implementation is unchanged. Shared Flutter code requires Android and iOS regression checks. Device acceptance remains open.",
       "issue965_join_outcome_actions": "Issue #965 Web. Shared workspace, room and voice owner bindings pass a channel-scoped join outcome to the voice presentation. The voice browser scenario checks denial and deadline states. The existing screen actions and native platform decisions retain their scope.",
       "issue1012_native_preview_capture": "The shared Windows/Linux native preview capture waits for one owned frame with a two-second bound, frees temporary conversion memory and detaches its renderer. Flutter preview cadence, ACL, selected source and media publication behavior are preserved. Windows native latch regression is registered; physical stream acceptance remains open in #1012.",
       "production_20261219_capture_cadence": "2026-12-19 production investigation: Web preserves the requested ideal frame rate on profile changes and reports the measured media-source frame cadence separately from encoder output. Native sender protocol remains compatible with the optional field. Focused Web and backend tests and the local two-browser 1080p60 sample pass. Production and other platform media acceptance require actual devices.",
@@ -2698,6 +2701,8 @@
   },
   "settings": {
     "paths": [
+      "clients/flutter/lib/src/design/action_button.dart",
+      "clients/flutter/lib/src/widgets/profile_load_failure.dart",
       "clients/web/src/profile/*",
       "clients/web/src/preferences/*",
       "clients/flutter/lib/src/features/profile/*",
@@ -2752,6 +2757,9 @@
       "tests/microcopy/playwright.config.ts"
     ],
     "flutter": [
+      "test/action_button_test.dart",
+      "test/theme_tokens_test.dart",
+      "test/profile_feedback_test.dart",
       "test/uiux_2026/personal_settings_visual_capture_test.dart",
       "test/profile_screen_test.dart",
       "test/audio_devices/settings_scan_notice_test.dart",
@@ -2767,6 +2775,14 @@
       "test/audio_coexistence_guidance_test.dart"
     ],
     "acceptance": {
+      "issue952_956_flutter": {
+        "focused": [
+          "clients/flutter/test/action_button_test.dart",
+          "clients/flutter/test/theme_tokens_test.dart",
+          "clients/flutter/test/profile_feedback_test.dart"
+        ],
+        "scope": "Action button contrast, keyboard activation, disabled and pending states, profile reload and separate member action recovery."
+      },
       "android_noise_retry_16k": {
         "native": "integration_test/android_noise_capture_test.dart",
         "scope": "Android WebRTC loopback microphone frames and RNNoise retry; physical-device acoustic acceptance remains separate"
@@ -2853,6 +2869,7 @@
       }
     ],
     "parity_review": {
+      "flutter_desktop_949_956": "#949 protects name and password drafts. #956 separates profile reload from action failure. #952 adds accessible action styles. Web implementation is unchanged. Shared Flutter code requires Android and iOS regression checks. Device acceptance remains open.",
       "issue790_wip": "Issue #790 WIP changes shared Web/Flutter realtime and workspace paths for system activity. Feature-specific behavior is preserved; existing regressions remain required. Android/iOS native acceptance and macOS system detection remain NOT_RUN; no full platform parity is claimed.",
       "issue687_auto_internal": "Web and shared Flutter preserve an internal Auto request and existing defaults; Auto is hidden from normal settings. Native Auto selects pinned RNNoise v0.2 only after asynchronous inference preflight; explicitly enabled verified DeepFilter waits for its worker preflight, then falls back through measured RNNoise to WebRTC. Focused tests pass; actual Auto device/real-stack and Android/iOS runtime acceptance remain BLOCKED or NOT_RUN. Web performance preflight, adaptation and user-facing controls are not complete.",
       "android_rnnoise_retry_16k": "On Android a previously unavailable RNNoise mode remains selectable for retry and its selected menu row uses a readable dark focus color. Other platforms retain their selection guard and styling. Widget tests and Android emulator checks pass; physical-device acceptance remains NOT_RUN.",
@@ -2873,6 +2890,8 @@
   },
   "admin": {
     "paths": [
+      "clients/flutter/lib/src/widgets/topology_actions/**",
+      "clients/flutter/lib/src/screens/admin_ui/**",
       "clients/web/src/admin/*",
       "clients/web/src/guild/*",
       "clients/flutter/lib/src/features/admin/*",
@@ -2885,6 +2904,8 @@
       "tests/accessibility/playwright.config.ts"
     ],
     "flutter": [
+      "test/admin_accessibility/account_draft_test.dart",
+      "test/admin_accessibility/contrast_test.dart",
       "test/uiux_2026/admin_visual_capture_test.dart",
       "test/admin_accessibility/section_context_test.dart",
       "test/admin_accessibility/create_error_readability_test.dart",
@@ -2899,6 +2920,13 @@
       "test/admin_accessibility/reset_copy_failure_test.dart"
     ],
     "acceptance": {
+      "issue951_flutter": {
+        "focused": [
+          "clients/flutter/test/admin_accessibility/account_draft_test.dart",
+          "clients/flutter/test/admin_accessibility/contrast_test.dart"
+        ],
+        "scope": "Server-confirmed access stays separate from editable values. Saving one member preserves other drafts and detects concurrent updates."
+      },
       "issue295": {
         "browser": "tools/qa/admin_dialogs/run.py",
         "native": "tools/qa/admin_dialogs/run_native.py",
@@ -3746,6 +3774,7 @@
       }
     ],
     "parity_review": {
+      "flutter_desktop_949_956": "#951 separates server access and editable rows. Refresh and save preserve other drafts and detect conflicts. #952 covers refresh and confirmation button styles. Web implementation is unchanged. Shared Flutter code requires Android and iOS regression checks. Device acceptance remains open.",
       "issue689_follow_up": "Shared Flutter permission refresh fences old invalidation, session and socket requests; Web has a separate fix. Focused tests pass; current-source Android, iOS and real-stack acceptance remain open.",
       "issue": 590,
       "decisions": {
@@ -4251,6 +4280,10 @@
   },
   "shell": {
     "paths": [
+      "clients/flutter/lib/src/widgets/desktop_window_chrome.dart",
+      "clients/flutter/lib/src/app/workspace_access/panel_exit.dart",
+      "clients/flutter/lib/src/features/workspace/navigation/panel_exit.dart",
+      "clients/flutter/lib/src/screens/request_logout.dart",
       "clients/web/src/channel/*",
       "clients/web/tests/navigation_density/fixture.ts",
       "clients/web/tests/navigation_density/navigation.browser.spec.ts",
@@ -4297,6 +4330,7 @@
       "tests/header_actions/playwright.config.ts"
     ],
     "flutter": [
+      "test/workspace_panel_exit_test.dart",
       "test/mobile_navigation_visual_capture_test.dart",
       "test/features/workspace/quick_jump/widget_test.dart",
       "test/features/workspace/quick_jump/workspace_navigation_test.dart",
@@ -4319,6 +4353,12 @@
       "test/features/voice/viewer_pending/presentation_test.dart"
     ],
     "acceptance": {
+      "issue949_950_flutter": {
+        "focused": [
+          "clients/flutter/test/workspace_panel_exit_test.dart"
+        ],
+        "scope": "Navigation waits for the active editor. Account logout requires confirmation before session and media shutdown."
+      },
       "member_presence_and_direct_entry": {
         "focused": [
           "clients/web/src/identity/member_directory.spec.ts",
@@ -4935,6 +4975,7 @@
       }
     ],
     "parity_review": {
+      "flutter_desktop_949_956": "#949 and #950 gate editor exits before changing panels, starting a conversation or ending the session. Drawer dismissal leaves the editor mounted. Web implementation is unchanged. Shared Flutter code requires Android and iOS regression checks. Device acceptance remains open.",
       "issue965_join_outcome_actions": "Issue #965 Web. Shared workspace, room and voice owner bindings pass a channel-scoped join outcome to the voice presentation. The voice browser scenario checks denial and deadline states. The existing shell actions and native platform decisions retain their scope.",
       "issue952_action_button": "2026-12-20 (issue #952 U05, leaf 1 of 4): Web-only shared ActionButton (src/shared/action_button) with contrast-checked primary/secondary/destructive token pairs serves the shared AdminConfirmation, the topology create dialog and the AdminTextArchive/AdminVoiceClose destructive submits; the component owns paint, the accessible label and the busy gate (busy clicks are consumed so no duplicate command is issued), while consumers keep mutation, revision, nonce, draft, autofocus and dismissal logic unchanged. The conflicting white-on-danger admin-topology override and redundant button paint overrides are removed; geometry stays with the consuming surfaces and the shared focus ring is untouched. Focused Chromium contrast, contract, text-scale and one-mutation ownership regressions plus the unit and static contrast contracts pass; all prior confirmation, pending-focus, topology, menu and text-field regressions are retained and pass. Flutter/iOS/Android sources and platform decisions are unchanged; Android/iOS runtime, physical screen readers and native acceptance remain NOT_RUN and no platform parity is claimed. See the issue952_action_button acceptance scenario.",
       "issue952_role_policy": "2026-12-20 (issue #952 U05, leaf 3 of 4): the role-policy action-bar surface rules (design_v2_settings.css, design_v2_foundation.css, design_v2_admin_permissions.css) that out-specify the shared ActionButton paint now exclude .action-button; the shared variant tokens own the primary/secondary paint on the admin role editor, the surfaces keep only geometry, and the shared focus ring is untouched. Sticky action-bar geometry, mobile layout and the .role-policy-status caption paint are preserved; no competing palette or token set is introduced. Focused Chromium edge/ring/label-paint regressions pass and all prior ActionButton, accessibility and settings regressions are retained. 2026-12-20 review round: the shared ActionButton busy contract now covers the admin role Save/Refresh, and admin-only role surface geometry rules (min-width collapse, overflow-wrap, flex-basis reflow, heading wrap) keep the real nested scroller, sticky bar and whole focus rings at 393x852/320x640 root text 200% without touching the shared component or the packet-1/2 surfaces; all prior regressions are retained. Flutter/iOS/Android sources and platform decisions are unchanged; native acceptance remains NOT_RUN. See the shell feature issue952_role_policy acceptance scenario.",
@@ -5464,6 +5505,7 @@
       }
     ],
     "parity_review": {
+      "flutter_desktop_949_956": "#949 requests consent before support navigation can replace an editor. Support publication consent remains separate. Web implementation is unchanged. Shared Flutter code requires Android and iOS regression checks. Device acceptance remains open.",
       "issue965_join_outcome_actions": "Issue #965 Web. Shared workspace, room and voice owner bindings pass a channel-scoped join outcome to the voice presentation. The voice browser scenario checks denial and deadline states. The existing support actions and native platform decisions retain their scope.",
       "issue877_history_dto": "The support feature shares the Web history client. Issue #877 preserves the existing DM history payload, participant and attachment access, and error semantics. No support-specific behavior or release scope changes. Existing registered support checks remain applicable.",
       "issue790_wip": "Issue #790 WIP changes shared Web/Flutter realtime and workspace paths for system activity. Feature-specific behavior is preserved; existing regressions remain required. Android/iOS native acceptance and macOS system detection remain NOT_RUN; no full platform parity is claimed.",
@@ -5720,6 +5762,7 @@
       }
     },
     "parity_review": {
+      "flutter_desktop_949_956": "#949 checks editor consent before voice navigation. Idle detection and disconnect policy stay unchanged. Web implementation is unchanged. Shared Flutter code requires Android and iOS regression checks. Device acceptance remains open.",
       "issue965_join_outcome_actions": "Issue #965 Web. Shared workspace, room and voice owner bindings pass a channel-scoped join outcome to the voice presentation. The voice browser scenario checks denial and deadline states. The existing idle_afk actions and native platform decisions retain their scope.",
       "issue952_guild_settings": "2026-12-21 (issue #952 U05, packet-3 guild-settings leaf): selection overlap through the guild-settings action row only. The AFK channel/timeout controls, their defaults and validation, idle detection, activity sources, heartbeat and AFK routing policy are untouched; only the three command buttons render through the accepted shared ActionButton while the scoped surface keeps the previous geometry. Focused state specs, the native guild-lifecycle suite and the settings-hierarchy AFK/guild scenarios pass; no native or physical AFK result is claimed. See the admin feature issue952_guild_settings record.",
       "production_20261219_capture_cadence": "2026-12-19 Web sender regression: preserve the requested screen profile cadence and add optional measured capture FPS to screen reports. Existing voice activity and native client behavior are preserved. Web screen and voice regression coverage applies; physical media acceptance is separate.",

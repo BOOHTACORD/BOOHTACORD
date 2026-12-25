@@ -18,6 +18,8 @@ ID: `settings.profile`
 
 ## Компоненты
 
+- cmp.flutter.panel\_exit: [clients/flutter/lib/src/app/workspace\_access/panel\_exit.dart](../../../../clients/flutter/lib/src/app/workspace_access/panel_exit.dart), [clients/flutter/lib/src/features/workspace/navigation/panel\_exit.dart](../../../../clients/flutter/lib/src/features/workspace/navigation/panel_exit.dart), [clients/flutter/lib/src/screens/request\_logout.dart](../../../../clients/flutter/lib/src/screens/request_logout.dart)
 - cmp.flutter.profile: [clients/flutter/lib/src/screens/profile\_screen.dart](../../../../clients/flutter/lib/src/screens/profile_screen.dart)
+- cmp.flutter.profile\_load\_failure: [clients/flutter/lib/src/widgets/profile\_load\_failure.dart](../../../../clients/flutter/lib/src/widgets/profile_load_failure.dart)
 - cmp.web.profile\_tabs: [clients/web/src/identity/profile\_tabs/navigation.ts](../../../../clients/web/src/identity/profile_tabs/navigation.ts)
 - cmp.web.workspace: [clients/web/src/workspace/WorkspaceApp.vue](../../../../clients/web/src/workspace/WorkspaceApp.vue)

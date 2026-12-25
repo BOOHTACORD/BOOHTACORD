@@ -13,7 +13,11 @@ mixin AdminAccountsFields {
   final Map<String, FocusNode> adminAccountSaveFocusNodes = {};
   final Map<String, FocusNode> adminAccountActionFocusNodes = {};
   final Set<String> adminBusyAccountIds = {};
-  bool adminAccountsLoading = false;
+  final Set<String> adminSavingAccountIds = {};
+  final Map<String, FocusNode> adminAccountSwitchFocusNodes = {};
+  Completer<void>? adminAccountRefresh;
+  bool get adminAccountsLoading => adminAccountRefresh != null;
+  String? adminOwnerId;
   String? adminAccountsError;
   String? adminAccountsStatus;
   AdminPasswordResetLink? adminResetLink;

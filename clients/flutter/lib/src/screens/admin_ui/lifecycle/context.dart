@@ -23,5 +23,11 @@ abstract class AdminScreenStateContext extends State<AdminScreen>
         AdminAuditContract,
         AdminMediaContract,
         AdminLayoutContract {
+  bool get adminAccountsCurrent =>
+      mounted &&
+      widget.state.workspace.scope.capture().isActive &&
+      widget.state.user?.accountId == adminOwnerId &&
+      widget.state.user?.isAdmin != false;
+
   void adminMutateView(VoidCallback action) => setState(action);
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../app_state.dart';
 import '../theme.dart';
+import '../design/action_button.dart';
 import '../features/session/authentication/password_policy.dart';
 
 class PasswordResetScreen extends StatefulWidget {
@@ -110,7 +111,7 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
                           style: TextStyle(
                             color: state.resetCompleted
                                 ? GcColors.textSecondary
-                                : GcColors.danger,
+                                : GcColors.dangerText,
                             height: 1.45,
                           ),
                         ),
@@ -164,25 +165,23 @@ class _PasswordResetScreenState extends State<PasswordResetScreen> {
                         liveRegion: true,
                         child: Text(
                           _validationError ?? state.resetError!,
-                          style: const TextStyle(color: GcColors.danger),
+                          style: const TextStyle(color: GcColors.dangerText),
                         ),
                       ),
                     ],
                     const SizedBox(height: 20),
-                    FilledButton(
-                      onPressed: state.resetPending ? null : _submit,
-                      child: Text(
-                        state.resetPending
-                            ? 'Меняем пароль…'
-                            : 'Изменить пароль',
-                      ),
+                    ActionButton(
+                      onPressed: _submit,
+                      loading: state.resetPending,
+                      loadingLabel: 'Меняем пароль…',
+                      label: 'Изменить пароль',
                     ),
                   ],
                   if (terminal) ...[
                     const SizedBox(height: 20),
-                    FilledButton(
+                    ActionButton(
                       onPressed: state.returnToLogin,
-                      child: const Text('Перейти ко входу'),
+                      label: 'Перейти ко входу',
                     ),
                   ],
                 ],

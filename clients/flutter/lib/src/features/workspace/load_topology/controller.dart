@@ -28,10 +28,13 @@ extension WorkspaceTopology on WorkspaceController {
             .firstOrNull;
       }
       if (previous == null && selectedChannel?.kind == ChannelKind.text) {
-        await selectChannel(
-          selectedChannel!,
-          socketCurrent: strict ? current : null,
-        );
+        // Refresh the underlying history without navigating away from an editor.
+        final select =
+            workspacePanel == WorkspacePanel.profile ||
+                workspacePanel == WorkspacePanel.admin
+            ? effects.selectChannel
+            : selectChannel;
+        await select(selectedChannel!, socketCurrent: strict ? current : null);
       }
     } catch (cause) {
       if (strict && current()) rethrow;

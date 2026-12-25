@@ -1,3 +1,4 @@
+import '../account_draft/leave.dart';
 import '../native_bindings.dart';
 import '../lifecycle/context.dart';
 
@@ -5,6 +6,7 @@ mixin AdminScreenStateInitStateBinding on AdminScreenStateContext {
   @override
   void initState() {
     super.initState();
+    adminRegisterLeave();
     executeAdminInitState();
   }
 }
@@ -28,14 +30,16 @@ extension AdminScreenStateInitStateBindingAction on AdminScreenStateContext {
             title: Text(confirmation.title),
             content: Text(confirmation.content),
             actions: [
-              TextButton(
+              ActionButton(
                 autofocus: true,
+                variant: ActionButtonVariant.secondary,
                 onPressed: () => Navigator.pop(dialogContext, false),
-                child: const Text('Отмена'),
+                label: 'Отмена',
               ),
-              FilledButton.tonal(
+              ActionButton(
+                variant: ActionButtonVariant.destructive,
                 onPressed: () => Navigator.pop(dialogContext, true),
-                child: Text(confirmation.confirmLabel),
+                label: confirmation.confirmLabel,
               ),
             ],
           ),

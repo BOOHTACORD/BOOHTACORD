@@ -1,5 +1,8 @@
 {
   "components": [
+    {"id": "cmp.flutter.action_button", "paths": [
+      "clients/flutter/lib/src/design/action_button.dart"
+    ]},
     {"id": "cmp.web.channel_menu", "paths": [
       "clients/web/src/channel/ChannelContextMenu.vue",
       "clients/web/src/channel/channel_context_menu_dismissal.ts",
@@ -104,7 +107,7 @@
       "target_revision": null,
       "behavior_revisions": [],
       "parity_ids": [],
-      "components": ["cmp.web.action_button"],
+      "components": ["cmp.flutter.action_button", "cmp.web.action_button"],
       "platforms": {
         "web": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
         "windows": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},

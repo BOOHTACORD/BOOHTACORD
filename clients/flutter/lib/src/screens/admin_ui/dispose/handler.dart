@@ -4,6 +4,7 @@ import '../lifecycle/context.dart';
 mixin AdminScreenStateDisposeBinding on AdminScreenStateContext {
   @override
   void dispose() {
+    widget.state.workspace.panelExit.unregister(this);
     executeAdminDispose();
     super.dispose();
   }
@@ -23,6 +24,9 @@ extension AdminScreenStateDisposeBindingAction on AdminScreenStateContext {
     adminChannelRename.dispose();
     adminChannelDescription.dispose();
     adminAccountSearch.dispose();
+    for (final node in adminAccountSwitchFocusNodes.values) {
+      node.dispose();
+    }
     adminAuditActor.dispose();
     for (final focusNode in adminAccountSaveFocusNodes.values) {
       focusNode.dispose();

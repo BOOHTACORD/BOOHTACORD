@@ -9,7 +9,7 @@ class WorkspaceErrorBanner extends StatelessWidget {
         !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
     final messageText = Text(
       message,
-      style: const TextStyle(color: GcColors.danger, fontSize: 13),
+      style: const TextStyle(color: GcColors.dangerText, fontSize: 13),
     );
 
     return Semantics(

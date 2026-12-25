@@ -1,4 +1,5 @@
 import 'account_menu/handler.dart';
+import '../../../request_logout.dart';
 import '../../native_bindings.dart';
 
 import '../lifecycle/context.dart';
@@ -12,12 +13,29 @@ mixin WorkspaceUserFooterBuildBinding on WorkspaceUserFooterContext {
 }
 
 extension WorkspaceUserFooterBuildAction on WorkspaceUserFooterContext {
-  Widget executeWorkspaceUserFooterBuild(BuildContext context) =>
-      ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: GcLayout.userFooterHeight),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Row(
+  Widget executeWorkspaceUserFooterBuild(
+    BuildContext context,
+  ) => ConstrainedBox(
+    constraints: const BoxConstraints(minHeight: GcLayout.userFooterHeight),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (state.logoutError != null)
+            Semantics(
+              liveRegion: true,
+              child: TextButton(
+                onPressed: state.logoutBusy
+                    ? null
+                    : () => requestLogout(context, state),
+                child: Text(
+                  '${state.logoutError!} Голос и показ могли завершиться. Повторить выход',
+                  style: const TextStyle(color: GcColors.dangerText),
+                ),
+              ),
+            ),
+          Row(
             children: [
               Expanded(
                 child: InkWell(
@@ -82,9 +100,11 @@ extension WorkspaceUserFooterBuildAction on WorkspaceUserFooterContext {
                   color: GcColors.muted,
                 ),
               ),
-              renderUserFooterAccountMenu(),
+              renderUserFooterAccountMenu(context),
             ],
           ),
-        ),
-      );
+        ],
+      ),
+    ),
+  );
 }

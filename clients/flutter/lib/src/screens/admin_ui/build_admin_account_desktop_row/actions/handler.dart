@@ -1,3 +1,4 @@
+import '../../account_draft/actions.dart';
 import '../../native_bindings.dart';
 import '../../lifecycle/context.dart';
 import '../../account_draft/model.dart';
@@ -63,8 +64,8 @@ extension RenderAdminMemberActionsAction on AdminScreenStateContext {
               const PopupMenuDivider(),
               PopupMenuItem(
                 value: 'save',
-                enabled: draft != null && adminDraftChanged(account, draft),
-                child: const Text('Сохранить'),
+                enabled: adminCanSave(account),
+                child: const Text('Применить'),
               ),
               const PopupMenuItem(
                 value: 'reset',

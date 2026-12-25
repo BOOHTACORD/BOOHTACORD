@@ -1,9 +1,13 @@
+import 'dart:async';
 import 'dart:ui' show SemanticsRole;
 
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 
 import '../app_state.dart';
+import '../app/workspace_access/panel_exit.dart';
+import '../design/action_button.dart';
+import 'request_logout.dart';
 import '../features/admin/confirmation/dialog.dart';
 import '../features/session/own_sessions/panel.dart';
 import '../features/updates/status_card.dart';
@@ -13,6 +17,7 @@ import '../models.dart';
 import '../app/notification_settings/panel.dart';
 import '../theme.dart';
 import '../widgets/authenticated_avatar.dart';
+import '../widgets/profile_load_failure.dart';
 import 'workspace_ui/profile_panel_toolbar/component.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -22,8 +27,10 @@ class ProfileScreen extends StatefulWidget {
     this.onBack,
     this.onClose,
     this.onToggleNavigation,
+    this.drawerOpen = false,
   });
   final AppState state;
+  final bool drawerOpen;
   final VoidCallback? onBack;
   final VoidCallback? onClose;
   final VoidCallback? onToggleNavigation;
@@ -37,16 +44,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
   final _displayName = TextEditingController();
   final _currentPassword = TextEditingController();
   final _newPassword = TextEditingController();
-  bool _leaving = false;
   String? _status;
   String? _profileSaveStatus;
+  late String _loadedName;
   late ProfileSection _selectedSection;
 
   @override
   void initState() {
     super.initState();
+    widget.state.workspace.panelExit.register(this, _canLeave);
     _selectedSection = widget.state.workspace.profileSection;
-    _displayName.text = widget.state.profile?.displayName ?? '';
+    _loadedName = widget.state.profile?.displayName ?? '';
+    _displayName.text = _loadedName;
     _displayName.addListener(_onDisplayNameChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _titleFocus.requestFocus();
@@ -64,15 +73,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   void didUpdateWidget(covariant ProfileScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.state != widget.state) {
+      oldWidget.state.workspace.panelExit.unregister(this);
+      widget.state.workspace.panelExit.register(this, _canLeave);
+    }
     _selectedSection = widget.state.workspace.profileSection;
     final value = widget.state.profile?.displayName ?? '';
-    if (!_displayName.selection.isValid && _displayName.text != value) {
+    if (_displayName.text == _loadedName && value != _loadedName) {
       _displayName.text = value;
     }
+    _loadedName = value;
   }
 
   @override
   void dispose() {
+    widget.state.workspace.panelExit.unregister(this);
     _titleFocus.dispose();
     _displayName.removeListener(_onDisplayNameChanged);
     _displayName.dispose();
@@ -82,11 +97,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _saveName() async {
+    if (widget.state.profileSaving || !_displayNameChanged) return;
+    final ticket = widget.state.session.scope.capture();
     setState(() {
       _status = null;
       _profileSaveStatus = 'Сохраняем имя профиля…';
     });
-    if (await widget.state.saveDisplayName(_displayName.text)) {
+    final saved = await widget.state.saveDisplayName(_displayName.text);
+    if (!mounted || !ticket.isActive) return;
+    if (saved) {
+      _loadedName = widget.state.profile?.displayName ?? '';
       setState(() => _profileSaveStatus = 'Имя профиля сохранено.');
     } else {
       setState(() => _profileSaveStatus = null);
@@ -103,11 +123,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
       : _profileSaveStatus ?? 'Изменения не внесены';
 
   Future<void> _savePassword() async {
+    if (widget.state.profileSaving) return;
+    final ticket = widget.state.session.scope.capture();
     setState(() => _status = null);
-    if (await widget.state.updatePassword(
+    final saved = await widget.state.updatePassword(
       _currentPassword.text,
       _newPassword.text,
-    )) {
+    );
+    if (mounted && ticket.isActive && saved) {
       _currentPassword.clear();
       _newPassword.clear();
       setState(() => _status = 'Пароль изменён. Другие сессии завершены.');
@@ -121,11 +144,30 @@ class _ProfileScreenState extends State<ProfileScreen> {
         _newPassword.text.isNotEmpty;
   }
 
+  FutureOr<bool> _canLeave() {
+    if (!mounted || widget.state.profileSaving) return false;
+    if (!_hasUnsavedSecurityChanges) return true;
+    final id = widget.state.profile?.accountId;
+    if (id == null) return false;
+    return _confirmLeavingUnsavedChanges(id);
+  }
+
   Future<bool> _confirmLeavingUnsavedChanges(String accountId) async {
+    final state = widget.state;
+    final ticket = state.session.scope.capture();
+    final userId = state.user?.accountId;
+    bool stale() =>
+        !mounted ||
+        widget.state != state ||
+        !ticket.isActive ||
+        state.user?.accountId != userId ||
+        state.profile?.accountId != accountId ||
+        state.profileSaving;
+
     final confirmed = await showConfirmationDialog<bool>(
       context: context,
       cancelOn: widget.state,
-      shouldCancel: () => widget.state.profile?.accountId != accountId,
+      shouldCancel: stale,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Несохранённые изменения'),
         content: const Text(
@@ -133,83 +175,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
           'Если уйти, эти данные будут потеряны. Продолжить?',
         ),
         actions: [
-          TextButton(
+          ActionButton(
+            variant: ActionButtonVariant.secondary,
+            label: 'Отмена',
             autofocus: true,
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Отмена'),
           ),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: GcColors.danger),
+          ActionButton(
+            variant: ActionButtonVariant.destructive,
+            label: 'Выйти без сохранения',
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Выйти без сохранения'),
           ),
         ],
       ),
     );
-    return confirmed == true && widget.state.profile?.accountId == accountId;
+    return confirmed == true && !stale();
   }
 
-  Future<bool> _confirmLogout(String accountId) async {
-    final confirmed = await showConfirmationDialog<bool>(
-      context: context,
-      cancelOn: widget.state,
-      shouldCancel: () => widget.state.profile?.accountId != accountId,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Подтвердите выход из аккаунта'),
-        content: const Text(
-          'Голосовое подключение завершится, а личные данные исчезнут '
-          'с этого экрана. Выйти из аккаунта?',
-        ),
-        actions: [
-          TextButton(
-            autofocus: true,
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Отмена'),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: GcColors.danger),
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Выйти'),
-          ),
-        ],
-      ),
-    );
-    return confirmed == true && widget.state.profile?.accountId == accountId;
-  }
-
-  Future<void> _requestLeave(VoidCallback leave) async {
-    if (_leaving || widget.state.profileSaving) return;
-    final accountId = widget.state.profile?.accountId;
-    if (accountId == null) return;
-    _leaving = true;
-    try {
-      if (_hasUnsavedSecurityChanges &&
-          !await _confirmLeavingUnsavedChanges(accountId)) {
-        return;
-      }
-      if (!mounted || widget.state.profile?.accountId != accountId) return;
-      leave();
-    } finally {
-      _leaving = false;
-    }
-  }
-
-  Future<void> _requestLogout() async {
-    final accountId = widget.state.profile?.accountId;
-    if (accountId == null) return;
-    if (_hasUnsavedSecurityChanges &&
-        !await _confirmLeavingUnsavedChanges(accountId)) {
-      return;
-    }
-    if (!mounted || widget.state.profile?.accountId != accountId) return;
-    final confirmed = await _confirmLogout(accountId);
-    if (!confirmed ||
-        !mounted ||
-        widget.state.profile?.accountId != accountId) {
-      return;
-    }
-    await widget.state.logout();
-  }
+  Future<void> _requestLeave(VoidCallback leave) =>
+      widget.state.requestPanelExit(leave);
 
   Future<void> _selectAvatar() async {
     setState(() => _status = null);
@@ -373,7 +357,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           liveRegion: true,
           child: Text(
             widget.state.error!,
-            style: const TextStyle(color: GcColors.danger),
+            style: const TextStyle(color: GcColors.dangerText),
           ),
         ),
       if (widget.state.logoutError != null)
@@ -381,7 +365,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           liveRegion: true,
           child: Text(
             widget.state.logoutError!,
-            style: const TextStyle(color: GcColors.danger),
+            style: const TextStyle(color: GcColors.dangerText),
           ),
         ),
     ],
@@ -424,18 +408,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     spacing: 8,
                     runSpacing: 8,
                     children: [
-                      OutlinedButton(
+                      ActionButton(
+                        variant: ActionButtonVariant.secondary,
                         onPressed: widget.state.profileSaving
                             ? null
                             : _selectAvatar,
-                        child: const Text('Изменить аватар'),
+                        label: 'Изменить аватар',
                       ),
                       if (profile.avatarUrl != null)
-                        TextButton(
+                        ActionButton(
+                          variant: ActionButtonVariant.destructive,
                           onPressed: widget.state.profileSaving
                               ? null
                               : _removeAvatar,
-                          child: const Text('Удалить'),
+                          label: 'Удалить',
                         ),
                     ],
                   ),
@@ -473,21 +459,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 children: [
                   Align(
                     alignment: Alignment.centerLeft,
-                    child: FilledButton(
-                      onPressed:
-                          widget.state.profileSaving || !_displayNameChanged
-                          ? null
-                          : _saveName,
-                      child: Text(
-                        widget.state.profileSaving
-                            ? 'Сохраняем…'
-                            : 'Сохранить профиль',
-                      ),
+                    child: ActionButton(
+                      onPressed: _displayNameChanged ? _saveName : null,
+                      loading: widget.state.profileSaving,
+                      loadingLabel: 'Сохраняем имя профиля…',
+                      label: widget.state.profileSaving
+                          ? 'Сохраняем…'
+                          : 'Сохранить профиль',
                     ),
                   ),
                   const SizedBox(height: 8),
                   Semantics(
-                    liveRegion: true,
+                    liveRegion: !widget.state.profileSaving,
                     child: Text(
                       _displayNameSaveMessage,
                       key: const ValueKey('profile-save-status'),
@@ -502,7 +485,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
         const SizedBox(height: 20),
         _feedback(),
         const SizedBox(height: 24),
-        if (widget.state.voice.sounds.active) JoinSoundPanel(key: ValueKey(profile.accountId), runtime: widget.state.voice.sounds),
+        if (widget.state.voice.sounds.active)
+          JoinSoundPanel(
+            key: ValueKey(profile.accountId),
+            runtime: widget.state.voice.sounds,
+          ),
       ],
     ),
   );
@@ -530,9 +517,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
         const SizedBox(height: 16),
         Align(
           alignment: Alignment.centerLeft,
-          child: FilledButton(
-            onPressed: widget.state.profileSaving ? null : _savePassword,
-            child: const Text('Обновить пароль'),
+          child: ActionButton(
+            onPressed: _savePassword,
+            loading: widget.state.profileSaving,
+            label: 'Обновить пароль',
           ),
         ),
         const SizedBox(height: 32),
@@ -550,13 +538,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
         const SizedBox(height: 12),
         Align(
           alignment: Alignment.centerLeft,
-          child: OutlinedButton(
-            onPressed: widget.state.logoutBusy || widget.state.profileSaving
+          child: ActionButton(
+            variant: ActionButtonVariant.destructive,
+            label: widget.state.logoutBusy ? 'Выходим…' : 'Выйти из аккаунта',
+            loading: widget.state.logoutBusy,
+            onPressed: widget.state.profileSaving
                 ? null
-                : _requestLogout,
-            child: Text(
-              widget.state.logoutBusy ? 'Выходим…' : 'Выйти из аккаунта',
-            ),
+                : () => requestLogout(context, widget.state),
           ),
         ),
         const SizedBox(height: 24),
@@ -567,27 +555,42 @@ class _ProfileScreenState extends State<ProfileScreen> {
     ),
   );
 
-  Widget _notificationsSection() => _panel(child: Column(children: [NotificationSettingsPanel(state:widget.state), VoiceSoundSettingsPanel(runtime: widget.state.voice.sounds)]));
+  Widget _notificationsSection() => _panel(
+    child: Column(
+      children: [
+        NotificationSettingsPanel(state: widget.state),
+        VoiceSoundSettingsPanel(runtime: widget.state.voice.sounds),
+      ],
+    ),
+  );
 
   Widget _aboutSection() => _panel(child: const ClientUpdateStatusCard());
 
   Widget _selectedContent(OwnProfile? profile) {
-    if (widget.state.profileLoading) {
-      return Semantics(
-        liveRegion: true,
-        child: const Text('Загружаем профиль…'),
-      );
-    }
-    if (widget.state.profileLoadError != null) {
-      return Semantics(
-        liveRegion: true,
-        child: Text(
-          widget.state.profileLoadError!,
-          style: const TextStyle(color: GcColors.danger),
-        ),
-      );
-    }
-    if (profile == null) return const SizedBox.shrink();
+    final error = widget.state.profileLoadError;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (widget.state.profileLoading)
+          Semantics(liveRegion: true, child: const Text('Загружаем профиль…'))
+        else if (error != null)
+          ProfileLoadFailure(
+            message: error,
+            stale: profile != null,
+            retry: () {
+              if (!widget.state.profileLoading) widget.state.refreshProfile();
+            },
+          ),
+        if (profile != null)
+          KeyedSubtree(
+            key: ValueKey(profile.accountId),
+            child: _profileContent(profile),
+          ),
+      ],
+    );
+  }
+
+  Widget _profileContent(OwnProfile profile) {
     return switch (_selectedSection) {
       ProfileSection.profile => _profileSection(profile),
       ProfileSection.security => _securitySection(profile),
@@ -661,7 +664,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return PopScope<Object?>(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _requestLeave(widget.onBack ?? onClose);
+        if (!didPop && !widget.drawerOpen) {
+          _requestLeave(widget.onBack ?? onClose);
+        }
       },
       child: Column(
         children: [

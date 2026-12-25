@@ -1,5 +1,10 @@
 {
   "components": [
+    {"id": "cmp.flutter.member_access_drafts", "paths": [
+      "clients/flutter/lib/src/screens/admin_ui/account_draft/actions.dart",
+      "clients/flutter/lib/src/screens/admin_ui/account_draft/controls.dart",
+      "clients/flutter/lib/src/screens/admin_ui/account_draft/leave.dart"
+    ]},
     {"id": "cmp.web.member_directory_commands", "paths": [
       "clients/web/src/admin/members/admin_member_request_message.ts",
       "clients/web/src/admin/members/member_command_state.ts",
@@ -29,7 +34,7 @@
       "target_revision": null,
       "behavior_revisions": [],
       "parity_ids": [],
-      "components": ["cmp.web.member_directory_commands"],
+      "components": ["cmp.flutter.member_access_drafts", "cmp.web.member_directory_commands"],
       "platforms": {
         "web": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
         "windows": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},

@@ -1,3 +1,4 @@
+import '../../account_draft/controls.dart';
 import '../../native_bindings.dart';
 import '../../lifecycle/context.dart';
 import '../../voice_timeout/handler.dart';
@@ -10,29 +11,8 @@ extension AdminCompactActions on AdminScreenStateContext {
   ) => Wrap(
     spacing: 8,
     children: [
-      FilledButton.tonal(
-        key: ValueKey('save-account:${account.accountId}'),
-        focusNode: adminAccountSaveFocusNodes.putIfAbsent(
-          account.accountId,
-          FocusNode.new,
-        ),
-        onPressed: busy ? null : () => adminSaveAccount(account),
-        child: busy
-            ? Semantics(
-                liveRegion: true,
-                label: 'Сохраняем изменения участника',
-                child: const SizedBox.square(
-                  dimension: 16,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                ),
-              )
-            : const Text('Сохранить'),
-      ),
-      OutlinedButton(
-        key: ValueKey('reset-account:${account.accountId}'),
-        onPressed: busy ? null : () => adminCreateResetLink(account),
-        child: const Text('Сбросить пароль'),
-      ),
+      adminApplyAccountButton(account),
+      adminResetPasswordButton(account),
       OutlinedButton(
         key: ValueKey('voice-timeout-account:${account.accountId}'),
         style: OutlinedButton.styleFrom(

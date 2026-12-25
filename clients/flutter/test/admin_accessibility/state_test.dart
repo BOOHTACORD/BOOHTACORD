@@ -48,6 +48,9 @@ void main() {
   testWidgets('pending member save announces its busy state', (tester) async {
     final api = AccessibleAdminApi()..pendingSave = Completer<void>();
     await mountAdmin(tester, api: api);
+    await tester.ensureVisible(find.byType(SwitchListTile));
+    await tester.tap(find.byType(SwitchListTile));
+    await tester.pumpAndSettle();
     final save = find.byKey(const ValueKey('save-account:account-a'));
     await tester.ensureVisible(save);
     await tester.tap(save);
@@ -57,7 +60,7 @@ void main() {
         (widget) =>
             widget is Semantics &&
             widget.properties.liveRegion == true &&
-            widget.properties.label == 'Сохраняем изменения участника',
+            widget.properties.value == 'Сохраняем изменения участника',
       ),
       findsOneWidget,
     );

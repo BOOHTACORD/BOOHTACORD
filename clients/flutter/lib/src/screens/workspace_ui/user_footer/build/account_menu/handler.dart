@@ -1,12 +1,13 @@
 import '../../../native_bindings.dart';
+import '../../../../request_logout.dart';
 import '../../lifecycle/context.dart';
 
 extension UserFooterAccountMenuRenderer on WorkspaceUserFooterContext {
-  PopupMenuButton<String> renderUserFooterAccountMenu() =>
+  PopupMenuButton<String> renderUserFooterAccountMenu(BuildContext context) =>
       PopupMenuButton<String>(
         tooltip: 'Настройки аккаунта',
         onSelected: (value) {
-          if (value == 'logout') state.logout();
+          if (value == 'logout') requestLogout(context, state);
           if (value == 'profile') {
             state.toggleWorkspacePanel(WorkspacePanel.profile);
             onNavigate?.call();
@@ -53,6 +54,7 @@ extension UserFooterAccountMenuRenderer on WorkspaceUserFooterContext {
             ),
           ),
           PopupMenuItem(
+            enabled: !state.logoutBusy,
             value: 'logout',
             child: Row(
               children: [

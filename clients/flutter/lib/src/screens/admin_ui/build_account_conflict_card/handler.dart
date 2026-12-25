@@ -1,3 +1,4 @@
+import '../account_draft/actions.dart';
 import '../native_bindings.dart';
 import '../lifecycle/context.dart';
 import '../account_draft/model.dart';
@@ -40,21 +41,19 @@ extension AdminScreenStateAdminBuildAccountConflictCardBindingAction
       onDiscard: () => adminMutateView(() {
         final current = conflict.current;
         if (current == null) return;
-        adminAccountBaselines[accountId] = current;
-        adminAccountDrafts[accountId] = AdminAccountDraft(
-          role: current.role,
-          blocked: current.blocked,
-        );
-        adminAccountConflicts.remove(accountId);
-        adminAccountsStatus = 'Приняты актуальные данные @$account.login.';
+        adminAcceptAccount(current);
+        adminAccountsError = null;
+        adminAccountsStatus = 'Приняты актуальные данные @${account.login}.';
       }),
       onApply: () => adminMutateView(() {
         final current = conflict.current;
         if (current == null) return;
         adminAccountBaselines[accountId] = current;
         adminAccountConflicts.remove(accountId);
-        adminAccountsStatus =
-            'Сравнение @${account.login} подтверждено. Нажмите «Сохранить».';
+        adminAccountsError = null;
+        adminAccountsStatus = !adminHasChanges(accountId)
+            ? 'Данные уже совпадают.'
+            : 'Сравнение @${account.login} подтверждено. Нажмите «Применить».';
       }),
     );
   }

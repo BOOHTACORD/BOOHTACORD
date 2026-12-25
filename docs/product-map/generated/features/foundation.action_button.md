@@ -18,4 +18,5 @@ ID: `foundation.action_button`
 
 ## Компоненты
 
+- cmp.flutter.action\_button: [clients/flutter/lib/src/design/action\_button.dart](../../../../clients/flutter/lib/src/design/action_button.dart)
 - cmp.web.action\_button: [clients/web/src/shared/action\_button/ActionButton.vue](../../../../clients/web/src/shared/action_button/ActionButton.vue), [clients/web/src/design/design\_v2\_action\_button.css](../../../../clients/web/src/design/design_v2_action_button.css)

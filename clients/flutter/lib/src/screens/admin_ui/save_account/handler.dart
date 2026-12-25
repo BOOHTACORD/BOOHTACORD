@@ -1,20 +1,14 @@
 import '../native_bindings.dart';
 import '../lifecycle/context.dart';
 import '../account_draft/model.dart';
+import '../account_draft/actions.dart';
 
 mixin AdminScreenStateAdminSaveAccountBinding on AdminScreenStateContext {
   @override
-  Future<void> adminSaveAccount(AdminAccount account) =>
-      executeAdminSaveAccount(account);
-}
-
-extension AdminScreenStateAdminSaveAccountBindingAction
-    on AdminScreenStateContext {
-  Future<void> executeAdminSaveAccount(AdminAccount account) async {
-    final draft = adminAccountDrafts[account.accountId];
-    if (draft == null || adminBusyAccountIds.contains(account.accountId)) {
-      return;
-    }
+  Future<void> adminSaveAccount(AdminAccount account) async {
+    if (!adminCanSave(account)) return;
+    final id = account.accountId;
+    final draft = adminAccountDrafts[id]!;
     if (account.updatedAt == null) {
       adminMutateView(
         () => adminAccountsError =
@@ -22,47 +16,61 @@ extension AdminScreenStateAdminSaveAccountBindingAction
       );
       return;
     }
+    final ticket = widget.state.workspace.scope.capture();
+    bool current() => ticket.isActive && adminAccountsCurrent;
     adminMutateView(() {
-      adminBusyAccountIds.add(account.accountId);
+      adminBusyAccountIds.add(id);
+      adminSavingAccountIds.add(id);
       adminAccountsStatus = null;
       adminAccountsError = null;
     });
     try {
       await widget.state.api.updateAdminAccount(
-        accountId: account.accountId,
+        accountId: id,
         role: draft.role,
         blocked: draft.blocked,
         expectedUpdatedAt: account.updatedAt,
       );
-      await adminLoadAccounts(acceptDrafts: true);
-      if (mounted) {
-        adminMutateView(
-          () => adminAccountsStatus =
-              'Изменения для @${account.login} сохранены.',
-        );
-      }
+      if (!current()) return;
+      await adminLoadAccounts(acceptedId: id);
+      if (!current()) return;
+      adminMutateView(() {
+        if (adminAccountConflicts.containsKey(id) || adminHasChanges(id)) {
+          adminAccountConflicts.putIfAbsent(
+            id,
+            () => AdminAccountConflict(before: account),
+          );
+          adminAccountsError = 'Не удалось подтвердить изменения. Обновите список и сравните данные.';
+        } else {
+          adminAccountsStatus = 'Изменения для @${account.login} сохранены.';
+        }
+      });
     } catch (cause) {
+      if (!current()) return;
       if (cause is ApiFailure && cause.status == 409) {
-        final conflict = adminAccountConflicts.putIfAbsent(
-          account.accountId,
-          () => AdminAccountConflict(before: account),
-        );
-        conflict.current = null;
+        adminAccountConflicts[id] = AdminAccountConflict(before: account);
         await adminLoadAccounts();
-        if (mounted) {
+        if (current()) {
           adminMutateView(
-            () => adminAccountsError = 'Участник изменён другим администратором. Черновик сохранён; сравните данные и повторите действие.',
+            () => adminAccountsError = 'Участник изменён другим администратором. Черновик сохранён. Сравните данные и повторите действие.',
           );
         }
-      } else if (mounted) {
+      } else {
         adminMutateView(() => adminAccountsError = cause.toString());
       }
     } finally {
       if (mounted) {
-        adminMutateView(() => adminBusyAccountIds.remove(account.accountId));
+        adminMutateView(() {
+          adminBusyAccountIds.remove(id);
+          adminSavingAccountIds.remove(id);
+        });
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          final focusNode = adminAccountSaveFocusNodes[account.accountId];
-          if (mounted && focusNode?.context != null) focusNode!.requestFocus();
+          if (!current()) return;
+          final focusNode =
+              adminHasChanges(id) && !adminAccountConflicts.containsKey(id)
+              ? adminAccountSaveFocusNodes[id]
+              : adminAccountSwitchFocusNodes[id];
+          if (focusNode?.context != null) focusNode!.requestFocus();
         });
       }
     }

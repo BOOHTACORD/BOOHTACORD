@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../theme.dart';
+import '../../../design/action_button.dart';
 
 /// Presents a member edit conflict without owning the account mutation.
 /// The screen remains responsible for loading the current account and
@@ -61,17 +62,19 @@ class AdminMemberConflictReview extends StatelessWidget {
             spacing: 8,
             runSpacing: 8,
             children: [
-              OutlinedButton(
+              ActionButton(
+                variant: ActionButtonVariant.secondary,
                 onPressed: busy ? null : onRefresh,
-                child: const Text('Обновить сравнение'),
+                label: 'Обновить сравнение',
               ),
-              OutlinedButton(
+              ActionButton(
+                variant: ActionButtonVariant.secondary,
                 onPressed: busy || current == null ? null : onDiscard,
-                child: const Text('Принять серверные данные'),
+                label: 'Принять серверные данные',
               ),
-              FilledButton.tonal(
+              ActionButton(
                 onPressed: busy || current == null ? null : onApply,
-                child: const Text('Применить мой draft'),
+                label: 'Применить мой draft',
               ),
             ],
           ),

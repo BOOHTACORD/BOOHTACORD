@@ -24,7 +24,11 @@ extension WorkspaceMemberProfilePopoverStateWorkspaceBuildPopoverAction
     );
     final canMessage = workspaceMember?.id != widget.state.user?.accountId;
     final canKick =
-        canMessage && participant != null && widget.state.user?.isAdmin == true;
+        canMessage &&
+        participant != null &&
+        participant.sid.isNotEmpty &&
+        widget.state.voiceChannel != null &&
+        widget.state.user?.isAdmin == true;
     return Material(
       key: const ValueKey('member-profile-popover'),
       color: GcColors.raised,

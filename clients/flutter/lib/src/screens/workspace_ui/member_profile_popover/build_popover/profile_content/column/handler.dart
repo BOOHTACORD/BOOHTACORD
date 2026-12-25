@@ -1,3 +1,6 @@
+import 'package:boohtacord_desktop/src/design/action_button.dart';
+
+import '../../../kick/feedback.dart';
 import 'load_failure/handler.dart';
 import 'header/handler.dart';
 import '../../member_summary/handler.dart';
@@ -37,19 +40,46 @@ extension MemberProfilePopoverColumnRenderer
               style: workspaceMemberProfileActionStyle,
               child: const Text('Сообщение'),
             ),
-          if (canKick && participant != null) ...[
+          if (canKick &&
+              participant != null &&
+              kickFeedback?.step != KickStep.blocked) ...[
             const SizedBox(height: GcSpacing.x2),
-            OutlinedButton.icon(
-              onPressed: workspaceKicking
-                  ? null
-                  : () => workspaceKick(participant),
-              icon: const Icon(Icons.call_end, size: 18),
-              label: Text(
-                workspaceKicking ? 'Отключаем…' : 'Отключить от голоса',
-              ),
-              style: workspaceMemberProfileActionStyle,
+            ActionButton(
+              focusNode: kickFocus,
+              onPressed: () => workspaceKick(participant),
+              variant: kickFeedback?.step == KickStep.check
+                  ? ActionButtonVariant.secondary
+                  : ActionButtonVariant.destructive,
+              loading: workspaceKicking,
+              loadingLabel: kickFeedback?.step == KickStep.check
+                  ? 'Проверяем состав канала…'
+                  : 'Отключаем…',
+              label: workspaceKicking
+                  ? (kickFeedback?.step == KickStep.check
+                        ? 'Проверяем…'
+                        : 'Отключаем…')
+                  : switch (kickFeedback?.step) {
+                      KickStep.retry => 'Повторить отключение',
+                      KickStep.check => 'Проверить состояние',
+                      _ => 'Отключить от голоса',
+                    },
             ),
           ],
+          if (kickFeedback case final feedback? when !workspaceKicking)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Semantics(
+                liveRegion: true,
+                child: Text(
+                  feedback.message,
+                  style: TextStyle(
+                    color: feedback.success
+                        ? GcColors.success
+                        : GcColors.dangerText,
+                  ),
+                ),
+              ),
+            ),
         ],
         if (participant != null) ...[
           const SizedBox(height: GcSpacing.x4),
@@ -94,25 +124,6 @@ extension MemberProfilePopoverColumnRenderer
           Semantics(
             liveRegion: true,
             child: Text(widget.state.voiceVolumeWarning!),
-          ),
-        if (workspaceError != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Text(
-              workspaceError!,
-              style: const TextStyle(color: GcColors.danger),
-            ),
-          ),
-        if (workspaceStatus != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Semantics(
-              liveRegion: true,
-              child: Text(
-                workspaceStatus!,
-                style: const TextStyle(color: GcColors.success),
-              ),
-            ),
           ),
       ],
     ],

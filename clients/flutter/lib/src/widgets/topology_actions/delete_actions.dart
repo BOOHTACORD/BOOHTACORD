@@ -6,6 +6,7 @@ import '../../core/http/api_failure.dart';
 import '../../features/authorization/permissions/model.dart';
 import '../../features/admin/confirmation/dialog.dart';
 import '../../models.dart';
+import '../../design/action_button.dart';
 import 'confirmed_target.dart';
 
 final _retryKeys = <String, String>{};
@@ -64,17 +65,16 @@ Future<void> deleteTopologyTarget(
                   : 'Пустой раздел исчезнет из списка. Каналов в нём нет.',
             ),
             actions: [
-              TextButton(
+              ActionButton(
                 autofocus: true,
+                variant: ActionButtonVariant.secondary,
                 onPressed: () => Navigator.pop(dialogContext, false),
-                child: const Text('Отмена'),
+                label: 'Отмена',
               ),
-              FilledButton(
-                style: FilledButton.styleFrom(
-                  backgroundColor: Theme.of(dialogContext).colorScheme.error,
-                ),
+              ActionButton(
+                variant: ActionButtonVariant.destructive,
                 onPressed: () => Navigator.pop(dialogContext, true),
-                child: Text(verb),
+                label: verb,
               ),
             ],
           ),
@@ -105,15 +105,16 @@ Future<void> deleteTopologyTarget(
       () => const Uuid().v4(),
     );
     try {
-      if (category != null)
+      if (category != null) {
         await state.api.deleteMemberCategory(category.id, revision, requestId);
-      else if (channel!.kind == ChannelKind.text)
+      } else if (channel!.kind == ChannelKind.text) {
         await state.api.archiveMemberText(channel.id, revision, requestId);
-      else
+      } else {
         await state.api.closeMemberVoice(channel.id, revision, requestId);
+      }
       _retryKeys.remove(signature);
       await state.refreshTopology();
-      if (context.mounted)
+      if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
@@ -123,14 +124,18 @@ Future<void> deleteTopologyTarget(
             ),
           ),
         );
+      }
     } catch (cause) {
-      if (cause is ApiFailure && cause.status == 403)
+      if (cause is ApiFailure && cause.status == 403) {
         await state.permissions.refresh();
-      if (cause is ApiFailure && cause.status == 409)
+      }
+      if (cause is ApiFailure && cause.status == 409) {
         await state.refreshTopology();
-      if (context.mounted)
+      }
+      if (context.mounted) {
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(cause.toString())));
+      }
     }
   } finally {
     _pendingTargets.remove(pendingKey);

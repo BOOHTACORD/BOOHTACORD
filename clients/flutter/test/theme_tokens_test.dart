@@ -3,6 +3,34 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('standard text and outlined actions use readable foregrounds', () {
+    final theme = guildTheme();
+    for (final style in [
+      theme.textButtonTheme.style,
+      theme.outlinedButtonTheme.style,
+    ]) {
+      for (final states in <Set<WidgetState>>[
+        {},
+        {WidgetState.hovered},
+        {WidgetState.pressed},
+        {WidgetState.focused},
+      ]) {
+        final foreground =
+            style?.foregroundColor?.resolve(states) ??
+            theme.colorScheme.primary;
+        final overlay =
+            style?.overlayColor?.resolve(states) ?? Colors.transparent;
+        final background = Color.alphaBlend(overlay, GcColors.content);
+        final actual = Color.alphaBlend(foreground, background);
+        expect(
+          (actual.computeLuminance() + .05) /
+              (background.computeLuminance() + .05),
+          greaterThanOrEqualTo(4.5),
+        );
+      }
+    }
+  });
+
   test('matches the canonical Design V2 semantic palette', () {
     expect(GcColors.canvas, const Color(0xFF0B0D12));
     expect(GcColors.sidebar, const Color(0xFF11131A));
