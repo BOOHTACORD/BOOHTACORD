@@ -4,6 +4,11 @@ import { browserScreenCaptureCapabilities } from './screen_capture_capabilities'
 defineProps<{ bandwidthEstimate?: string; updating?: boolean }>()
 const capabilities = browserScreenCaptureCapabilities()
 const video = capabilities.video === 'available' ? 'доступен в браузере' : 'недоступен в этом браузере'
+// #965 U18 B packet 6: the audio row states the request fact when capture can start and leaves
+// the grant to the post-selection observation note; a blocked browser never claims a request.
+const audio = capabilities.audioRequested
+  ? 'Запрашивается при захвате; передаётся ли он, зависит от источника и браузера'
+  : 'Неизвестно'
 </script>
 
 <template>
@@ -16,7 +21,7 @@ const video = capabilities.video === 'available' ? 'доступен в брау
       <dl class="screen-share-capabilities">
         <div><dt>Просмотр</dt><dd>Доступен в голосовой комнате</dd></div>
         <div><dt>Поддержка до выбора источника</dt><dd>Видео: {{ video }}</dd></div>
-        <div><dt>Звук до выбора источника</dt><dd>Неизвестно</dd></div>
+        <div><dt>Звук до выбора источника</dt><dd>{{ audio }}</dd></div>
       </dl>
       <p class="screen-share-capabilities__note">
         Звук определяется после выбора источника по фактически полученной дорожке; выбранный источник может не передать аудио. Игровой звук не гарантируется.

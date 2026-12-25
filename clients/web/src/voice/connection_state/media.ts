@@ -15,6 +15,7 @@ import { observeStreamStarts } from '../stream_start_runtime'
 import { installScreenSenderReporting } from '../screen_sender_reporting'
 export function createVoiceMediaState(session:VoiceSession,active:Ref<ActiveVoiceSession|null>,state:Ref<VoiceConnectionState>,error:Ref<string|null>,deafened:Ref<boolean>,microphoneMuted:Ref<boolean>,microphonePermissionDenied:Ref<boolean>,microphonePublished:()=>void) {
   const screenError = ref<string | null>(null)
+  const screenNotice = ref<string | null>(null)
   const screenDiagnostics = ref<ScreenDiagnostics>(unknownScreenDiagnostics())
   const screenProfile = ref<ScreenProfile | null>(null)
   const screenState = ref<ScreenShareState>('IDLE')
@@ -24,8 +25,11 @@ export function createVoiceMediaState(session:VoiceSession,active:Ref<ActiveVoic
   const screenViewerError = ref<string | null>(null)
   const screenViewerEnded = ref(false)
   const selectedScreenStreamId = ref<string | null>(null)
-  const { dispose: disposeScreenControls, refreshScreenDiagnostics, startScreen, stopScreen } = createScreenControls(session.screen, active, screenError, screenProfile, screenState, screenDiagnostics)
+  const { dispose: disposeScreenControls, refreshScreenDiagnostics, startScreen, stopScreen } = createScreenControls(session.screen, active, screenError, screenProfile, screenState, screenDiagnostics, screenNotice)
   onScopeDispose(disposeScreenControls)
+  // A settled screen outcome (cancelled picker / ended source) is session-scoped: any change of
+  // the active session ends it, so it never crosses a leave, disconnect or account boundary.
+  watch(active, () => { screenNotice.value = null })
   installScreenSenderReporting(screenState, screenDiagnostics, refreshScreenDiagnostics, undefined, () => screenProfile.value, () => session.screen.readTelemetryScope())
   const screenViewer = createScreenViewerControls(session, rawScreenViewerCards, selectedScreenStreamId, screenViewerError, screenViewerEnded, rawScreenWatcherIds, rawOwnerScreenWatcherIds)
   const { deafenChanging, toggleDeafen } = createDeafenControls(session, deafened, microphoneMuted, microphonePermissionDenied, error)
@@ -46,7 +50,7 @@ export function createVoiceMediaState(session:VoiceSession,active:Ref<ActiveVoic
     next.forEach((id) => { if (!visibleAccountIds.has(id)) void authors.ensure(id, undefined, true) })
     visibleAccountIds = next
   }, { immediate: true })
-  return {screenError,screenDiagnostics,screenProfile,screenState,screenViewerError,screenViewerEnded,selectedScreenStreamId,
+  return {screenError,screenNotice,screenDiagnostics,screenProfile,screenState,screenViewerError,screenViewerEnded,selectedScreenStreamId,
     refreshScreenDiagnostics,startScreen,stopScreen,screenViewer,acceptScreenTelemetry: screenViewer.acceptSenderTelemetry,clearScreenTelemetry: screenViewer.clearSenderTelemetry,refreshScreenWatchers: screenViewer.refreshWatchers,deafenChanging,toggleDeafen,setMicrophoneMuted,toggleMicrophone,
     volume,voiceVolumeParticipants,screenViewerCards,screenWatcherIds,ownerScreenWatcherIds}
 }

@@ -56,7 +56,7 @@ describe('member kick held-attempt scope watch', () => {
     heldKick.resolve?.({ revoked_leases: 1 })
     await flush()
     expect(kick.pending.value).toBe(false)
-    expect(status.value).toBe('Подключение отозвано.')
+    expect(status.value).toBe('Доступ участника к голосовому каналу отозван.')
     kick.dispose()
   })
 

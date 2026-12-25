@@ -38,6 +38,7 @@ const props = withDefaults(defineProps<{
   activationMode: VoiceActivationMode
   voiceTransferRequired: boolean
   screenError: string | null
+  screenNotice?: string | null
   screenViewerCards: ScreenViewerCard[]
   screenWatcherIds?: string[]
   ownerScreenWatcherIds?: string[]
@@ -60,14 +61,18 @@ const props = withDefaults(defineProps<{
   toggleDeafen: () => void
   voiceRoster?: VoiceRoomRoster | null
   voiceRosterError?: string | null
+  voiceRecovering?: boolean
+  voiceJoinOutcome?: import('../voice/connection_state/join_error').VoiceJoinOutcome | null
 }>(), {
   screenViewerCards: () => [],
   screenWatcherIds: () => [],
   ownerScreenWatcherIds: () => [],
   screenViewerEnded: false,
+  screenNotice: null,
   selectedScreenProfile: 'P1080_30',
   selectedScreenStreamId: null,
   microphoneAllowed: true,
+  voiceRecovering: false,
 })
 const emit = defineEmits<{ clearScreenStream: []; join: [channelId: string, transfer?: boolean, joinMode?: VoiceJoinMode]; leave: []; refreshScreen: []; retryScreenStream: [automatic?: boolean]; returnVoice: [channelId: string]; selectScreenStream: [id: string, video: HTMLVideoElement | null, audio: HTMLAudioElement | null]; setParticipantVolume: [participant: VoiceVolumeParticipant, percent: number]; restoreParticipantVolume: [participant: VoiceVolumeParticipant]; resetParticipantVolume: [participant: VoiceVolumeParticipant]; openParticipantMenu: [participant: VoiceVolumeParticipant, anchor: ParticipantMenuAnchor]; openParticipantProfile: [accountID: string, initiator: HTMLElement]; setScreenVolume: [percent: number]; toggleScreenAudio: []; startScreen: [profile: ScreenProfile]; stopScreen: []; transfer: [channelId: string]; toggleNav: []; toggleMembers: [] }>()
 const selectedScreenProfile = computed(() => props.selectedScreenProfile)
@@ -128,8 +133,8 @@ defineExpose({ watchScreen, canWatchScreen })
             />
           </template>
           <div v-if="!voiceIsActive || voiceState === 'LEAVING' || !selectedScreenStreamId" class="room-wrap">
-            <VoiceRoomConnected :activation-mode="activationMode" :deafen-changing="deafenChanging" v-if="!voiceChannel.admissionClosed && activeVoiceChannel?.id === voiceChannel.id" :room-name="voiceChannel.name" :voice-state="voiceState" :screen-state="screenState" :screen-error="screenError" :screen-diagnostics="screenDiagnostics" :screen-profile="screenProfile" :selected-screen-profile="selectedScreenProfile" :screen-viewer-cards="screenViewerCards" :screen-watcher-ids="screenWatcherIds" :owner-screen-watcher-ids="ownerScreenWatcherIds" :selected-screen-stream-id="selectedScreenStreamId" :voice-volume-error="voiceVolumeError" :voice-volume-participants="voiceVolumeParticipants" :self-account-id="accountId" :self-name="selfDisplayName" :self-deafened="selfDeafened" :self-microphone-muted="selfMicrophoneMuted" :self-microphone-unavailable="selfMicrophoneUnavailable" :microphone-allowed="microphoneAllowed" :self-speaking="selfSpeaking" :toggle-microphone="toggleMicrophone" :toggle-deafen="toggleDeafen" @set-volume="(participant, percent) => emit('setParticipantVolume', participant, percent)" @restore-volume="emit('restoreParticipantVolume', $event)" @reset-volume="emit('resetParticipantVolume', $event)" @watch-screen="watchScreen" @open-participant-menu="(participant, anchor) => emit('openParticipantMenu', participant, anchor)" @open-participant-profile="(accountID, initiator) => emit('openParticipantProfile', accountID, initiator)" @start-screen="emit('startScreen', $event)" @stop-screen="emit('stopScreen')" @leave="emit('leave')" @refresh-screen="emit('refreshScreen')" />
-            <VoicePrejoin :notice="voiceDisconnectNotice" v-else-if="!voiceChannel.admissionClosed" :channel-id="voiceChannel.id" :voice-error="voiceError" :voice-state="voiceState" :voice-transfer-required="voiceTransferRequired" :roster="voiceRoster ?? null" :roster-error="voiceRosterError ?? null" @join="(id, transfer, mode) => emit('join', id, transfer, mode)" @transfer="emit('transfer', $event)" />
+            <VoiceRoomConnected :activation-mode="activationMode" :deafen-changing="deafenChanging" v-if="!voiceChannel.admissionClosed && activeVoiceChannel?.id === voiceChannel.id" :room-name="voiceChannel.name" :voice-state="voiceState" :screen-state="screenState" :screen-error="screenError" :screen-notice="screenNotice" :screen-diagnostics="screenDiagnostics" :screen-profile="screenProfile" :selected-screen-profile="selectedScreenProfile" :screen-viewer-cards="screenViewerCards" :screen-watcher-ids="screenWatcherIds" :owner-screen-watcher-ids="ownerScreenWatcherIds" :selected-screen-stream-id="selectedScreenStreamId" :voice-volume-error="voiceVolumeError" :voice-volume-participants="voiceVolumeParticipants" :self-account-id="accountId" :self-name="selfDisplayName" :self-deafened="selfDeafened" :self-microphone-muted="selfMicrophoneMuted" :self-microphone-unavailable="selfMicrophoneUnavailable" :microphone-allowed="microphoneAllowed" :self-speaking="selfSpeaking" :toggle-microphone="toggleMicrophone" :toggle-deafen="toggleDeafen" @set-volume="(participant, percent) => emit('setParticipantVolume', participant, percent)" @restore-volume="emit('restoreParticipantVolume', $event)" @reset-volume="emit('resetParticipantVolume', $event)" @watch-screen="watchScreen" @open-participant-menu="(participant, anchor) => emit('openParticipantMenu', participant, anchor)" @open-participant-profile="(accountID, initiator) => emit('openParticipantProfile', accountID, initiator)" @start-screen="emit('startScreen', $event)" @stop-screen="emit('stopScreen')" @leave="emit('leave')" @refresh-screen="emit('refreshScreen')" />
+            <VoicePrejoin :notice="voiceDisconnectNotice" v-else-if="!voiceChannel.admissionClosed" :channel-id="voiceChannel.id" :voice-error="voiceError" :voice-state="voiceState" :voice-recovering="voiceRecovering" :join-outcome="voiceJoinOutcome" :voice-transfer-required="voiceTransferRequired" :roster="voiceRoster ?? null" :roster-error="voiceRosterError ?? null" @join="(id, transfer, mode) => emit('join', id, transfer, mode)" @transfer="emit('transfer', $event)" />
           </div>
         </section>
       </Teleport>

@@ -58,5 +58,5 @@ export function setup(sessionJoin: SessionJoin, claim = vi.fn(async (_channel: s
     refreshAudioProcessingDiagnostics: vi.fn(),
     ownership,
   })
-  return { active, error, join: join.join, state, claim, transferRequired, terminal, revocation }
+  return { active, error, joinOutcome: join.joinOutcome, join: join.join, state, claim, transferRequired, terminal, revocation }
 }

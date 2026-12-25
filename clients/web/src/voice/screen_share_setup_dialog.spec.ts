@@ -1,13 +1,15 @@
 import { createSSRApp } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import { readFileSync } from 'node:fs'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import ScreenShareSetupDialog from './ScreenShareSetupDialog.vue'
 import ScreenDiagnosticsPanel from './ScreenDiagnosticsPanel.vue'
 import { normalizeScreenQualitySelection, selectScreenQualityMode, selectScreenQualityResolution } from './screen_share_quality_selection'
 
 describe('screen-share setup dialog', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
   it('offers motion/text scenarios and ceiling choices before browser capture', async () => {
     const html = await renderToString(createSSRApp(ScreenShareSetupDialog, {
       initialProfile: 'P1080_30',
@@ -114,6 +116,24 @@ describe('screen-share setup dialog', () => {
     expect(diagnostics).toContain('Видео: есть')
     expect(diagnostics).toContain('Аудио: нет')
     expect(diagnostics).toContain('Голос остаётся доступен без аудиодорожки экрана')
+  })
+
+  // #965 U18 B packet 6: the Web capture plan always requests audio, so the setup disclosure
+  // states that request as its own fact and never claims the audio is granted; the grant stays a
+  // post-selection observation. No checkbox is fabricated on the Web setup surface.
+  it('states the requested screen audio without claiming it is granted', async () => {
+    vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (Windows NT 10.0) Chrome/152.0', mediaDevices: { getDisplayMedia: vi.fn() } })
+    const html = await renderToString(createSSRApp(ScreenShareSetupDialog, { initialProfile: 'P1080_30' }))
+    expect(html).toContain('Запрашивается при захвате; передаётся ли он, зависит от источника и браузера')
+    expect(html).toContain('Звук определяется после выбора источника')
+    expect(html).toContain('выбранный источник может не передать аудио')
+    expect(html).not.toContain('<dd>Неизвестно</dd>')
+    expect(html).not.toContain('type="checkbox"')
+
+    vi.unstubAllGlobals()
+    const blocked = await renderToString(createSSRApp(ScreenShareSetupDialog, { initialProfile: 'P1080_30' }))
+    expect(blocked).toContain('<dd>Неизвестно</dd>')
+    expect(blocked).not.toContain('Запрашивается при захвате')
   })
 
   it('keeps the dialog styling on shared tokens and adapts quality rows on mobile', () => {

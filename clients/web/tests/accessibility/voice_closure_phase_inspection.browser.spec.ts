@@ -1,5 +1,9 @@
 import { expect, test } from '@playwright/test'
-import { busyStateOf, closurePayload, hasSharedClassOf, mountPhasePanel, mountSettledPhase, phaseButtonOf, phaseRegionOf, rectOf, routeClosure, routeTraps, selectChannel, visibleLabelOf } from './voice_closure_phase_fixture'
+import { busyStateOf, closurePayload, expandTechnicalDetails, hasSharedClassOf, mountPhasePanel, mountSettledPhase, phaseButtonOf, phaseRegionOf, rectOf, routeClosure, routeTraps, selectChannel, visibleLabelOf } from './voice_closure_phase_fixture'
+
+// Issue #965 U18 B packet 1: the measured phase details moved behind the collapsed «Технические
+// сведения» disclosure — every #952 assertion below keeps its exact text and only reaches the
+// evidence through an explicit expansion of the details; nothing is dropped or weakened.
 
 // Issue #952 packet-3g: the explicit phase inspection of a pending voice closure is a held shared
 // secondary ActionButton with the reserved «Проверяем…» pair — a real busy disabled and aria-busy,
@@ -44,11 +48,13 @@ test('a held initial inspection and a successful deliberate re-check keep the se
   const region = phaseRegionOf(page)
   await expect(region.locator('ol')).toHaveCount(0)
   closure.release('voice-a')
+  await expandTechnicalDetails(region)
   await expect(region.getByText('Отзыв в SFU: ожидается (1)')).toBeVisible()
   await expect(region.getByText('Комната пуста: не подтверждено')).toBeVisible()
   await control.click()
   await expect.poll(() => closure.requests.length).toBe(2)
   closure.release('voice-a', closurePayload({ revocations: 2, roomEmpty: true }))
+  await expandTechnicalDetails(region)
   await expect(region.getByText('Комната пуста: подтверждено SFU')).toBeVisible()
   await expect(region.getByText('Отзыв в SFU: ожидается (2)')).toBeVisible()
   await expect(region.getByText('Завершение: ожидается')).toBeVisible()
@@ -67,6 +73,7 @@ test('a failed re-check keeps the prior evidence, alerts explicitly and restores
   closure.fail('voice-a')
   const alert = region.getByRole('alert')
   await expect(alert).toContainText('Состояние закрытия недоступно. Завершение не подтверждено.')
+  await expandTechnicalDetails(region)
   await expect(region.getByText('Отзыв в SFU: ожидается (1)')).toBeVisible()
   await expect.poll(async () => control.evaluate(element => element === document.activeElement)).toBe(true)
   await control.click()
@@ -97,6 +104,7 @@ test('a channel switch cancels only the held old generation and the new readback
   await expect(region.locator('ol')).toHaveCount(0)
   await expect(region.getByRole('alert')).toHaveCount(0)
   closure.release('voice-b', closurePayload({ revocations: 2, roomEmpty: true }))
+  await expandTechnicalDetails(region)
   await expect(region.getByText('Комната пуста: подтверждено SFU')).toBeVisible()
   await expect(region.getByText('Отзыв в SFU: ожидается (2)')).toBeVisible()
   expect(await busyStateOf(control)).toEqual({ disabled: false, busy: null })

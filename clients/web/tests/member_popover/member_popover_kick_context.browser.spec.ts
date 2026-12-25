@@ -29,7 +29,7 @@ test('an account change while the kick is held discards the late result; a fresh
   finish()
   await page.waitForTimeout(300)
   await expect(page.getByRole('alert')).toHaveCount(0)
-  await expect(page.getByText('Подключение отозвано.')).toHaveCount(0)
+  await expect(page.getByText('Доступ участника к голосовому каналу отозван.')).toHaveCount(0)
   await expect(page.getByRole('heading', { name: 'owner', exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Написать сообщение' })).toBeVisible()
   await expect(page.getByRole('slider')).toBeVisible()
@@ -40,7 +40,7 @@ test('an account change while the kick is held discards the late result; a fresh
   await kick.click()
   expect(context.confirmations()).toHaveLength(2)
   expect(context.kickPosts()).toBe(2)
-  await expect(page.getByText('Подключение отозвано.')).toBeVisible()
+  await expect(page.getByText('Доступ участника к голосовому каналу отозван.')).toBeVisible()
 })
 
 test('a missing account blocks the command even for an administrator until identity returns', async ({ page }) => {
@@ -61,7 +61,7 @@ test('a missing account blocks the command even for an administrator until ident
   await expect(kick).toBeEnabled()
   await kick.click()
   expect(context.confirmations()).toHaveLength(2)
-  await expect(page.getByText('Подключение отозвано.')).toBeVisible()
+  await expect(page.getByText('Доступ участника к голосовому каналу отозван.')).toBeVisible()
   expect(context.kickPosts()).toBe(2)
 })
 
@@ -77,7 +77,7 @@ test('a voice-channel change with the same target discards the late result of th
   expect(context.profileGets()).toBe(1)
   await page.getByRole('button', { name: 'Отключить от голоса' }).click()
   expect(context.confirmations()).toHaveLength(2)
-  await expect(page.getByText('Подключение отозвано.')).toBeVisible()
+  await expect(page.getByText('Доступ участника к голосовому каналу отозван.')).toBeVisible()
   expect(context.kickPosts()).toBe(2)
 })
 
@@ -93,7 +93,7 @@ test('a same-target rejoin with a new session requires a fresh confirmation for 
   await page.getByRole('button', { name: 'Отключить от голоса' }).click()
   expect(context.confirmations()).toHaveLength(2)
   expect(context.confirmations()[1]).toBe('Отключить участника от голосового канала?')
-  await expect(page.getByText('Подключение отозвано.')).toBeVisible()
+  await expect(page.getByText('Доступ участника к голосовому каналу отозван.')).toBeVisible()
   expect(context.kickPosts()).toBe(2)
 })
 

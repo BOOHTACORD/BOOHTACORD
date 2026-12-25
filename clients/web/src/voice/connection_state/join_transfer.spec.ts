@@ -56,7 +56,7 @@ describe('automatic voice handoff on an explicit channel join', () => {
     expect(sessionJoin).toHaveBeenCalledTimes(2)
     expect(active.value).toBeNull()
     expect(state.value).toBe('ERROR')
-    expect(error.value).toContain('ACTIVE_VOICE_LEASE')
+    expect(error.value).toBe('Голос уже подключён в другом окне или на другом устройстве.')
   })
 })
 
@@ -89,7 +89,7 @@ it('never transfers another active server lease during automatic recovery', asyn
   expect(sessionJoin).toHaveBeenCalledWith('voice-target', false, 'listener', expect.any(Function), undefined, expect.any(Object))
   expect(active.value).toBeNull()
   expect(state.value).toBe('ERROR')
-  expect(error.value).toContain('ACTIVE_VOICE_LEASE')
+  expect(error.value).toBe('Голос уже подключён в другом окне или на другом устройстве.')
 })
 
 it('does not steal the media controller from another tab during recovery', async () => {

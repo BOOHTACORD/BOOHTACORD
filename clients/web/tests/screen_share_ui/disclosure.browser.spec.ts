@@ -88,6 +88,11 @@ test('launch keeps selection visible and technical details optional; one gesture
   await expect(page.getByText(/Текущий выбор: 1080p · 60 FPS/)).toBeVisible()
   await details.locator('summary').focus(); await page.keyboard.press('Enter')
   await expect(page.getByText(/Суммарный лимит двух слоёв/)).toBeVisible()
+  // #965 U18 B packet 6: the expanded disclosure states the requested-audio fact (the Web capture
+  // plan always asks for audio) and never a grant claim or a fabricated checkbox.
+  await expect(details.getByText(/Запрашивается при захвате/)).toBeVisible()
+  await expect(details.getByText(/передаётся ли он, зависит от источника и браузера/)).toBeVisible()
+  await expect(details.locator('input[type="checkbox"]')).toHaveCount(0)
   await details.locator('summary').click()
   await page.getByRole('radio', { name: '1440p' }).check()
   await expect(page.getByRole('radio', { name: '60 FPS', exact: true })).toBeDisabled()

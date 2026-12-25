@@ -6,7 +6,7 @@ import { avatarInitials } from '../design/avatar_initials'
 import { useMemberPopoverPosition } from './use_member_popover_position'
 import { focusBoundaryTarget } from './workspace_drawer_focus'
 import { focusMemberPopover } from './member_popover_focus'
-import { kickAttemptAllowed, kickCheckVisible as checkControlVisible, kickRecheckMessage, kickRetryVisible as retryControlVisible, useMemberKickCommand, type KickContext } from './member_popover_kick'
+import { kickAttemptAllowed, kickCheckVisible as checkControlVisible, kickPendingMessage, kickRecheckMessage, kickRetryVisible as retryControlVisible, useMemberKickCommand, type KickContext } from './member_popover_kick'
 import { keyboardRowAnchor, pointerRowAnchor, triggerAnchor } from '../voice/participant_menu/anchor'
 import type { ParticipantMenuAnchor } from './participant_menu/menu_surface'
 import ParticipantVolumeControls from '../voice/participant_volume/ParticipantVolumeControls.vue'
@@ -107,7 +107,7 @@ onBeforeUnmount(() => {
       <p v-if="props.voiceStatus" class="member-popover-voice-state">{{ props.voiceStatus }}</p>
       <div class="member-popover-actions"><button v-if="!props.self" type="button" @click="emit('openDM', member.user_id)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M16 8v6a2 2 0 0 0 4 0v-2a8 8 0 1 0-3 6"/></svg>Написать сообщение</button><button v-if="kickVisible" ref="kickAction" type="button" :disabled="kickPending || !kickReady" :aria-busy="kickPending ? 'true' : undefined" @click="runKick">Отключить от голоса</button></div>
       <ParticipantVolumeControls v-if="(props.sameVoice || props.volumeUnavailableReason) && !props.self" class="member-volume" :participant-name="member.display_name" :volume="props.volume" :disabled="!props.sameVoice || Boolean(props.volumeUnavailableReason)" :disabled-reason="props.volumeUnavailableReason ?? null" @set-volume="emit('setVolume', $event)" @restore-volume="emit('restoreVolume')" @reset-volume="emit('resetVolume')" />
-      <p v-if="kickPending" class="state" aria-live="polite">Отключаем участника…</p>
+      <p v-if="kickPending" class="state" aria-live="polite">{{ kickPendingMessage() }}</p>
       <p v-if="kickFailure" class="state state-error" role="alert">{{ kickFailure.message }} <button v-if="kickCheckVisible" ref="kickCheck" type="button" :disabled="kickRecheck === 'checking'" @click="checkKickState">Проверить состояние</button><button v-if="kickRetryVisible" ref="kickRetry" type="button" @click="runKick">Повторить отключение</button></p>
       <p v-if="kickRecheck" class="member-popover-status" aria-live="polite">{{ kickRecheckMessage(kickRecheck) }}</p>
       <p v-if="status" class="member-popover-status" aria-live="polite">{{ status }}</p>

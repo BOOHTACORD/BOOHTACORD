@@ -156,7 +156,7 @@ test('a missing participant session blocks the command until the identity return
   await kick.click()
   expect(context.confirmations()).toHaveLength(1)
   expect(context.kickPosts()).toBe(1)
-  await expect(page.getByText('Подключение отозвано.')).toBeVisible()
+  await expect(page.getByText('Доступ участника к голосовому каналу отозван.')).toBeVisible()
 })
 
 test('a missing voice channel blocks the command until the room is known', async ({ page }) => {
@@ -173,5 +173,5 @@ test('a missing voice channel blocks the command until the room is known', async
   await kick.click()
   expect(context.confirmations()).toHaveLength(1)
   expect(context.kickPosts()).toBe(1)
-  await expect(page.getByText('Подключение отозвано.')).toBeVisible()
+  await expect(page.getByText('Доступ участника к голосовому каналу отозван.')).toBeVisible()
 })

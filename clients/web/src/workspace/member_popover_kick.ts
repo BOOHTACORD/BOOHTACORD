@@ -3,19 +3,17 @@ import { kickVoiceParticipant } from '../identity/admin_directory_client'
 import { loadVoiceRosters, type VoiceRoomRoster } from '../voice/voice_roster_client'
 import { commandFailureFeedback, type CommandFailureFeedback } from '../request_feedback'
 import { focusMemberPopover } from './member_popover_focus'
+import { kickConfirmationMessage, kickFailureFallback, kickResultMessage, type KickRecheckState } from './member_kick_presentation'
+
+// Issue #965 U18 B packet 3: the presentation half of the kick moved to the owned leaf
+// member_kick_presentation.ts (the canonical state vocabulary both entry owners render); the
+// re-exports keep every existing import edge and the owner's external behavior byte-identical.
+export { kickCheckVisible, kickConfirmationMessage, kickFailureFallback, kickPendingMessage, kickRecheckMessage, kickResultMessage, kickRetryVisible, type KickRecheckState } from './member_kick_presentation'
 
 export interface KickContext { account?: string; channel: string | null; session: string | null }
-export type KickRecheckState = 'checking' | 'present' | 'absent' | 'unavailable'
 
 export function sameKickContext(a: KickContext, b: KickContext): boolean {
   return a.account === b.account && a.channel === b.channel && a.session === b.session
-}
-
-export function kickRecheckMessage(state: KickRecheckState): string {
-  if (state === 'checking') return 'Проверяем состояние голосового канала…'
-  if (state === 'present') return 'Участник по-прежнему в голосовом канале.'
-  if (state === 'absent') return 'Участник не найден в текущем голосовом канале.'
-  return 'Не удалось проверить состояние голосового канала.'
 }
 
 export function kickAttemptAllowed(context: KickContext, failure: CommandFailureFeedback | null, recheck: KickRecheckState | null): boolean {
@@ -29,20 +27,6 @@ export function kickRosterVerdict(rosters: VoiceRoomRoster[], channel: string | 
   const room = channel === null ? undefined : rosters.find((entry) => entry.channelId === channel)
   if (!room) return 'unavailable'
   return room.participants.some((participant) => participant.accountId === target) ? 'present' : 'absent'
-}
-
-// The recovery controls follow one honest rule on every surface: the state check appears only while
-// an unconfirmed or conflicting outcome still awaits proof, and a deliberate retry only for a
-// definite non-conflict rejection or a snapshot that proved the target still present. Callers AND
-// these with their own visibility gate; the predicates carry no visibility state of their own.
-export function kickCheckVisible(failure: CommandFailureFeedback | null, recheck: KickRecheckState | null): boolean {
-  if (!failure?.requiresRecheck) return false
-  return recheck === null || recheck === 'checking' || recheck === 'unavailable'
-}
-
-export function kickRetryVisible(failure: CommandFailureFeedback | null, recheck: KickRecheckState | null): boolean {
-  if (!failure) return false
-  return (failure.retryable && !failure.requiresRecheck) || recheck === 'present'
 }
 
 export interface MemberKickCommandOptions { memberID: () => string; context: () => KickContext; visible: () => boolean; status: Ref<string | null>; panel: Ref<HTMLElement | null>; action: Ref<HTMLElement | null>; retry: Ref<HTMLElement | null>; check: Ref<HTMLElement | null>; targetLabel?: () => string | null; modal: () => boolean }
@@ -89,7 +73,7 @@ export function useMemberKickCommand(options: MemberKickCommandOptions): MemberK
     if (!kickAttemptAllowed(options.context(), failure.value, recheck.value)) return
     // An optional label names the captured target (the roster confirmation, retries included); the no-label default stays byte-identical for every #956 card caller.
     const label = options.targetLabel?.()
-    if (!window.confirm(label ? `Отключить участника ${label} от голосового канала?` : 'Отключить участника от голосового канала?')) return
+    if (!window.confirm(kickConfirmationMessage(label))) return
     const target = options.memberID(), captured = options.context()
     const ownedFocus = options.panel.value?.contains(document.activeElement) ?? false
     const marker = ++generation
@@ -97,10 +81,10 @@ export function useMemberKickCommand(options: MemberKickCommandOptions): MemberK
     try {
       const result = await kickVoiceParticipant(target)
       if (!applies(marker) || !sameKickContext(captured, options.context())) return
-      options.status.value = result.revoked_leases ? 'Подключение отозвано.' : 'Активное голосовое подключение не найдено.'
+      options.status.value = kickResultMessage(result)
     } catch (cause) {
       if (!applies(marker) || !sameKickContext(captured, options.context())) return
-      const classified = commandFailureFeedback(cause, 'Не удалось отключить участника.')
+      const classified = commandFailureFeedback(cause, kickFailureFallback)
       failure.value = classified
       if (classified.blocked) blocked.value = true
     } finally {

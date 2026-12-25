@@ -26,7 +26,7 @@ import type { ScreenShareState } from '../screen_controls';
 import { shouldRecoverVoiceDisconnect } from '../disconnect_recovery_reason';
 import { voiceLeaseRevocationMessage, type VoiceLeaseRevocationReason } from '../voice_lease_revocation_reason';
 import { VoiceRequestError } from '../admission_client';
-import { voiceJoinErrorMessage } from '../connection_state/join_error';
+import { voiceJoinErrorMessage, voiceJoinOutcome, type VoiceJoinOutcome } from '../connection_state/join_error';
 export function createVoiceConnectionOwner() {
   const session = new VoiceSession();
   let disposed = false;
@@ -43,7 +43,7 @@ export function createVoiceConnectionOwner() {
   const state = ref<VoiceConnectionState>('IDLE');
   const canJoin = computed(() => (state.value === 'IDLE' || state.value === 'ERROR') && terminal.notice.value?.reconnectAllowed !== false);
   const { voiceAudioDiagnostics, connectionQuality, pingMs } = createConnectionStats(active, state);
-  const { screenError, screenDiagnostics, screenProfile, screenState, screenViewerError, screenViewerEnded, selectedScreenStreamId, refreshScreenDiagnostics, startScreen, stopScreen, screenViewer, refreshScreenWatchers, deafenChanging, toggleDeafen, setMicrophoneMuted, toggleMicrophone, volume, voiceVolumeParticipants, screenViewerCards, screenWatcherIds, ownerScreenWatcherIds } = createVoiceMediaState(session, active, state, error, deafened, microphoneMuted, microphonePermissionDenied, () => {
+  const { screenError, screenNotice, screenDiagnostics, screenProfile, screenState, screenViewerError, screenViewerEnded, selectedScreenStreamId, refreshScreenDiagnostics, startScreen, stopScreen, screenViewer, refreshScreenWatchers, deafenChanging, toggleDeafen, setMicrophoneMuted, toggleMicrophone, volume, voiceVolumeParticipants, screenViewerCards, screenWatcherIds, ownerScreenWatcherIds } = createVoiceMediaState(session, active, state, error, deafened, microphoneMuted, microphonePermissionDenied, () => {
     if (state.value === 'LISTENER')
       state.value = 'CONNECTED';
   });
@@ -98,7 +98,7 @@ export function createVoiceConnectionOwner() {
       void ownership.release();
   });
   onScopeDispose(ownership.cancel);
-  const { join: joinInternal, settled, lastFailure } = createConnectionJoin({
+  const { join: joinInternal, settled, lastFailure, joinOutcome } = createConnectionJoin({
 
     session,
     terminal,
@@ -272,6 +272,7 @@ export function createVoiceConnectionOwner() {
   return {
 
     recovering,
+    joinOutcome: computed(() => state.value === 'ERROR' && error.value && !terminal.notice.value ? joinOutcome.value : null),
     setPushToTalkSession,
     bindControllerAccount,
     disconnectNotice: publicNotice,
@@ -305,6 +306,7 @@ export function createVoiceConnectionOwner() {
     revokeLease,
     screenDiagnostics,
     screenError,
+    screenNotice,
     screenProfile,
     screenState,
     screenViewerCards,
@@ -364,10 +366,12 @@ export function createConnectionJoin(context: JoinContext) {
   const { session, terminal, revocation, active, state, error, deafened, microphoneMuted, microphonePermissionDenied, canJoin, transferRequired, screenViewer, volume, refreshAudioProcessingDiagnostics } = context;
   let pending: Promise<void> | null = null;
   let lastFailure: unknown = null;
+  const joinOutcome = ref<VoiceJoinOutcome | null>(null);
   async function performJoin(channelId: string, transfer = false, joinMode: VoiceJoinMode = 'with-microphone', allowTransfer = true, recovering = false, intentId?: string, trigger?: VoiceJoinTrigger): Promise<void> {
     if (!recovering && !canJoin.value)
       return;
     lastFailure = null;
+    joinOutcome.value = null;
     let transferForJoin = transfer;
     terminal.reset();
     revocation.resetPending();
@@ -423,6 +427,7 @@ export function createConnectionJoin(context: JoinContext) {
       lastFailure = cause;
       if (generation !== terminal.generation)
         return;
+      joinOutcome.value = voiceJoinOutcome(cause, channelId);
       const cancelledReason = revocation.takeJoinRevocation(terminal.leaseID ?? '');
       active.value = null;
       deafened.value = false;
@@ -450,7 +455,7 @@ export function createConnectionJoin(context: JoinContext) {
     return current;
   }
   return {
-    join, settled: () => pending ?? Promise.resolve(), lastFailure: () => lastFailure
+    join, joinOutcome, settled: () => pending ?? Promise.resolve(), lastFailure: () => lastFailure
   };
 }
 interface Stoppable {

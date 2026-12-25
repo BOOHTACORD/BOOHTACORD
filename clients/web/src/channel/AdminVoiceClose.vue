@@ -6,6 +6,7 @@ import AdminConfirmation from './AdminConfirmation.vue'
 import ClosureStatus from './voice_closure/Status.vue'
 import { createVoiceCloseEditor } from './voice_close_editor'
 import { createChannelReadback } from './topology_readback'
+import { createPendingProofFence } from './voice_close_proof_fence'
 import type { TopologyCategory } from './topology_client'
 
 const props = defineProps<{ accountId?: string; categories: TopologyCategory[]; revision: number; channelId?: string; topologyRefreshing?: boolean; admitReadback?: () => boolean }>()
@@ -16,6 +17,17 @@ const confirmation = ref<{ ask: (message: string) => Promise<boolean>; cancel: (
 const statusNode = ref<HTMLElement | null>(null)
 const errorNode = ref<HTMLElement | null>(null)
 const form = ref<HTMLFormElement | null>(null)
+// Issue #965 U18 B packet 2: the technical ADR-005 evidence is a native collapsed disclosure, so
+// the primary display stays plain Russian and the technical wording survives only behind an
+// accessible details — Tab reaches the summary, Enter/Space toggle natively and Escape closes it
+// with the focus returned to the summary instead of losing it (the accepted packet-1 contract).
+const technicalNode = ref<HTMLDetailsElement | null>(null)
+function collapseTechnicalDetails(): void {
+  const node = technicalNode.value
+  if (!node?.open) return
+  node.open = false
+  node.querySelector<HTMLElement>('summary')?.focus()
+}
 const voiceChannels = computed(() => props.categories.flatMap(({ channels }) => channels).filter(({ kind }) => kind === 'VOICE'))
 const selected = computed(() => voiceChannels.value.find(({ id }) => id === selectedChannelId.value))
 async function confirmCurrentTarget(message: string, stillCurrent: () => boolean): Promise<boolean> {
@@ -45,6 +57,14 @@ const { busy: readbackBusy, request: requestReadback } = createChannelReadback({
   admitReadback: props.admitReadback,
 })
 
+// Issue #965 U18 B packet-2 follow-up (identity fence): the scoped measured inspection is
+// display-only reconciliation input — the owned fence leaf retires the pending proof only while the
+// measured channel and the account identity it was made under equal the displayed ones, so no stale
+// proof crosses a room switch, an account switch or a late response. The leaf owns the measurement
+// lifecycle; no second state machine, no new request, and only the measured phase retires the proof.
+const leafChannelId = computed(() => editor.closingChannelId.value || selectedChannelId.value)
+const { superseded: pendingProofSuperseded, onMeasured } = createPendingProofFence(() => editor.phase.value === 'pending', () => leafChannelId.value, () => props.accountId)
+
 watch(voiceChannels, (channels) => {
   if (props.channelId !== undefined) return
   if (!channels.some(({ id }) => id === selectedChannelId.value)) selectedChannelId.value = channels[0]?.id ?? ''
@@ -72,12 +92,27 @@ watch(editor.error, (message) => { if (message) void announce(() => errorNode.va
         <option v-for="channel in voiceChannels" :key="channel.id" :value="channel.id">{{ channel.name }}{{ channel.admissionClosed ? ' · вход закрыт' : '' }}</option>
       </select>
     </label>
-    <p class="admin-topology-kind">Сначала закрывается вход. Отзыв media-доступа в SFU и окончательное удаление подтвердит сервер; число отозванных leases не подтверждает отключение участников.</p>
+    <p class="admin-topology-kind">Сначала закрывается вход в канал. Сервер подтвердит отключение участников и окончательное удаление.</p>
+    <details ref="technicalNode" class="admin-topology-technical" @keydown.esc="collapseTechnicalDetails">
+      <summary>Технические сведения</summary>
+      <p>Отзыв media-доступа в SFU и окончательное удаление подтвердит сервер; число отозванных leases не подтверждает отключение участников.</p>
+    </details>
     <ActionButton type="submit" variant="destructive" :busy="editor.pending.value" :disabled="editor.pending.value || editor.needsRefresh.value || editor.blocked.value || !selected || selected.admissionClosed" label="Закрыть вход" busy-label="Закрываем вход…" />
     <ActionButton v-if="editor.needsRefresh.value || editor.phase.value === 'pending'" type="button" variant="secondary" :busy="readbackBusy" :disabled="readbackBusy" label="Проверить состояние" busy-label="Проверяем…" @click="requestReadback" />
-    <p v-if="editor.status.value" ref="statusNode" class="admin-topology-status" role="status" tabindex="-1">{{ editor.status.value }}</p>
+    <p v-if="editor.status.value && !pendingProofSuperseded" ref="statusNode" class="admin-topology-status" :class="{ 'admin-topology-status--pending': editor.phase.value === 'pending' }" role="status" tabindex="-1">{{ editor.status.value }}</p>
     <p v-if="editor.error.value" ref="errorNode" class="admin-topology-error" role="alert" tabindex="-1">{{ editor.error.value }}</p>
     <AdminConfirmation ref="confirmation" id="voice-close-confirm" title="Подтверждение закрытия" confirm-label="Закрыть вход" />
-    <ClosureStatus v-if="editor.phase.value !== 'idle'" :channel-id="editor.closingChannelId.value || selectedChannelId" />
+    <ClosureStatus v-if="editor.phase.value !== 'idle'" :channel-id="leafChannelId" :account-id="accountId" @measured="onMeasured" />
   </form>
 </template>
+
+<style scoped>
+/* Issue #965 U18 B packet 2: a pending mutation is not a success — the shared status class paints
+   --gc-success, so the pending line is repainted with the neutral secondary token while the
+   server-confirmed finalization keeps the success paint. */
+.admin-topology-status--pending { color: var(--gc-text-secondary); }
+.admin-topology-technical { min-width: 0; margin: 0; }
+.admin-topology-technical > summary { min-height: var(--gc-size-control-sm); display: list-item; align-content: center; cursor: pointer; overflow-wrap: anywhere; }
+.admin-topology-technical > summary:focus-visible { outline: 2px solid var(--gc-focus); outline-offset: 2px; }
+.admin-topology-technical > p { margin: var(--gc-space-2) 0 0; overflow-wrap: anywhere; }
+</style>

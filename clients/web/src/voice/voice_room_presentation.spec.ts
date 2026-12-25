@@ -144,4 +144,16 @@ describe('voice-room visual status and screen presentation', () => {
     expect(shell).toContain('grid-template-columns: var(--gc-layout-nav-small) minmax(0, 1fr)')
     expect(shell).toContain('width: min(320px, calc(100% - 32px))')
   })
+
+  // #965 U18 B packet 5: the settled screen outcome (cancelled picker / ended source) renders as
+  // a neutral status line carried through the same composition edges as the screen state; the
+  // error line keeps the danger styling and only real failures use it.
+  it('presents the settled screen outcome as a neutral status line apart from the error line', () => {
+    const connected = source('./VoiceRoomConnected.vue')
+    expect(connected).toContain('<p v-if="screenNotice" class="state screen-outcome-notice" role="status">{{ screenNotice }}</p>')
+    expect(connected).toContain('<p v-if="screenError" class="state state-error" role="alert">{{ screenError }}</p>')
+    const pane = source('../conversation/ConversationPane.vue')
+    expect(pane).toContain(':screen-notice="screenNotice"')
+    expect(source('../workspace/WorkspaceMain.vue')).toContain(':screen-notice="voiceConnection.screenNotice"')
+  })
 })

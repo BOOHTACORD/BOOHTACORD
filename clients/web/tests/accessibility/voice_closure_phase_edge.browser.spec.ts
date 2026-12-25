@@ -1,7 +1,11 @@
 import { expect, test } from '@playwright/test'
 import { assertEdgeContract, assertRingFullyVisible } from './edge_contract_fixture'
 import { tabTo } from './action_button_fixture'
-import { closurePayload, mountPhasePanel, phaseButtonOf, phaseRegionOf, rectOf, routeClosure, routeTraps, selectChannel, visibleLabelOf } from './voice_closure_phase_fixture'
+import { closurePayload, expandTechnicalDetails, mountPhasePanel, phaseButtonOf, phaseRegionOf, rectOf, routeClosure, routeTraps, selectChannel, visibleLabelOf } from './voice_closure_phase_fixture'
+
+// Issue #965 U18 B packet 1: the phase evidence now renders behind the collapsed «Технические
+// сведения» details, so the exact #952 text assertions are reached through an explicit expansion
+// and the no-overflow gates below additionally measure the expanded evidence at every width.
 
 // Issue #952 packet-3g root-200: the reserved busy pair keeps the phase control's box stable, the
 // visible label renders fully inside it and the real focus ring stays whole at 1440, 393x852 and
@@ -25,6 +29,7 @@ for (const { width, height, scale, tag } of widths) {
     await expect(control).toBeVisible()
     await expect.poll(() => closure.requests.length).toBe(1)
     closure.release('voice-a')
+    await expandTechnicalDetails(region)
     await expect(region.getByText('Комната пуста: не подтверждено')).toBeVisible()
     const idle = await rectOf(control)
     expect(await visibleLabelOf(control)).toBe('Проверить серверные фазы')

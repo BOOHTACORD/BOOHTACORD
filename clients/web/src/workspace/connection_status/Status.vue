@@ -4,13 +4,13 @@ import type { RealtimeState } from '../../realtime/realtime_store'
 import type { VoiceConnectionState } from '../../voice/connection_store'
 import { connectionStatus } from './model'
 const props = defineProps<{ chat: RealtimeState; voice: VoiceConnectionState;
-  rosterAvailable: boolean; lastUpdatedAt: number | null; rosterRetained?: boolean }>()
+  rosterAvailable: boolean; lastUpdatedAt: number | null; rosterRetained?: boolean; voiceRecovering?: boolean }>()
 const emit = defineEmits<{ retryChat: []; retryRoster: [] }>()
 const now = ref(Date.now())
 let timer: ReturnType<typeof setInterval> | undefined
 onMounted(() => { timer = setInterval(() => { now.value = Date.now() }, 1000) })
 onBeforeUnmount(() => clearInterval(timer))
-const status = computed(() => connectionStatus(props.chat, props.voice, props.rosterAvailable, props.lastUpdatedAt, now.value, props.rosterRetained))
+const status = computed(() => connectionStatus(props.chat, props.voice, props.rosterAvailable, props.lastUpdatedAt, now.value, props.rosterRetained, props.voiceRecovering))
 const visible = computed(() => props.chat !== 'CONNECTED' || !props.rosterAvailable || ['RECONNECTING', 'ERROR'].includes(props.voice))
 const chatTone = computed(() => props.chat === 'CONNECTED' ? 'connected' : 'reconnecting')
 const voiceTone = computed(() => props.voice === 'CONNECTED' || props.voice === 'LISTENER' ? 'voice'
