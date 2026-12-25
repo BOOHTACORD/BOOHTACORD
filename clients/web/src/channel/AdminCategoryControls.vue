@@ -2,27 +2,54 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import { validCodePointLength } from '../validation/unicode_limits/unicode_limits'
 
-import { createCategory, deleteEmptyCategory } from './admin_topology_client'
+import { createCategory } from './admin_topology_client'
+import { createCategoryCommandState } from './category_command_state'
+import { createCategoryDeleteCommand } from './category_delete_command'
 import { requestFailureMessage } from '../request_feedback'
+import ActionButton from '../shared/action_button/ActionButton.vue'
 import AdminConfirmation from './AdminConfirmation.vue'
 import { createCategoryEditor } from './category_editor'
-import { confirmedTargetIsCurrent } from './member_topology/confirmed_target'
 import type { TopologyCategory } from './topology_client'
 
-const props = defineProps<{ accountId?: string; categories: TopologyCategory[]; revision: number; selectedCategoryId: string; embedded?: boolean }>()
+const props = defineProps<{ accountId?: string; categories: TopologyCategory[]; revision: number; selectedCategoryId: string; embedded?: boolean; topologyRefreshing?: boolean }>()
 const emit = defineEmits<{ changed: []; 'update:selectedCategoryId': [id: string] }>()
 const selected = computed(() => props.categories.find(({ id }) => id === props.selectedCategoryId))
 const editor = createCategoryEditor(() => ({ categories: props.categories, revision: props.revision, selectedCategoryId: props.selectedCategoryId }), () => emit('changed'))
-const newName = ref('')
 const confirmation = ref<{ ask: (message: string) => Promise<boolean>; cancel: () => boolean } | null>(null)
-const mutating = ref(false)
-const localError = ref<string | null>(null)
-const localStatus = ref<string | null>(null)
+const { busy, creating, localError, localStatus, mutating, newName, resetFeedback } = createCategoryCommandState(editor)
+const { confirming, remove } = createCategoryDeleteCommand({ snapshot: () => ({ accountId: props.accountId, categories: props.categories, revision: props.revision, selectedCategoryId: props.selectedCategoryId }), selected: () => selected.value, busy: () => busy.value, mutating, localError, localStatus, resetFeedback, changed: () => emit('changed'), confirmation: () => confirmation.value })
+// The explicit readback retry keeps its own synchronous admission beside the passed store loading:
+// the owner-local pending ref is set before the first await, so a same-task double click or synthetic
+// event and any click during the automatic or explicit GET are refused before the prop flush and the
+// store's in-flight/pending drain never queues a tail read from user duplicates. The rendered pending
+// combines both for truthful busy; the failed GET or the successful readback releases it (the prop
+// cycle, or the next tick when a synchronous parent fixture passes no loading), and the focus return
+// mirrors the save pattern: a removed trigger hands focus to the retained rename draft, a retained
+// trigger gets it back, and an independently focused target is never stolen from.
+const renameInput = ref<HTMLInputElement | null>(null)
+const retryPending = ref(false)
+const retryBusy = computed(() => retryPending.value || Boolean(props.topologyRefreshing))
+let retryTrigger: HTMLElement | null = null, retryHadFocus = false
+watch(() => props.topologyRefreshing, (refreshing, previous) => { if (previous && !refreshing) releaseRetry() })
+function retryRefresh(event: MouseEvent): void {
+  if (retryPending.value || props.topologyRefreshing) return
+  retryPending.value = true; retryTrigger = event.currentTarget as HTMLElement; retryHadFocus = document.activeElement === retryTrigger
+  emit('changed')
+  void nextTick(() => { if (!props.topologyRefreshing) releaseRetry() })
+}
+async function releaseRetry(): Promise<void> {
+  if (!retryPending.value) return
+  retryPending.value = false
+  const trigger = retryTrigger; retryTrigger = null
+  await nextTick()
+  if (!retryHadFocus || (document.activeElement !== document.body && document.activeElement !== trigger)) return
+  retryHadFocus = false
+  if (trigger?.isConnected) { trigger.focus() } else { renameInput.value?.focus() }
+}
 const errorNode = ref<HTMLElement | null>(null)
 const statusNode = ref<HTMLElement | null>(null)
 const errorText = computed(() => editor.error.value ?? localError.value)
 const statusText = computed(() => editor.status.value ?? localStatus.value)
-const busy = computed(() => mutating.value || editor.pending.value || editor.needsRefresh.value)
 
 watch(() => [props.categories, props.revision, props.selectedCategoryId], editor.sync, { immediate: true })
 watch(() => props.accountId, (accountId, previous) => { if (accountId !== previous) confirmation.value?.cancel() })
@@ -31,15 +58,22 @@ watch(statusText, async (message) => { if (message) { await nextTick(); statusNo
 
 function changeSelection(event: Event): void { emit('update:selectedCategoryId', (event.target as HTMLSelectElement).value) }
 function changeRename(event: Event): void { editor.setRenameDraft((event.target as HTMLInputElement).value) }
-function resetFeedback(): void { localError.value = null; localStatus.value = null; editor.error.value = null; editor.status.value = null }
-function rename(): void { resetFeedback(); void editor.rename() }
-function move(direction: -1 | 1): void { resetFeedback(); void editor.move(direction) }
+async function rename(): Promise<void> {
+  if (busy.value || confirming.value || editor.renaming.value || !selected.value) return
+  resetFeedback()
+  await editor.rename()
+}
+function move(direction: -1 | 1): void {
+  if (busy.value || confirming.value) return
+  resetFeedback()
+  void editor.move(direction)
+}
 
 async function create(): Promise<void> {
-  if (busy.value) return
+  if (busy.value || confirming.value) return
   resetFeedback()
   if (!newName.value.trim() || !validCodePointLength(newName.value, 1, 80)) { localError.value = 'Введите название раздела до 80 символов.'; return }
-  mutating.value = true
+  creating.value = true
   try {
     const category = await createCategory({ name: newName.value })
     newName.value = ''
@@ -47,41 +81,7 @@ async function create(): Promise<void> {
     localStatus.value = 'Раздел создан. Обновляем список.'
     emit('changed')
   } catch (cause) { localError.value = requestFailureMessage(cause, 'Не удалось создать раздел.') }
-  finally { mutating.value = false }
-}
-
-async function remove(): Promise<void> {
-  const category = selected.value
-  if (busy.value || !category || category.channels.length) return
-  const confirmedAccountId = props.accountId
-  const confirmedCategories = props.categories
-  const confirmedRevision = props.revision
-  const confirmedCategory = { ...category, channels: [...category.channels] }
-  const stopWatchingTarget = watch(() => [props.categories, props.revision], () => {
-    if (props.accountId !== confirmedAccountId || props.categories !== confirmedCategories ||
-        !confirmedTargetIsCurrent({ revision: props.revision, categories: props.categories }, confirmedCategory, confirmedRevision)) confirmation.value?.cancel()
-  }, { deep: true })
-  let confirmed = false
-  try { confirmed = !!(await confirmation.value?.ask(`Удалить пустой раздел «${confirmedCategory.name}»? Каналов в нём нет; раздел исчезнет из списка.`)) }
-  finally { stopWatchingTarget() }
-  if (props.accountId !== confirmedAccountId) return
-  if (props.categories !== confirmedCategories || !confirmedTargetIsCurrent({ revision: props.revision, categories: props.categories }, confirmedCategory, confirmedRevision)) {
-    resetFeedback()
-    localError.value = 'Структура изменилась. Раздел не удалён; обновите список и подтвердите действие ещё раз.'
-    emit('changed')
-    return
-  }
-  if (!confirmed) return
-  resetFeedback()
-  mutating.value = true
-  try {
-    await deleteEmptyCategory(confirmedCategory.id, confirmedRevision)
-    localStatus.value = 'Пустой раздел удалён. Обновляем список.'
-    emit('changed')
-  } catch (cause) {
-    localError.value = requestFailureMessage(cause, 'Не удалось удалить раздел.')
-    emit('changed')
-  } finally { mutating.value = false }
+  finally { creating.value = false }
 }
 </script>
 
@@ -90,7 +90,7 @@ async function remove(): Promise<void> {
     <AdminConfirmation ref="confirmation" id="admin-category-delete-confirm" title="Удалить раздел" confirm-label="Удалить раздел" />
     <form class="admin-topology-form" @submit.prevent="create">
       <label>Новый раздел<input v-model="newName" :disabled="busy" name="category-name" required :aria-describedby="editor.error.value || localError ? 'category-error' : undefined"></label>
-      <button type="submit" :disabled="busy">Создать раздел</button>
+      <ActionButton type="submit" variant="primary" :busy="creating" :disabled="busy" label="Создать раздел" busy-label="Создаём…" />
     </form>
     <form class="admin-topology-form admin-topology-form--rename" @submit.prevent="rename">
       <label v-if="!embedded">Раздел
@@ -99,16 +99,16 @@ async function remove(): Promise<void> {
         </select>
       </label>
       <label>Новое название раздела
-        <input :value="editor.renameDraft.value" :disabled="busy || !selected" name="rename-category" required :aria-describedby="editor.error.value || localError ? 'category-error' : undefined" @input="changeRename">
+        <input ref="renameInput" :value="editor.renameDraft.value" :disabled="busy || !selected" name="rename-category" required :aria-describedby="editor.error.value || localError ? 'category-error' : undefined" @input="changeRename">
       </label>
-      <button type="submit" :disabled="busy || !selected">Переименовать раздел</button>
+      <ActionButton type="submit" variant="primary" :busy="editor.renaming.value" :disabled="busy || !selected" label="Переименовать раздел" busy-label="Переименовываем…" />
     </form>
     <div class="admin-category-order" role="group" aria-label="Порядок разделов">
-      <button type="button" :disabled="busy || !editor.canMove(-1)" :aria-label="`Переместить раздел «${selected?.name ?? ''}» выше`" @click="move(-1)">Выше</button>
-      <button type="button" :disabled="busy || !editor.canMove(1)" :aria-label="`Переместить раздел «${selected?.name ?? ''}» ниже`" @click="move(1)">Ниже</button>
+      <ActionButton type="button" variant="secondary" :busy="editor.movingDirection.value === -1" :disabled="busy || !editor.canMove(-1)" :aria-label="`Переместить раздел «${selected?.name ?? ''}» выше`" label="Выше" busy-label="Перемещаем…" @click="move(-1)" />
+      <ActionButton type="button" variant="secondary" :busy="editor.movingDirection.value === 1" :disabled="busy || !editor.canMove(1)" :aria-label="`Переместить раздел «${selected?.name ?? ''}» ниже`" label="Ниже" busy-label="Перемещаем…" @click="move(1)" />
     </div>
-    <button type="button" :disabled="busy || !selected || selected.channels.length > 0" @click="remove">Удалить пустой раздел</button>
-    <button v-if="editor.needsRefresh.value" type="button" @click="emit('changed')">Повторить обновление списка</button>
+    <ActionButton type="button" variant="destructive" :busy="mutating" :disabled="busy || !selected || selected.channels.length > 0" label="Удалить пустой раздел" busy-label="Удаляем…" @click="remove" />
+    <ActionButton v-if="editor.needsRefresh.value" type="button" variant="secondary" :busy="retryBusy" :disabled="retryBusy" label="Повторить обновление списка" busy-label="Обновляем…" @click="retryRefresh" />
     <p v-show="statusText" id="category-status" ref="statusNode" class="admin-topology-status" role="status" tabindex="-1">{{ statusText }}</p>
     <p v-show="errorText" id="category-error" ref="errorNode" class="admin-topology-error" role="alert" tabindex="-1">{{ errorText }}</p>
   </div>

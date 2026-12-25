@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 const consumers = [
-  '../channel/ChannelNavigation.vue',
+  '../channel/VoiceMemberRow.vue',
   '../workspace/WorkspaceUserFooter.vue',
   '../admin/members/AdminMembersSection.vue',
   '../workspace/WorkspaceMembersPanel.vue',

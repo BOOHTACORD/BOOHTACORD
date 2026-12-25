@@ -24,7 +24,7 @@ describe('voice volume controls', () => {
     expect(remote.setVolume).toHaveBeenLastCalledWith('track-a', 175)
     expect(screen.setAudioVolume).toHaveBeenCalledWith(100)
     expect(screen.setAudioVolume).toHaveBeenLastCalledWith(35)
-    expect(controls.participants.value).toEqual([{ accountId: 'remote-a', id: 'track-a', microphoneMuted: true, deafened: false, name: 'Alice', speaking: false, volume: 175 }])
+    expect(controls.participants.value).toEqual([{ accountId: 'remote-a', id: 'track-a', microphoneMuted: true, deafened: false, name: 'Alice', speaking: false, volume: 175, token: { id: 'track-a', accountId: 'remote-a', scope: 2, source: 1 } }])
     expect(preferences.participant('remote-a')).toBe(175)
     expect(preferences.screen('remote-a')).toBe(35)
   })

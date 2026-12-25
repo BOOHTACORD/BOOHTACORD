@@ -1,0 +1,42 @@
+{
+  "components": [
+    {"id": "cmp.web.speaker_check", "paths": ["clients/web/src/voice/speaker_check/action.ts"]},
+    {"id": "cmp.web.audio_device_refresh", "paths": ["clients/web/src/workspace/audio_device_refresh.ts"]}
+  ],
+  "features": [
+    {
+      "id": "voice.speaker_check",
+      "title": "Проверка динамика",
+      "domain": "voice",
+      "description": "Локальный допуск владельца одного сигнала проверки динамика: busy поднимается синхронно до первого await, поэтому same-task дубликаты отклоняются сразу; выбранный output снимается при допуске, статусы пишутся только для допущенного поколения, а фокус возвращается допущенному прогону только при действительно потерянном фокусе и подключённом триггере.",
+      "target_revision": null,
+      "behavior_revisions": [],
+      "parity_ids": [],
+      "components": ["cmp.web.speaker_check"],
+      "platforms": {
+        "web": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
+        "windows": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
+        "macos": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
+        "android": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
+        "ios": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null}
+      }
+    },
+    {
+      "id": "voice.audio_device_refresh",
+      "title": "Обновление списка устройств",
+      "domain": "voice",
+      "description": "Локальный допуск владельца пайплайна обновления устройств: pending поднимается синхронно до первого loadInput, поэтому same-task дубликаты отклоняются сразу; настоящий devicechange во время pending сливается в один latest follow-up, а stale-гард scanSequence остаётся последним авторитетом результата.",
+      "target_revision": null,
+      "behavior_revisions": [],
+      "parity_ids": [],
+      "components": ["cmp.web.audio_device_refresh"],
+      "platforms": {
+        "web": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
+        "windows": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
+        "macos": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
+        "android": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
+        "ios": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null}
+      }
+    }
+  ]
+}

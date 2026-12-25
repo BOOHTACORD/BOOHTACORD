@@ -47,7 +47,21 @@
       "paths": [
         "tools/qa/critical_client_acceptance/screen_share_ui.mjs",
         "tools/qa/critical_client_acceptance/select_stream.mjs",
-        "tools/qa/critical_client_acceptance/select_stream.test.mjs"
+        "tools/qa/critical_client_acceptance/select_stream.test.mjs",
+        "tools/qa/critical_client_acceptance/participant_menu_boundary.mjs",
+        "tools/qa/critical_client_acceptance/participant_menu_boundary.test.mjs",
+        "tools/qa/critical_client_acceptance/participant_menu_dialog.mjs",
+        "tools/qa/critical_client_acceptance/participant_menu_dialog.test.mjs",
+        "tools/qa/critical_client_acceptance/participant_menu_hold.mjs",
+        "tools/qa/critical_client_acceptance/participant_menu_hold.test.mjs",
+        "tools/qa/critical_client_acceptance/participant_menu_kick.mjs",
+        "tools/qa/critical_client_acceptance/participant_menu_observation.mjs",
+        "tools/qa/critical_client_acceptance/participant_menu_observation.test.mjs",
+        "tools/qa/critical_client_acceptance/participant_menu_restore.mjs",
+        "tools/qa/critical_client_acceptance/participant_menu_touch.mjs",
+        "tools/qa/critical_client_acceptance/participant_menu_touch_geometry.mjs",
+        "tools/qa/critical_client_acceptance/participant_menu_touch_geometry.test.mjs",
+        "tools/qa/critical_client_acceptance/participant_menu_ui.mjs"
       ],
       "gates": [
         "contracts",

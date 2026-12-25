@@ -330,7 +330,10 @@ export function createVoiceConnectionOwner() {
     voiceVolumeParticipants,
     selfSpeaking: volume.selfSpeaking,
     selectedScreenAudioVolume: volume.selectedScreenVolume,
-    setParticipantVolume: volume.setParticipantVolume
+    setParticipantVolume: volume.setParticipantVolume,
+    participantTarget: volume.participantTarget,
+    restoreParticipantVolume: volume.restoreParticipantVolume,
+    resetParticipantVolume: volume.resetParticipantVolume
   };
 }
 interface JoinContext {

@@ -1,0 +1,120 @@
+import { expect, test } from '@playwright/test'
+import { type Page } from '@playwright/test'
+import { menu, removeParticipant } from './roster_menu_support'
+import { changeSession, dmEvents, drawerScrim, holdReveal, openPanelView, rapidTreeMenuThenProfile, releaseReveal, setSurfaceActor, setupTreeSurfaceTest, surfaceInert, surfaceTreeTrigger, switchSurfaceRoom, toggleNavDrawer, voiceLeaving } from './voice_tree_surface_probe'
+
+// Mounted-boundary leaf (issue #963 U09 B follow-up), async reveal: the real production bridge
+// re-admits the entry's captured session stamp after the drawer settle, so a world that moved — a
+// departed target, a replaced session, a room move, a leaving voice session or a new view — settles
+// with no surface and no stranded drawer session; only the hand-off the bridge still owns rolls back.
+const membersPanel = (page: Page) => page.getByTestId('members-panel')
+const profileDialog = (page: Page) => page.getByRole('dialog', { name: 'Профиль участника' })
+async function refusedWithNoStrandedSession(page: Page): Promise<void> {
+  await expect(menu(page)).toHaveCount(0)
+  await expect(membersPanel(page)).not.toHaveClass(/is-open/)
+  await expect(drawerScrim(page)).toHaveCount(0)
+}
+test.describe('tree hand-off across the mounted boundary — async reveal', () => {
+  test('a target that leaves during the reveal is refused and the drawer session rolls back', async ({ page }) => {
+    await setupTreeSurfaceTest(page)
+    await holdReveal(page)
+    await surfaceTreeTrigger(page, 'member').click()
+    await expect(membersPanel(page)).toHaveClass(/is-open/)
+    await removeParticipant(page, 'qa-member')
+    await releaseReveal(page)
+    await refusedWithNoStrandedSession(page)
+    await expect.poll(() => surfaceInert(page, 'main-region')).toBe(false)
+    await expect.poll(() => surfaceInert(page, 'nav-sidebar')).toBe(false)
+  })
+  test('a session replaced during the reveal refuses the hand-off instead of opening the new session', async ({ page }) => {
+    await setupTreeSurfaceTest(page)
+    await holdReveal(page)
+    await surfaceTreeTrigger(page, 'member').click()
+    await expect(membersPanel(page)).toHaveClass(/is-open/)
+    await changeSession(page, 'qa-member', 'qa-session-member-2')
+    await releaseReveal(page)
+    await refusedWithNoStrandedSession(page)
+  })
+  // Packet 6 admission correction (RED evidence in .out/issue-963-packet-6-admission): the entry was admitted under the old actor context, so the safe refusal with the drawer rollback replaces the old "keeps the hand-off" expectation.
+  test('an actor change during the reveal refuses the hand-off instead of opening under the new actor', async ({ page }) => {
+    await setupTreeSurfaceTest(page)
+    await holdReveal(page)
+    await surfaceTreeTrigger(page, 'member').click()
+    await expect(membersPanel(page)).toHaveClass(/is-open/)
+    await setSurfaceActor(page, 'qa-other')
+    await releaseReveal(page)
+    await refusedWithNoStrandedSession(page)
+    expect(await dmEvents(page)).toHaveLength(0)
+  })
+  test('a room move during the reveal refuses the hand-off and rolls the drawer back', async ({ page }) => {
+    await setupTreeSurfaceTest(page)
+    await holdReveal(page)
+    await surfaceTreeTrigger(page, 'member').click()
+    await expect(membersPanel(page)).toHaveClass(/is-open/)
+    await switchSurfaceRoom(page, 'qa-voice-2', 'Канал №2')
+    await releaseReveal(page)
+    await refusedWithNoStrandedSession(page)
+  })
+  test('voice leaving during the reveal rolls the drawer session back once the roster empties', async ({ page }) => {
+    await setupTreeSurfaceTest(page)
+    await holdReveal(page)
+    await surfaceTreeTrigger(page, 'member').click()
+    await expect(membersPanel(page)).toHaveClass(/is-open/)
+    await voiceLeaving(page)
+    await releaseReveal(page)
+    await refusedWithNoStrandedSession(page)
+  })
+  test('a view change during the reveal refuses the hand-off and leaves no session', async ({ page }) => {
+    await setupTreeSurfaceTest(page)
+    await holdReveal(page)
+    await surfaceTreeTrigger(page, 'member').click()
+    await openPanelView(page, 'admin')
+    await releaseReveal(page)
+    await expect(menu(page)).toHaveCount(0)
+    await expect(membersPanel(page)).toHaveCount(0)
+    await expect(drawerScrim(page)).toHaveCount(0)
+    expect(await dmEvents(page)).toHaveLength(0)
+    await expect.poll(() => surfaceInert(page, 'main-region')).toBe(false)
+    await expect.poll(() => surfaceInert(page, 'nav-sidebar')).toBe(false)
+  })
+  test('two rapid entries: the newest claim delivers and the superseded one stays inert', async ({ page }) => {
+    await setupTreeSurfaceTest(page)
+    await rapidTreeMenuThenProfile(page, 'member')
+    await expect(profileDialog(page)).toBeVisible()
+    await expect(menu(page)).toHaveCount(0)
+    await expect(membersPanel(page)).toHaveClass(/is-open/)
+  })
+  test('a rapid entry batch ending refused still rolls back the drawer the first entry opened', async ({ page }) => {
+    await setupTreeSurfaceTest(page)
+    await rapidTreeMenuThenProfile(page, 'member', 'qa-member')
+    await expect(menu(page)).toHaveCount(0)
+    await expect(profileDialog(page)).toHaveCount(0)
+    await expect(membersPanel(page)).not.toHaveClass(/is-open/)
+    await expect(drawerScrim(page)).toHaveCount(0)
+  })
+  test('narrow modal: the refused hand-off restores the nav session and strands no members drawer', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await setupTreeSurfaceTest(page)
+    await toggleNavDrawer(page)
+    await expect(page.getByTestId('nav-sidebar')).toHaveClass(/is-open/)
+    await holdReveal(page)
+    await surfaceTreeTrigger(page, 'member').click()
+    await expect(membersPanel(page)).toHaveClass(/is-open/)
+    await removeParticipant(page, 'qa-member')
+    await releaseReveal(page)
+    await expect(menu(page)).toHaveCount(0)
+    await expect(membersPanel(page)).not.toHaveClass(/is-open/)
+    await expect(page.getByTestId('nav-sidebar')).toHaveClass(/is-open/)
+    await expect.poll(() => surfaceInert(page, 'nav-sidebar')).toBe(false)
+  })
+  test('wide desktop: the refused session-change hand-off strands no scrim at 1440', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await setupTreeSurfaceTest(page)
+    await holdReveal(page)
+    await surfaceTreeTrigger(page, 'member').click()
+    await expect(membersPanel(page)).toHaveClass(/is-open/)
+    await changeSession(page, 'qa-member', 'qa-session-member-2')
+    await releaseReveal(page)
+    await refusedWithNoStrandedSession(page)
+  })
+})

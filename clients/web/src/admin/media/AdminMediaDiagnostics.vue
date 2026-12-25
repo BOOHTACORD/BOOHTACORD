@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref } from 'vue'
+import { computed, nextTick, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref } from 'vue'
 import { listAdminScreenMetrics, type AdminScreenSample } from './admin_media_client'
 import AdminMediaSampleCard from './AdminMediaSampleCard.vue'
+import ActionButton from '../../shared/action_button/ActionButton.vue'
 import { isFreshSample, selectAdminMediaState } from './admin_media_state'
 import { adminRequestFeedback } from '../admin_request_feedback'
 
@@ -35,6 +36,17 @@ async function load(): Promise<void> {
   }
   finally { loading.value = false }
 }
+// The rendered disabled gate drops the focus to the body while the read is held, so the trigger
+// and its focus are captured before the first await; the control takes the focus back only once
+// it is enabled again, and a terminal denial never receives it.
+async function refreshClicked(event: MouseEvent): Promise<void> {
+  if (loading.value || !retryable.value) return
+  const trigger = event.currentTarget as HTMLElement
+  const wasFocused = document.activeElement === trigger
+  await load()
+  await nextTick()
+  if (wasFocused && retryable.value && document.activeElement === document.body) trigger.focus()
+}
 function startMonitoring(): void {
   if (timer) return
   void load()
@@ -50,7 +62,7 @@ onBeforeUnmount(stopMonitoring)
 <template>
   <section class="admin-media-diagnostics" aria-labelledby="admin-media-title">
     <header class="admin-section-heading"><div><h2 id="admin-media-title">Показатели трансляций</h2><p>Последние 60 секунд · без имён и идентификаторов участников</p></div>
-      <button type="button" :disabled="loading||!retryable" @click="load()">{{ loading ? 'Проверяем…' : retryable ? 'Обновить' : 'Обновление недоступно' }}</button></header>
+      <ActionButton variant="secondary" :busy="loading" :disabled="loading || !retryable" :label="retryable ? 'Обновить' : 'Обновление недоступно'" busy-label="Проверяем…" @click="refreshClicked" /></header>
     <div class="admin-media-freshness" role="status" aria-live="polite"><strong>{{ loading ? lastSuccessfulAt ? 'Обновляем показатели; предыдущий ответ сохранён' : 'Загружаем показатели' : state.kind === 'populated' ? 'Есть измерения' : state.kind === 'stale' ? 'Данные устарели' : state.kind === 'error' ? 'Ошибка обновления' : 'Нет данных' }}</strong>
       <span>Свежих отчётов: {{ state.freshCount }}</span>
       <span v-if="lastSuccessfulAt">Успешно обновлено: {{ new Date(lastSuccessfulAt).toLocaleTimeString('ru-RU') }}</span></div>

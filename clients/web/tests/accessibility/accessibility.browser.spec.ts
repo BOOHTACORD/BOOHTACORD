@@ -980,9 +980,12 @@ test('WCAG smoke distinguishes readiness loading, refresh, stale failure and ret
   const dependencyTopWhenReady = await page.locator('.readiness-dependencies').evaluate(element => element.getBoundingClientRect().top + window.scrollY)
 
   const refresh = page.locator('section[aria-labelledby="readiness-title"] > button')
+  // The shared control reserves both labels in one grid cell, so the user-visible name is read
+  // from the label that is actually painted instead of from the control's full text content.
+  const visibleLabel = refresh.locator('.action-button__label:not(.action-button__label--hidden)')
   await refresh.click()
   await expect(refresh).toBeDisabled()
-  await expect(refresh).toHaveText('Проверяем…')
+  await expect(visibleLabel).toHaveText('Проверяем…')
   await expect(status).toHaveText('Обновляем проверку; показан предыдущий результат')
   const dependencyTopWhenRefreshing = await page.locator('.readiness-dependencies').evaluate(element => element.getBoundingClientRect().top + window.scrollY)
   expect(Math.abs(dependencyTopWhenRefreshing - dependencyTopWhenReady)).toBeLessThanOrEqual(1)
@@ -1068,8 +1071,11 @@ test('readiness access denial is explained and stops automatic retry', async ({ 
 
   await expect(page.getByRole('alert')).toHaveText('Нет доступа к этому разделу.')
   const refresh = page.locator('section[aria-labelledby="readiness-title"] > button')
+  // The shared control reserves both labels in one grid cell, so the user-visible name is read
+  // from the label that is actually painted instead of from the control's full text content.
+  const visibleLabel = refresh.locator('.action-button__label:not(.action-button__label--hidden)')
   await expect(refresh).toBeDisabled()
-  await expect(refresh).toHaveText('Обновление недоступно')
+  await expect(visibleLabel).toHaveText('Обновление недоступно')
   await page.clock.fastForward(5_000)
   expect(requests).toBe(1)
 })
@@ -1309,9 +1315,13 @@ test('WCAG smoke distinguishes media metric loading, refresh and failure states'
   await expectAxeClear(page, '.admin-media-freshness')
 
   const refresh = page.locator('.admin-media-diagnostics > header > button')
+  // The shared control reserves both labels in one grid cell, so the user-visible name is read
+  // from the label that is actually painted instead of from the control's full text content.
+  const visibleLabel = refresh.locator('.action-button__label:not(.action-button__label--hidden)')
   await refresh.click()
   await expect(refresh).toBeDisabled()
-  await expect(refresh).toHaveText('Проверяем…')
+  await expect(refresh).toHaveAttribute('aria-busy', 'true')
+  await expect(visibleLabel).toHaveText('Проверяем…')
   await expect(status).toContainText('Обновляем показатели; предыдущий ответ сохранён')
   releaseRefresh?.()
   await expect(status).toContainText('Ошибка обновления')

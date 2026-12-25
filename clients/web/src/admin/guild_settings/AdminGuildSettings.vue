@@ -1,11 +1,20 @@
 <script setup lang="ts">
-import { computed, onMounted, onBeforeUnmount } from 'vue'
+import { computed, onMounted, onBeforeUnmount, ref } from 'vue'
 import type { TopologyCategory } from '../../channel/topology_client'
 import { createGuildSettingsState } from './state'
 import AdminTelemetrySettings from '../telemetry/AdminTelemetrySettings.vue'
+import ActionButton from '../../shared/action_button/ActionButton.vue'
 const props = defineProps<{ categories: TopologyCategory[] }>()
 const state = createGuildSettingsState()
 const { name, welcome, afkChannel, afkTimeout, revision, busy, error, saved, dirty } = state
+// The owner's single busy ref tells the running command apart by revision: with a revision it is
+// the save, without one it is the load. retryInFlight keeps a clicked retry mounted while held and
+// admits it exactly once: props.busy only reaches ActionButton after Vue's render flush, so a
+// same-tick second click is rejected by this synchronous owner gate before any DOM prop changes.
+const saveBusy = computed(() => busy.value && revision.value > 0)
+const loadBusy = computed(() => busy.value && !revision.value)
+const retryInFlight = ref(false)
+async function retryLoad(): Promise<void> { if (retryInFlight.value) return; retryInFlight.value = true; try { await state.load() } finally { retryInFlight.value = false } }
 const channels = computed(() => props.categories.flatMap(category => category.channels).filter(channel => channel.kind === 'TEXT' && !channel.admissionClosed))
 const voiceChannels = computed(() => props.categories.flatMap(category => category.channels).filter(channel => channel.kind === 'VOICE' && !channel.admissionClosed))
 function updateAfkChannel(event: Event): void {
@@ -40,9 +49,9 @@ onMounted(() => { void state.load() }); onBeforeUnmount(state.dispose)
     <small>Таймер сбрасывают действия в BOOHTACORD и активная речь в голосе. В AFK-канале микрофон будет отключён.</small>
     <p v-if="error" role="alert">{{ error }}</p>
     <div class="settings-actions"><span role="status" aria-live="polite">{{ busy ? revision ? 'Сохраняем…' : 'Загружаем…' : dirty ? 'Есть несохранённые изменения' : saved ? 'Настройки сохранены.' : 'Изменения не внесены' }}</span>
-    <button class="gc-button gc-button--secondary" type="button" :disabled="busy || !dirty" @click="state.cancel">Отменить</button>
-    <button class="gc-button" type="submit" :aria-busy="busy" :disabled="busy || !revision || !dirty">{{ busy ? 'Сохраняем…' : 'Сохранить' }}</button></div>
-    <button v-if="!revision && !busy" class="gc-button gc-button--secondary" type="button" @click="state.load">Загрузить настройки</button>
+    <ActionButton variant="secondary" :disabled="busy || !dirty" label="Отменить" @click="state.cancel" />
+    <ActionButton variant="primary" type="submit" :busy="saveBusy" busy-label="Сохраняем…" :disabled="busy || !revision || !dirty" label="Сохранить" /></div>
+    <ActionButton v-if="!revision && (!busy || retryInFlight)" variant="secondary" :busy="loadBusy" busy-label="Загружаем…" label="Загрузить настройки" @click="retryLoad" />
     <details class="copy-help"><summary>О названии гильдии</summary><p>Название отображается участникам и на экране входа.</p></details>
   </form>
   <AdminTelemetrySettings />
@@ -50,5 +59,9 @@ onMounted(() => { void state.load() }); onBeforeUnmount(state.dispose)
 </template>
 <style scoped>
 .guild-settings { display: grid; gap: 12px; max-width: 580px; padding: 24px; }
-.guild-settings .gc-button { justify-self: start; }
+/* The migrated controls keep the accepted gc-button box and disabled compositing; the shared
+   ActionButton owns paint, the ring and the busy label swap. */
+.guild-settings .action-button { justify-self: start; min-block-size: max(var(--gc-size-control), 2.25rem); border-radius: var(--gc-radius-md); padding: var(--gc-space-2) var(--gc-space-3); font-weight: var(--gc-weight-medium); }
+.guild-settings .action-button:disabled { opacity: .48; }
+@media (max-width: 720px), (pointer: coarse) { .guild-settings .action-button { min-block-size: max(var(--gc-size-touch), 2.75rem); } }
 </style>

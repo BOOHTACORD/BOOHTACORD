@@ -14,7 +14,7 @@ button { border: 0; }
     border-color var(--gc-duration-fast) var(--gc-ease-standard),
     color var(--gc-duration-fast) var(--gc-ease-standard);
 }
-.role-policy-actions button:not(:disabled):hover,
+.role-policy-actions button:not(:disabled):not(.action-button):hover,
 .admin-section-heading > button:not(:disabled):hover,
 .profile-secondary-button:hover, .search-close:hover { background: var(--gc-surface-hover); }
 .gc-button:active:not(:disabled), .role-policy-actions button:active:not(:disabled) { transform: translateY(1px); }

@@ -1,0 +1,109 @@
+{
+  "components": [
+    {
+      "id": "cmp.web.member_popover",
+      "paths": [
+        "clients/web/src/workspace/member_popover_kick.ts"
+      ]
+    },
+    {
+      "id": "cmp.web.participant_menu_actions",
+      "paths": [
+        "clients/web/src/workspace/participant_actions/command_authority.ts",
+        "clients/web/src/workspace/participant_actions/invoke.ts",
+        "clients/web/src/workspace/participant_actions/resolve.ts",
+        "clients/web/src/workspace/participant_actions/types.ts"
+      ]
+    },
+    {
+      "id": "cmp.web.participant_menu_presentation",
+      "paths": [
+        "clients/web/src/workspace/participant_menu/ParticipantMenu.vue",
+        "clients/web/src/workspace/participant_menu/menu_keyboard.ts",
+        "clients/web/src/workspace/participant_menu/menu_surface.ts",
+        "clients/web/src/workspace/participant_menu/participant_menu.css",
+        "clients/web/src/workspace/participant_menu/participant_menu_dismissal.ts",
+        "clients/web/src/voice/participant_menu/anchor.ts"
+      ]
+    },
+    {
+      "id": "cmp.web.participant_menu_roster",
+      "paths": [
+        "clients/web/src/workspace/participant_roster_actions/RosterKickFeedback.vue",
+        "clients/web/src/workspace/participant_roster_actions/authority.ts",
+        "clients/web/src/workspace/participant_roster_actions/kick_attempt_fence.ts",
+        "clients/web/src/workspace/participant_roster_actions/opened_volume_stamp.ts",
+        "clients/web/src/workspace/participant_roster_actions/roster_kick_attempt.ts",
+        "clients/web/src/workspace/participant_roster_actions/roster_row_entries.ts",
+        "clients/web/src/workspace/participant_roster_actions/use_roster_participant_menu.ts",
+        "clients/web/src/workspace/participant_roster_actions/verification_handshake.ts",
+        "clients/web/src/workspace/participant_roster_actions/watch_screen.ts"
+      ]
+    },
+    {
+      "id": "cmp.web.participant_menu_surfaces",
+      "paths": [
+        "clients/web/src/workspace/participant_surface_boundary.ts",
+        "clients/web/src/workspace/participant_surface_bridge.ts",
+        "clients/web/src/workspace/participant_surface_bridge_support.ts",
+        "clients/web/src/workspace/participant_surface_drawer.ts",
+        "clients/web/src/workspace/participant_surface_overlay.ts",
+        "clients/web/src/workspace/participant_surface_stamp.ts"
+      ]
+    },
+    {
+      "id": "cmp.web.participant_menu_bindings",
+      "paths": [
+        "clients/web/src/channel/VoiceMemberRow.vue",
+        "clients/web/src/voice/use_conversation_screen_state_support.ts",
+        "clients/web/src/voice/viewer_participant_surface.ts"
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "workspace.member_popover",
+      "title": "Карточка участника: отключение от голоса",
+      "domain": "workspace",
+      "description": "Web-карточка профиля участника: деструктивная команда отключения участника от голосового канала доступна администратору только при общем голосовом канале; каждая попытка фиксирует контекст аккаунта, голосового канала и сессии участника и синхронно блокируется, пока идентичность неполна либо пока сбоя, требующего перепроверки (конфликт 409 или неподтверждённый результат), не доказано присутствие цели; явный повтор после перепроверки возможен только после подтверждения присутствия цели в снимке состава голосовых каналов, 429/503 сохраняют прямой повтор, смена контекста аннулирует доказанное состояние, автоматический повтор исключён. Единое меню действий участника открывается из дерева каналов, списка, карточки и просмотра демонстрации. Доступные действия определяются по актуальным полномочиям и состоянию участника.",
+      "target_revision": null,
+      "behavior_revisions": [],
+      "parity_ids": [],
+      "components": [
+        "cmp.web.member_popover",
+        "cmp.web.participant_menu_actions",
+        "cmp.web.participant_menu_presentation",
+        "cmp.web.participant_menu_roster",
+        "cmp.web.participant_menu_surfaces",
+        "cmp.web.participant_menu_bindings"
+      ],
+      "platforms": {
+        "web": {
+          "applicability": "UNKNOWN",
+          "state": "UNKNOWN",
+          "revision": null
+        },
+        "windows": {
+          "applicability": "UNKNOWN",
+          "state": "UNKNOWN",
+          "revision": null
+        },
+        "macos": {
+          "applicability": "UNKNOWN",
+          "state": "UNKNOWN",
+          "revision": null
+        },
+        "android": {
+          "applicability": "UNKNOWN",
+          "state": "UNKNOWN",
+          "revision": null
+        },
+        "ios": {
+          "applicability": "UNKNOWN",
+          "state": "UNKNOWN",
+          "revision": null
+        }
+      }
+    }
+  ]
+}

@@ -10,9 +10,15 @@ import AdminChannelOrder from './AdminChannelOrder.vue'
 import AdminTextArchive from './AdminTextArchive.vue'
 import AdminVoiceClose from './AdminVoiceClose.vue'
 import type { TopologyCategory } from './topology_client'
+import { createSharedReadbackAdmission } from './topology_readback'
 
-const props = defineProps<{ accountId?: string; categories: TopologyCategory[]; revision: number }>()
+const props = defineProps<{ accountId?: string; categories: TopologyCategory[]; revision: number; topologyRefreshing?: boolean }>()
 const emit = defineEmits<{ changed: [] }>()
+// The common owner of the explicit topology readback family: one synchronous admission latch
+// across the rename, move and order readback triggers refuses same-task cross-owner duplicates
+// before the actual prop flush, so only the admitted owner emits the single explicit GET. Future
+// destructive topology readback consumers (archive/voice) accept the same callback unchanged.
+const admitReadback = createSharedReadbackAdmission(() => Boolean(props.topologyRefreshing))
 const selectedId = ref('')
 const inspector = ref<HTMLElement | null>(null)
 const selectedCategory = computed(() => props.categories.find(({ id }) => id === selectedId.value))
@@ -43,21 +49,21 @@ async function select(id: string): Promise<void> {
         <template v-if="selectedCategory || !categories.length">
           <header><span class="admin-topology-inspector__eyebrow">РАЗДЕЛ</span><h3>{{ selectedCategory?.name ?? 'Новый раздел' }}</h3>
             <p>Каналов: {{ selectedCategory?.channels.length ?? 0 }} · Порядок: {{ (selectedCategory?.position ?? 0) + 1 }}</p></header>
-          <AdminCategoryControls embedded :account-id="accountId" :categories="categories" :revision="revision" :selected-category-id="selectedId"
+          <AdminCategoryControls embedded :account-id="accountId" :categories="categories" :revision="revision" :topology-refreshing="topologyRefreshing" :selected-category-id="selectedId"
             @update:selected-category-id="selectedId = $event" @changed="emit('changed')" />
           <AdminChannelCreate v-if="selectedCategory" :categories="categories" :category-id="selectedId" @changed="emit('changed')" />
         </template>
         <template v-else-if="selectedChannel">
           <header><span class="admin-topology-inspector__eyebrow">{{ selectedChannel.kind === 'VOICE' ? 'ГОЛОСОВОЙ КАНАЛ' : 'ТЕКСТОВЫЙ КАНАЛ' }}</span>
             <h3>{{ selectedChannel.name }}</h3><p>Раздел: {{ parentCategory?.name }} · Порядок: {{ channelPosition }}</p></header>
-          <AdminChannelRename :categories="categories" :revision="revision" :channel-id="selectedId" @changed="emit('changed')" />
+          <AdminChannelRename :categories="categories" :revision="revision" :channel-id="selectedId" :topology-refreshing="topologyRefreshing" :admit-readback="admitReadback" @changed="emit('changed')" />
           <AdminChannelDescription :channel-id="selectedId" :description="selectedChannel.description" :revision="revision" @changed="emit('changed')" />
-          <AdminChannelMove :categories="categories" :revision="revision" :channel-id="selectedId" @changed="emit('changed')" />
-          <AdminChannelOrder :categories="categories" :revision="revision" :channel-id="selectedId" @changed="emit('changed')" />
+          <AdminChannelMove :categories="categories" :revision="revision" :channel-id="selectedId" :topology-refreshing="topologyRefreshing" :admit-readback="admitReadback" @changed="emit('changed')" />
+          <AdminChannelOrder :categories="categories" :revision="revision" :channel-id="selectedId" :topology-refreshing="topologyRefreshing" :admit-readback="admitReadback" @changed="emit('changed')" />
           <section class="admin-topology-danger" aria-label="Опасные действия">
             <h4>Опасные действия</h4>
-            <AdminTextArchive v-if="selectedChannel.kind === 'TEXT'" :account-id="accountId" :categories="categories" :revision="revision" :channel-id="selectedId" @changed="emit('changed')" />
-            <AdminVoiceClose v-else :account-id="accountId" :categories="categories" :revision="revision" :channel-id="selectedId" @changed="emit('changed')" />
+            <AdminTextArchive v-if="selectedChannel.kind === 'TEXT'" :account-id="accountId" :categories="categories" :revision="revision" :channel-id="selectedId" :topology-refreshing="topologyRefreshing" :admit-readback="admitReadback" @changed="emit('changed')" />
+            <AdminVoiceClose v-else :account-id="accountId" :categories="categories" :revision="revision" :channel-id="selectedId" :topology-refreshing="topologyRefreshing" :admit-readback="admitReadback" @changed="emit('changed')" />
           </section>
         </template>
       </div>

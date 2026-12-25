@@ -3,7 +3,6 @@
 .topology-dialog-backdrop { z-index: var(--gc-z-modal); background: var(--gc-overlay); }
 .topology-dialog input, .topology-dialog select { border-radius: var(--gc-radius-md); }
 .topology-dialog-actions button { min-height: var(--gc-size-control); border: 1px solid var(--gc-border-control); border-radius: var(--gc-radius-md); padding: 0 var(--gc-space-4); background: var(--gc-surface); }
-.topology-dialog-actions button[type=submit] { border-color: var(--gc-accent); background: var(--gc-accent); color: white; }
 .member-popover { z-index: var(--gc-z-modal); width: min(320px, calc(100vw - 32px)); border-color: var(--gc-border-subtle); border-radius: var(--gc-radius-lg); background: var(--gc-surface-raised); }
 .member-popover-identity { gap: var(--gc-space-4); }
 .member-popover-avatar { width: 64px; height: 64px; flex-basis: 64px; }
@@ -19,7 +18,6 @@
 .admin-confirm-dialog { width: min(var(--gc-layout-dialog), calc(100vw - 32px)); max-width: none; box-sizing: border-box; border-color: var(--gc-border-subtle); border-radius: var(--gc-radius-lg); background: var(--gc-surface-raised); }
 .admin-confirm-dialog[open] { max-height: calc(100dvh - 32px); }
 .admin-confirm-dialog .dialog-shell__body { overflow-wrap: anywhere; }
-.admin-confirm-dialog .admin-confirm-actions button:last-child { border-color: var(--gc-danger); color: var(--gc-on-danger); background: var(--gc-danger-solid); }
 .search-aside { width: 380px; border-color: var(--gc-border-subtle); background: var(--gc-sidebar); }
 .search-panel-heading h1 { font-size: var(--gc-text-section); line-height: var(--gc-line-section); }
 .search-form { grid-template-columns: minmax(0, 1fr); }

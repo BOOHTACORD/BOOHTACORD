@@ -132,7 +132,11 @@ test('admin tabs retain useful state across staged 200/403/409/503 responses', a
   await heldPatchStarted
   await expect(page.locator('.admin-directory').locator('.admin-status')).toHaveText('Сохраняем изменения участника…')
   releasePatch()
-  await expect(page.locator('.admin-directory').getByRole('alert')).toContainText('Fixture HTTP 503')
+  // Issue #956 U15 B packet 2b-save: the save command's feedback is now its own per-account slot
+  // carrying the shared classifier's definite-rejection message, and the earlier directory load
+  // error stays untouched in the shared slot. This deliberately flips the old single-slot marker.
+  await expect(page.locator('.admin-directory .admin-error:not(.admin-save-feedback)')).toContainText('Fixture HTTP 503')
+  await expect(page.locator('.admin-directory .admin-save-feedback.admin-error')).toHaveText('Сервис временно не отвечает. Попробуйте позже.')
   await expect(memberRoleDraft).toHaveValue('ADMINISTRATOR')
   fault = 200
   await memberCard.getByRole('button', { name: 'Сохранить', exact: true }).click()
@@ -170,7 +174,9 @@ test('admin tabs retain useful state across staged 200/403/409/503 responses', a
   if (!(await memberCard.evaluate(card => (card as HTMLDetailsElement).open))) await memberCard.locator('summary').click()
   await memberRoleDraft.selectOption('MEMBER')
   await memberCard.getByRole('button', { name: 'Сохранить', exact: true }).click()
-  await expect(page.locator('.admin-directory').getByRole('alert')).toHaveText('Нет доступа к этому действию.')
+  // Issue #956 U15 B packet 2b-save: the save denial now lands in the per-account feedback slot;
+  // the shared slot still carries the earlier 403 load error, so the pin scopes to the feedback.
+  await expect(page.locator('.admin-directory .admin-save-feedback.admin-error')).toHaveText('Нет доступа к этому действию.')
   await expect(memberRoleDraft).toHaveValue('MEMBER')
   await expect(memberCard.getByRole('button', { name: 'Сохранить', exact: true })).toBeDisabled()
   expect(patchRequests).toBe(3)

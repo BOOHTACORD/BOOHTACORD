@@ -157,6 +157,26 @@
 .voice-viewer-participant-name-wrap:hover .voice-viewer-participant-name-tooltip, .voice-viewer-participant-name-wrap:focus-within .voice-viewer-participant-name-tooltip { display: block; }
 .voice-viewer-participant-you { color: var(--gc-text-muted); font-size: 0.625rem; font-weight: 500; line-height: 1; }
 .voice-viewer-participant-indicators { display: flex; flex: 0 0 auto; align-items: center; gap: 4px; }
+/* The viewer-strip entries of the accepted participant menu (issue #963 U09 B, Web packet 8):
+ * the name/avatar open the profile, and the trailing ellipsis opens the same menu the roster rows
+ * and the participant cards use. Like the card entries it reveals on row hover or focus only on
+ * precise pointers — touch and narrow contexts keep the ellipsis always visible. Both entries keep
+ * the voice room's established touch contract: every visible button on the room stage is at least
+ * 40px tall (the issue #347 accessibility checks pin it). The name button grows its box, never its
+ * text metrics — the base clamp/ellipsis/tooltip rules above keep owning the glyphs. */
+.voice-viewer-participant button.voice-viewer-participant-name { border: 0; padding: 0; background: transparent; font-family: inherit; text-align: left; cursor: pointer; min-height: 40px; }
+.voice-viewer-participant button.voice-viewer-participant-name:disabled { cursor: default; }
+.voice-viewer-participant button.voice-viewer-participant-name:focus-visible { border-radius: 2px; outline: 2px solid var(--gc-accent); outline-offset: 2px; }
+.voice-viewer-participant .voice-viewer-participant-menu-trigger { display: flex; width: 40px; height: 40px; flex: 0 0 40px; align-items: center; justify-content: center; border: 1px solid var(--gc-border-subtle); border-radius: var(--gc-radius-sm); padding: 0; color: var(--gc-text-primary); background: transparent; cursor: pointer; }
+.voice-viewer-participant .voice-viewer-participant-menu-trigger svg { width: 16px; height: 16px; fill: currentColor; }
+.voice-viewer-participant .voice-viewer-participant-menu-trigger:hover { background: var(--gc-surface-hover); }
+.voice-viewer-participant .voice-viewer-participant-menu-trigger:focus-visible { outline: 2px solid var(--gc-accent); outline-offset: 2px; }
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .voice-viewer-participant .voice-viewer-participant-menu-trigger { opacity: 0; }
+  .voice-viewer-participant:hover .voice-viewer-participant-menu-trigger,
+  .voice-viewer-participant:focus-within .voice-viewer-participant-menu-trigger,
+  .voice-viewer-participant .voice-viewer-participant-menu-trigger:focus-visible { opacity: 1; }
+}
 .screen-viewer-panel-content .screen-rail-section { min-height: 0; }
 .screen-viewer-panel-content--streams { display: flex; width: min(560px, calc(100vw - 24px)); width: min(560px, calc(100cqi - 24px)); max-height: min(560px, calc(100dvh - 40px)); overflow: hidden; flex-direction: column; }
 .screen-viewer-panel-content--streams .screen-viewer-panel-close { width: 32px; min-width: 32px; height: 32px; min-height: 32px; flex: 0 0 32px; margin: 0 0 8px auto; padding: 0; }

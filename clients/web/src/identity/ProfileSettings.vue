@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { validCodePointLength } from '../validation/unicode_limits/unicode_limits'
 import { changeOwnPassword, deleteAvatar, loadOwnProfile, saveOwnProfile, uploadAvatar, type OwnProfile } from './profile_client'
 import AdminConfirmation from '../channel/AdminConfirmation.vue'
+import ActionButton from '../shared/action_button/ActionButton.vue'
 import NotificationSettings from '../notification/NotificationSettings.vue'
 import UpdateStatus from '../updates/UpdateStatus.vue'
 import OwnSessionsPanel from './own_sessions/OwnSessionsPanel.vue'
@@ -86,7 +87,7 @@ defineExpose({ hasUnsavedChanges })
       <form class="profile-form" :aria-busy="busyAction === 'name'" @submit.prevent="saveName">
         <label>Отображаемое имя<input v-model="displayName" autocomplete="nickname" required :disabled="busy" :aria-describedby="error ? 'profile-error' : undefined"></label>
         <label>Логин<input :value="props.profile.login" readonly aria-readonly="true"></label>
-        <div class="profile-savebar"><span role="status" aria-live="polite">{{ profileStatus || (nameChanged ? 'Есть несохранённые изменения' : 'Изменения не внесены') }}</span><button class="profile-secondary-button" type="button" :disabled="busy || !nameChanged" @click="displayName = props.profile?.display_name ?? ''; profileStatus = null; error = null">Отменить</button><button type="submit" :disabled="busy || !nameChanged">{{ busyAction === 'name' ? 'Сохраняем…' : 'Сохранить профиль' }}</button></div>
+        <div class="profile-savebar"><span role="status" aria-live="polite">{{ profileStatus || (nameChanged ? 'Есть несохранённые изменения' : 'Изменения не внесены') }}</span><ActionButton variant="secondary" label="Отменить" :disabled="busy || !nameChanged" @click="displayName = props.profile?.display_name ?? ''; profileStatus = null; error = null" /><button type="submit" :disabled="busy || !nameChanged">{{ busyAction === 'name' ? 'Сохраняем…' : 'Сохранить профиль' }}</button></div>
       </form>
       <LegacySoundReview /><JoinSoundPanel :account-id="props.profile.account_id" :muted="legacySoundReview.blocked.value || soundsDeafened || !voiceSoundPreferences.settings.value.enabled || !voiceSoundPreferences.settings.value.joined" :volume="voiceSoundPreferences.settings.value.volume" :output="soundOutput" />
       </section>
@@ -98,12 +99,12 @@ defineExpose({ hasUnsavedChanges })
         <h2>Изменить пароль</h2>
         <label>Текущий пароль<input v-model="currentPassword" type="password" autocomplete="current-password" required :disabled="busy" :aria-describedby="error ? 'profile-error' : undefined"></label>
         <label>Новый пароль<input v-model="newPassword" type="password" autocomplete="new-password" required :disabled="busy" :aria-describedby="error ? 'profile-error' : undefined"></label>
-        <div class="profile-savebar"><span role="status" aria-live="polite">{{ passwordStatus || (passwordChanged ? 'Есть несохранённые изменения' : 'Изменения не внесены') }}</span><button class="profile-secondary-button" type="button" :disabled="busy || !passwordChanged" @click="currentPassword = ''; newPassword = ''; passwordStatus = null; error = null">Отменить</button><button type="submit" :disabled="busy || !passwordChanged">Обновить пароль</button></div>
+        <div class="profile-savebar"><span role="status" aria-live="polite">{{ passwordStatus || (passwordChanged ? 'Есть несохранённые изменения' : 'Изменения не внесены') }}</span><ActionButton variant="secondary" label="Отменить" :disabled="busy || !passwordChanged" @click="currentPassword = ''; newPassword = ''; passwordStatus = null; error = null" /><button type="submit" :disabled="busy || !passwordChanged">Обновить пароль</button></div>
       </form>
       <section class="profile-logout" aria-labelledby="profile-logout-title">
         <h2 id="profile-logout-title">Выход из аккаунта</h2>
         <p>Голосовое подключение завершится, а личные данные исчезнут с этого экрана.</p>
-        <button class="profile-secondary-button" type="button" :disabled="busy || props.logoutBusy" @click="requestLogout">{{ props.logoutBusy ? 'Выходим…' : 'Выйти из аккаунта' }}</button>
+        <ActionButton variant="secondary" label="Выйти из аккаунта" busy-label="Выходим…" :busy="props.logoutBusy" :disabled="busy || props.logoutBusy" @click="requestLogout" />
         <p v-if="props.logoutError" class="profile-error" role="alert">{{ props.logoutError }}</p>
       </section>
       <OwnSessionsPanel :account-id="props.profile.account_id" @session-expired="emit('sessionExpired')" />

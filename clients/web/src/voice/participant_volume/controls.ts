@@ -5,7 +5,8 @@ import { normalizeAudioVolume } from '../audio_gain'
 import { createVoiceSelfSpeaking } from '../voice_self_speaking'
 import { VoiceVolumePreferences } from './preferences'
 
-import type { AccountLoader, VoiceVolumeSession } from './types'
+import type { AccountLoader, ParticipantVolumeRef, ParticipantVolumeTarget, VoiceVolumeSession } from './types'
+import type { RemoteParticipantCard } from '../remote_participant_controller'
 import { createVolumeReporter } from './reporting'
 import { createVolumeView } from './view'
 
@@ -26,27 +27,30 @@ export function createVoiceVolumeControls(
     error.value = preferences.status === 'fallback' ? 'Настройки громкости недоступны; изменения действуют до выхода.' : null
     report(preferences.status)
   })
-  const { participants, selectedScreenVolume, syncRemote, syncScreen } = createVolumeView(session, preferences, () => { error.value = 'Не удалось применить громкость. Разговор можно продолжить.'; report('error') })
+  const { participants, selectedScreenVolume, syncRemote, syncScreen } = createVolumeView(session, preferences, () => { error.value = 'Не удалось применить громкость. Разговор можно продолжить.'; report('error') }, participantTarget)
   const selfVoice = createVoiceSelfSpeaking(session)
   let stopRemote: () => void = () => undefined
   let stopScreen: () => void = () => undefined
-  let revision = 0
+  let revision = 0; let ownerScope = 0; let boundOwner: string | null = null
+  // A same-owner rebind (global reset) keeps live tokens valid; only an owner transition advances the scope.
+  function bindOwner(accountId: string): void { if (accountId !== boundOwner) { ownerScope += 1; boundOwner = accountId }; preferences.bind(accountId) }
+  function unbindOwner(): void { ownerScope += 1; boundOwner = null; preferences.unbind() }
 
   async function start(): Promise<void> {
     stopRemote()
     stopScreen()
     selfVoice.stop()
-    preferences.unbind(); participants.value = []
+    unbindOwner(); participants.value = []
     const current = ++revision
     error.value = null
     let ownAccountId: string | null = null
     try {
       ownAccountId = (await loadAccount()).accountId
       if (current !== revision) return
-      preferences.bind(ownAccountId)
+      bindOwner(ownAccountId)
     } catch {
       if (current !== revision) return
-      preferences.unbind()
+      unbindOwner()
       error.value = 'Не удалось загрузить настройки громкости; используется 100%.'
     }
     if (current !== revision) return
@@ -66,7 +70,7 @@ export function createVoiceVolumeControls(
     stopScreen = () => undefined
     participants.value = []
     selectedScreenVolume.value = 100
-    preferences.unbind()
+    unbindOwner()
     error.value = null
   }
 
@@ -75,7 +79,7 @@ export function createVoiceVolumeControls(
     try {
       const account = await loadAccount()
       if (current !== revision) return
-      preferences.bind(account.accountId)
+      bindOwner(account.accountId)
       preferences.reset(); syncRemote(); syncScreen()
     } catch {
       if (current !== revision) return
@@ -85,13 +89,22 @@ export function createVoiceVolumeControls(
   }
   function dispose(): void { stop(); stopStatus(); preferences.dispose() }
 
-  function setParticipantVolume(id: string, percent: number): void {
-    const participant = participants.value.find((candidate) => candidate.id === id)
-    if (!participant?.accountId) return
-    const volume = normalizeAudioVolume(percent)
-    preferences.setParticipant(participant.accountId, volume)
+  function participantTarget(participant: RemoteParticipantCard): ParticipantVolumeTarget | null { return participant.accountId ? { id: participant.id, accountId: participant.accountId, scope: ownerScope, source: revision } : null }
+  function admitTarget(ref: ParticipantVolumeRef): string | null {
+    if (typeof ref === 'string') return participants.value.find((candidate) => candidate.id === ref)?.accountId ?? null
+    if (ref.scope !== ownerScope || ref.source !== revision) return null
+    return participants.value.find((candidate) => candidate.id === ref.id)?.accountId === ref.accountId ? ref.accountId : null
+  }
+
+  function applyToParticipantAccount(ref: ParticipantVolumeRef, apply: (accountId: string) => void): void {
+    const accountId = admitTarget(ref)
+    if (!accountId) return
+    apply(accountId)
     syncRemote()
   }
+  function setParticipantVolume(ref: ParticipantVolumeRef, percent: number): void { applyToParticipantAccount(ref, (accountId) => preferences.setParticipant(accountId, normalizeAudioVolume(percent))) }
+  function restoreParticipantVolume(ref: ParticipantVolumeRef): void { applyToParticipantAccount(ref, (accountId) => preferences.restoreParticipant(accountId)) }
+  function resetParticipantVolume(ref: ParticipantVolumeRef): void { applyToParticipantAccount(ref, (accountId) => preferences.resetParticipant(accountId)) }
 
   function setScreenVolume(percent: number): void {
     const viewer = session.screenViewer()
@@ -101,5 +114,5 @@ export function createVoiceVolumeControls(
     syncScreen()
   }
 
-  return { reset, dispose, flush: () => preferences.flush(), error, participants, selfSpeaking: selfVoice.selfSpeaking, selectedScreenVolume, setParticipantVolume, setScreenVolume, start, stop, syncScreen }
+  return { reset, dispose, flush: () => preferences.flush(), error, participants, selfSpeaking: selfVoice.selfSpeaking, selectedScreenVolume, participantTarget, setParticipantVolume, restoreParticipantVolume, resetParticipantVolume, setScreenVolume, start, stop, syncScreen }
 }

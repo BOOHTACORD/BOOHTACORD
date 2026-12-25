@@ -12,8 +12,10 @@
 .workspace-main-panel--profile .profile-form { max-width: none; gap: var(--gc-space-4); }
 .workspace-main-panel--profile .profile-form label { gap: var(--gc-space-2); }
 .workspace-main-panel--profile .profile-savebar { display: flex; height: 57px; min-height: 57px; box-sizing: border-box; align-items: center; gap: var(--gc-space-3); margin-top: 7.1px; border-top: 1px solid var(--gc-border-subtle); padding-top: 0; }
-.workspace-main-panel--profile .profile-savebar span { flex: 1; color: var(--gc-text-muted); font-size: var(--gc-text-caption); }
-.workspace-main-panel--profile .profile-savebar button { min-height: var(--gc-size-control-sm); border: 0; border-radius: var(--gc-radius-sm); padding: 0 var(--gc-space-4); color: white; background: var(--gc-accent); }
+/* Status-only paint: a descendant span selector would repaint the shared ActionButton's own
+   label span, so it stays bound to the direct status child. */
+.workspace-main-panel--profile .profile-savebar > span[role="status"] { flex: 1; color: var(--gc-text-muted); font-size: var(--gc-text-caption); }
+.workspace-main-panel--profile .profile-savebar button:not(.action-button) { min-height: var(--gc-size-control-sm); border: 0; border-radius: var(--gc-radius-sm); padding: 0 var(--gc-space-4); color: white; background: var(--gc-accent); }
 .workspace-main-panel--profile .profile-savebar button:disabled { opacity: .5; }
 .workspace-main-panel--profile .profile-password-form { max-width: 520px; border: 0; padding: 0; }
 .workspace-main-panel--profile .profile-logout { align-self: end; }

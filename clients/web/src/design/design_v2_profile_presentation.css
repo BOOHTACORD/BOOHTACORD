@@ -22,9 +22,13 @@
 .workspace-main-panel--profile .profile-form input { height: 44px; min-height: 44px; border-radius: 8px; background: var(--gc-sidebar); font-size: 0.875rem; font-weight: 400; }
 .workspace-main-panel--profile .profile-form small { margin-top: -2px; font-size: 0.75rem; line-height: 1.125rem; font-weight: 400; }
 .workspace-main-panel--profile .profile-savebar { position: static; width: auto; height: auto; min-height: 0; flex-wrap: wrap; gap: 12px; margin: 0; border-top: 1px solid var(--gc-border-subtle); padding: 16px 0 0; transform: none; }
-.workspace-main-panel--profile .profile-savebar button { min-height: 36px; border: 1px solid var(--gc-accent); border-radius: 8px; padding: 0 14px; font-weight: 500; }
+.workspace-main-panel--profile .profile-savebar button:not(.action-button) { min-height: 36px; border: 1px solid var(--gc-accent); border-radius: 8px; padding: 0 14px; font-weight: 500; }
 .workspace-main-panel--profile .profile-savebar button:disabled { opacity: .45; }
-.workspace-main-panel--profile .profile-savebar span { line-height: 1.125rem; }
+/* Shared ActionButton keeps its semantic paint; the surface owns geometry only. The unprefixed
+   selectors stay below the mobile savebar rule's specificity so 44px wrap parity survives. */
+.profile-savebar .action-button { min-height: 36px; border-radius: 8px; padding: 0 14px; font-weight: 500; }
+.profile-logout .action-button { min-height: var(--gc-size-control); border-radius: var(--gc-radius-md); padding: 0 var(--gc-space-4); font-weight: var(--gc-weight-medium); }
+.workspace-main-panel--profile .profile-savebar > span[role="status"] { line-height: 1.125rem; }
 @media (min-width: 1024px) and (max-width: 1279px) {
   .workspace-main-panel--profile .profile-settings { max-width: 928px; padding: 24px 24px 48px; }
 }
@@ -40,7 +44,7 @@
   .workspace-main-panel--profile .profile-upload-button { box-sizing: border-box; max-width: 100%; min-height: 44px; text-align: center; white-space: normal; }
   .workspace-main-panel--profile .profile-form input { font-size: 1rem; }
   .workspace-main-panel--profile .profile-savebar { position: static; height: auto; min-height: 0; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
-  .workspace-main-panel--profile .profile-savebar span { flex-basis: 100%; }
+  .workspace-main-panel--profile .profile-savebar > span[role="status"] { flex-basis: 100%; }
   .workspace-main-panel--profile .profile-savebar button { min-height: 44px; flex: 1; }
 }
 

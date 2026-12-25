@@ -7,7 +7,19 @@ export function useMemberPopoverPosition(panel: Ref<HTMLElement | null>, content
   let observer: ResizeObserver | undefined
   function update(): void {
     const element = panel.value, trigger = anchor()
-    if (!element || !trigger) return
+    // A detached or hidden trigger has no rect; keep the last valid placement instead of teleporting the card.
+    if (!element || !trigger || !trigger.getClientRects().length) {
+      // Issue #963 packet 6 review: a surface that never found its anchor — a tree profile whose
+      // drawer switch just took the originating trigger out of view — must still be visible, so it
+      // falls back to a usable top placement instead of the hidden never-placed default.
+      if (element && placement.value.height === 0) {
+        const height = (content.value?.getBoundingClientRect().height ?? 0) + 26
+        placement.value = { x: Math.max(8, Math.round((innerWidth - 304) / 2)), y: 64, width: 304, height }
+      } else if (element && content.value) {
+        placement.value = { ...placement.value, height: content.value.getBoundingClientRect().height + 26 }
+      }
+      return
+    }
     const viewport = window.visualViewport
     const box = { x: viewport?.offsetLeft ?? 0, y: viewport?.offsetTop ?? 0, width: viewport?.width ?? innerWidth, height: viewport?.height ?? innerHeight }
     const obstacles = Array.from(document.querySelectorAll<HTMLElement>('.conversation-header, .main-header, .composer-wrap, .voice-room-controls-bar, .voice-room-controls, .voice-room--mini, [data-testid="voice-dock"], .user-footer'))

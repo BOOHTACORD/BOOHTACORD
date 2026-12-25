@@ -16,6 +16,8 @@ export interface VoiceVolumeSession {
   screenViewer(): ScreenViewerController | null
 }
 
-export type VoiceVolumeParticipant = RemoteParticipantCard & { volume: number }
+export type VoiceVolumeParticipant = RemoteParticipantCard & { volume: number; token?: ParticipantVolumeTarget | null }
 export type AccountLoader = () => Promise<{ accountId: string }>
+export interface ParticipantVolumeTarget { id: string; accountId: string; scope: number; source: number }
+export type ParticipantVolumeRef = string | ParticipantVolumeTarget
 

@@ -1,19 +1,17 @@
 <script setup lang="ts">
 import { vActionHint } from '../shared/action_hint/directive'
 import type { ChannelTopology, TopologyChannel } from './topology_client'
-import { avatarBackground, avatarForeground } from '../design/avatar_color'
-import { avatarInitials } from '../design/avatar_initials'
 import { computed, ref, watch } from 'vue'
-import { useAuthorDirectory } from '../identity/author_directory'
-import VoiceParticipantStatus from '../voice/VoiceParticipantStatus.vue'
 import VoiceRoomRoster from '../voice/VoiceRoomRoster.vue'
 import type { VoiceRoomRoster as RoomRoster } from '../voice/voice_roster_client'
 import type { VoiceNavigationPresence } from './voice_navigation_presence'
+import type { ParticipantMenuAnchor } from '../voice/participant_menu/anchor'
 import type { PermissionValues } from '../authorization/permission_keys'
 import { categoryActions } from './member_topology/action_resolver'
 import { useCategoryDisclosure } from './category_disclosure/use_category_disclosure'
 import CategoryContextMenu from './CategoryContextMenu.vue'
 import ChannelContextMenu from './ChannelContextMenu.vue'
+import VoiceMemberRow from './VoiceMemberRow.vue'
 import { useChannelRowActions } from './channel_row_actions'
 
 const props = defineProps<{
@@ -33,8 +31,11 @@ const emit = defineEmits<{
   deleteCategory: [category: ChannelTopology['categories'][number]]
   deleteChannel: [channel: TopologyChannel]
   changed: []
+  // The participant-menu/profile emits belong to the voice tree row leaf (VoiceMemberRow.vue,
+  // issue #963 packet 6 split): the row builds and emits them, this component forwards them unchanged.
+  participantMenu: [accountID: string, anchor: ParticipantMenuAnchor]
+  participantProfile: [accountID: string, initiator: HTMLElement]
 }>()
-const authors = useAuthorDirectory()
 const categoryContextMenu = ref<{ open: (event: MouseEvent, category: ChannelTopology['categories'][number]) => void; openFromKeyboard: (opener: HTMLElement, category: ChannelTopology['categories'][number]) => void } | null>(null)
 const disclosure = useCategoryDisclosure(() => props.accountId)
 const { channelContextMenu, openChannelMenu, openChannelMenuFromButton, channelRowKeydown, toggleFavorite } = useChannelRowActions(disclosure)
@@ -44,9 +45,6 @@ const favoriteChannels = computed(() => {
 })
 watch(() => props.topology.categories.flatMap(({ channels }) => channels.map(({ id }) => id)), ids => disclosure.pruneFavorites(new Set(ids)), { immediate: true })
 watch(() => props.topology.categories.map(({ id }) => id), ids => disclosure.pruneCollapsed(new Set(ids)), { immediate: true })
-watch(() => props.voicePresence?.members.map((member) => member.id) ?? [], (ids) => {
-  ids.filter((id) => id !== 'self').forEach((id) => { void authors.ensure(id) })
-}, { immediate: true })
 
 function isConnectedVoice(channel: TopologyChannel): boolean { return channel.kind === 'VOICE' && channel.id === props.activeVoiceChannelId }
 function rosterFor(channelId: string): RoomRoster | undefined { return props.voiceRosters?.find((room) => room.channelId === channelId) }
@@ -103,12 +101,7 @@ function channelRowKeydownGuarded(event: KeyboardEvent, channel: TopologyChannel
           <span v-if="channel.admissionClosed" class="channel-state">Вход закрыт</span>
         </button><button v-action-hint class="channel-favorite-toggle" type="button" :aria-label="`${disclosure.isFavorite(channel.id) ? 'Убрать из избранного' : 'Добавить в избранное'}: ${channel.name}`" :aria-pressed="disclosure.isFavorite(channel.id)" @click.stop="toggleFavorite(channel.id, $event)">{{ disclosure.isFavorite(channel.id) ? '★' : '☆' }}</button><button v-action-hint class="channel-actions-button" type="button" :aria-label="`Действия с каналом ${channel.name}`" @click.stop="openChannelMenuFromButton($event, channel)">⋯</button></div>
         <ul v-if="props.voicePresence && props.voicePresence.channelId === channel.id" class="voice-member-list" aria-label="Участники подключённого голосового канала" data-testid="voice-member-rows">
-          <li v-for="member in props.voicePresence.members" :key="member.id" class="voice-member-row" :class="{ 'is-speaking': member.isSpeaking }">
-            <span class="voice-member-avatar" :style="{ backgroundColor: avatarBackground(member.id), color: avatarForeground(member.id) }" aria-hidden="true"><img v-if="authors.avatarUrl(member.id)" :src="authors.avatarUrl(member.id)" alt=""><template v-else>{{ avatarInitials(member.name) }}</template></span>
-            <span class="voice-member-name">{{ member.name }}</span>
-            <span v-if="member.screenSharing" class="voice-member-share" role="img" aria-label="Показывает экран" title="Показывает экран"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H4zM9 20h6m-3-4v4" /></svg></span>
-            <VoiceParticipantStatus compact :deafened="member.deafened" :microphone-muted="member.microphoneMuted" :microphone-unavailable="member.microphoneUnavailable" :speaking="member.speaking" />
-          </li>
+          <VoiceMemberRow v-for="member in props.voicePresence.members" :key="member.id" :member="member" @participant-menu="(accountID, anchor) => emit('participantMenu', accountID, anchor)" @participant-profile="(accountID, initiator) => emit('participantProfile', accountID, initiator)" />
         </ul>
         <VoiceRoomRoster v-else-if="channel.kind === 'VOICE' && rosterFor(channel.id)?.participants.length" :roster="rosterFor(channel.id)!" compact />
         </template>

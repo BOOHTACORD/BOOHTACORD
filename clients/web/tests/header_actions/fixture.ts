@@ -32,7 +32,7 @@ const connection:any = reactive({ active:{channelId:voice.id},state:'CONNECTED',
  selectScreenStream:()=>events.push('select'),
  clearScreenStream:()=>{events.push('clear');connection.selectedScreenStreamId=null},
  setScreenVolume:(value:number)=>{connection.selectedScreenAudioVolume=value},toggleScreenAudio:()=>{connection.screenAudioMuted=!connection.screenAudioMuted},
- retryScreenStream:()=>events.push('retry'),setParticipantVolume:()=>{},refreshScreenDiagnostics:()=>{},stopScreen:()=>{},
+ retryScreenStream:()=>events.push('retry'),setParticipantVolume:()=>{},participantTarget:(p:any)=>({id:p.id,accountId:p.accountId,scope:1,source:1}),restoreParticipantVolume:()=>{},resetParticipantVolume:()=>{},refreshScreenDiagnostics:()=>{},stopScreen:()=>{},
 })
 Object.assign(window,{ headerFixture:{ async navigate(value:string) { panel.value=settingsPanel(value);if(panel.value==='none')view.value=value;search.value=false;if(value==='dm')await useDirectMessageStore(pinia).open(dm);await nextTick() },connection,events } })
 if(view.value==='dm')void useDirectMessageStore(pinia).open(dm)

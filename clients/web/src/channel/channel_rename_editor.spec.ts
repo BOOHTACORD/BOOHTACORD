@@ -32,6 +32,49 @@ describe('channel rename editor', () => {
     expect(JSON.parse(String(request.mock.calls[1][1].body))).toEqual({ name: 'Новый голосовой', expected_revision: 6 })
   })
 
+  it('marks only the admitted normal rename busy and keeps the reviewed apply trigger-idle', async () => {
+    let first!: (response: Response) => void, second!: (response: Response) => void
+    let held: Promise<Response> = new Promise(resolve => { first = resolve })
+    const request = vi.fn(() => held)
+    let revision = 7
+    const editor = createChannelRenameEditor(() => ({ categories, revision, selectedChannelId: 'voice-1' }), vi.fn(), request)
+    editor.sync()
+    editor.setDraft('Новое имя')
+    const normal = editor.rename()
+    expect(editor.renaming.value, 'the admitted normal rename owns the busy truth').toBe(true)
+    expect(editor.pending.value).toBe(true)
+    first(new Response(null, { status: 409 }))
+    await expect(normal).resolves.toBe(false)
+    expect(editor.renaming.value).toBe(false)
+    expect(editor.conflict.value).toBe(true)
+    revision = 8
+    editor.sync()
+    held = new Promise(resolve => { second = resolve })
+    const reviewed = editor.applyReviewed()
+    expect(editor.pending.value, 'the reviewed apply keeps the shared pending').toBe(true)
+    expect(editor.renaming.value, 'the reviewed apply never marks the normal trigger busy').toBe(false)
+    second(new Response(JSON.stringify({ id: 'voice-1', name: 'Новое имя', revision: 9 })))
+    await expect(reviewed).resolves.toBe(true)
+    expect(editor.renaming.value).toBe(false)
+    expect(editor.pending.value).toBe(false)
+    expect(editor.conflict.value).toBe(false)
+  })
+
+  it('keeps the discard reset on a ready conflict review', async () => {
+    const request = vi.fn().mockResolvedValue(new Response(null, { status: 409 }))
+    let revision = 7
+    const editor = createChannelRenameEditor(() => ({ categories, revision, selectedChannelId: 'voice-1' }), vi.fn(), request)
+    editor.sync()
+    editor.setDraft('Моё изменение')
+    await expect(editor.rename()).resolves.toBe(false)
+    revision = 8
+    editor.sync()
+    editor.discard()
+    expect(editor.draft.value).toBe('Голосовой')
+    expect(editor.conflict.value).toBe(false)
+    expect(editor.review.ready(revision)).toBe(false)
+  })
+
   it('validates name and restores an untouched draft when the selected channel changes', async () => {
     let selectedChannelId = 'voice-1'
     const request = vi.fn()

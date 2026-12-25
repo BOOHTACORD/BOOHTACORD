@@ -2,7 +2,10 @@ import type { ScreenViewerCard } from '../voice/screen_viewer_controller'
 import type { VoiceVolumeParticipant } from '../voice/voice_volume_controls'
 
 export interface VoiceNavigationMember {
+  /** The verified account when the roster row carries one; `id` falls back to the session id, so
+   * tree entries must never infer a verified account from `id` (issue #963 U09 B, packet 6). */
   id: string
+  accountId: string | null
   name: string
   microphoneMuted: boolean
   deafened: boolean
@@ -45,6 +48,7 @@ export function buildVoiceNavigationPresence(
   const members: VoiceNavigationMember[] = [
     ...connection.voiceVolumeParticipants.map((participant) => ({
       id: participant.accountId || participant.id,
+      accountId: participant.accountId,
       name: participant.name?.trim() || 'Участник',
       microphoneMuted: participant.microphoneMuted,
       deafened: participant.deafened,
@@ -56,6 +60,7 @@ export function buildVoiceNavigationPresence(
     })),
     {
       id: profile?.account_id || 'self',
+      accountId: profile?.account_id ?? null,
       name: profile?.display_name?.trim() || 'Вы',
       microphoneMuted: selfMuted,
       deafened: connection.deafened,

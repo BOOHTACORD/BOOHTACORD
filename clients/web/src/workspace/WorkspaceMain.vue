@@ -1,20 +1,23 @@
 <script setup lang="ts">
-import { shallowRef } from 'vue'
+import { ref, shallowRef } from 'vue'
 import type { TopologyChannel } from '../channel/topology_client'
 import ConversationPane from '../conversation/ConversationPane.vue'
 import type { DirectMessageListItem } from '../direct_message/direct_message_client'
 import type { VoiceActivationMode } from '../voice/activation_store'
 import type { ScreenProfile } from '../voice/livekit_gateway'
+import type { VoiceVolumeParticipant } from '../voice/voice_volume_controls'
+import type { ParticipantMenuAnchor } from './participant_menu/menu_surface'
 import { useVoiceConnectionStore } from '../voice/connection_store'
 import type { VoiceRoomRoster } from '../voice/voice_roster_client'
 import SettingsWorkspaceHeader from '../shared/workspace_header/SettingsWorkspaceHeader.vue'
 import type { useWorkspaceVoiceControls } from './voice_controls'
 import { streamStartNotice } from '../voice/stream_start_runtime'
+import { createParticipantVolumeSurfaceActions } from '../voice/participant_volume/surface_actions'
 
 type VoiceConnection = ReturnType<typeof useVoiceConnectionStore>
 type WorkspaceVoiceControls = ReturnType<typeof useWorkspaceVoiceControls>
 
-defineProps<{
+const props = defineProps<{
   accountId: string
   activeVoiceChannel: TopologyChannel | null
   panel: 'none' | 'admin' | 'audio' | 'profile'
@@ -34,7 +37,17 @@ defineProps<{
   voiceRosterError?: string | null
 }>()
 const miniPlayerTarget = shallowRef<HTMLElement | null>(null)
-const emit = defineEmits<{ returnVoice: [channelId: string]; toggleNav: []; toggleMembers: []; closePanel: [panel: 'admin' | 'audio' | 'profile'] }>()
+const volumeSurface = createParticipantVolumeSurfaceActions(() => props.voiceConnection)
+const emit = defineEmits<{ returnVoice: [channelId: string]; toggleNav: []; toggleMembers: []; closePanel: [panel: 'admin' | 'audio' | 'profile']; openParticipantMenu: [participant: VoiceVolumeParticipant, anchor: ParticipantMenuAnchor]; openParticipantProfile: [accountID: string, initiator: HTMLElement] }>()
+// The roster's watch command (issue #963 packet 4) travels WorkspaceApp -> here -> ConversationPane's
+// existing screen owner, and the owner's live readiness (issue #963 U09 B cross-view follow-up)
+// travels back through the same edge. This component holds no media state and mints no selection; it
+// only forwards the single verified source id to the pane, which reaches useConversationScreenState.
+// watchScreen, and reports whether that pane's mounted viewer can accept the dispatch.
+const conversationPane = ref<{ watchScreen: (sourceID: string) => void; canWatchScreen: () => boolean } | null>(null)
+function watchScreen(sourceID: string): void { conversationPane.value?.watchScreen(sourceID) }
+function canWatchScreen(): boolean { return conversationPane.value?.canWatchScreen() ?? false }
+defineExpose({ watchScreen, canWatchScreen })
 </script>
 
 <template>
@@ -54,6 +67,7 @@ const emit = defineEmits<{ returnVoice: [channelId: string]; toggleNav: []; togg
     <slot name="profile" />
   </div>
   <ConversationPane
+    ref="conversationPane"
     v-show="panel === 'none'"
     :mini-player-target="miniPlayerTarget"
     :account-id="accountId"
@@ -103,7 +117,11 @@ const emit = defineEmits<{ returnVoice: [channelId: string]; toggleNav: []; togg
     @return-voice="emit('returnVoice', $event)"
     @retry-screen-stream="voiceConnection.retryScreenStream"
     @select-screen-stream="voiceConnection.selectScreenStream"
-    @set-participant-volume="voiceConnection.setParticipantVolume"
+    @set-participant-volume="(participant, percent) => volumeSurface.set(participant, percent)"
+    @restore-participant-volume="(participant) => volumeSurface.restore(participant)"
+    @reset-participant-volume="(participant) => volumeSurface.reset(participant)"
+    @open-participant-menu="(participant, anchor) => emit('openParticipantMenu', participant, anchor)"
+    @open-participant-profile="(accountID, initiator) => emit('openParticipantProfile', accountID, initiator)"
     @set-screen-volume="voiceConnection.setScreenVolume"
     @toggle-screen-audio="voiceConnection.toggleScreenAudio"
     @start-screen="startScreen"

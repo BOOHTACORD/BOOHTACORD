@@ -12,14 +12,16 @@ import type { ScreenDiagnostics } from './screen_diagnostics'
 import { markScreenSelected } from '../telemetry/journey_intervals/runtime'
 import type { ScreenViewerCard } from './screen_viewer_controller'
 import type { VoiceVolumeParticipant } from './voice_volume_controls'
+import type { ParticipantMenuAnchor } from './participant_menu/anchor'
 import { createScreenFullscreenControls } from './screen_fullscreen_controls'
+import { createViewerSurfaceEntry } from './viewer_participant_surface'
 import { useScreenPlaybackQuality } from './screen_playback_quality'
 import { useScreenReceiverDiagnostics } from './use_screen_receiver_diagnostics'
 import { buildScreenClientReport, startScreenClientReporting, webPlatform } from './screen_client_reporter'
 import { streamStartChime } from './stream_start_runtime'
 import { voiceViewTransitionSound } from './voice_view_transition_sound'
 const props = withDefaults(defineProps<{ audioMuted: boolean; cards: ScreenViewerCard[]; deafened: boolean; ended: boolean; error: string | null; expanded: boolean; microphoneActionDisabled?: boolean; microphoneActionLabel?: string; mini?: boolean; ownScreenSharing?: boolean; participants: VoiceVolumeParticipant[]; screenWatcherIds?: string[]; selfAccountId?: string; selfMicrophoneMuted: boolean; selfMicrophoneUnavailable: boolean; selfName: string | null; selfSpeaking: boolean; selectedAudioVolume: number; selectedId: string | null; sourceDiagnostics?:ScreenDiagnostics }>(), { microphoneActionDisabled: false, microphoneActionLabel: '', screenWatcherIds: () => [] })
-const emit = defineEmits<{ changeQuality: []; clear: []; retry: [automatic?: boolean]; select: [id: string, video: HTMLVideoElement | null, audio: HTMLAudioElement | null]; setAudioVolume: [percent: number]; stopScreen: []; toggleAudio: []; toggleMicrophone: []; 'update:expanded': [expanded: boolean] }>()
+const emit = defineEmits<{ changeQuality: []; clear: []; retry: [automatic?: boolean]; select: [id: string, video: HTMLVideoElement | null, audio: HTMLAudioElement | null]; setAudioVolume: [percent: number]; openParticipantMenu: [participant: VoiceVolumeParticipant, anchor: ParticipantMenuAnchor]; openParticipantProfile: [accountID: string, initiator: HTMLElement]; stopScreen: []; toggleAudio: []; toggleMicrophone: []; 'update:expanded': [expanded: boolean] }>()
 const video = ref<HTMLVideoElement | null>(null)
 const audio = ref<HTMLAudioElement | null>(null)
 const stage = ref<HTMLDivElement | null>(null)
@@ -41,6 +43,10 @@ function closePanel(restoreFocus = false): void {
 }
 function dismissPanels(event: PointerEvent): void {
   if (!(event.target instanceof Element)) return
+  // The accepted participant menu is a nested surface the strip's own entry opens; it teleports
+  // beside the app root, so its pointerdown is a surface interaction, never an outside dismissal
+  // of the viewer's panel (issue #963 U09 B, Web packet 8 drawer follow-up).
+  if (event.target.closest('.participant-menu')) return
   if (!event.target.closest('.screen-viewer-panels')) closePanel()
 }
 const fullscreenActive = ref(false)
@@ -53,6 +59,29 @@ const playbackBlocked = computed(() => videoPlaybackBlocked.value || audioPlayba
 let playbackRequestGeneration=0,requestedSelectionId:string|null=null
 const { firstFrameMs, presentationSource, actualVideoQuality, markVideoReady,playbackFps,presentedFrames,refreshVideoQuality, resetVideoFrame, videoReady } = useScreenPlaybackQuality(video, () => props.selectedId, () => props.ended)
 let fullscreenControls: ReturnType<typeof createScreenFullscreenControls> | null = null
+// The viewer's participant-surface entries (issue #963 U09 B, Web packet 8 drawer follow-up): the
+// accepted participant menu teleports beside the app root and the members drawer is root-level
+// chrome, so the fullscreen stage excludes both — an entry opened from the strip would strand focus
+// on an invisible surface. The leaf releases the stage through this very fullscreen control first
+// and only then forwards the entry; the fullscreenchange sync keeps the state consistent and the
+// existing fullscreen controls remain untouched.
+const viewerEntry = createViewerSurfaceEntry({
+  isStageFullscreen: () => fullscreenActive.value,
+  releaseStage: async () => {
+    if (!fullscreenActive.value) return true
+    try {
+      const available = await fullscreenControls?.toggle()
+      if (available) return true
+      fullscreenFeedback.value = 'Полноэкранный режим недоступен в этом браузере.'
+      return false
+    } catch {
+      fullscreenFeedback.value = 'Не удалось выйти из полноэкранного режима.'
+      return false
+    }
+  },
+  emitMenu: (participant, anchor) => emit('openParticipantMenu', participant, anchor),
+  emitProfile: (accountID, initiator) => emit('openParticipantProfile', accountID, initiator),
+})
 let stopReporting: (() => void) | null = null
 let stageControlsHideTimer: number | null = null
 let stageResizeObserver: ResizeObserver | null = null
@@ -217,7 +246,7 @@ async function toggleFullscreen(): Promise<void> {
           <div v-show="auxiliaryPanel" id="screen-viewer-auxiliary-panel" class="screen-viewer-panel-content" :class="{ 'screen-viewer-panel-content--streams': auxiliaryPanel === 'streams', 'screen-viewer-panel-content--participants': auxiliaryPanel === 'participants', 'screen-viewer-panel-content--participants-multiple': auxiliaryPanel === 'participants' && participants.length > 1 }" role="region" :aria-label="auxiliaryPanel === 'participants' ? 'Участники голосового канала' : 'Демонстрации в канале'" :aria-hidden="!auxiliaryPanel" tabindex="-1">
             <button class="screen-viewer-panel-close" type="button" aria-label="Закрыть панель просмотра" @click="closePanel(true)">×</button>
             <ScreenViewerRail v-if="auxiliaryPanel === 'streams'" :cards="cards" :selected-id="selectedId" mode="popover" :show-return-to-voice="false" @select="select" />
-            <ScreenViewerParticipantStrip v-if="auxiliaryPanel === 'participants'" :participants="participants" :screens="cards" :selected-id="selectedId" :screen-watcher-ids="screenWatcherIds" :self-account-id="selfAccountId" :self-deafened="deafened" :self-microphone-muted="selfMicrophoneMuted" :self-microphone-unavailable="selfMicrophoneUnavailable" :self-name="selfName" :self-speaking="selfSpeaking" :own-screen-sharing="Boolean(ownScreenSharing)" />
+            <ScreenViewerParticipantStrip v-if="auxiliaryPanel === 'participants'" :participants="participants" :screens="cards" :selected-id="selectedId" :screen-watcher-ids="screenWatcherIds" :self-account-id="selfAccountId" :self-deafened="deafened" :self-microphone-muted="selfMicrophoneMuted" :self-microphone-unavailable="selfMicrophoneUnavailable" :self-name="selfName" :self-speaking="selfSpeaking" :own-screen-sharing="Boolean(ownScreenSharing)" @open-participant-menu="(participant, anchor) => viewerEntry.menu(participant, anchor)" @open-participant-profile="(accountID, initiator) => viewerEntry.profile(accountID, initiator)" />
           </div>
         </div>
       </div>

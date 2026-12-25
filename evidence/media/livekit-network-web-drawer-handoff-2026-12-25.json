@@ -1,0 +1,18 @@
+{
+  "kind": "source-only-livekit-network-revalidation",
+  "observed_at": "2026-12-25",
+  "tested_base_commit": "fc607e2084a908103010b82e399782ae7daf1f87",
+  "worktree_changes_present": true,
+  "scope": "Issue #963 participant drawer handoff: the workspace composition root clients/web/src/workspace/composition/setup.ts threads rememberDrawerHandoff and restoreDrawerHandoff from useWorkspaceNavigation through to the root (destructuring and return object, two lines), the approval carried by the packet-6 drawer review correction. Both methods are owned by src/workspace/useWorkspaceDrawers.ts and re-exported unchanged by src/workspace/workspace_navigation.ts in the same worktree. LiveKit transport, ports, ACL, microphone and lease rules retain their existing ownership.",
+  "static_review": "Source review only. The base fc607e2084a908103010b82e399782ae7daf1f87 content of clients/web/src/workspace/composition/setup.ts hashes to the pin recorded by evidence/media/livekit-network-afk-join-trigger-2026-12-17.json, so the bounded worktree diff alone moves the hash. Existing historical evidence is unchanged. No production, physical audio or network capacity acceptance is inferred.",
+  "local_verification": {
+    "historical_pin_superseded": "clients/web/src/workspace/composition/setup.ts LF-normalized sha256 at base fc607e2084a908103010b82e399782ae7daf1f87 equals the pin recorded by evidence/media/livekit-network-afk-join-trigger-2026-12-17.json (sha256:ec08d4f5b7ae457f37008aacfaa09c3fe3723db4c53a741baebdd4ddb3d1c737); this record supersedes that pin with the current worktree content hash and the historical file is not edited.",
+    "livekit_network_config_red": "python -m unittest tools.verify.livekit_network_config.test_model.LiveKitNetworkConfigTests.test_checked_in_compose_and_prometheus_files_match_the_model -> ERROR 'repository artifact hash differs for clients/web/src/workspace/composition/setup.ts' before this record was wired into tools/verify/livekit_network_config/check.py.",
+    "livekit_network_config_green": "python -m unittest tools.verify.livekit_network_config.test_model -v -> 18/18 PASS after this record was appended as the last supplement of tools/verify/livekit_network_config/check.py; the remaining package tests (test_review_history, test_historical_artifact, test_recovery_evidence, test_live_roster, test_speaker_activity) also pass. Current-worktree LF-normalized sha256 of clients/web/src/workspace/composition/setup.ts is 8e211dbf70680c7e99f650e6bed8581addbb14ebfc947cfb4d177de2bc229b89.",
+    "independent_hash_audit": "An independent rebuild of the expected-artifact union from every evidence reference in tools/verify/livekit_network_config/check.py reports 57 records and 116 unique pins: exactly one mismatch (clients/web/src/workspace/composition/setup.ts, want sha256:ec08d4f5..., got sha256:8e211dbf...) before this record was wired, and zero mismatches after."
+  },
+  "physical_acceptance": "NOT_RUN for this source-only change: no physical media, installed-native or production acceptance is claimed. Real-stack acceptance is tracked separately from this source-only review.",
+  "repository_artifacts": {
+    "clients/web/src/workspace/composition/setup.ts": "sha256:8e211dbf70680c7e99f650e6bed8581addbb14ebfc947cfb4d177de2bc229b89"
+  }
+}

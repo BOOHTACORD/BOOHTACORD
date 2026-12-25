@@ -7,8 +7,9 @@
 .members-panel .member-card:hover { background: var(--gc-surface-raised); }
 .members-panel .member-copy { flex: 1; min-width: 0; }
 .members-guild-roster .member-copy { display: grid; gap: 2px; }
-.members-panel .member-avatar { width: 32px; height: 32px; flex-basis: 32px; border-radius: 50%; font-size: .8125rem; font-weight: 600; }
-.members-panel .member-avatar-wrap { width: 32px; height: 32px; flex-basis: 32px; }
+/* rem-sized like the popover avatar so 200% root text stays inside the circle (32px at 100% root). */
+.members-panel .member-avatar { width: 2rem; height: 2rem; flex-basis: 2rem; border-radius: 50%; font-size: .8125rem; font-weight: 600; }
+.members-panel .member-avatar-wrap { width: 2rem; height: 2rem; flex-basis: 2rem; }
 .members-panel .member-name { font-weight: 500; }
 .members-panel .member-voice-presence { display: flex; min-width: 0; align-items: center; gap: 4px; overflow: hidden; color: var(--gc-text-muted); font-size: .6875rem; line-height: 12px; white-space: nowrap; }
 .members-panel .member-voice-presence.is-streaming { color: var(--gc-accent-text); }
@@ -18,3 +19,25 @@
 .members-guild-roster .member-presence-dot--offline { display: block; border-radius: 50%; background: var(--gc-aside); box-shadow: inset 0 0 0 2px #9ca3b2; }
 .members-guild-roster .member-presence-dot--unknown { border-radius: 2px; }
 .members-panel .members-heading { margin-bottom: 16px; }
+/* The participant action entry (issue #963 U09 B): the trailing ellipsis overlays the row's right
+ * edge and, like the voice-room volume disclosure, reveals on row hover or focus only on precise
+ * pointers — touch and narrow contexts keep it always visible with a real 44px touch target. */
+.members-voice-roster .member-list > li { position: relative; }
+.members-panel .member-menu-trigger { position: absolute; top: 50%; right: 2px; display: flex; width: 44px; height: 44px; align-items: center; justify-content: center; transform: translateY(-50%); border: 0; border-radius: 6px; padding: 0; color: var(--gc-text-muted); background: transparent; font: inherit; line-height: 1; cursor: pointer; }
+.members-panel .member-menu-trigger:hover, .members-panel .member-menu-trigger:focus-visible { background: var(--gc-surface-raised); color: var(--gc-text); }
+/* The trigger owns the row's trailing 44px touch zone (right: 2px + 44px wide): a row carrying it
+ * reserves that footprint (2px offset + 44px + 4px separation) so the trailing status icon never
+ * slides under the ellipsis target at any width, pointer or root-text scale. The self row (the li
+ * itself) and account-less rows carry no trigger and keep the plain 6px trailing edge. */
+.members-voice-roster .member-list > li:has(> .member-menu-trigger) > .member-card { padding-right: 50px; }
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .members-panel .member-menu-trigger { opacity: 0; }
+  .members-voice-roster .member-list > li:hover .member-menu-trigger,
+  .members-voice-roster .member-list > li:focus-within .member-menu-trigger,
+  .members-panel .member-menu-trigger:focus-visible { opacity: 1; }
+}
+.members-panel .roster-kick-feedback { display: grid; gap: 4px; margin-top: 8px; font-size: .8125rem; }
+.members-panel .roster-kick-feedback button { border: 1px solid var(--gc-border-control); border-radius: 6px; padding: 2px 8px; color: var(--gc-text); background: transparent; font: inherit; cursor: pointer; }
+/* The feedback block's participant identity header: every pending, failure, recheck and status line
+ * below it is attributed to exactly this captured participant (issue #963 packet-3 follow-up). */
+.members-panel .roster-kick-target { font-weight: 600; }

@@ -49,7 +49,7 @@
 .role-policy-actions { position: sticky; bottom: -16px; z-index: 2; margin-top: 13px; padding: 0; background: var(--gc-content); }
 .role-policy-status { margin-right: auto; color: var(--gc-text-muted); font-size: var(--gc-text-caption); }
 .role-policy-actions button { min-width: 96px; min-height: 36px; border: 1px solid var(--gc-border-control); background: var(--gc-surface); }
-.role-policy-actions button:last-child:not(:disabled) { border-color: var(--gc-accent); background: var(--gc-accent); color: white; }
+.role-policy-actions button:last-child:not(:disabled):not(.action-button) { border-color: var(--gc-accent); background: var(--gc-accent); color: white; }
 /* The table covers all six ACL booleans, grouped by the three resource types. */
 @media (max-width: 720px) {
   .workspace-main-panel--admin .workspace-header-actions { min-height: 56px; }

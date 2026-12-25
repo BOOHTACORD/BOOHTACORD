@@ -1,0 +1,18 @@
+{
+  "kind": "source-only-livekit-network-revalidation",
+  "observed_at": "2026-12-24",
+  "tested_base_commit": "fc607e2084a908103010b82e399782ae7daf1f87",
+  "worktree_changes_present": true,
+  "scope": "Issue #962 local participant volume: the Web voice connection owner createVoiceConnectionOwner now forwards the already-owned participantTarget, restoreParticipantVolume and resetParticipantVolume from the existing volume state to the local volume surfaces; the owner adds no command of its own. LiveKit transport, ports, ACL, microphone and lease rules retain their existing ownership. The product-map voice slice additionally resolves feature voice.participant_volume_local (component cmp.web.participant_volume_controls; all five platforms applicability UNKNOWN, state UNKNOWN, revision null; no parity IDs).",
+  "static_review": "Source review only. Existing historical evidence is unchanged. No production, physical audio or network capacity acceptance is inferred.",
+  "local_verification": {
+    "historical_pin_superseded": "clients/web/src/voice/attempt_owner/controller.ts LF-normalized sha256 at base fc607e2084a908103010b82e399782ae7daf1f87 equals the pin recorded by evidence/media/livekit-network-afk-join-trigger-2026-12-17.json (sha256:95a864f2aaf68ebc0ced0098bef1d6b0b7a2dd04d8bb480f45b5be02ea94dde6); this record supersedes that pin with the current worktree content hash and the historical file is not edited.",
+    "product_map_voice_slice": "python -m unittest tools.product_map.catalog.test_pilot -v -> 2/2 PASS. RED before the expectation fix: 'voice.participant_volume_local' missing from the expected voice-slice feature IDs. Resolved slice: 9 features / 75 components; every component path exists; the new feature keeps all platforms UNKNOWN with no parity IDs (no native claim).",
+    "livekit_network_config_red": "python -m unittest tools.verify.livekit_network_config.test_model.LiveKitNetworkConfigTests.test_checked_in_compose_and_prometheus_files_match_the_model -> ERROR 'repository artifact hash differs for clients/web/src/voice/attempt_owner/controller.ts' before this record was wired into tools/verify/livekit_network_config/check.py.",
+    "livekit_network_config_green": "python -m unittest tools.verify.livekit_network_config.test_model -v -> 18/18 PASS after this record was appended as the last supplement of tools/verify/livekit_network_config/check.py; the remaining package tests (test_review_history, test_historical_artifact, test_recovery_evidence, test_live_roster, test_speaker_activity) also pass, 5/5. Current-worktree LF-normalized sha256 of clients/web/src/voice/attempt_owner/controller.ts is 6b12fc460b48a73b37fd8eb1dec4b86911d8c89340c7ecf5fe8cb38390d0caa6."
+  },
+  "physical_acceptance": "NOT_RUN for this source-only change: no physical media, installed-native or production acceptance is claimed. Real-stack acceptance is tracked separately from this source-only review. WSL is in fact available to Codex and running the independent QA now.",
+  "repository_artifacts": {
+    "clients/web/src/voice/attempt_owner/controller.ts": "sha256:6b12fc460b48a73b37fd8eb1dec4b86911d8c89340c7ecf5fe8cb38390d0caa6"
+  }
+}

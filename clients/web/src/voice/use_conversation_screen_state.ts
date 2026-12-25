@@ -40,7 +40,11 @@ export function useConversationScreenState(props: ConversationScreenProps) {
     if (props.screenViewerCards.some((screen) => screen.id === id && screen.isLocal)) dismissedLocalPreviewId = null
     screenViewerRef.value?.selectStream(id)
   }
+  // Issue #963 U09 B cross-view follow-up: the one honest readiness edge of the existing screen
+  // owner. A DM or an open panel view unmounts the pane's viewer, and the roster's watch command
+  // is offered only while this very ref can accept the dispatch — never against a missing owner.
+  function canWatchScreen(): boolean { return screenViewerRef.value !== null }
   function dismissLocalPreview(): void { dismissedLocalPreviewId = localScreenId.value }
   return { screenCaptureAvailable, captureUnavailableMessage, screenExpanded,
-    voiceChannel, miniVisible, keepVoiceRoom, selectedScreenName, screenViewerRef, watchScreen, dismissLocalPreview }
+    voiceChannel, miniVisible, keepVoiceRoom, selectedScreenName, screenViewerRef, watchScreen, canWatchScreen, dismissLocalPreview }
 }

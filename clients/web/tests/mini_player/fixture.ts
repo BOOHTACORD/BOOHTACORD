@@ -36,7 +36,7 @@ const connection:any = reactive({ active:{channelId:voice.id},state:'CONNECTED',
  selectScreenStream:(_id:string,video:HTMLVideoElement,audio:HTMLAudioElement)=>{events.push('select');connection.selectedScreenStreamId='peer:screen';video.srcObject=media;audio.srcObject=media;void video.play()},
  clearScreenStream:()=>{events.push('clear');connection.selectedScreenStreamId=null},
  setScreenVolume:(value:number)=>{connection.selectedScreenAudioVolume=value},toggleScreenAudio:()=>{connection.screenAudioMuted=!connection.screenAudioMuted},
- retryScreenStream:()=>events.push('retry'),setParticipantVolume:()=>{},refreshScreenDiagnostics:()=>{},stopScreen:()=>{},
+ retryScreenStream:()=>events.push('retry'),setParticipantVolume:()=>{},participantTarget:(p:any)=>({id:p.id,accountId:p.accountId,scope:1,source:1}),restoreParticipantVolume:()=>{},resetParticipantVolume:()=>{},refreshScreenDiagnostics:()=>{},stopScreen:()=>{},
 })
 Object.assign(window,{ __miniFixture:{ navigate:async(value:string)=>{panel.value=value==='settings'?'audio':'none';if(value!=='settings')view.value=value;if(value==='dm')void useDirectMessageStore(pinia).open(dm);await nextTick()},showStreamStartNotice:async()=>{streamStartNotice.value=true;await nextTick()},setGuildMembers:(count:number)=>{useMemberDirectory(pinia).members=Array.from({length:count},(_,i)=>({user_id:`fixture-member-${i}`,login:`fixture-${i}`,display_name:`Участник ${i+1}`,role:'MEMBER',presence:'online'}))},connection,events } })
 createApp({render:()=>h('div',{class:'app-frame'},[h('div',{class:['gc-shell',{'members-collapsed':membersHidden.value}]},[

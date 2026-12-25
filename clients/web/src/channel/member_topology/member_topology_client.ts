@@ -44,3 +44,12 @@ export function archiveText(channelId: string, revision: number, clientRequestId
 export function closeVoice(channelId: string, revision: number, clientRequestId: string, request: MutationRequest = tracedFetch): Promise<CommandResult> {
   return command(`/voice-channels/${encodeURIComponent(channelId)}/close-admission`, 'POST', { expected_revision: revision, confirm_close: true, client_request_id: clientRequestId }, request)
 }
+// The actor's own topology-command receipt is the only authoritative post-outcome read for a create:
+// the backend commits the receipt in the same transaction as the resource, so a 200 proves execution
+// and a 404 (COMMAND_NOT_FOUND) never proves non-execution (the transaction may still be in flight).
+export async function readTopologyCommand(clientRequestId: string, request: MutationRequest = tracedFetch): Promise<CommandResult | null> {
+  const response = await request(`${apiBaseUrl}/topology-commands/${encodeURIComponent(clientRequestId)}`, { method: 'GET', credentials: 'same-origin', headers: { accept: 'application/json' } })
+  if (response.status === 404) return null
+  if (!response.ok) throw await failure(response)
+  return parse(await response.json())
+}
