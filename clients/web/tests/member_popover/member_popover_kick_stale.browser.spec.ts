@@ -22,7 +22,7 @@ test('a late kick result cannot touch a card closed and reopened in the meantime
   await page.waitForTimeout(300)
   await expect(page.getByRole('heading', { name: 'member', exact: true })).toBeVisible()
   await expect(page.getByRole('alert')).toHaveCount(0)
-  await expect(page.getByText('Подключение отозвано.')).toHaveCount(0)
+  await expect(page.getByText('Доступ участника к голосовому каналу отозван.')).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Отключить от голоса' })).toBeVisible()
   expect(context.kickPosts()).toBe(1)
   expect(context.profileGets()).toBe(2)

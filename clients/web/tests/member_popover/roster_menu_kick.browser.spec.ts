@@ -22,7 +22,7 @@ test.describe('voice roster participant menu — kick command lifecycle', () => 
     await itemNamed(page, 'Открыть профиль').click()
     await expect(page.getByRole('dialog', { name: 'Профиль участника' })).toBeVisible()
     context.releaseKick()
-    await expect(rosterFeedback(page).getByTestId('roster-kick-status')).toHaveText('Подключение отозвано.')
+    await expect(rosterFeedback(page).getByTestId('roster-kick-status')).toHaveText('Доступ участника к голосовому каналу отозван.')
     expect(context.kickPosts()).toBe(1)
     expect(context.confirmations()).toHaveLength(1)
   })

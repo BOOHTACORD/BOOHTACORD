@@ -8,6 +8,14 @@ import { closeVoiceAdmission, VoiceCloseError } from './voice_close_client'
 export interface VoiceCloseSnapshot { accountId?: string; categories: TopologyCategory[]; revision: number; selectedChannelId: string }
 export type VoiceClosePhase = 'idle' | 'pending' | 'finalized'
 
+// Issue #965 U18 B packet 2: the mutation-side lines speak the approved plain closure vocabulary —
+// the same admitted pending meaning the closure outcome mapping uses and the same authoritative
+// finalization wording — so the parent surface never restates the technical SFU/lease progress the
+// authoritative phase leaf measures. The phase machine, every fence and the failure policy are
+// unchanged; the technical evidence lives in the component's collapsed details and the phase leaf.
+const pendingStatus = 'Вход в голосовой канал закрыт. Отключаем текущих участников — окончание отключения ещё ожидается.'
+const finalizedStatus = 'Удаление голосового канала подтверждено сервером.'
+
 export function createVoiceCloseEditor(snapshot: () => VoiceCloseSnapshot, changed: () => void,
   confirm: (message: string, stillCurrent: () => boolean) => boolean | Promise<boolean>, request?: AdminTopologyRequest) {
   const pending = ref(false)
@@ -57,9 +65,8 @@ export function createVoiceCloseEditor(snapshot: () => VoiceCloseSnapshot, chang
     if (closingId && current.revision >= acceptedRevision) {
       const channel = current.categories.flatMap(({ channels }) => channels).find(({ id }) => id === closingId)
       phase.value = channel ? 'pending' : 'finalized'
-      status.value = channel ? 'Вход закрыт. Отзыв media-доступа в SFU ещё подтверждается.'
-        : 'Удаление голосового канала подтверждено сервером.'
-    } else if (!closingId && selectedVoice()?.admissionClosed) { phase.value = 'pending'; status.value = 'Вход закрыт. Отзыв media-доступа в SFU ещё подтверждается.' }
+      status.value = channel ? pendingStatus : finalizedStatus
+    } else if (!closingId && selectedVoice()?.admissionClosed) { phase.value = 'pending'; status.value = pendingStatus }
     else if (!closingId && phase.value === 'pending') { phase.value = 'idle'; status.value = null }
   }
 
@@ -80,7 +87,7 @@ export function createVoiceCloseEditor(snapshot: () => VoiceCloseSnapshot, chang
     // Issue #956 U15 B packet 2a review: the confirmation admission is synchronous — a duplicate
     // activation while the dialog is held is refused here, and the deferred result re-checks alive.
     confirming = true
-    try { if (!await confirm(`Закрыть вход в голосовой канал «${channel.name}»? Участникам будет отправлена причина; отзыв media-доступа в SFU может занять время.`, stillCurrent) || !alive || !stillCurrent()) return false } finally { confirming = false }
+    try { if (!await confirm(`Закрыть вход в голосовой канал «${channel.name}»? Участникам будет отправлена причина. Отключение участников может занять время.`, stillCurrent) || !alive || !stillCurrent()) return false } finally { confirming = false }
     error.value = null
     status.value = null
     pending.value = true
@@ -92,7 +99,7 @@ export function createVoiceCloseEditor(snapshot: () => VoiceCloseSnapshot, chang
       if (!stillCurrent()) { guardOrigin(); return true }
       closingId = result.id; closingChannelId.value = result.id; acceptedRevision = result.revision; conflictRevision = current.revision
       revisionBlocked = true; needsRefresh.value = true; phase.value = 'pending'
-      status.value = 'Вход закрыт. Отзыв media-доступа в SFU ещё подтверждается.'
+      status.value = pendingStatus
       changed()
       return true
     } catch (cause) {

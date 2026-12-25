@@ -10,6 +10,9 @@ const state = reactive({
   rosterAvailable: false,
   lastUpdatedAt: Date.now() - 69_000,
   rosterRetained: false,
+  // The owner's authoritative recovering view (issue #965 U18 B packet 9): the same signal the
+  // dock and the prejoin card consume; defaults to false so every inherited case is unchanged.
+  voiceRecovering: false,
 })
 const events: string[] = []
 Object.assign(window, {
@@ -27,6 +30,7 @@ createApp({
       rosterAvailable: state.rosterAvailable,
       lastUpdatedAt: state.lastUpdatedAt,
       rosterRetained: state.rosterRetained,
+      voiceRecovering: state.voiceRecovering,
       onRetryChat: () => events.push('chat'),
       onRetryRoster: () => events.push('roster'),
     }),

@@ -5,10 +5,13 @@ import type { AdminTopologyRequest } from './admin_topology_client'
 export interface VoiceCloseResult { id: string; revision: number; revokedLeases: number }
 
 export class VoiceCloseError extends Error {
+  // Issue #965 U18 B packet 2: the user-facing message never interpolates the raw status code —
+  // an unhandled rejection stays one plain honest line, and the technical code remains observable
+  // only through the typed status for the owner's failure policy.
   constructor(readonly status: number) {
     super(status === 409 ? 'Канал или топология изменились. Обновите список и повторите действие.'
       : status === 403 ? 'Недостаточно прав для закрытия голосового канала.'
-        : `Не удалось закрыть вход в голосовой канал (${status}).`)
+        : 'Не удалось закрыть вход в голосовой канал.')
   }
 }
 

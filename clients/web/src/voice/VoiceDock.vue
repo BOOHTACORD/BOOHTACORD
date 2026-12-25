@@ -12,6 +12,7 @@ const props = withDefaults(defineProps<{
   channel: TopologyChannel | null
   activeSession: boolean
   error: string | null
+  joinOutcome?: import('./connection_state/join_error').VoiceJoinOutcome | null
   notice?: VoiceDisconnectNotice | null
   activationMode: VoiceActivationMode
   touchPttEnabled?: boolean
@@ -43,6 +44,7 @@ const status = computed(() => {
   if (props.state === 'JOINING') return 'Подключаемся к голосовому каналу'
   if (props.state === 'RECONNECTING') return 'Восстанавливаем голосовое соединение'
   if (props.state === 'LEAVING') return 'Завершаем голосовое подключение'
+  if (props.state === 'ERROR' && props.joinOutcome?.kind === 'timeout') return 'Статус подключения неизвестен'
   if (props.state === 'ERROR') return 'Не удалось подключиться'
   if (props.channel) return connected.value ? 'Голос подключён' : 'Голос не подключён'
   return props.activeSession ? 'Голос подключён · канал не отображается' : 'Голос не подключён'

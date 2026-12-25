@@ -6,7 +6,7 @@
 // binding object (script scope keeps the Ref identities a template expression would unwrap) and this
 // leaf only writes the live elements into them, so the owner's focus contract is unchanged.
 import type { Ref } from 'vue'
-import { kickRecheckMessage, type KickRecheckState } from '../member_popover_kick'
+import { kickPendingMessage, kickRecheckMessage, type KickRecheckState } from '../member_popover_kick'
 import type { CommandFailureFeedback } from '../../request_feedback'
 
 const props = defineProps<{
@@ -24,7 +24,7 @@ function bind(target: Ref<HTMLElement | null>, element: unknown): void {
 <template>
   <div v-if="visible" :ref="(element) => bind(props.focusTargets.panel, element)" class="roster-kick-feedback" data-testid="roster-kick-feedback">
     <p v-if="attemptName" class="roster-kick-target" data-testid="roster-kick-target">Участник: {{ attemptName }}</p>
-    <p v-if="pending" class="roster-kick-pending" data-testid="roster-kick-pending" aria-live="polite">Отключаем участника {{ attemptName }}…</p>
+    <p v-if="pending" class="roster-kick-pending" data-testid="roster-kick-pending" aria-live="polite">{{ kickPendingMessage(attemptName) }}</p>
     <p v-if="failure" class="roster-kick-failure" role="alert">{{ failure.message }} <button v-if="checkVisible" :ref="(element) => bind(props.focusTargets.check, element)" type="button" :disabled="recheck === 'checking'" @click="emit('check')">Проверить состояние</button><button v-if="retryVisible" :ref="(element) => bind(props.focusTargets.retry, element)" type="button" @click="emit('retry')">Повторить отключение</button></p>
     <p v-if="recheck" class="roster-kick-recheck" aria-live="polite">{{ kickRecheckMessage(recheck) }}</p>
     <p v-if="status" data-testid="roster-kick-status" role="status">{{ status }}</p>

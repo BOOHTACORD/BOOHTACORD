@@ -90,7 +90,7 @@ test('a pending kick excludes duplicates, hides the entry while scoped pending a
   await expect(menu(page).locator('.participant-menu-note')).toContainText('Отключаем участника…')
   await page.screenshot({ path: fileURLToPath(new URL('../../../../.out/issue-963-packet-2-menu/menu-pending.png', import.meta.url)) })
   context.releaseKick()
-  await expect(page.getByTestId('kick-status')).toContainText('Подключение отозвано.')
+  await expect(page.getByTestId('kick-status')).toContainText('Доступ участника к голосовому каналу отозван.')
   await expect(page.getByTestId('kick-pending')).toHaveCount(0)
   expect(context.confirmations()).toHaveLength(1)
   expect(context.kickPosts()).toBe(1)
@@ -108,7 +108,7 @@ test('a repeated same-task activation dispatches the kick exactly once', async (
     kick?.dispatchEvent(new MouseEvent('click', { bubbles: true }))
   })
   await routed
-  await expect(page.getByTestId('kick-status')).toContainText('Подключение отозвано.')
+  await expect(page.getByTestId('kick-status')).toContainText('Доступ участника к голосовому каналу отозван.')
   expect(context.confirmations()).toHaveLength(1)
   expect(context.kickPosts()).toBe(1)
 })

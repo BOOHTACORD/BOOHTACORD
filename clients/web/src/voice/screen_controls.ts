@@ -2,7 +2,7 @@ import type { Ref } from 'vue'
 
 import type { ScreenProfile } from './livekit_gateway'
 import { ScreenPublisherOperationError } from './screen_publisher/adapter'
-import { screenDiagnosticMessage, screenFailureMessage } from './screen_feedback'
+import { screenCancelledNotice, screenDiagnosticMessage, screenFailureMessage, screenStoppedNotice } from './screen_feedback'
 import { unknownScreenDiagnostics, type ScreenDiagnostics } from './screen_diagnostics'
 
 export type ScreenShareState = 'IDLE' | 'STARTING' | 'SHARING' | 'STOPPING' | 'ERROR'
@@ -21,6 +21,7 @@ export function createScreenControls(
   screenProfile: Ref<ScreenProfile | null>,
   screenState: Ref<ScreenShareState>,
   screenDiagnostics: Ref<ScreenDiagnostics>,
+  screenNotice: Ref<string | null>,
 ) {
   let refreshingDiagnostics = false
   let operation = 0
@@ -39,6 +40,8 @@ export function createScreenControls(
     screenProfile.value = null
     screenState.value = 'IDLE'
     screenError.value = null
+    // The browser ended the source: an ordinary stop, settled as a neutral notice, never an error.
+    screenNotice.value = screenStoppedNotice()
   }
 
   function dispose(): void {
@@ -68,6 +71,7 @@ export function createScreenControls(
     releaseScreenEnded()
     screenState.value = 'STARTING'
     screenError.value = null
+    screenNotice.value = null
     stopScreenEnded = session.onScreenEnded?.(handleScreenEnded)
     try {
       const diagnostics = await (mode === undefined
@@ -85,6 +89,9 @@ export function createScreenControls(
           screenDiagnostics.value = unknownScreenDiagnostics()
           screenProfile.value = null
           screenState.value = 'IDLE'
+          // The user dismissed the picker: settle the neutral notice only for this attempt; a
+          // late cancel after a session-boundary reset must not land here.
+          screenNotice.value = screenCancelledNotice()
         }
         screenError.value = null
         return
@@ -99,6 +106,7 @@ export function createScreenControls(
     const currentOperation = ++operation
     screenState.value = 'STOPPING'
     screenError.value = null
+    screenNotice.value = null
     try {
       await session.stopScreen()
       if (currentOperation !== operation) return
@@ -125,6 +133,7 @@ export function createScreenControls(
         if (currentOperation !== operation) return
         screenDiagnostics.value = unknownScreenDiagnostics()
         screenError.value = null
+        screenNotice.value = screenStoppedNotice()
         screenProfile.value = null
         screenState.value = 'IDLE'
         releaseScreenEnded()

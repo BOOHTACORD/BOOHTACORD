@@ -21,7 +21,7 @@ describe('voice join error copy', () => {
 
   it('preserves other connection failures and provides a fallback for non-error causes', () => {
     expect(voiceJoinErrorMessage(new Error('Превышено время ожидания голосового подключения.')))
-      .toBe('Превышено время ожидания голосового подключения.')
+      .toBe('Превышено время ожидания голосового подключения. Проверьте состояние подключения перед повторным входом.')
     expect(voiceJoinErrorMessage('unknown')).toBe('Не удалось подключиться к голосовому каналу.')
   })
 })

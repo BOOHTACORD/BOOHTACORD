@@ -33,7 +33,7 @@ describe('VOICE close admission editor', () => {
     const confirm = vi.fn().mockReturnValue(false)
     const editor = createVoiceCloseEditor(() => ({ accountId: 'account-1', categories, revision: 7, selectedChannelId: 'voice-1' }), vi.fn(), confirm, request)
     await expect(editor.close()).resolves.toBe(false)
-    expect(confirm).toHaveBeenCalledWith(expect.stringContaining('отзыв media-доступа'), expect.any(Function))
+    expect(confirm).toHaveBeenCalledWith(expect.stringContaining('Участникам будет отправлена причина'), expect.any(Function))
     expect(request).not.toHaveBeenCalled()
     const closed = [{ ...categories[0]!, channels: [{ ...voice, admissionClosed: true }] }]
     const closedEditor = createVoiceCloseEditor(() => ({ accountId: 'account-1', categories: closed, revision: 8, selectedChannelId: 'voice-1' }), vi.fn(), () => true, request)
@@ -73,7 +73,7 @@ describe('VOICE close admission editor', () => {
     expect(request).not.toHaveBeenCalled()
   })
 
-  it('keeps SFU pending after success even with zero logical leases, then finalizes only when server topology omits the channel', async () => {
+  it('keeps the disconnection pending after success even with zero logical leases, then finalizes only when server topology omits the channel', async () => {
     let revision = 7
     let current = categories
     const changed = vi.fn()
@@ -81,7 +81,7 @@ describe('VOICE close admission editor', () => {
     const editor = createVoiceCloseEditor(() => ({ accountId: 'account-1', categories: current, revision, selectedChannelId: 'voice-1' }), changed, () => true, request)
     await expect(editor.close()).resolves.toBe(true)
     expect(editor.phase.value).toBe('pending')
-    expect(editor.status.value).toContain('SFU')
+    expect(editor.status.value).toContain('Отключаем текущих участников')
     expect(changed).toHaveBeenCalledTimes(1)
     revision = 8
     current = [{ ...categories[0]!, channels: [{ ...voice, admissionClosed: true }] }]
@@ -157,7 +157,7 @@ describe('VOICE close command feedback (issue #956 U15 B packet 2a)', () => {
     editor.sync()
     expect(editor.needsRefresh.value).toBe(false)
     expect(editor.phase.value).toBe('pending')
-    expect(editor.status.value).toContain('SFU')
+    expect(editor.status.value).toContain('Отключаем текущих участников')
   })
 
   it('retires the command when a check snapshot no longer contains the channel', async () => {
@@ -585,5 +585,61 @@ describe('VOICE close review round 3 (issue #956 U15 B packet 2a)', () => {
     await expect(editor.close()).resolves.toBe(false)
     expect(request, 'a closed channel is never mutated again').toHaveBeenCalledTimes(1)
     expect(confirm, 'the closed channel never re-asks').toHaveBeenCalledTimes(1)
+  })
+})
+
+// Issue #965 U18 B packet 2: the editor's mutation-side lines speak the approved plain closure
+// vocabulary — the same admitted pending meaning the closure outcome mapping uses — so the parent
+// surface never restates the technical SFU/lease progress that the authoritative phase leaf
+// measures, and the confirmation stays plain Russian. The phase machine, every fence and the
+// failure policy are unchanged; the technical evidence lives in the component's collapsed details
+// and in the phase leaf's own disclosure.
+describe('VOICE close editor vocabulary (issue #965 U18 B packet 2)', () => {
+  const pendingLine = 'Вход в голосовой канал закрыт. Отключаем текущих участников — окончание отключения ещё ожидается.'
+  const technicalTerms = ['SFU', 'leases', 'media', 'RTCP', 'RTP', 'LiveKit']
+  const okResponse = () => new Response(JSON.stringify({ id: 'voice-1', revision: 8, revoked_leases: 0 }))
+  const assertPlain = (text: string) => { for (const term of technicalTerms) expect(text, `the plain line never carries «${term}»`).not.toContain(term) }
+
+  it('states the accepted close with the approved plain pending line, never a technical progress claim', async () => {
+    const request = vi.fn().mockResolvedValue(okResponse())
+    const editor = createVoiceCloseEditor(() => ({ accountId: 'account-1', categories, revision: 7, selectedChannelId: 'voice-1' }), vi.fn(), () => true, request)
+    await expect(editor.close()).resolves.toBe(true)
+    expect(editor.phase.value).toBe('pending')
+    expect(editor.status.value).toBe(pendingLine)
+    assertPlain(editor.status.value!)
+  })
+
+  it('asks the plain confirmation that names the channel and the participant reason', async () => {
+    const request = vi.fn().mockResolvedValue(okResponse())
+    const confirm = vi.fn(async (_message: string, _stillCurrent: () => boolean) => true)
+    const editor = createVoiceCloseEditor(() => ({ accountId: 'account-1', categories, revision: 7, selectedChannelId: 'voice-1' }), vi.fn(), confirm, request)
+    await expect(editor.close()).resolves.toBe(true)
+    const message = confirm.mock.calls[0]![0]
+    expect(message).toContain('Закрыть вход в голосовой канал «Команда»?')
+    expect(message).toContain('Участникам будет отправлена причина')
+    assertPlain(message)
+  })
+
+  it('keeps the server-confirmed finalization plain and authoritative', async () => {
+    let revision = 7
+    let current = categories
+    const request = vi.fn().mockResolvedValue(okResponse())
+    const editor = createVoiceCloseEditor(() => ({ accountId: 'account-1', categories: current, revision, selectedChannelId: 'voice-1' }), vi.fn(), () => true, request)
+    await expect(editor.close()).resolves.toBe(true)
+    revision = 8
+    current = [{ ...categories[0]!, channels: [] }]
+    editor.sync()
+    expect(editor.phase.value).toBe('finalized')
+    expect(editor.status.value).toContain('подтверждено сервером')
+    assertPlain(editor.status.value!)
+  })
+
+  it('uses the same plain pending line for a snapshot-proven closed channel', () => {
+    const closed = [{ ...categories[0]!, channels: [{ ...voice, admissionClosed: true }] }]
+    const editor = createVoiceCloseEditor(() => ({ accountId: 'account-1', categories: closed, revision: 8, selectedChannelId: 'voice-1' }), vi.fn(), () => true, vi.fn())
+    editor.sync()
+    expect(editor.phase.value).toBe('pending')
+    expect(editor.status.value).toBe(pendingLine)
+    assertPlain(editor.status.value!)
   })
 })

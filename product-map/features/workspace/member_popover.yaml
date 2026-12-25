@@ -3,7 +3,8 @@
     {
       "id": "cmp.web.member_popover",
       "paths": [
-        "clients/web/src/workspace/member_popover_kick.ts"
+        "clients/web/src/workspace/member_popover_kick.ts",
+        "clients/web/src/workspace/member_kick_presentation.ts"
       ]
     },
     {

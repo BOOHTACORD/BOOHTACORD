@@ -1,5 +1,5 @@
 import { createPinia, setActivePinia } from 'pinia'
-import { isProxy } from 'vue'
+import { isProxy, nextTick } from 'vue'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { buildVoiceNavigationPresence } from '../channel/voice_navigation_presence'
 import { useAuthorDirectory } from '../identity/author_directory'
@@ -13,6 +13,7 @@ const fixture = vi.hoisted(() => {
     participantSource: { cards: vi.fn(() => [] as Array<{ accountId: string; id: string; microphoneMuted: boolean; name?: string; speaking: boolean }>), onChange: vi.fn(() => () => undefined) },
     room,
     screenSource: { cards: vi.fn(() => [] as Array<{ accountId: string; hasAudio: boolean; id: string; participantId: string; participantName: string }>), watchers: vi.fn(() => []), ownerWatchers: vi.fn(() => []), onChange: vi.fn(() => () => undefined), selectedId: null, selectedAccountId: null, ended: false, setAudioVolume: vi.fn() },
+    screen: { startScreen: vi.fn(), stopScreen: vi.fn(), readScreenDiagnostics: vi.fn(), onScreenEnded: vi.fn(() => () => undefined), readTelemetryScope: vi.fn(() => undefined) },
   }
 })
 
@@ -23,7 +24,7 @@ vi.mock('../identity/current_session', () => ({
 vi.mock('./voice_session', () => ({
   VoiceSession: class {
     audioProcessing = { diagnostics: { supported: false } }
-    screen = {}
+    screen = fixture.screen
     join = fixture.join
     leave = fixture.leave
     get active() { return null }
@@ -42,6 +43,7 @@ describe('voice connection store', () => {
     setActivePinia(createPinia())
     fixture.join.mockReset()
     fixture.leave.mockReset()
+    fixture.screen.startScreen.mockReset()
     fixture.participantSource.cards.mockReturnValue([])
     fixture.screenSource.cards.mockReturnValue([])
     fixture.join.mockResolvedValue({
@@ -83,6 +85,26 @@ describe('voice connection store', () => {
 
     expect(store.active).toBeNull()
     expect(store.state).toBe('IDLE')
+  })
+
+  // #965 U18 B packet 5 (packet-4 follow-up): the cancelled outcome is a session-scoped fact —
+  // it settles inside the session that produced it (with no screen error) and never crosses the
+  // leave boundary into the next room or account.
+  it('keeps a cancelled screen outcome inside the session that produced it', async () => {
+    fixture.screen.startScreen.mockRejectedValueOnce(Object.assign(new Error('dismissed'), { name: 'AbortError' }))
+    const store = useVoiceConnectionStore()
+    await store.join('channel-1')
+
+    await store.startScreen('P1080_30')
+
+    expect(store.screenNotice).toContain('Выбор источника отменён')
+    expect(store.screenError).toBeNull()
+    expect(store.screenState).toBe('IDLE')
+
+    await store.leave()
+    await nextTick()
+
+    expect(store.screenNotice).toBeNull()
   })
 
   it('updates voice cards and screen publisher names from the authenticated member profile', async () => {

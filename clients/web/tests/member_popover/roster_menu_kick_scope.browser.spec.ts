@@ -29,7 +29,7 @@ test.describe('voice roster participant menu — kick attempt scoping', () => {
     // The retry belongs to the original verified target only: one confirmation, one POST, right account.
     await page.keyboard.press('Escape')
     await controlNamed(page, 'Повторить отключение').click()
-    await expect(rosterFeedback(page).getByTestId('roster-kick-status')).toHaveText('Подключение отозвано.')
+    await expect(rosterFeedback(page).getByTestId('roster-kick-status')).toHaveText('Доступ участника к голосовому каналу отозван.')
     expect(context.confirmations()).toHaveLength(2)
     expect(context.kickPosts()).toBe(2)
     expect(context.kickRequests().every((url) => url.includes('/admin/accounts/qa-member/voice-kick'))).toBe(true)
@@ -48,7 +48,7 @@ test.describe('voice roster participant menu — kick attempt scoping', () => {
     // The attempt is scoped to its target row, not to the menu selection or the live actor role.
     await expect(rosterFeedback(page).getByTestId('roster-kick-pending')).toBeVisible()
     context.releaseKick()
-    await expect(rosterFeedback(page).getByTestId('roster-kick-status')).toHaveText('Подключение отозвано.')
+    await expect(rosterFeedback(page).getByTestId('roster-kick-status')).toHaveText('Доступ участника к голосовому каналу отозван.')
     expect(context.kickPosts()).toBe(1)
     // With the role revoked, every reopened menu keeps the kick command withdrawn.
     await page.keyboard.press('Escape')
@@ -73,7 +73,7 @@ test.describe('voice roster participant menu — kick attempt scoping', () => {
     await page.keyboard.press('Escape')
     await openRosterMenu(page, 'member')
     await itemNamed(page, 'Отключить от голоса...').click()
-    await expect(rosterFeedback(page).getByTestId('roster-kick-status')).toHaveText('Подключение отозвано.')
+    await expect(rosterFeedback(page).getByTestId('roster-kick-status')).toHaveText('Доступ участника к голосовому каналу отозван.')
     expect(context.kickPosts()).toBe(2)
     expect(context.kickRequests().every((url) => url.includes('/admin/accounts/qa-member/voice-kick'))).toBe(true)
     expect(context.confirmations()).toHaveLength(2)

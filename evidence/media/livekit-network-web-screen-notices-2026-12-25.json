@@ -1,0 +1,21 @@
+{
+  "kind": "source-only-livekit-network-revalidation",
+  "observed_at": "2026-12-25",
+  "tested_base_commit": "fc607e2084a908103010b82e399782ae7daf1f87",
+  "scope": "Issue #965 Web screen capture outcome notices. The two reviewed files carry the session-scoped notice from screen controls through the voice connection view. The owner also exposes the channel-scoped presentation outcome of a 403 rejection or a connection deadline.",
+  "static_review": "The media state creates a nullable notice, supplies it to the screen controls and clears it on active-session changes. The attempt owner exposes the same ref. The diff in these two files leaves sender reporting, transport, room admission, recovery and network configuration intact. The join outcome is reset on a new attempt and is only exposed during an error without a terminal notice. The underlying join, retry and transfer policy is unchanged.",
+  "local_verification": {
+    "previous_lf_normalized_pins": {
+      "clients/web/src/voice/attempt_owner/controller.ts": "sha256:6b12fc460b48a73b37fd8eb1dec4b86911d8c89340c7ecf5fe8cb38390d0caa6",
+      "clients/web/src/voice/connection_state/media.ts": "sha256:3aabfd93058c7572ed189d93718061d1e2d1a668c860feb4ad21b4f43e81eedc"
+    },
+    "livekit_network_config_red": "python -m unittest tools.verify.livekit_network_config.test_model -v: 17 passed, one error from the previous attempt_owner/controller.ts artifact pin. The independent hash comparison also found the media.ts pin changed.",
+    "verification_command": "python -m unittest tools.verify.livekit_network_config.test_model -v",
+    "final_review": "The earlier screen-notice fingerprint was superseded by the typed join outcome added to the same owner. Rechecked the complete file against this supplement."
+  },
+  "physical_acceptance": "NOT_RUN. This source review establishes no media, capacity, installed client or production acceptance.",
+  "repository_artifacts": {
+    "clients/web/src/voice/attempt_owner/controller.ts": "sha256:af3b819f653a50879876d0714a3c002c821a07a064ae91f03103c5536dc2c3c9",
+    "clients/web/src/voice/connection_state/media.ts": "sha256:4869d01c976007c5ecee25324d970b3ad2cf95ad9000d76756342dbd1d86d983"
+  }
+}
