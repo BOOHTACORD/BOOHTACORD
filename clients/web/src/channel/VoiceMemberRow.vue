@@ -6,8 +6,7 @@ import { avatarInitials } from '../design/avatar_initials'
 import { useAuthorDirectory } from '../identity/author_directory'
 import VoiceParticipantStatus from '../voice/VoiceParticipantStatus.vue'
 import type { VoiceNavigationMember } from './voice_navigation_presence'
-import { keyboardRowAnchor, pointerRowAnchor, triggerAnchor } from '../workspace/participant_roster_actions/roster_triggers'
-import type { ParticipantMenuAnchor } from '../workspace/participant_menu/menu_surface'
+import { keyboardRowAnchor, pointerRowAnchor, triggerAnchor, type ParticipantMenuAnchor } from '../voice/participant_menu/anchor'
 
 // The active voice-tree row (issue #963 U09 B, Web packet 6; split out of ChannelNavigation.vue):
 // the row owns its presentation and the participant-menu/profile entry guards, and emits them typed;

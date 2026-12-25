@@ -6,7 +6,7 @@ import { validCodePointLength } from '../../validation/unicode_limits/unicode_li
 import type { ChannelTopology, TopologyCategory, TopologyChannel, ChannelKind } from '../topology_client'
 import type { VoiceRoomRoster } from '../../voice/voice_roster_client'
 import type { VoiceNavigationPresence } from '../voice_navigation_presence'
-import type { ParticipantMenuAnchor } from '../../workspace/participant_menu/menu_surface'
+import type { ParticipantMenuAnchor } from '../../voice/participant_menu/anchor'
 import ChannelNavigation from '../ChannelNavigation.vue'
 import AdminConfirmation from '../AdminConfirmation.vue'
 import ActionButton from '../../shared/action_button/ActionButton.vue'

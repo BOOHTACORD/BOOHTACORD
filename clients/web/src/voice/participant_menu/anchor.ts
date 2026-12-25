@@ -1,4 +1,10 @@
-import type { ParticipantMenuAnchor } from '../participant_menu/menu_surface'
+/** Pointer or keyboard opening anchor and the element to restore focus to on Escape. */
+export interface ParticipantMenuAnchor {
+  x: number
+  y: number
+  anchorRect: DOMRect | null
+  initiator: HTMLElement | null
+}
 
 /**
  * Opening-anchor geometry for the roster row entries (issue #963 U09 B, Web packet 3): each

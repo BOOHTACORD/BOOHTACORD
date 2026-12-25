@@ -7,7 +7,7 @@ import { useMemberPopoverPosition } from './use_member_popover_position'
 import { focusBoundaryTarget } from './workspace_drawer_focus'
 import { focusMemberPopover } from './member_popover_focus'
 import { kickAttemptAllowed, kickCheckVisible as checkControlVisible, kickRecheckMessage, kickRetryVisible as retryControlVisible, useMemberKickCommand, type KickContext } from './member_popover_kick'
-import { keyboardRowAnchor, pointerRowAnchor, triggerAnchor } from './participant_roster_actions/roster_triggers'
+import { keyboardRowAnchor, pointerRowAnchor, triggerAnchor } from '../voice/participant_menu/anchor'
 import type { ParticipantMenuAnchor } from './participant_menu/menu_surface'
 import ParticipantVolumeControls from '../voice/participant_volume/ParticipantVolumeControls.vue'
 

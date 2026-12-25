@@ -9,7 +9,7 @@
 // a release the viewer cannot complete refuses before any side effect. The leaf owns no state,
 // copies nothing and authorizes nothing: the composition boundary and the panel's single owner
 // remain the only surface admission.
-import type { ParticipantMenuAnchor } from '../workspace/participant_menu/menu_surface'
+import type { ParticipantMenuAnchor } from './participant_menu/anchor'
 import type { VoiceVolumeParticipant } from './voice_volume_controls'
 
 export interface ViewerSurfaceEntryDeps {

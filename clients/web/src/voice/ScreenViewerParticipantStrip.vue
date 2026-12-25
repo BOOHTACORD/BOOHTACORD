@@ -6,8 +6,7 @@ import type { ScreenViewerCard } from './screen_viewer_controller'
 import type { VoiceVolumeParticipant } from './voice_volume_controls'
 import VoiceParticipantStatus from './VoiceParticipantStatus.vue'
 import { findParticipantScreen } from './find_participant_screen'
-import { keyboardRowAnchor, pointerRowAnchor, triggerAnchor } from '../workspace/participant_roster_actions/roster_triggers'
-import type { ParticipantMenuAnchor } from '../workspace/participant_menu/menu_surface'
+import { keyboardRowAnchor, pointerRowAnchor, triggerAnchor, type ParticipantMenuAnchor } from './participant_menu/anchor'
 
 const props = defineProps<{
   participants: VoiceVolumeParticipant[]

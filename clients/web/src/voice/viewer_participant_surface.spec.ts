@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { createViewerSurfaceEntry } from './viewer_participant_surface'
-import type { ParticipantMenuAnchor } from '../workspace/participant_menu/menu_surface'
+import type { ParticipantMenuAnchor } from './participant_menu/anchor'
 import type { VoiceVolumeParticipant } from './voice_volume_controls'
 
 /** The viewer's participant-surface entries (issue #963 U09 B, Web packet 8 drawer follow-up): the

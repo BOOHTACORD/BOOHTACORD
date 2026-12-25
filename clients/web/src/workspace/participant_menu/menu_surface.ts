@@ -5,9 +5,9 @@
 import type { ParticipantActionAuthority, ParticipantActionCommand, ParticipantActionRefusal } from '../participant_actions/types'
 import type { ParticipantVolumeRef } from '../../voice/participant_volume/types'
 
-/** Pointer (clientX/clientY) or keyboard (anchorRect) opening anchor plus the element Escape
- * returns focus to — the initiator stays the composition's row or trailing trigger. */
-export interface ParticipantMenuAnchor { x: number; y: number; anchorRect: DOMRect | null; initiator: HTMLElement | null }
+import type { ParticipantMenuAnchor } from '../../voice/participant_menu/anchor'
+export type { ParticipantMenuAnchor } from '../../voice/participant_menu/anchor'
+
 export interface ParticipantMenuState extends ParticipantMenuAnchor { captured: ParticipantActionAuthority }
 /** The verified target identity a command owner receives; owners never re-resolve a live row. */
 export interface ParticipantMenuTargetRef { accountID: string; userID: string | null; sessionID: string | null; channelID: string | null }

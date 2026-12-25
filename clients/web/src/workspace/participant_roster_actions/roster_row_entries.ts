@@ -1,5 +1,5 @@
 import type { ParticipantMenuAnchor } from '../participant_menu/menu_surface'
-import { keyboardRowAnchor, pointerRowAnchor, triggerAnchor } from './roster_triggers'
+import { keyboardRowAnchor, pointerRowAnchor, triggerAnchor } from '../../voice/participant_menu/anchor'
 import type { VoiceVolumeParticipant } from '../../voice/voice_volume_controls'
 
 /** The row/tree entry edge of the roster composition (issue #963 U09 B): the trailing-trigger

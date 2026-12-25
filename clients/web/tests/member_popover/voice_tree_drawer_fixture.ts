@@ -6,7 +6,7 @@ import type { ChannelTopology, TopologyChannel } from '../../src/channel/topolog
 import WorkspaceMain from '../../src/workspace/WorkspaceMain.vue'
 import WorkspaceMembersPanel from '../../src/workspace/WorkspaceMembersPanel.vue'
 import { useWorkspaceDrawers } from '../../src/workspace/useWorkspaceDrawers'
-import type { ParticipantMenuAnchor } from '../../src/workspace/participant_menu/menu_surface'
+import type { ParticipantMenuAnchor } from '../../src/voice/participant_menu/anchor'
 import type { VoiceVolumeParticipant } from '../../src/voice/voice_volume_controls'
 import type { VoiceRoomRoster } from '../../src/voice/voice_roster_client'
 import { accountID, applyVolume, cards, channel, createQaConnection, dmEvents, participants, registerTreeDrawerHooks, role, selected, treeEvents } from './voice_tree_drawer_support'

@@ -1,6 +1,6 @@
 import { createApp, defineComponent, h, reactive, ref, watch } from 'vue'
 import ParticipantMenu from '../../src/workspace/participant_menu/ParticipantMenu.vue'
-import type { ParticipantMenuAnchor } from '../../src/workspace/participant_menu/menu_surface'
+import type { ParticipantMenuAnchor } from '../../src/voice/participant_menu/anchor'
 import { useMemberKickCommand } from '../../src/workspace/member_popover_kick'
 import type { ParticipantActionAuthority } from '../../src/workspace/participant_actions/types'
 import '../../src/style.css'
