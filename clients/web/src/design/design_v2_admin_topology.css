@@ -12,7 +12,7 @@
 .admin-topology-tree__name { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .admin-topology-tree__icon { width: 20px; flex: none; color: var(--gc-text-muted); font-weight: var(--gc-weight-semibold); }
 .admin-topology-tree__icon svg { display: block; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.admin-topology-tree__channel small { color: var(--gc-danger); font-size: 0.625rem; }
+.admin-topology-tree__channel small { color: var(--gc-danger-text); font-size: 0.625rem; }
 .admin-topology-tree button:hover, .admin-topology-tree button[aria-current=true] { color: var(--gc-text-primary); background: var(--gc-surface-selected); }
 .admin-topology-tree button:focus-visible { outline: 2px solid var(--gc-accent); outline-offset: -2px; }
 .admin-topology-inspector { display: grid; gap: var(--gc-space-4); padding: var(--gc-space-5); }
@@ -23,14 +23,22 @@
 .admin-topology-inspector .admin-topology-form { grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: var(--gc-radius-md); }
 .admin-topology-inspector .admin-topology-form h4 { grid-column: 1 / -1; margin: 0; font-size: var(--gc-text-section); }
 .admin-topology-inspector .admin-topology-form > button { justify-self: start; }
-.admin-topology-inspector .admin-topology-form button { border: 1px solid var(--gc-border-control); color: var(--gc-text-primary); background: var(--gc-surface-raised); }
-.admin-topology-inspector .admin-topology-form--channel > button[type=submit], .admin-topology-inspector .admin-category-controls > form:first-of-type > button[type=submit] { border-color: var(--gc-accent); color: var(--gc-on-accent); background: var(--gc-accent); }
+.admin-topology-inspector .admin-topology-form button:not(.action-button) { border: 1px solid var(--gc-border-control); color: var(--gc-text-primary); background: var(--gc-surface-raised); }
+/* The rename, delete and channel-order retry triggers keep the 2+3px focus ring reach clear of the scroller top and the
+   fixed header band when a keyboard focus walk scrolls them in, mirroring the members-scroller
+   scroll-padding fix. */
+.admin-category-controls .admin-topology-form--rename > .action-button, .admin-category-controls > .action-button--destructive, .admin-channel-order > .action-button { scroll-margin-top: var(--gc-space-2); }
+/* The channel-order retry is the walk's last bottom-of-fold control: the minimal focus scroll
+   aligns it flush with the scroller lower edge and clips the 5px ring reach, so it carries the
+   same 8px bottom clearance as the Comparison refresh (Comparison.vue); the combined rule above
+   keeps its existing top margin. */
+.admin-channel-order > .action-button { scroll-margin-bottom: var(--gc-space-2); }
+.admin-topology-inspector .admin-topology-form--channel > button[type=submit]:not(.action-button), .admin-topology-inspector .admin-category-controls > form:first-of-type > button[type=submit]:not(.action-button) { border-color: var(--gc-accent); color: var(--gc-on-accent); background: var(--gc-accent); }
 .admin-topology-inspector .admin-topology-form > p { grid-column: 1 / -1; }
 .admin-topology-form--description > label { grid-column: 1 / -1; }
 .admin-topology-form--description textarea { width: 100%; min-height: 72px; resize: vertical; border: 1px solid var(--gc-border-control); border-radius: var(--gc-radius-sm); padding: var(--gc-space-2); color: var(--gc-text-primary); background: var(--gc-input); font: inherit; }
 .admin-topology-danger { display: grid; gap: var(--gc-space-3); border-top: 1px solid var(--gc-border-subtle); padding-top: var(--gc-space-4); }
-.admin-topology-danger h4 { margin: 0; color: var(--gc-danger); font-size: var(--gc-text-section); }
+.admin-topology-danger h4 { margin: 0; color: var(--gc-danger-text); font-size: var(--gc-text-section); }
 .admin-topology-danger .admin-topology-form { border-color: var(--gc-danger); }
-.admin-topology-danger .admin-topology-form > button[type=submit] { border-color: var(--gc-danger); color: white; background: var(--gc-danger); }
 @media (max-width: 900px) { .admin-topology-workspace { grid-template-columns: minmax(0, 1fr); } .admin-topology-tree { min-height: 0; } }
 @media (max-width: 720px) { .admin-topology-tree { max-height: 296px; overflow: auto; } .admin-topology-inspector { scroll-margin-top: 16px; padding: var(--gc-space-4); } .admin-topology-inspector .admin-topology-form { grid-template-columns: minmax(0, 1fr); } .admin-topology-tree__category-button, .admin-topology-tree__channel { min-height: 44px; } }

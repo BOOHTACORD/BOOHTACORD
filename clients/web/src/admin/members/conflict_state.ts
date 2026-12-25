@@ -23,6 +23,10 @@ export function createMemberConflictState() {
     delete conflicts[id];return true
   }
   function saved(id:string,current:AdminAccount):void {baseline[id]={...current};drafts[id]=state(current);delete conflicts[id]}
+  // Issue #956 U15 B packet 2b-save: an authoritative read that did NOT prove the requested state
+  // advances only the baseline revision, keeping the draft so the deliberate retry runs against the
+  // current revision instead of a stale expected_updated_at.
+  function rebase(id:string,current:AdminAccount):void {baseline[id]={...current}}
   function summary(value:MemberDraft):string {return `${value.role==='ADMINISTRATOR'?'Администратор':'Пользователь'}; ${value.blocked?'заблокирован':'доступ открыт'}`}
-  return {drafts,baseline,conflicts,sync,capture,accept,saved,summary}
+  return {drafts,baseline,conflicts,sync,capture,accept,saved,rebase,summary}
 }

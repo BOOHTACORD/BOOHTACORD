@@ -18,4 +18,22 @@ describe('administrator channel description form', () => {
     expect(html).toContain('maxlength="200"')
     expect(html).toContain('Сохранить описание')
   })
+  it('renders the description submit through the shared ActionButton contract', async () => {
+    const html = await renderToString(createSSRApp(AdminChannelDescription, {
+      channelId: 'channel-1', description: 'Общение на любые темы', revision: 8,
+    }))
+    expect(html).toContain('action-button--primary')
+    expect(html).toContain('type="submit"')
+    // The busy label is reserved in the idle markup so the pending swap never resizes the control.
+    expect(html).toContain('action-button__labels')
+    expect(html).toContain('Сохраняем…')
+    expect(html).not.toMatch(/<button type="submit"/)
+  })
+  it('keeps the bounded editor and the disabled gate at a non-positive revision', async () => {
+    const html = await renderToString(createSSRApp(AdminChannelDescription, {
+      channelId: 'channel-1', revision: 0,
+    }))
+    expect(html).toContain('maxlength="200"')
+    expect(html).toContain('disabled')
+  })
 })

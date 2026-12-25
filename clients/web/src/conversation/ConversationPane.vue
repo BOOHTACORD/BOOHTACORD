@@ -15,6 +15,7 @@ import VoiceRoomConnected from '../voice/VoiceRoomConnected.vue'
 import type { ScreenViewerCard } from '../voice/screen_viewer_controller'
 import type { VoiceVolumeParticipant } from '../voice/voice_volume_controls'
 import type { VoiceRoomRoster } from '../voice/voice_roster_client'
+import type { ParticipantMenuAnchor } from '../workspace/participant_menu/menu_surface'
 import { voiceRoomSummary } from '../voice/voice_room_copy'
 import { useConversationScreenState } from '../voice/use_conversation_screen_state'
 import TextConversation from './TextConversation.vue'
@@ -68,19 +69,25 @@ const props = withDefaults(defineProps<{
   selectedScreenStreamId: null,
   microphoneAllowed: true,
 })
-const emit = defineEmits<{ clearScreenStream: []; join: [channelId: string, transfer?: boolean, joinMode?: VoiceJoinMode]; leave: []; refreshScreen: []; retryScreenStream: [automatic?: boolean]; returnVoice: [channelId: string]; selectScreenStream: [id: string, video: HTMLVideoElement | null, audio: HTMLAudioElement | null]; setParticipantVolume: [id: string, percent: number]; setScreenVolume: [percent: number]; toggleScreenAudio: []; startScreen: [profile: ScreenProfile]; stopScreen: []; transfer: [channelId: string]; toggleNav: []; toggleMembers: [] }>()
+const emit = defineEmits<{ clearScreenStream: []; join: [channelId: string, transfer?: boolean, joinMode?: VoiceJoinMode]; leave: []; refreshScreen: []; retryScreenStream: [automatic?: boolean]; returnVoice: [channelId: string]; selectScreenStream: [id: string, video: HTMLVideoElement | null, audio: HTMLAudioElement | null]; setParticipantVolume: [participant: VoiceVolumeParticipant, percent: number]; restoreParticipantVolume: [participant: VoiceVolumeParticipant]; resetParticipantVolume: [participant: VoiceVolumeParticipant]; openParticipantMenu: [participant: VoiceVolumeParticipant, anchor: ParticipantMenuAnchor]; openParticipantProfile: [accountID: string, initiator: HTMLElement]; setScreenVolume: [percent: number]; toggleScreenAudio: []; startScreen: [profile: ScreenProfile]; stopScreen: []; transfer: [channelId: string]; toggleNav: []; toggleMembers: [] }>()
 const selectedScreenProfile = computed(() => props.selectedScreenProfile)
 const inlineMiniPlayerTarget = shallowRef<HTMLElement | null>(null)
 const activeMiniPlayerTarget = computed(() => props.visible && inlineMiniPlayerTarget.value ? inlineMiniPlayerTarget.value : props.miniPlayerTarget ?? null)
 const microphoneActionLabel = computed(() => !props.microphoneAllowed ? 'Микрофон выключен в AFK-канале' : props.activationMode === 'PTT' ? 'Микрофон управляется push-to-talk' : props.selfMicrophoneUnavailable ? 'Повторить доступ к микрофону' : props.selfMicrophoneMuted || props.selfDeafened ? 'Включить микрофон' : 'Выключить микрофон')
 const microphoneActionDisabled = computed(() => !props.microphoneAllowed || props.activationMode === 'PTT' || props.selfDeafened || props.deafenChanging || props.voiceState === 'JOINING' || props.voiceState === 'RECONNECTING' || props.voiceState === 'LEAVING')
 const { screenExpanded,
-  voiceChannel, miniVisible, keepVoiceRoom, selectedScreenName, screenViewerRef, watchScreen, dismissLocalPreview } = useConversationScreenState(props)
+  voiceChannel, miniVisible, keepVoiceRoom, selectedScreenName, screenViewerRef, watchScreen, canWatchScreen, dismissLocalPreview } = useConversationScreenState(props)
 function clearScreenPreview(): void {
   dismissLocalPreview()
   emit('clearScreenStream')
 }
 function setInlineMiniPlayerTarget(target: HTMLElement | null): void { inlineMiniPlayerTarget.value = target }
+// The roster's watch command (issue #963 packet 4) reaches this pane's existing screen owner —
+// useConversationScreenState.watchScreen -> ScreenViewer.selectStream — through the composition
+// edges; the pane stays the only holder of the viewer ref and copies no media state. The owner's
+// live readiness (issue #963 U09 B cross-view follow-up) reaches back through the same edge, so a
+// view that unmounts the viewer can never be offered — nor silently consume — the watch command.
+defineExpose({ watchScreen, canWatchScreen })
 </script>
 <template>
   <section class="conversation-pane" aria-live="polite">
@@ -115,13 +122,13 @@ function setInlineMiniPlayerTarget(target: HTMLElement | null): void { inlineMin
           <template v-if="activeVoiceChannel?.id === voiceChannel.id && voiceState !== 'LEAVING' && (screenViewerCards.length || selectedScreenStreamId || screenViewerEnded)">
             <ScreenViewer
               ref="screenViewerRef" v-show="selectedScreenStreamId !== null" :audio-muted="screenAudioMuted" :cards="screenViewerCards" :deafened="selfDeafened" :ended="screenViewerEnded" :error="screenViewerError" :expanded="screenExpanded" :microphone-action-disabled="microphoneActionDisabled" :microphone-action-label="microphoneActionLabel" :mini="miniVisible" :own-screen-sharing="screenState === 'SHARING'" :participants="voiceVolumeParticipants" :screen-watcher-ids="screenWatcherIds" :self-account-id="accountId" :self-microphone-muted="selfMicrophoneMuted" :self-microphone-unavailable="selfMicrophoneUnavailable" :self-name="selfDisplayName" :self-speaking="selfSpeaking" :selected-audio-volume="selectedScreenAudioVolume" :selected-id="selectedScreenStreamId"
-              @clear="clearScreenPreview" @retry="emit('retryScreenStream', $event)" @select="(id, video, audio) => emit('selectScreenStream', id, video, audio)" @set-audio-volume="emit('setScreenVolume', $event)" @toggle-audio="emit('toggleScreenAudio')" @toggle-microphone="props.toggleMicrophone"
+              @clear="clearScreenPreview" @retry="emit('retryScreenStream', $event)" @select="(id, video, audio) => emit('selectScreenStream', id, video, audio)" @set-audio-volume="emit('setScreenVolume', $event)" @toggle-audio="emit('toggleScreenAudio')" @toggle-microphone="props.toggleMicrophone" @open-participant-menu="(participant, anchor) => emit('openParticipantMenu', participant, anchor)" @open-participant-profile="(accountID, initiator) => emit('openParticipantProfile', accountID, initiator)"
               @change-quality="emit('startScreen', screenProfile ?? selectedScreenProfile)" @stop-screen="emit('stopScreen')"
               :source-diagnostics="screenDiagnostics" @update:expanded="screenExpanded = $event"
             />
           </template>
           <div v-if="!voiceIsActive || voiceState === 'LEAVING' || !selectedScreenStreamId" class="room-wrap">
-            <VoiceRoomConnected :activation-mode="activationMode" :deafen-changing="deafenChanging" v-if="!voiceChannel.admissionClosed && activeVoiceChannel?.id === voiceChannel.id" :room-name="voiceChannel.name" :voice-state="voiceState" :screen-state="screenState" :screen-error="screenError" :screen-diagnostics="screenDiagnostics" :screen-profile="screenProfile" :selected-screen-profile="selectedScreenProfile" :screen-viewer-cards="screenViewerCards" :screen-watcher-ids="screenWatcherIds" :owner-screen-watcher-ids="ownerScreenWatcherIds" :selected-screen-stream-id="selectedScreenStreamId" :voice-volume-error="voiceVolumeError" :voice-volume-participants="voiceVolumeParticipants" :self-account-id="accountId" :self-name="selfDisplayName" :self-deafened="selfDeafened" :self-microphone-muted="selfMicrophoneMuted" :self-microphone-unavailable="selfMicrophoneUnavailable" :microphone-allowed="microphoneAllowed" :self-speaking="selfSpeaking" :toggle-microphone="toggleMicrophone" :toggle-deafen="toggleDeafen" @set-volume="(id, percent) => emit('setParticipantVolume', id, percent)" @watch-screen="watchScreen" @start-screen="emit('startScreen', $event)" @stop-screen="emit('stopScreen')" @leave="emit('leave')" @refresh-screen="emit('refreshScreen')" />
+            <VoiceRoomConnected :activation-mode="activationMode" :deafen-changing="deafenChanging" v-if="!voiceChannel.admissionClosed && activeVoiceChannel?.id === voiceChannel.id" :room-name="voiceChannel.name" :voice-state="voiceState" :screen-state="screenState" :screen-error="screenError" :screen-diagnostics="screenDiagnostics" :screen-profile="screenProfile" :selected-screen-profile="selectedScreenProfile" :screen-viewer-cards="screenViewerCards" :screen-watcher-ids="screenWatcherIds" :owner-screen-watcher-ids="ownerScreenWatcherIds" :selected-screen-stream-id="selectedScreenStreamId" :voice-volume-error="voiceVolumeError" :voice-volume-participants="voiceVolumeParticipants" :self-account-id="accountId" :self-name="selfDisplayName" :self-deafened="selfDeafened" :self-microphone-muted="selfMicrophoneMuted" :self-microphone-unavailable="selfMicrophoneUnavailable" :microphone-allowed="microphoneAllowed" :self-speaking="selfSpeaking" :toggle-microphone="toggleMicrophone" :toggle-deafen="toggleDeafen" @set-volume="(participant, percent) => emit('setParticipantVolume', participant, percent)" @restore-volume="emit('restoreParticipantVolume', $event)" @reset-volume="emit('resetParticipantVolume', $event)" @watch-screen="watchScreen" @open-participant-menu="(participant, anchor) => emit('openParticipantMenu', participant, anchor)" @open-participant-profile="(accountID, initiator) => emit('openParticipantProfile', accountID, initiator)" @start-screen="emit('startScreen', $event)" @stop-screen="emit('stopScreen')" @leave="emit('leave')" @refresh-screen="emit('refreshScreen')" />
             <VoicePrejoin :notice="voiceDisconnectNotice" v-else-if="!voiceChannel.admissionClosed" :channel-id="voiceChannel.id" :voice-error="voiceError" :voice-state="voiceState" :voice-transfer-required="voiceTransferRequired" :roster="voiceRoster ?? null" :roster-error="voiceRosterError ?? null" @join="(id, transfer, mode) => emit('join', id, transfer, mode)" @transfer="emit('transfer', $event)" />
           </div>
         </section>

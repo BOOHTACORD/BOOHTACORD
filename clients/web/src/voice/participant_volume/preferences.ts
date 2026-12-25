@@ -34,8 +34,14 @@ export class VoiceVolumePreferences {
   }
   participant(id: string): number { return this.read(id).participant }
   screen(id: string): number { return this.read(id).screen }
-  setParticipant(id: string, percent: number): void { this.write(id, { ...this.read(id), participant: levels({ participant: percent }).participant }) }
+  setParticipant(id: string, percent: number): void {
+    const saved = this.read(id)
+    const participant = levels({ participant: percent }).participant
+    this.write(id, { ...saved, participant, lastNonZero: participant > 0 ? participant : saved.lastNonZero })
+  }
   setScreen(id: string, percent: number): void { this.write(id, { ...this.read(id), screen: levels({ screen: percent }).screen }) }
+  restoreParticipant(id: string): void { const saved = this.read(id); this.write(id, { ...saved, participant: saved.lastNonZero }) }
+  resetParticipant(id: string): void { const saved = this.read(id); this.write(id, { ...saved, participant: 100, lastNonZero: 100 }) }
   reset(): void { this.current.clear(); this.legacy = false; this.enqueue(); this.flush() }
   private key(): string | null { return this.accountId ? `voice-volume:v2:${this.accountId}` : null }
   private read(id: string): StoredVolumes {

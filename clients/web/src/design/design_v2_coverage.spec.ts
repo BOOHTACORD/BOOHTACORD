@@ -47,7 +47,7 @@ describe('Design V2 all-frame reference map', () => {
   })
 
   it('keeps each new style layer below the project hard file-size limit', () => {
-  for (const file of ['design_v2_chat.css', 'design_v2_foundation.css', 'design_v2_settings.css', 'design_v2_media.css', 'design_v2_overlays.css', 'design_v2_identity.css', 'design_v2_audio.css']) {
+  for (const file of ['design_v2_chat.css', 'design_v2_foundation.css', 'design_v2_settings.css', 'design_v2_media.css', 'design_v2_overlays.css', 'design_v2_identity.css', 'design_v2_audio.css', 'design_v2_action_button.css']) {
       expect(readFileSync(new URL(`./${file}`, import.meta.url), 'utf8').split('\n').length).toBeLessThanOrEqual(120)
     }
   })

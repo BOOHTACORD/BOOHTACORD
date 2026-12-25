@@ -22,7 +22,7 @@ export function useWorkspaceNavigation(role: 'MEMBER' | 'ADMINISTRATOR', selecte
   const directMessageCandidateStore = useDirectMessageCandidateStore()
   const sidebarSection = ref<'channels' | 'messages'>('channels')
   const activePanel = ref<Panel>('none')
-  const { navOpen, membersOpen, modalDrawer, closeDrawers, closeDrawersForNavigation, toggleNavigation, toggleMembers } = useWorkspaceDrawers(activePanel)
+  const { navOpen, membersOpen, modalDrawer, closeDrawers, closeDrawersForNavigation, toggleNavigation, toggleMembers, rememberDrawerHandoff, restoreDrawerHandoff } = useWorkspaceDrawers(activePanel)
   const selectedDirectMessage = computed(() => {
    const item=directMessageStore.directMessages.find(item=>item.id===directMessageStore.directMessageId)
    return item && isSupportPeer(item.otherParticipantId,directMessageStore.supportContact) ? {...item,otherParticipantDisplayName:'Поддержка'} : item??null
@@ -118,5 +118,5 @@ export function useWorkspaceNavigation(role: 'MEMBER' | 'ADMINISTRATOR', selecte
 
   function togglePanel(panel: Exclude<Panel, 'none'>): void { navigationRevision++; closeDrawersForNavigation(); activePanel.value = activePanel.value === panel ? 'none' : panel }
   function openGuildPanel(): void { if (role === 'ADMINISTRATOR') togglePanel('admin') }
-  return { openSupport, activePanel, closeDrawers, directMessageStore, memberHeaderExpandedState, membersOpen, modalDrawer, navOpen, openDirectMessageFromMember, openGuildPanel, returnToVoice, selectedDirectMessage, selectChannel, selectDirectMessage, selectOpenedDirectMessage, sidebarSection, toggleMembers, toggleNavigation, togglePanel, voiceStageWide }
+  return { openSupport, activePanel, closeDrawers, directMessageStore, memberHeaderExpandedState, membersOpen, modalDrawer, navOpen, openDirectMessageFromMember, openGuildPanel, rememberDrawerHandoff, restoreDrawerHandoff, returnToVoice, selectedDirectMessage, selectChannel, selectDirectMessage, selectOpenedDirectMessage, sidebarSection, toggleMembers, toggleNavigation, togglePanel, voiceStageWide }
 }

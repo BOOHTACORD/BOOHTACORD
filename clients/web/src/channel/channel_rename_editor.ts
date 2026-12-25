@@ -11,6 +11,7 @@ export interface ChannelRenameSnapshot { categories: TopologyCategory[]; revisio
 export function createChannelRenameEditor(snapshot: () => ChannelRenameSnapshot, changed: () => void, request?: AdminTopologyRequest) {
   const draft = ref('')
   const pending = ref(false)
+  const renaming = ref(false)
   const conflict = ref(false)
   const needsRefresh = ref(false)
   const error = ref<string | null>(null)
@@ -56,6 +57,7 @@ export function createChannelRenameEditor(snapshot: () => ChannelRenameSnapshot,
       return false
     }
     pending.value = true
+    renaming.value = !reviewed
     try {
       const result = await renameChannel(current.selectedChannelId, draft.value, current.revision, request)
       if (snapshot().selectedChannelId === current.selectedChannelId) {
@@ -76,10 +78,10 @@ export function createChannelRenameEditor(snapshot: () => ChannelRenameSnapshot,
         changed()
       }
       return false
-    } finally { pending.value = false }
+    } finally { pending.value = false; renaming.value = false }
   }
 
   async function applyReviewed():Promise<boolean> {if(!review.ready(snapshot().revision)) return false;return rename(true)}
   function discard():void {if(!review.ready(snapshot().revision)) return;draft.value=selectedName();dirty=false;baselineName=selectedName();conflict.value=false;review.reset();error.value=null}
-  return { conflict,review,applyReviewed,discard,draft,error,needsRefresh,pending,rename:()=>rename(),setDraft,status,sync }
+  return { conflict,review,applyReviewed,discard,draft,error,needsRefresh,pending,renaming,rename:()=>rename(),setDraft,status,sync }
 }

@@ -9,6 +9,7 @@
   padding: 0;
   text-align: left;
 }
+.voice-room .voice-participant-volumes .participant:has(.participant-volume[open]) { overflow: auto; }
 .participant-screen-preview,
 .participant-voice-placeholder {
   position: relative;
@@ -111,7 +112,35 @@
 .voice-room .voice-participant-volumes .participant-card-actions .participant-volume[open] summary { opacity: 1; }
 .voice-room .voice-participant-volumes .participant-card-actions .participant-volume summary:hover { background: var(--gc-surface-hover); }
 .voice-room .voice-participant-volumes .participant-card-actions .participant-volume summary:focus-visible { outline: 2px solid var(--gc-accent); outline-offset: 2px; }
-.participant-card-actions .participant-volume label { z-index: 1; }
+.participant-card-actions .participant-volume .participant-volume-controls { z-index: 1; }
+/* The participant-card entries of the accepted participant menu (issue #963 U09 B, Web packet 5):
+ * the name/avatar open the profile, and the trailing ellipsis opens the same menu the roster uses.
+ * Like the volume disclosure it reveals on card hover or focus only on precise pointers — touch and
+ * narrow contexts keep it always visible. Both entries keep the voice room's established touch
+ * contract: every visible button on the room stage is at least 40px tall (the issue #347
+ * accessibility checks pin it, and the 24px axe target-size rule with safe clickable spacing
+ * follows from it). The name button grows its box, never its text metrics. */
+.voice-room .voice-participant-volumes .participant-card-info button.participant-name { border: 0; padding: 0; background: transparent; color: inherit; font-family: inherit; font-weight: inherit; cursor: pointer; min-height: 40px; }
+.voice-room .voice-participant-volumes .participant-card-info button.participant-name:disabled { cursor: default; }
+.voice-room .voice-participant-volumes .participant-card-name-row .participant-card-menu-trigger { position: absolute; top: calc(50% + 4px); right: 30px; z-index: 2; display: flex; width: 40px; height: 40px; align-items: center; justify-content: center; transform: translateY(-50%); border: 1px solid rgb(255 255 255 / 16%); border-radius: var(--gc-radius-sm); padding: 0; color: var(--gc-text-primary); background: rgb(15 16 22 / 82%); cursor: pointer; }
+.voice-room .voice-participant-volumes .participant-card-name-row .participant-card-menu-trigger svg { width: 16px; height: 16px; fill: currentColor; }
+.voice-room .voice-participant-volumes .participant-card-name-row .participant-card-menu-trigger:hover { background: var(--gc-surface-hover); }
+.voice-room .voice-participant-volumes .participant-card-name-row .participant-card-menu-trigger:focus-visible { outline: 2px solid var(--gc-accent); outline-offset: 2px; }
+/* The trailing trigger owns the name row's trailing 40px (right: 30px + 40px wide, above the
+ * in-flow name): a row carrying it reserves that footprint on the name button — the trigger's
+ * 70px span from the row's right edge minus the 24px the status icon and gap already keep at
+ * root 100% (36px at 200% root text), plus the card's 4px separation — so the name's glyphs and
+ * its own ellipsis always end before the ellipsis target instead of rendering under it, at any
+ * width, pointer and root-text scale (the roster-row reservation precedent). Rows without the
+ * trigger (self, account-less) reserve nothing; the status icon, the U17 summary and the trigger
+ * keep their exact boxes, so the PR #621/#629 overlay contract is untouched. */
+.voice-room .voice-participant-volumes .participant-card-name-row:has(> .participant-card-menu-trigger) .participant-name { padding-right: 50px; }
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .voice-room .voice-participant-volumes .participant-card-name-row .participant-card-menu-trigger { opacity: 0; }
+  .voice-room .voice-participant-volumes .participant:hover .participant-card-menu-trigger,
+  .voice-room .voice-participant-volumes .participant:focus-within .participant-card-menu-trigger,
+  .voice-room .voice-participant-volumes .participant-card-name-row .participant-card-menu-trigger:focus-visible { opacity: 1; }
+}
 @media (prefers-reduced-motion: reduce) { .voice-room .voice-participant-volumes .participant-card-actions .participant-volume summary { transition: none; } }
 .voice-room .voice-participant-volumes .participant--streaming.talking { border-color: var(--gc-success); }
 .voice-room .voice-participant-volumes .participant--voice-only.talking { border-color: var(--gc-success); }

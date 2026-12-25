@@ -1,0 +1,28 @@
+/* Shared ActionButton paint. The component owns the semantic color pairs; each consuming
+   surface keeps geometry (min-height, padding, radius) in its own rules. Variants are declared
+   as button.action-button--* (0,1,1) and this sheet is imported after the surface sheets, so
+   the pairs win specificity ties without a race; surface rules that out-specify the component
+   exclude it with :not(.action-button) instead. The destructive fill stays --gc-danger-solid
+   in normal, hover and focus: a brightness filter would move the measured white-on-solid pair
+   off its verified value; pressed darkens with the existing --gc-danger-bg tint instead.
+   Hover/pressed edges use tokens that keep the visible boundary qualifying against every
+   surface the control can sit on (create footer sidebar, admin surface, raised confirmation).
+   The focus ring is never touched here; the shared :focus-visible token in foundation.css
+   owns it. */
+.action-button { display: inline-flex; max-width: 100%; align-items: center; justify-content: center; gap: var(--gc-space-2); text-align: center; }
+/* Both labels share one grid cell: the control reserves the wider label's box in both
+   dimensions, so the busy swap changes only which label is visible, never the geometry. */
+.action-button__labels { display: inline-grid; }
+.action-button__label { grid-area: 1 / 1; min-width: 0; overflow-wrap: anywhere; }
+.action-button__label--hidden { visibility: hidden; }
+.action-button__icon { display: inline-flex; flex: none; }
+.action-button__icon svg { display: block; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+button.action-button--primary { border: 1px solid var(--gc-accent); color: var(--gc-on-accent); background: var(--gc-accent); }
+button.action-button--primary:hover { border-color: var(--gc-border-control); background: var(--gc-accent-hover); }
+button.action-button--primary:active { border-color: var(--gc-border-control); background: var(--gc-accent-pressed); }
+button.action-button--secondary { border: 1px solid var(--gc-border-control); color: var(--gc-text-primary); background: transparent; }
+button.action-button--secondary:hover { background: var(--gc-surface-hover); }
+button.action-button--secondary:active { background: var(--gc-surface-selected); }
+button.action-button--destructive { border: 1px solid var(--gc-danger); color: var(--gc-on-danger); background: var(--gc-danger-solid); }
+button.action-button--destructive:hover { border-color: var(--gc-danger-text); }
+button.action-button--destructive:active { border-color: var(--gc-danger); background: var(--gc-danger-bg); }

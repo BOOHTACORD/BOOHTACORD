@@ -38,8 +38,11 @@ describe('shared TextField', () => {
   it('serves the create form name field while the form keeps mutation ownership', () => {
     expect(consumer).toContain('<TextField ref="nameInput"')
     expect(consumer).toContain('v-model="name"')
-    expect(consumer).toContain('createMemberCategory(name.value, requestId)')
-    expect(consumer).toContain('createMemberChannel(categoryId.value, name.value, kind.value, requestId)')
+    // Packet 3a (#956 U15 B): the create form keeps mutation ownership through the composed feedback leaf.
+    // Packet 3a review: the attempt is admitted before submit's first await and dispatched through the same leaf.
+    expect(consumer).toContain('createTopologyCreateFeedback(')
+    expect(consumer).toContain('create.admit(props.accountId, kind.value, categoryId.value, name.value)')
+    expect(consumer).toContain('create.run(attempt)')
     expect(consumer).not.toContain('topology-dialog-error')
   })
 })

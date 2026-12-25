@@ -41,7 +41,7 @@
 .audio-shortcut-actions { display: flex; align-items: center; gap: 8px; }
 .workspace-main-panel--audio .audio-processing-section { display: block; grid-column: auto; height: max-content; min-height: 0; margin: 0; padding: 24px; }
 .audio-processing-section h2 { margin: 0 0 4px; font-size: 1rem; line-height: 1.5rem; font-weight: 600; }
-.workspace-main-panel--audio .audio-processing-section .state-error { color: var(--gc-danger); }
+.workspace-main-panel--audio .audio-processing-section .state-error { color: var(--gc-danger-text); }
 .audio-processing-row { display: flex; min-height: 65px; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--gc-border-subtle); color: var(--gc-text-primary); font-size: 0.875rem; line-height: 1.25rem; }
 .workspace-main-panel--audio .audio-processing-row { display: flex; color: var(--gc-text-primary); font-size: 0.875rem; line-height: 1.25rem; }
 .audio-processing-row:last-child { min-height: 64px; border-bottom: 0; }

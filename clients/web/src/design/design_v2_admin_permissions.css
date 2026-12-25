@@ -5,21 +5,26 @@
 .workspace-main-panel--admin .admin-section-tabs { min-height: 44px; gap: 8px; }
 .workspace-main-panel--admin .admin-section-tabs button { min-height: 44px; padding: 0 12px; }
 .admin-section-tabs-hint { display: none; margin: -16px 0 0; color: var(--gc-text-muted); font-size: var(--gc-text-caption); line-height: 1rem; }
-.workspace-main-panel--admin .role-permissions { position: static; top: auto; width: 100%; gap: 24px; }
-.workspace-main-panel--admin .role-permissions .admin-section-heading { position: relative; }
+.workspace-main-panel--admin .role-permissions { position: static; top: auto; width: 100%; min-width: 0; gap: 24px; }
+.workspace-main-panel--admin .role-permissions .admin-section-heading { position: relative; flex-wrap: wrap; }
 .workspace-main-panel--admin .role-permissions .admin-section-heading h2 { font-size: 1.25rem; line-height: 1.75rem; }
 .workspace-main-panel--admin .role-permissions .admin-section-heading p { margin-top: 8px; font-size: 0.875rem; line-height: 1.25rem; }
 .workspace-main-panel--admin .role-permissions .admin-section-heading > button { position: static; opacity: 1; }
+/* The sticky action bar floats over the scrollport bottom — 84px panel padding plus up to a 261px
+   wrapped bar including the draft-status row, measured at 320x640 root 200% — so a keyboard-focused
+   heading control can land inside that band and lose its top edge and hit target to the bar. The
+   reserve reveals the focused control above the band; the bar's sticky paint is unchanged. */
+.workspace-main-panel--admin .role-permissions .admin-section-heading > button { scroll-margin-bottom: 360px; }
 .workspace-main-panel--admin .role-permissions .admin-section-heading:hover > button,
 .workspace-main-panel--admin .role-permissions .admin-section-heading > button:focus-visible { opacity: 1; }
 .workspace-main-panel--admin .role-selector { width: 340px; height: 46px; gap: 4px; padding: 4px; }
-.workspace-main-panel--admin .role-selector button { min-height: 36px; border: 0; border-radius: 6px; padding: 0 12px; color: var(--gc-text-secondary); background: transparent; font-weight: 500; }
+.workspace-main-panel--admin .role-selector button { min-height: 36px; border: 0; border-radius: 6px; padding: 0 12px; color: var(--gc-text-secondary); background: transparent; font-weight: 500; overflow-wrap: anywhere; }
 .workspace-main-panel--admin .role-selector button[aria-selected=true] { color: white; background: var(--gc-accent); }
-.workspace-main-panel--admin .role-permissions fieldset { height: auto; min-height: 432px; padding: 24px; }
+.workspace-main-panel--admin .role-permissions fieldset { height: auto; min-height: 432px; min-width: 0; min-inline-size: 0; padding: 24px; }
 .workspace-main-panel--admin .role-permission-table { margin-top: 4px; table-layout: fixed; }
-.workspace-main-panel--admin .role-permission-table thead th { height: 44px; }
+.workspace-main-panel--admin .role-permission-table thead th { height: 44px; overflow-wrap: anywhere; }
 .workspace-main-panel--admin .role-permission-table tbody th,
-.workspace-main-panel--admin .role-permission-table tbody td { height: 76px; }
+.workspace-main-panel--admin .role-permission-table tbody td { height: 76px; overflow-wrap: anywhere; }
 .workspace-main-panel--admin .role-permission-table tbody th { font-weight: 400; }
 .workspace-main-panel--admin .role-permission-table input:not(:checked) { appearance: none; border: 1px solid #707B91; border-radius: 4px; background: transparent; }
 .workspace-main-panel--admin .role-permission-table thead th:first-child,
@@ -31,12 +36,15 @@
 .workspace-main-panel--admin .role-permission-label small { font-size: 0.75rem; line-height: 1rem; }
 .workspace-main-panel--admin .role-permission-notice { display: flex; min-height: 66px; margin: 16px 0 0; border-color: #67582F; padding: 12px 16px; font-size: 0.8125rem; line-height: 1.25rem; }
 .workspace-main-panel--admin .role-permission-notice svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.workspace-main-panel--admin .role-permission-notice > span { min-inline-size: 0; overflow-wrap: anywhere; }
 .workspace-main-panel--admin .role-policy-actions { position: sticky; bottom: 0; z-index: 2; display: flex; flex-wrap: wrap; min-height: 64px; height: auto; align-items: center; gap: 12px; margin: 0; border-top: 1px solid var(--gc-border-subtle); padding: 12px 0; background: var(--gc-content); transform: none; }
-.workspace-main-panel--admin .role-policy-actions button { min-width: 92px; min-height: 36px; border: 0; border-radius: 8px; color: var(--gc-text-secondary); background: transparent; }
+.workspace-main-panel--admin .role-policy-actions button { min-width: 92px; min-height: 36px; border-radius: 8px; }
+.workspace-main-panel--admin .role-policy-actions button:not(.action-button) { border: 0; color: var(--gc-text-secondary); background: transparent; }
 .workspace-main-panel--admin .role-policy-actions button:first-of-type { position: static; opacity: 1; }
 .workspace-main-panel--admin .role-policy-actions:hover button:first-of-type,
 .workspace-main-panel--admin .role-policy-actions button:first-of-type:focus-visible { opacity: 1; }
-.workspace-main-panel--admin .role-policy-actions button:last-child { min-width: 105px; color: white; background: var(--gc-accent); }
+.workspace-main-panel--admin .role-policy-actions button:last-child { min-width: 105px; }
+.workspace-main-panel--admin .role-policy-actions button:last-child:not(.action-button) { color: white; background: var(--gc-accent); }
 .workspace-main-panel--admin .role-policy-actions button:last-child:disabled { opacity: .45; }
 @media (max-width: 540px) {
   .admin-section-tabs-hint { display: block; }
@@ -48,7 +56,7 @@
   .workspace-main-panel--admin .admin-panel { gap: 20px; padding: 24px 16px 84px; }
   .workspace-main-panel--admin .admin-section-tabs { gap: 0; }
   .workspace-main-panel--admin .role-permissions { gap: 24px; }
-  .workspace-main-panel--admin .role-selector { width: 100%; height: 50px; }
+  .workspace-main-panel--admin .role-selector { width: 100%; height: auto; min-height: 50px; }
   .workspace-main-panel--admin .role-selector button { min-height: 40px; }
   .workspace-main-panel--admin .role-permissions fieldset { min-height: 394px; margin-top: -3px; padding: 16px; }
   .workspace-main-panel--admin .role-permission-table tbody th,
@@ -64,6 +72,6 @@
   .workspace-main-panel--admin .role-permission-notice { display: flex; min-height: 80px; padding: 12px; font-size: 0.75rem; line-height: 1.125rem; }
   .workspace-main-panel--admin .role-policy-actions { height: auto; gap: 8px; padding: 12px 0; }
   .workspace-main-panel--admin .role-policy-status { display: block; flex-basis: 100%; }
-  .workspace-main-panel--admin .role-policy-actions button { min-width: 0; min-height: 44px; flex: 1; }
-  .workspace-main-panel--admin .role-policy-actions button:last-child { flex: 1; }
+  .workspace-main-panel--admin .role-policy-actions button { min-width: 0; min-height: 44px; flex: 1 1 auto; }
+  .workspace-main-panel--admin .role-policy-actions button:last-child { flex: 1 1 auto; }
 }

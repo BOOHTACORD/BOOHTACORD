@@ -1,6 +1,10 @@
-import { createApp, h, reactive } from 'vue'
+import { createApp, h, reactive, watch } from 'vue'
 import { createPinia } from 'pinia'
 import ConversationPane from '../../src/conversation/ConversationPane.vue'
+import { createVoiceVolumeControls } from '../../src/voice/participant_volume/controls'
+import { createParticipantVolumeSurfaceActions } from '../../src/voice/participant_volume/surface_actions'
+import { VoiceVolumePreferences } from '../../src/voice/participant_volume/preferences'
+import type { VoiceVolumeSession } from '../../src/voice/voice_volume_controls'
 import VoiceDock from '../../src/voice/VoiceDock.vue'
 import { browserSupportsTouchPtt } from '../../src/voice/touch_ptt'
 import WorkspaceMembersPanel from '../../src/workspace/WorkspaceMembersPanel.vue'
@@ -17,6 +21,35 @@ const channel = { id: 'voice-fixture', name: 'Общая голосовая ко
 const initialMode = params.get('mode') === 'PTT' ? 'PTT' : 'VAD'
 const state = reactive({ state: 'CONNECTED' as VoiceConnectionState, active: true, transferRequired: false, muted: initialMode === 'PTT', pttPressed: false, deafened: false, denied: false, deafenChanging: false, audioPlaybackBlocked: false, mode: initialMode as VoiceActivationMode, screen: 'IDLE' as ScreenShareState, selected: null as string | null, error: null as string | null, notice: null as VoiceDisconnectNotice | null, voiceVolumeParticipants: [{ id: 'peer', accountId: 'peer', name: 'Тестовый участник', microphoneMuted: false, speaking: false, volume: 100 }] })
 const events: string[] = []
+// Packet-2 acceptance hosts the real packet-1 guarded volume stack: exact target admission, the
+// real gain callback and plantable per-account preference storage (failStorage + flushVolumes).
+const gainEvents: { id: string; percent: number }[] = []
+const cardListeners = new Set<() => void>()
+const volumeSession = {
+  participantCards: () => ({
+    cards: () => state.voiceVolumeParticipants,
+    onChange: (listener: () => void) => { cardListeners.add(listener); return () => { cardListeners.delete(listener) } },
+  }),
+  remoteVoices: () => ({
+    isSpeaking: () => false,
+    setVolume: (id: string, percent: number) => {
+      const participant = state.voiceVolumeParticipants.find(candidate => candidate.id === id)
+      if (participant) participant.volume = percent
+      gainEvents.push({ id, percent })
+    },
+  }),
+  screenViewer: () => null,
+}
+const storedVolumes = new Map<string, string>()
+let storageFails = false
+let viewerAccount = 'self'
+const volumeControls = createVoiceVolumeControls(volumeSession as unknown as VoiceVolumeSession, async () => ({ accountId: viewerAccount }), new VoiceVolumePreferences({
+  getItem: (key: string) => storedVolumes.get(key) ?? null,
+  setItem: (key: string, value: string) => { if (storageFails) throw new Error('fixture storage failure'); storedVolumes.set(key, value) },
+}))
+const volumeSurface = createParticipantVolumeSurfaceActions(() => volumeControls)
+watch(() => state.voiceVolumeParticipants, () => { for (const listener of [...cardListeners]) listener() })
+void volumeControls.start()
 function toggleMicrophone() { events.push('microphone'); state.muted = !state.muted }
 function setTouchPttPressed(pressed: boolean) { events.push(pressed ? 'ptt:press' : 'ptt:release'); state.pttPressed = pressed; state.muted = !pressed }
 function toggleDeafen() { events.push('deafen'); state.deafened = !state.deafened }
@@ -29,14 +62,14 @@ const pinia = createPinia()
 const authors = useAuthorDirectory(pinia)
 authors.acceptOwnProfile({ account_id: 'self', login: 'self', display_name: 'Тестовый клиент', role: 'MEMBER', avatar_url: '/avatar', profile_revision: 2 })
 authors.acceptOwnProfile({ account_id: 'peer', login: 'peer', display_name: 'Тестовый участник', role: 'MEMBER', avatar_url: '/avatar', profile_revision: 3 })
-Object.assign(window, { __voiceFixture: { patch: (patch: Partial<typeof state>) => Object.assign(state, patch), events } })
+Object.assign(window, { __voiceFixture: { patch: (patch: Partial<typeof state>) => Object.assign(state, patch), events, gainEvents, storedVolumes, failStorage: (value: boolean) => { storageFails = value }, flushVolumes: () => volumeControls.flush(), switchViewer: async (accountId: string) => { viewerAccount = accountId; await volumeControls.stop(); await volumeControls.start() } } })
 createApp({ render: () => h('div', { class: 'app-shell', style: 'display:grid;grid-template-columns:280px minmax(0,1fr);height:100dvh' }, [
   h('aside', { class: params.has('closed') ? 'sidebar' : 'sidebar is-open', style: 'position:relative;width:280px;transform:none;min-width:0;z-index:1' }, [
     h('h1', { style: 'padding:16px;font-size:1rem' }, 'BOOHTACORD'),
     params.has('participants')
       ? h('div', { 'data-testid': 'dock-participants', style: 'flex:1;min-height:48px;padding:12px' }, 'Участники · Тестовый участник')
       : h('div', { style: 'flex:1' }),
-    params.has('members') ? h(WorkspaceMembersPanel, { activeVoiceChannel: state.active && state.state !== 'LEAVING' ? channel : null, selectedVoiceChannel: channel, participants: [{ id: 'peer', accountId: 'peer', name: 'Тестовый участник', speaking: false, microphoneMuted: false, volume: 100 }], presenceResolver: (_id: string, fallback: any) => fallback, role: 'MEMBER', selfMicrophoneMuted: false, selfMicrophoneUnavailable: false, selfName: 'Тестовый клиент', open: true, modal: false, style: 'position:relative;width:100%' }) : null,
+    params.has('members') ? h(WorkspaceMembersPanel, { activeVoiceChannel: state.active && state.state !== 'LEAVING' ? channel : null, selectedVoiceChannel: channel, participants: volumeControls.participants.value, presenceResolver: (_id: string, fallback: any) => fallback, role: 'MEMBER', selfMicrophoneMuted: false, selfMicrophoneUnavailable: false, selfName: 'Тестовый клиент', open: true, modal: false, style: 'position:relative;width:100%', onSetVolume: (participant: any, volume: number) => volumeSurface.set(participant, volume), onRestoreVolume: (participant: any) => volumeSurface.restore(participant), onResetVolume: (participant: any) => volumeSurface.reset(participant) }) : null,
     h(VoiceDock, { class: 'mobile-voice-dock', channel: state.active ? channel : null, activeSession: state.active, error: state.error, notice: state.notice, activationMode: state.mode, touchPttEnabled: params.get('touchPtt') === '1' || browserSupportsTouchPtt(), setTouchPttPressed, deafened: state.deafened, deafenChanging: state.deafenChanging, microphoneMuted: state.muted, microphonePermissionDenied: state.denied, audioPlaybackBlocked: state.audioPlaybackBlocked, screenShareState: state.screen, connectionQuality: 'GOOD', pingMs: 42, participantCount: 2, state: state.state, onLeave: leave, onStartScreen: startScreen, onStopScreen: stopScreen, onToggleMicrophone: toggleMicrophone, onToggleDeafen: toggleDeafen, onResumeAudio: resumeAudioPlayback }),
   ]),
   h('main', { class: 'main', style: 'min-width:0' }, [h(ConversationPane, {
@@ -45,9 +78,12 @@ createApp({ render: () => h('div', { class: 'app-shell', style: 'display:grid;gr
     screenError: null, screenDiagnostics: { audioTrack: 'UNKNOWN', connectionQuality: 'UNKNOWN', source: 'UNKNOWN', measured: null }, screenProfile: null, selectedScreenProfile: 'P1080_30', screenState: state.screen,
     // Intentionally retain stale cards/selection after leave to test the presentation boundary.
     screenViewerCards: state.screen === 'IDLE' ? [] : cards, selectedScreenStreamId: state.selected, selectedScreenAudioVolume: 100, screenAudioMuted: false, screenViewerEnded: false, screenViewerError: null,
-    selfMicrophoneMuted: state.muted, selfMicrophoneUnavailable: state.denied, selfSpeaking: false, voiceVolumeError: null, voiceVolumeParticipants: state.voiceVolumeParticipants,
+    selfMicrophoneMuted: state.muted, selfMicrophoneUnavailable: state.denied, selfSpeaking: false, voiceVolumeError: volumeControls.error.value, voiceVolumeParticipants: volumeControls.participants.value,
     voiceRoster: { channelId: channel.id, revision: 1, participants: [] }, toggleMicrophone, toggleDeafen,
     onJoin: (_id: string, _transfer?: boolean, mode?: string) => { events.push(mode === 'listener' ? 'listener' : 'join'); state.state = 'JOINING' }, onLeave: leave, onStartScreen: startScreen, onStopScreen: stopScreen,
+    onSetParticipantVolume: (participant: any, percent: number) => volumeSurface.set(participant, percent),
+    onRestoreParticipantVolume: (participant: any) => volumeSurface.restore(participant),
+    onResetParticipantVolume: (participant: any) => volumeSurface.reset(participant),
   })]),
 ]) }).use(pinia).mount('#app')
 

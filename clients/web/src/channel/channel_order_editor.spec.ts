@@ -38,3 +38,45 @@ describe('channel order editor', () => {
     expect(JSON.parse(String(request.mock.calls[1][1].body))).toEqual({ expected_revision: 8, ids: ['voice-b', 'voice-a'] })
   })
 })
+
+describe('channel order editor busy direction', () => {
+  const three = [category('cat-a', ['voice-a', 'voice-b', 'voice-c'])]
+
+  it('an admitted move owns the busy direction and refuses duplicates and the opposite while held', async () => {
+    let release!: () => void
+    const held = new Promise<void>(resolve => { release = resolve })
+    const request = vi.fn().mockImplementationOnce(() => held.then(() => new Response(JSON.stringify({ revision: 8 }))))
+    const editor = createChannelOrderEditor(() => ({ categories: three, revision: 7, selectedCategoryId: 'cat-a', selectedChannelId: 'voice-b' }), vi.fn(), request)
+    const moving = editor.move(-1)
+    expect(editor.movingDirection.value).toBe(-1)
+    expect(editor.pending.value).toBe(true)
+    await expect(editor.move(-1)).resolves.toBe(false)
+    await expect(editor.move(1)).resolves.toBe(false)
+    expect(request).toHaveBeenCalledTimes(1)
+    release()
+    await expect(moving).resolves.toBe(true)
+    expect(editor.movingDirection.value).toBeNull()
+    expect(editor.pending.value).toBe(false)
+  })
+
+  it('the reviewed apply never marks a moving direction while it is held', async () => {
+    let revision = 7
+    let release!: () => void
+    const held = new Promise<void>(resolve => { release = resolve })
+    const request = vi.fn()
+      .mockResolvedValueOnce(new Response(null, { status: 409 }))
+      .mockImplementationOnce(() => held.then(() => new Response(JSON.stringify({ revision: 9 }))))
+    const editor = createChannelOrderEditor(() => ({ categories: three, revision, selectedCategoryId: 'cat-a', selectedChannelId: 'voice-b' }), vi.fn(), request)
+    await expect(editor.move(-1)).resolves.toBe(false)
+    expect(editor.conflict.value).toBe(true)
+    revision = 8
+    editor.sync()
+    const applying = editor.applyReviewed()
+    expect(editor.movingDirection.value).toBeNull()
+    expect(editor.pending.value).toBe(true)
+    release()
+    await expect(applying).resolves.toBe(true)
+    expect(editor.movingDirection.value).toBeNull()
+    expect(JSON.parse(String(request.mock.calls[1][1].body))).toEqual({ expected_revision: 8, ids: ['voice-b', 'voice-a', 'voice-c'] })
+  })
+})

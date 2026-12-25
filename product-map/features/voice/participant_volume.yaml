@@ -1,0 +1,30 @@
+{
+  "components": [
+    {"id": "cmp.web.participant_volume_controls", "paths": [
+      "clients/web/src/voice/participant_volume/ParticipantVolumeControls.vue",
+      "clients/web/src/voice/participant_volume/surface_actions.ts",
+      "clients/web/src/voice/participant_volume/view.ts",
+      "clients/web/src/voice/participant_volume/controls.ts",
+      "clients/web/src/voice/participant_volume/types.ts"
+    ]}
+  ],
+  "features": [
+    {
+      "id": "voice.participant_volume_local",
+      "title": "Локальная громкость участника",
+      "domain": "voice",
+      "description": "Общее семейство триггеров локальной громкости участника для текущего пользователя: слайдер 0–200 шагом 1 с точным процентом, явные кнопки «Приглушить для меня»/«Вернуть звук» и «Сбросить 100%», локальное пояснение, что изменение влияет только на то, как этому участнику слышит текущий пользователь на этом устройстве, и никакого деструктивного или удалённого управления. Один и тот же компонент обслуживает карточку участника голосового канала и поповер профиля участника; представление громкости при синхронизации помечает каждую отрисованную строку неизменяемым токеном цели (id участника, аккаунт, область владельца, ревизия), обе поверхности передают именно эту отрисованную строку, а токен передаётся напрямую в защищённый допуск пакета-1, не пересоздаваясь при вызове действия; панель участников захватывает отрисованную строку при открытии профиля, а карточки голосовой комнаты ключуются по аккаунту, поэтому повторное использование идентификатора сеанса перемонтирует карточку вместо сохранения устаревших элементов управления; устаревшая, вышедшая, заменённая или чужая по эпохе строка отклоняется при допуске, а управление никогда не применяется к другому аккаунту.",
+      "target_revision": null,
+      "behavior_revisions": [],
+      "parity_ids": [],
+      "components": ["cmp.web.participant_volume_controls"],
+      "platforms": {
+        "web": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
+        "windows": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
+        "macos": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
+        "android": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
+        "ios": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null}
+      }
+    }
+  ]
+}

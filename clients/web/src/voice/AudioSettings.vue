@@ -16,7 +16,8 @@ import ProcessingDetails from './ProcessingDetails.vue'
 import { microphoneMeter } from './microphone_processing/runtime'
 import VoiceAudioDiagnostics from './audio_diagnostics/Diagnostics.vue'
 import type { VoiceAudioDiagnostics as AudioSnapshot } from './audio_diagnostics/model'
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import ActionButton from '../shared/action_button/ActionButton.vue'
 
 const props = defineProps<{
   activationError: string | null
@@ -37,11 +38,11 @@ const props = defineProps<{
   microphoneTrack?: MediaStreamTrack
   inputDeviceId?: string
   inputWarning?: string | null
-  inputSwitching?: boolean
+  inputSwitching?: boolean; refreshing?: boolean
 }>()
 
 const emit = defineEmits<{
-  load: []
+  load: [done?: () => void]
   select: [kind: AudioDeviceKind, deviceId: string]
   setActivation: [mode: VoiceActivationMode]
   setProcessing: [processing: AudioProcessingOptions]
@@ -53,9 +54,16 @@ const windowsAudioGuidance = typeof navigator !== 'undefined' && /Windows/i.test
 const entry = ref<HTMLElement | null>(null)
 const { selectedInput, selectedOutput, selectedInputLabel, selectedOutputLabel, deviceWarning, choose } =
   useAudioDeviceSelection(props, (kind, id) => emit('select', kind, id))
-let focusFrame: number | null = null
-function refreshDevices(): void { emit('load') }
-onMounted(() => { focusFrame = window.requestAnimationFrame(() => entry.value?.focus()); refreshDevices() })
+let focusFrame: number | null = null, refreshTicket = 0, refreshTicketGuard = false
+onMounted(() => { focusFrame = window.requestAnimationFrame(() => entry.value?.focus()); emit('load') })
+// The rendered disabled gate drops the focus to the body while the refresh is held, so the real trigger and its focus state are captured before the first await; the owner confirms the whole admitted pipeline through the optional done callback, and focus returns only while this ticket is still the admitted one, the trigger is connected again and the focus actually fell to the body. A rejected intent never receives the callback and leaves no local flag behind: the owner-wide refreshing prop and the real store state are the only busy gates, so nothing can strand the control after the owner settles. A same-task duplicate would still see the stale props.refreshing before the Vue flush and would increment the very ticket the admitted callback checks, so a non-rendered guard admits exactly one ticket allocation per task burst and releases after the nextTick scheduled past the emit; it is never a busy flag and the owner pending/state alone drive aria-busy and disabled.
+function refreshClicked(event: MouseEvent): void {
+  if (props.refreshing || refreshTicketGuard) return
+  refreshTicketGuard = true
+  const trigger = event.currentTarget as HTMLElement, wasFocused = document.activeElement === trigger, ticket = ++refreshTicket
+  emit('load', () => { if (ticket !== refreshTicket) return; void nextTick().then(() => { if (!wasFocused || ticket !== refreshTicket || !trigger.isConnected) return; if (document.activeElement === document.body) trigger.focus() }) })
+  void nextTick().then(() => { refreshTicketGuard = false })
+}
 onBeforeUnmount(() => { if (focusFrame !== null) window.cancelAnimationFrame(focusFrame) })
 function capturePttKey(event: KeyboardEvent): void {
   if (!recordingPttKey.value) return
@@ -69,7 +77,7 @@ function capturePttKey(event: KeyboardEvent): void {
     <header class="audio-settings-heading"><h1>Настройки аудио</h1></header>
     <p v-if="error" class="state state-error" role="alert">{{ error }}</p><p v-if="deviceWarning" class="state state-error" role="status">{{ deviceWarning }}</p>
     <div class="audio-settings-panel">
-      <section class="audio-device-section"><header><h2>Устройства</h2><button class="audio-device-refresh gc-button gc-button--ghost" type="button" :disabled="state === 'LOADING'" @click="emit('load')">{{ state === 'LOADING' ? 'Ищем устройства…' : 'Обновить устройства' }}</button></header>
+      <section class="audio-device-section"><header><h2>Устройства</h2><ActionButton class="audio-device-refresh" variant="secondary" label="Обновить устройства" busy-label="Ищем устройства…" :busy="refreshing || state === 'LOADING'" :disabled="refreshing || state === 'LOADING'" @click="refreshClicked" /></header>
         <template v-if="state === 'READY'">
           <label>Микрофон<select class="gc-field" :value="selectedInput" :title="selectedInputLabel" :disabled="inputSwitching" @change="choose('audioinput', $event)"><option v-if="!devices.inputs.some(device => device.id === 'default')" value="default">Системный микрофон</option><option v-if="selectedInput !== 'default' && !devices.inputs.some(device => device.id === selectedInput)" :value="selectedInput" disabled>Выбранный микрофон недоступен</option><option v-for="device in devices.inputs" :key="device.id" :value="device.id">{{ device.label }}</option></select></label>
           <p v-if="inputSwitching" role="status">Переключаем микрофон…</p><p v-else-if="inputWarning" class="state state-error" role="status">{{ inputWarning }}</p>
@@ -108,3 +116,4 @@ function capturePttKey(event: KeyboardEvent): void {
     </div>
   </section>
 </template>
+<style scoped>.audio-device-section > header button.action-button { border-radius: var(--gc-radius-md); padding: 0 var(--gc-space-4); font-weight: var(--gc-weight-semibold); min-height: 44px; } /* The playback heading is one unbreakable word; at 320px root text 200 percent its min-content exceeds the nested card, so it may wrap instead of overflowing the card. */ .audio-playback-section h2 { overflow-wrap: anywhere; }</style>

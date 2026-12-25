@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { api, expect, openNavigation } from './request.mjs'
 import { clickFailureStage } from './click_diagnostic.mjs'
+import { awaitDeviceRefreshIdle, deviceRefreshGateStage } from './device_refresh_gate.mjs'
 
 // Owned disposable accounts and actual Go API. Never emits credentials or payloads.
 export async function personalSettings(page, input, report) {
@@ -54,7 +55,16 @@ export async function liveAudioSettings(page, input, report) {
   await page.getByRole('button', { name: 'Настройки аудио', exact: true }).click()
   const advanced = page.locator('.audio-advanced'), summary = advanced.locator(':scope > summary')
   await expect(advanced).not.toHaveAttribute('open', '')
-  await expect(page.getByRole('button', { name: 'Обновить устройства', exact: true })).toHaveCSS('opacity', '1')
+  // The owner refresh pipeline legitimately holds the control busy while it runs and the shared
+  // ActionButton hides the idle label, so synchronize on the rendered busy gate before the
+  // unchanged idle-CTA check; a stuck pipeline fails here by name with bounded stage markers.
+  try {
+    await awaitDeviceRefreshIdle(page)
+    await expect(page.getByRole('button', { name: 'Обновить устройства', exact: true })).toHaveCSS('opacity', '1')
+  } catch (error) {
+    console.log('stage=settings-live-audio-refresh-gate ' + await deviceRefreshGateStage(page).catch(() => 'markers=unavailable'))
+    throw error
+  }
   await page.screenshot({ path: input.directory + '/settings-audio-basic.png' })
   await summary.click()
   const echo = page.getByRole('switch', { name: /Подавление эха/ }), gain = page.getByRole('slider', { name: /Громкость микрофона/ })

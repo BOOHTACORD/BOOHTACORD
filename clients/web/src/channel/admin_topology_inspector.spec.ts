@@ -8,12 +8,19 @@ import AdminTopologyControls from './AdminTopologyControls.vue'
 import AdminChannelRename from './AdminChannelRename.vue'
 import AdminChannelMove from './AdminChannelMove.vue'
 import AdminChannelOrder from './AdminChannelOrder.vue'
+import AdminTextArchive from './AdminTextArchive.vue'
 
 const categories = [
   { id: 'cat-a', name: 'Игры', position: 0, channels: [
     { id: 'voice-a', name: 'Команда', kind: 'VOICE' as const, position: 0, admissionClosed: false },
   ] },
   { id: 'cat-b', name: 'Общее', position: 1, channels: [] },
+]
+
+const textCategories = [
+  { id: 'cat-a', name: 'Игры', position: 0, channels: [
+    { id: 'text-a', name: 'Чат команды', kind: 'TEXT' as const, position: 0, admissionClosed: false },
+  ] },
 ]
 
 describe('administrator topology inspector', () => {
@@ -40,5 +47,14 @@ describe('administrator topology inspector', () => {
       expect(html).not.toContain('name="order-channel"')
       expect(html).toContain(visible)
     }
+  })
+
+  it('renders the destructive archive submit through the shared ActionButton contract', async () => {
+    const html = await renderToString(createSSRApp(AdminTextArchive, { accountId: 'account-1', categories: textCategories, revision: 7, channelId: 'text-a' }))
+    expect(html).toContain('action-button--destructive')
+    expect(html).toContain('type="submit"')
+    expect(html).toContain('Архивировать канал')
+    // The busy label is reserved in the idle markup so the pending swap never resizes the control.
+    expect(html).toContain('Архивируем…')
   })
 })

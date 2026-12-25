@@ -10,6 +10,8 @@ export interface CategoryEditorSnapshot { categories: TopologyCategory[]; revisi
 export function createCategoryEditor(snapshot: () => CategoryEditorSnapshot, changed: () => void, request?: AdminTopologyRequest) {
   const renameDraft = ref('')
   const pending = ref(false)
+  const renaming = ref(false)
+  const movingDirection = ref<-1 | 1 | null>(null)
   const conflict = ref(false)
   const needsRefresh = ref(false)
   const error = ref<string | null>(null)
@@ -66,6 +68,7 @@ export function createCategoryEditor(snapshot: () => CategoryEditorSnapshot, cha
       return false
     }
     pending.value = true
+    renaming.value = true
     try {
       const renamed = await renameCategory(current.selectedCategoryId, renameDraft.value, current.revision, request)
       renameDraft.value = renamed.name
@@ -75,7 +78,7 @@ export function createCategoryEditor(snapshot: () => CategoryEditorSnapshot, cha
       changed()
       return true
     } catch (cause) { failed(cause); return false }
-    finally { pending.value = false }
+    finally { pending.value = false; renaming.value = false }
   }
 
   async function move(direction: -1 | 1): Promise<boolean> {
@@ -89,6 +92,7 @@ export function createCategoryEditor(snapshot: () => CategoryEditorSnapshot, cha
     error.value = null
     status.value = null
     pending.value = true
+    movingDirection.value = direction
     try {
       await reorderCategories(ids, current.revision, request)
       needsRefresh.value = true
@@ -96,8 +100,8 @@ export function createCategoryEditor(snapshot: () => CategoryEditorSnapshot, cha
       changed()
       return true
     } catch (cause) { failed(cause); return false }
-    finally { pending.value = false }
+    finally { pending.value = false; movingDirection.value = null }
   }
 
-  return { canMove, conflict, error, move, needsRefresh, pending, rename, renameDraft, setRenameDraft, status, sync }
+  return { canMove, conflict, error, move, movingDirection, needsRefresh, pending, renaming, rename, renameDraft, setRenameDraft, status, sync }
 }

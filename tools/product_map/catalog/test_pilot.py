@@ -39,7 +39,8 @@ class VoiceSliceTests(unittest.TestCase):
         self.assertEqual({f['id'] for f in result['features']}, {
             'voice.controls', 'voice.attempt_ownership', 'voice.long_recovery', 'voice.roster_long_recovery',
             'voice.room_event_sounds',
-            'voice.event-sounds-private-melody', 'voice.idle-afk', 'voice.windows_local_recording'})
+            'voice.event-sounds-private-melody', 'voice.idle-afk', 'voice.windows_local_recording',
+            'voice.participant_volume_local'})
         self.assertTrue({'cmp.backend.voice_join_sound_routes',
                          'cmp.backend.voice_join_sound_service',
                          'cmp.web.voice_controls', 'cmp.web.voice_attempt_owner', 'cmp.flutter.voice_controller', 'cmp.flutter.voice_attempt_owner',

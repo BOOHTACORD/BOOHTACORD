@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import popover from '../workspace/MemberPopover.vue?raw'
 import members from '../workspace/WorkspaceMembersPanel.vue?raw'
+import kick from '../workspace/member_popover_kick.ts?raw'
 const css = readFileSync(new URL('./design_v2_member_popover.css', import.meta.url), 'utf8')
 
 describe('V2 member popover', () => {
@@ -23,6 +24,9 @@ describe('V2 member popover', () => {
   })
 
   it('retains the existing profile API, DM, volume and scoped kick actions', () => {
-    for (const expected of ['loadMember', 'Escape', 'openDM', 'setVolume', 'kickVoiceParticipant']) expect(popover).toContain(expected)
+    for (const expected of ['loadMember', 'Escape', 'openDM', 'setVolume', 'useMemberKickCommand']) expect(popover).toContain(expected)
+    expect(kick).toContain('kickVoiceParticipant')
+    expect(kick).toContain('loadVoiceRosters')
+    expect(members).toContain('participant-session-i-d="selectedVoiceParticipant?.id ?? null"')
   })
 })

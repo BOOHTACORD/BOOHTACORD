@@ -1,9 +1,18 @@
 .admin-audit-filters { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--gc-space-3); border: 1px solid var(--gc-border-subtle); border-radius: var(--gc-radius-lg); padding: var(--gc-space-4); background: var(--gc-surface); }
 .admin-audit-filters label { display: grid; min-width: 0; gap: var(--gc-space-2); color: var(--gc-text-secondary); font-size: var(--gc-text-caption); }
-.admin-audit-filters input, .admin-audit-filters select { width: 100%; min-height: 40px; border: 1px solid var(--gc-border-control); border-radius: var(--gc-radius-sm); padding: 0 var(--gc-space-2); color: var(--gc-text-primary); background: var(--gc-input); color-scheme: dark; }
+.admin-audit-filters input, .admin-audit-filters select { width: 100%; min-width: 0; min-height: 40px; border: 1px solid var(--gc-border-control); border-radius: var(--gc-radius-sm); padding: 0 var(--gc-space-2); color: var(--gc-text-primary); background: var(--gc-input); color-scheme: dark; }
 .admin-audit-filters button { grid-column: 1 / -1; justify-self: start; min-height: 40px; border: 1px solid var(--gc-border-control); border-radius: var(--gc-radius-sm); padding: 0 var(--gc-space-3); color: var(--gc-text-primary); background: var(--gc-surface); }
 .admin-audit-results { margin: 0; color: var(--gc-text-muted); font-size: var(--gc-text-caption); }
 .admin-audit-scope { margin: 0; color: var(--gc-text-muted); font-size: var(--gc-text-caption); }
+/* Audit-scoped read-control containment: the 8px inline padding keeps both complete 5px focus
+   rings clear of the panel clipping boundary, the heading wraps instead of pushing the refresh
+   off-screen at root 200 percent, and the scroll margin keeps the focused ring whole. */
+.admin-audit { padding-inline: var(--gc-space-2); }
+.admin-audit .admin-section-heading { flex-wrap: wrap; }
+.admin-audit .action-button { scroll-margin: var(--gc-space-2); }
+/* The shared foundation heading-hover rule out-specifies the shared secondary :active paint, so
+   the audit heading restore brings the pressed surface-selected token back for the read control. */
+.admin-audit .admin-section-heading > button.action-button--secondary:active { background: var(--gc-surface-selected); }
 .admin-audit-day { border: 1px solid var(--gc-border-subtle); border-radius: var(--gc-radius-lg); padding: 0 var(--gc-space-4); background: var(--gc-surface); }
 .admin-audit-day h3 { margin: 0; border-bottom: 1px solid var(--gc-border-subtle); padding: var(--gc-space-4) 0 var(--gc-space-3); color: var(--gc-text-secondary); font-size: var(--gc-text-small); }
 .admin-audit-day .audit-event-list li { gap: var(--gc-space-2); padding: var(--gc-space-3) 0; }

@@ -1,0 +1,26 @@
+{
+  "components": [
+    {"id": "cmp.web.member_popover", "paths": [
+      "clients/web/src/workspace/member_popover_kick.ts"
+    ]}
+  ],
+  "features": [
+    {
+      "id": "workspace.member_popover",
+      "title": "Карточка участника: отключение от голоса",
+      "domain": "workspace",
+      "description": "Web-карточка профиля участника: деструктивная команда отключения участника от голосового канала доступна администратору только при общем голосовом канале; каждая попытка фиксирует контекст аккаунта, голосового канала и сессии участника и синхронно блокируется, пока идентичность неполна либо пока сбоя, требующего перепроверки (конфликт 409 или неподтверждённый результат), не доказано присутствие цели; явный повтор после перепроверки возможен только после подтверждения присутствия цели в снимке состава голосовых каналов, 429/503 сохраняют прямой повтор, смена контекста аннулирует доказанное состояние, автоматический повтор исключён.",
+      "target_revision": null,
+      "behavior_revisions": [],
+      "parity_ids": [],
+      "components": ["cmp.web.member_popover"],
+      "platforms": {
+        "web": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
+        "windows": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
+        "macos": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
+        "android": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
+        "ios": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null}
+      }
+    }
+  ]
+}

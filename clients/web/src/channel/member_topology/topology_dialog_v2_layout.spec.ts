@@ -2,14 +2,21 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 const component = readFileSync(new URL('./ChannelTopologyActions.vue', import.meta.url), 'utf8')
+const feedback = readFileSync(new URL('./topology_create_feedback.ts', import.meta.url), 'utf8')
 const styles = readFileSync(new URL('../../design/design_v2_overlays.css', import.meta.url), 'utf8')
 const presentation = readFileSync(new URL('../../design/design_v2_topology_dialog.css', import.meta.url), 'utf8')
 
 describe('Design V2 topology creation dialog', () => {
   it('labels channel and category creation while keeping server mutation handlers', () => {
     for (const text of ['Создать канал', 'Создать раздел', 'Название канала', 'Название раздела', 'Раздел', 'Отмена']) expect(component).toContain(text)
-    expect(component).toContain('createMemberChannel(categoryId.value, name.value, kind.value, requestId)')
-    expect(component).toContain('createMemberCategory(name.value, requestId)')
+    // Packet 3a (#956 U15 B): the create mutation moved behind the attempt/gate feedback leaf. The owner
+    // admits an immutable attempt and drives it through create.run; the leaf keeps the server calls.
+    // Packet 3a review: the attempt and the generation fence are captured before submit's first await,
+    // so a same-tick account switch can never let the old activation dispatch into the new context.
+    expect(component).toContain('create.admit(props.accountId, kind.value, categoryId.value, name.value)')
+    expect(component).toContain('create.run(attempt)')
+    expect(feedback).toContain('createMemberCategory(attempt.name, attempt.nonce, request)')
+    expect(feedback).toContain('createMemberChannel(attempt.categoryId, attempt.name, attempt.kind, attempt.nonce, request)')
     expect(component).toContain('props.permissions')
     expect(component).toContain('@keydown.esc.stop.prevent="close()"')
     expect(component).toContain('@keydown.stop="containModalTab($event, dialogForm)"')

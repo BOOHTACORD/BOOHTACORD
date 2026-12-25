@@ -1,0 +1,123 @@
+{
+  "components": [
+    {"id": "cmp.web.member_directory_commands", "paths": [
+      "clients/web/src/admin/members/admin_member_request_message.ts",
+      "clients/web/src/admin/members/member_command_state.ts",
+      "clients/web/src/admin/members/member_filters.ts",
+      "clients/web/src/admin/members/member_reset_feedback.ts",
+      "clients/web/src/admin/members/member_save_feedback.ts"
+    ]},
+    {"id": "cmp.web.category_commands", "paths": [
+      "clients/web/src/channel/category_command_state.ts",
+      "clients/web/src/channel/category_delete_command.ts"
+    ]},
+    {"id": "cmp.web.channel_topology_readback", "paths": ["clients/web/src/channel/topology_readback.ts"]},
+    {"id": "cmp.web.conflict_decision_focus", "paths": ["clients/web/src/channel/conflict_review/decision_focus.ts"]},
+    {"id": "cmp.web.topology_create_feedback", "paths": ["clients/web/src/channel/member_topology/topology_create_feedback.ts"]},
+    {"id": "cmp.web.topology_remove_feedback", "paths": ["clients/web/src/channel/member_topology/topology_remove_feedback.ts"]}
+  ],
+  "features": [
+    {
+      "id": "admin.member_directory",
+      "title": "Управление участниками",
+      "domain": "admin",
+      "description": "Листья владельца каталога участников: синхронные per-account ворота команд save и reset, собственная команда явного refresh с возвратом фокуса, домен фильтров (три черновика, производимые видимые строки и локальный сброс без запроса), сопоставление ошибок запросов каталога в пользовательские сообщения и per-account обратная связь команд save и reset, независимая от слотов каталога: у save — ворота неподтверждённого исхода до авторитетного чтения, у reset — сохраняемое ограждение неподтверждённого исхода, которое ни одно чтение не разрешает, с явным подтверждённым восстановлением.",
+      "target_revision": null,
+      "behavior_revisions": [],
+      "parity_ids": [],
+      "components": ["cmp.web.member_directory_commands"],
+      "platforms": {
+        "web": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
+        "windows": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
+        "macos": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
+        "android": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
+        "ios": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null}
+      }
+    },
+    {
+      "id": "admin.category_management",
+      "title": "Управление разделами",
+      "domain": "admin",
+      "description": "Состояние и lifecycle команд управления разделами: локальное состояние владельца (черновик создания, мутационные ворота, локальная пара feedback и производный busy-гейт) и lifecycle удаления пустого раздела с синхронным допуском подтверждения, инвалидацией устаревшего подтверждения при смене цели, счёта, списка или ревизии и точным подтверждённым DELETE.",
+      "target_revision": null,
+      "behavior_revisions": [],
+      "parity_ids": [],
+      "components": ["cmp.web.category_commands"],
+      "platforms": {
+        "web": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
+        "windows": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
+        "macos": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
+        "android": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
+        "ios": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null}
+      }
+    },
+    {
+      "id": "admin.channel_topology_readback",
+      "title": "Обновление списка топологии",
+      "domain": "admin",
+      "description": "Общий допуск явного readback-обновления списка топологии: один синхронный latch между всеми владельцами отклоняет same-task дубликаты до prop-flush, а ограниченное состояние владельца возвращает фокус записанному триггеру только при неизменном выборе, действительно потерянном фокусе и подключённом не disabled триггере.",
+      "target_revision": null,
+      "behavior_revisions": [],
+      "parity_ids": [],
+      "components": ["cmp.web.channel_topology_readback"],
+      "platforms": {
+        "web": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
+        "windows": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
+        "macos": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
+        "android": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
+        "ios": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null}
+      }
+    },
+    {
+      "id": "admin.comparison_decision_focus",
+      "title": "Фокус решения сравнения",
+      "domain": "admin",
+      "description": "Контракт фокуса решений сравнения: записанная цель возвращает фокус только когда фокус действительно упал на body, цель всё ещё подключена и не disabled; getter резолвится после render-flush, когда review уже исчез, а retained-контроль владельца снова допущен.",
+      "target_revision": null,
+      "behavior_revisions": [],
+      "parity_ids": [],
+      "components": ["cmp.web.conflict_decision_focus"],
+      "platforms": {
+        "web": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
+        "windows": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
+        "macos": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
+        "android": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
+        "ios": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null}
+      }
+    },
+    {
+      "id": "admin.topology_create_feedback",
+      "title": "Создание разделов и каналов",
+      "domain": "admin",
+      "description": "Лист обновления диалога создания разделов и каналов топологии участника: каждая попытка синхронно фиксирует неизменяемую идентичность (аккаунт, тип, категория, имя, nonce) до отправки, и повтор того же намерения переиздаёт ту же команду с тем же nonce; смена аккаунта или намерения, а также закрытие и повторное открытие диалога повышают поколение, поэтому поздний исход никогда не достигается в новый контекст и не представляется там, но хранит ворота для своего происхождения — возврат к воротам переиздаёт их, а не слепое дублирование; неподтверждённый исход (обрыв транспорта, таймаут, прочий 5xx) воротит только свою пару аккаунт+намерение и предлагает два явных пути: «Проверить результат команды» — авторитетное чтение расписки команды этого актора (GET /api/v1/topology-commands/{clientRequestID}: 200 доказывает коммит и подтверждает исход, 404 никогда не доказывает неисполнение и хранит ворота), и «Повторить ту же команду» — явный повтор той же команды с тем же nonce (атомарность расписки и ресурс под блокировкой топологии делает повтор безопасным); автоматический повтор исключён, новый nonce для нерешённого намерения не выдаётся, ресурс с тем же именем в обновлённой топологии никогда не разрешает ворота; определённые отклонения сохраняют черновик и идентичность: 403 обновляет реальные разрешения без ворот, 409 требует авторитетного чтения топологии, 429/503 сохраняют осознанный повтор, 401 следует пути сессии; основной submit неактивен при воротном намерении (синтетическая активация не создаёт нового POST), а поздний успех старого актора не затрагивает новый контекст.",
+      "target_revision": null,
+      "behavior_revisions": [],
+      "parity_ids": [],
+      "components": ["cmp.web.topology_create_feedback"],
+      "platforms": {
+        "web": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
+        "windows": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
+        "macos": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
+        "android": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
+        "ios": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null}
+      }
+    },
+    {
+      "id": "admin.topology_remove_feedback",
+      "title": "Удаление разделов, архивация и закрытие голосового канала",
+      "domain": "admin",
+      "description": "Лист обратной связи деструктивной семьи топологии участника — удаление пустого раздела, архивация текстового канала и закрытие голосового канала через один общий подтверждённый поток: один синхронный допуск на все три команды, поэтому дублирующий триггер никогда не меняет метку удерживаемого диалога подтверждения и не создаёт запрос; после подтверждения #952 владелец заново сверяет цель, аккаунт и ревизию, а удержание диалога отменяется при утрате актуальности цели; каждая попытка фиксирует неизменяемую идентичность (аккаунт, тип, цель, nonce) до отправки, один nonce на пару аккаунт+цель; смена аккаунта или цели повышает поколение, поэтому поздний исход никогда не достигается в новый контекст и не представляется там, но хранит ворота для своего происхождения — возврат к воротам переиздаёт их, а не слепое дублирование; неподтверждённый исход (обрыв транспорта, таймаут, прочий 5xx) воротит только свою пару аккаунт+цель, триггер воротной цели неактивен (синтетическая активация не создаёт ни подтверждения, ни запроса), и предлагаются два явных пути: «Проверить результат команды» — авторитетное чтение расписки этого актора (GET /api/v1/topology-commands/{clientRequestID}: 200, совпадающий по актору/nonce/цели, подтверждает исход без повторной мутации, расписка с чужой целью никогда не доказывает попытку, 404 никогда не доказывает неисполнение — транзакция может быть ещё в пути — и разблокирует повтор), и «Повторить ту же команду» — явный повтор той же команды с тем же nonce только за свежим явным подтверждением текущей цели, аккаунта и ревизии (атомарность расписки и ресурс под блокировкой топологии делает повтор безопасным); автоматический повтор исключён, новый nonce для нерешённой попытки не выдаётся; определённые отклонения: 401 следует пути сессии, 403 обновляет реальные разрешения и отзыв снимает триггер без повтора, 404 вне контракта мутаций как отказ по цели, 409 требует авторитетного чтения топологии, 429/503 сохраняют осознанный повтор с тем же nonce; успех голосового закрытия остаётся в пределах принятого состояния 202 CLOSING и никогда не обещает физическое отключение от SFU.",
+      "target_revision": null,
+      "behavior_revisions": [],
+      "parity_ids": [],
+      "components": ["cmp.web.topology_remove_feedback"],
+      "platforms": {
+        "web": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
+        "windows": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
+        "macos": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
+        "android": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
+        "ios": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null}
+      }
+    }
+  ]
+}

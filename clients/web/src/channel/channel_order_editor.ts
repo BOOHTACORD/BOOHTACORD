@@ -9,6 +9,7 @@ export interface ChannelOrderSnapshot { categories: TopologyCategory[]; revision
 
 export function createChannelOrderEditor(snapshot: () => ChannelOrderSnapshot, changed: () => void, request?: AdminTopologyRequest) {
   const pending = ref(false)
+  const movingDirection = ref<-1 | 1 | null>(null)
   const conflict = ref(false)
   const needsRefresh = ref(false)
   const error = ref<string | null>(null)
@@ -47,13 +48,19 @@ export function createChannelOrderEditor(snapshot: () => ChannelOrderSnapshot, c
 
   async function move(direction: -1 | 1): Promise<boolean> {
     if (!canMove(direction)) return false
-    const current = snapshot()
-    const ids = orderedIds()
-    const index = ids.indexOf(current.selectedChannelId)
-    const neighbor = ids[index + direction]
-    ids[index + direction] = ids[index]
-    ids[index] = neighbor
-    return submit(ids)
+    // The admitted normal move owns the busy direction jointly with pending and clears it in
+    // finally; the reviewed apply goes through submit without touching it, so during a held
+    // reviewed apply both direction controls stay disabled but never busy.
+    movingDirection.value = direction
+    try {
+      const current = snapshot()
+      const ids = orderedIds()
+      const index = ids.indexOf(current.selectedChannelId)
+      const neighbor = ids[index + direction]
+      ids[index + direction] = ids[index]
+      ids[index] = neighbor
+      return await submit(ids)
+    } finally { movingDirection.value = null }
   }
   async function submit(ids:string[]):Promise<boolean> {
     const current=snapshot(),before=orderedIds()
@@ -86,5 +93,5 @@ export function createChannelOrderEditor(snapshot: () => ChannelOrderSnapshot, c
     return submit([...ids])
   }
   function discard():void {conflict.value=false;review.reset();error.value=null}
-  return { canMove,conflict,review,applyReviewed,discard,error,move,needsRefresh,pending,status,sync }
+  return { canMove,conflict,review,applyReviewed,discard,error,move,movingDirection,needsRefresh,pending,status,sync }
 }

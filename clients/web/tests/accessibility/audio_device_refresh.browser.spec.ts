@@ -1,0 +1,113 @@
+import { expect, test, type Page } from '@playwright/test'
+import { BUSY_LABEL, deviceStats, mountAudioDeviceRefresh, refreshOf, SCAN_ERROR, visibleRefreshLabel } from './audio_device_refresh_fixture'
+
+// The actual audio device refresh under the real workspace owner: the mount auto refresh and an
+// explicit click share one synchronous admission, so same-task duplicates and synthetic clicks
+// never open a second pipeline while any refresh is pending; the control is truthfully busy and
+// disabled across the real preflight, catalogue and reconcile; a failed scan returns focus only
+// to the still-connected trigger that actually held it, and an explicit retry applies the newest
+// catalogue with permission-free synthetic enumeration and no hardware request. An existing
+// non-owner consumer whose async load handler ignores the done callback stays fully usable: the
+// mount refresh settles naturally from the real state and a second explicit click still runs.
+
+const qa = (page: Page, call: string) => page.evaluate(name => (window as any).__qaDevice[name](), call)
+
+test('the mount refresh is honestly busy and disabled from owner admission until the pipeline ends', async ({ page }) => {
+  await mountAudioDeviceRefresh(page, { armBeforeMount: true })
+  const refresh = refreshOf(page)
+  await expect(refresh).toHaveAttribute('aria-busy', 'true')
+  await expect(refresh).toBeDisabled()
+  await expect(visibleRefreshLabel(refresh)).toHaveText(BUSY_LABEL)
+  expect((await deviceStats(page)).loads).toBe(1)
+  await qa(page, 'releaseInput')
+  await page.waitForFunction(() => (window as any).__qaDevice.stats().scans === 1)
+  await expect(refresh).toBeDisabled()
+  await qa(page, 'releaseScan')
+  await expect(page.getByRole('option', { name: 'QA audioinput 1', exact: true })).toHaveCount(1)
+  await expect(refresh).toBeEnabled()
+  await expect(refresh).not.toHaveAttribute('aria-busy')
+  const stats = await deviceStats(page)
+  expect([stats.loads, stats.scans, stats.reconciles]).toEqual([1, 1, 1])
+  expect(stats.hardwareRequests).toBe(0)
+  expect(stats.permissions.every(permission => permission === false)).toBe(true)
+})
+
+test('same-task duplicates and a synthetic click during the held preflight admit exactly one pipeline with a stable box', async ({ page }) => {
+  await mountAudioDeviceRefresh(page)
+  const refresh = refreshOf(page)
+  const idle = await refresh.evaluate(element => element.getBoundingClientRect().toJSON())
+  const initial = await deviceStats(page)
+  await qa(page, 'arm')
+  await refresh.focus()
+  await refresh.evaluate(element => { (element as HTMLButtonElement).click(); (element as HTMLButtonElement).click(); element.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })) })
+  await page.waitForFunction(() => (window as any).__qaDevice.stats().loads >= 2)
+  await expect(refresh).toHaveAttribute('aria-busy', 'true')
+  await expect(refresh).toBeDisabled()
+  const preflight = await deviceStats(page)
+  expect(preflight.loads - initial.loads, 'one admitted loadInput across three same-task intents').toBe(1)
+  expect(preflight.scans, 'the held preflight starts no scan').toBe(initial.scans)
+  await qa(page, 'releaseInput')
+  await page.waitForFunction(() => (window as any).__qaDevice.stats().scans >= 2)
+  await refresh.evaluate(element => element.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })))
+  await page.waitForTimeout(100)
+  const held = await deviceStats(page)
+  expect(held.loads - initial.loads).toBe(1)
+  expect(held.scans - initial.scans).toBe(1)
+  const box = await refresh.evaluate(element => element.getBoundingClientRect().toJSON())
+  expect(Math.abs(box.width - idle.width), 'the reserved box keeps its idle width while held').toBeLessThanOrEqual(1)
+  expect(Math.abs(box.height - idle.height), 'the reserved box keeps its idle height while held').toBeLessThanOrEqual(1)
+  await qa(page, 'rejectScan')
+  await expect(page.getByText(SCAN_ERROR, { exact: true })).toBeVisible()
+  await expect(refresh).toBeEnabled()
+  await expect(refresh).toBeFocused()
+})
+
+test('a failed scan restores focus to the focused trigger and an explicit retry applies the newest catalogue', async ({ page }) => {
+  await mountAudioDeviceRefresh(page)
+  const refresh = refreshOf(page)
+  await qa(page, 'arm')
+  await refresh.focus()
+  await refresh.click()
+  await qa(page, 'releaseInput')
+  await page.waitForFunction(() => (window as any).__qaDevice.stats().scans >= 2)
+  await qa(page, 'rejectScan')
+  await expect(page.getByText(SCAN_ERROR, { exact: true })).toBeVisible()
+  await expect(refresh).toBeEnabled()
+  await expect(refresh).toBeFocused()
+  // The failed attempt is itself one admitted pipeline, so the retry's delta is measured from the post-error state.
+  const beforeRetry = await deviceStats(page)
+  await page.evaluate(() => { (window as any).__qaDevice.nextCatalogue(); (window as any).__qaDevice.arm() })
+  await refresh.click()
+  await qa(page, 'releaseInput')
+  await page.waitForFunction(prior => (window as any).__qaDevice.stats().scans > prior, beforeRetry.scans)
+  await qa(page, 'releaseScan')
+  await expect(page.getByRole('option', { name: 'QA audioinput 2', exact: true })).toHaveCount(1)
+  await expect(page.getByText(SCAN_ERROR, { exact: true })).toHaveCount(0)
+  await expect(refresh).toBeEnabled()
+  const final = await deviceStats(page)
+  expect(final.loads - beforeRetry.loads).toBe(1)
+  expect(final.scans - beforeRetry.scans).toBe(1)
+  expect(final.hardwareRequests).toBe(0)
+  expect(final.permissions.every(permission => permission === false)).toBe(true)
+})
+
+test('a legacy async onLoad handler without a done callback settles naturally and stays re-clickable', async ({ page }) => {
+  await mountAudioDeviceRefresh(page, { legacyLoad: true, armBeforeMount: true })
+  const refresh = refreshOf(page)
+  await qa(page, 'releaseInput')
+  await page.waitForFunction(() => (window as any).__qaDevice.stats().scans === 1)
+  await qa(page, 'releaseScan')
+  await page.waitForFunction(() => (window as any).__qaDevice.stats().reconciles === 1)
+  await expect(refresh).toBeEnabled()
+  await expect(refresh).not.toHaveAttribute('aria-busy')
+  const initial = await deviceStats(page)
+  await qa(page, 'arm')
+  await refresh.click()
+  await qa(page, 'releaseInput')
+  await page.waitForFunction(prior => (window as any).__qaDevice.stats().scans > prior, initial.scans)
+  await qa(page, 'releaseScan')
+  await expect(refresh).toBeEnabled()
+  const final = await deviceStats(page)
+  expect(final.loads - initial.loads).toBe(1)
+  expect(final.permissions.every(permission => permission === false)).toBe(true)
+})

@@ -40,7 +40,8 @@ export function createTextArchiveEditor(snapshot: () => TextArchiveSnapshot, cha
       const latestChannel = latest.categories.flatMap(({ channels }) => channels)
         .find(({ id }) => id === channel.id)
       return latest.accountId === current.accountId && latest.categories === current.categories &&
-        latest.revision === current.revision && latestChannel?.kind === 'TEXT' && latestChannel.name === channel.name
+        latest.revision === current.revision && latest.selectedChannelId === current.selectedChannelId &&
+        latestChannel?.kind === 'TEXT' && latestChannel.name === channel.name
     }
     if (!await confirm(`Архивировать текстовый канал «${channel.name}»? История сообщений сохранится, канал исчезнет из навигации.`, stillCurrent) || !stillCurrent()) return false
     error.value = null

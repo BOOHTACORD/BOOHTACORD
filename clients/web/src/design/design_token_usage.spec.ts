@@ -6,6 +6,7 @@ const tokenColors = new Set(
   [...tokens.matchAll(/--gc-[\w-]+:\s*(#[0-9a-fA-F]{6});/g)].map((match) => match[1].toLowerCase()),
 )
 const tokenizedStylesheets = [
+  'design_v2_action_button.css',
   'design_v2_admin_members.css',
   'design_v2_authentication_presentation.css',
   'design_v2_mobile_navigation.css',

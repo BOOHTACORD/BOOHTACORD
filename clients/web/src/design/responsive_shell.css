@@ -10,6 +10,16 @@
   .gc-shell.voice-stage-wide .drawer-scrim { position: fixed; inset: 0; z-index: 30; display: block; border: 0; background: var(--gc-overlay); }
 }
 
+/* The temporary participant-surface presentation (issue #963 U09 B packet 6 views): on the wide
+   desktop the persistent panel is a static column, so the transient surface — the only reachable
+   presentation while a direct message or a panel owns the view — takes the same right-side drawer
+   and scrim treatment the wide voice stage uses, and the drawer focus owner sees a real surface. */
+@media (min-width: 1280px) {
+  .gc-shell.surface-stage .members { position: absolute; inset: 0 0 0 auto; z-index: 31; display: none; width: min(320px, calc(100% - 32px)); border-left: 1px solid var(--gc-border-subtle); box-shadow: var(--gc-shadow-shell); }
+  .gc-shell.surface-stage .members.is-open { display: block; }
+  .gc-shell.surface-stage .drawer-scrim { position: fixed; inset: 0; z-index: 30; display: block; border: 0; background: var(--gc-overlay); }
+}
+
 @media (min-width: 1024px) and (max-width: 1279px) {
   .app-frame { padding: 0; }
   .gc-shell { min-height: 0; height: 100dvh; grid-template-columns: var(--gc-layout-nav-wide) minmax(0, 1fr); border: 0; border-radius: 0; }

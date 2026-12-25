@@ -1,11 +1,13 @@
 import { normalizeAudioVolume } from '../audio_gain'
-export interface StoredVolumes { participant: number; screen: number }
+export interface StoredVolumes { participant: number; lastNonZero: number; screen: number }
 export interface VolumeDocument { version: 2; legacy: boolean; volumes: Record<string, StoredVolumes> }
-export const defaults = (): StoredVolumes => ({ participant: 100, screen: 100 })
+export const defaults = (): StoredVolumes => ({ participant: 100, lastNonZero: 100, screen: 100 })
 export function levels(value: unknown): StoredVolumes {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return defaults()
   const saved = value as Partial<StoredVolumes>
-  return { participant: normalizeAudioVolume(saved.participant ?? 100), screen: normalizeAudioVolume(saved.screen ?? 100) }
+  const participant = normalizeAudioVolume(saved.participant ?? 100)
+  const remembered = typeof saved.lastNonZero === 'number' && saved.lastNonZero > 0 ? normalizeAudioVolume(saved.lastNonZero) : participant
+  return { participant, lastNonZero: remembered > 0 ? remembered : 100, screen: normalizeAudioVolume(saved.screen ?? 100) }
 }
 export function decodeDocument(raw: string | null): VolumeDocument {
   if (raw === null) return { version: 2, legacy: true, volumes: {} }

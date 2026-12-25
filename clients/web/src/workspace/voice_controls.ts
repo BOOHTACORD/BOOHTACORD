@@ -11,6 +11,7 @@ import { useVoiceConnectionStore } from '../voice/connection_store'
 import type { ScreenProfile } from '../voice/livekit_gateway'
 import { useVoiceNavigationStore } from '../voice/navigation_store'
 import { createWorkspaceVoiceJoin } from './voice_join/action'
+import { createAudioDeviceRefresh } from './audio_device_refresh'
 import { stopJourneyRun } from '../telemetry/journey_intervals/runtime'
 import { executeVoiceShortcut } from '../voice/shortcuts/execute'
 import { VoiceShortcuts } from '../voice/voice_shortcuts'
@@ -29,7 +30,9 @@ export function useWorkspaceVoiceControls(accountId = '') {
   const cancelShortcuts = () => { shortcuts?.invalidate(); voiceActivation.shortcutStatus = '' }
   watch(() => voiceConnection.active, cancelShortcuts)
   watch(() => [voiceActivation.microphoneShortcut, voiceActivation.deafenShortcut], cancelShortcuts)
-  const refreshDevices = () => { void loadAudioDevices() }
+  const audioDeviceRefresh = createAudioDeviceRefresh({ loadInput: () => audioSettings.loadInput(voiceConnection.setInputDevice), load: () => audioSettings.load(), reconcileInput: () => audioSettings.reconcileInput(voiceConnection.setInputDevice) })
+  const loadAudioDevices = (done?: () => void): Promise<void> => audioDeviceRefresh.request(done)
+  const refreshDevices = () => { void audioDeviceRefresh.deviceChanged() }
   onMounted(() => {
     void voiceSoundPreferences.select(accountId)
     legacySoundReview.select(accountId)
@@ -57,12 +60,6 @@ export function useWorkspaceVoiceControls(accountId = '') {
     shortcuts = null
     voiceActivation.unbindAccount()
   })
-
-  async function loadAudioDevices(): Promise<void> {
-    await audioSettings.loadInput(voiceConnection.setInputDevice)
-    await audioSettings.load()
-    await audioSettings.reconcileInput(voiceConnection.setInputDevice)
-  }
 
   function findChannel(channelId: string | undefined): TopologyChannel | null {
     if (!channelId || !topologyStore.topology) return null
@@ -117,5 +114,5 @@ export function useWorkspaceVoiceControls(accountId = '') {
     else await audioSettings.select(kind, deviceId, voiceConnection.switchAudioDevice)
   }
 
-  return { activeVoiceChannel, audioSettings, loadAudioDevices, joinVoice, leaveVoice, selectAudioDevice, selectedChannel, selectedChannelId, selectChannel, selectDirectMessage, startScreen, topologyStore, voiceActivation, voiceConnection }
+  return { activeVoiceChannel, audioSettings, loadAudioDevices, joinVoice, leaveVoice, refreshPending: audioDeviceRefresh.pending, selectAudioDevice, selectedChannel, selectedChannelId, selectChannel, selectDirectMessage, startScreen, topologyStore, voiceActivation, voiceConnection }
 }

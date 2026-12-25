@@ -21,3 +21,20 @@ describe('administrator channel order controls', () => {
     expect(html).toContain('type="button"')
   })
 })
+
+describe('administrator channel order shared action contract', () => {
+  it('renders both directed commands through the shared secondary ActionButton with the reserved busy pair', async () => {
+    const app = createSSRApp(AdminChannelOrder, { revision: 7, categories: [{
+      id: 'cat-a', name: 'Игры', position: 0, channels: [
+        { id: 'voice-a', name: 'Голосовой A', kind: 'VOICE', position: 0, admissionClosed: false },
+        { id: 'text-b', name: 'Текстовый B', kind: 'TEXT', position: 1, admissionClosed: false },
+      ],
+    }] })
+    const html = await renderToString(app)
+    expect(html.match(/action-button--secondary/g)).toHaveLength(2)
+    expect(html).toContain('Перемещаем…')
+    expect(html).toContain('action-button__label--hidden')
+    expect(html).toContain('Переместить канал «Голосовой A» выше')
+    expect(html).toContain('Переместить канал «Голосовой A» ниже')
+  })
+})

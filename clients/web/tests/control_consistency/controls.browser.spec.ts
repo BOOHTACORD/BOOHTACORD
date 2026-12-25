@@ -9,10 +9,10 @@ import {
   ux2026RequiredViewports,
   ux2026ShortViewports,
 } from '../uiux_2026/viewport_matrix'
-
+import { assertAudioPlaybackReset } from './audio_playback_reset'
 const surfaces = ['guild', 'audio', 'archive', 'quick', 'files'] as const
 async function expectControlsFit(page: Page) {
-  const bounds = await page.locator('.gc-button:visible, .gc-field:visible').evaluateAll(elements => elements.map(element => {
+  const bounds = await page.locator('.gc-button:visible, .gc-field:visible, .workspace-main-panel--audio button.action-button:visible').evaluateAll(elements => elements.map(element => {
     const rect = element.getBoundingClientRect()
     const style = getComputedStyle(element)
     const parent = element.parentElement?.getBoundingClientRect()
@@ -143,7 +143,7 @@ for (const scale of [100, 200]) for (const surface of surfaces) {
     expect(await control.evaluate(e => e.matches(':focus-visible'))).toBe(true)
     expect(await control.evaluate(e => getComputedStyle(e).outlineStyle)).toBe('solid')
     if (surface === 'guild') { await control.press('Enter'); await expect(page.locator('.guild-settings').getByRole('status')).toContainText('сохранены') }
-    if (surface === 'audio') { await control.press('Enter'); await expect(control).toBeDisabled(); await expect(control).toBeEnabled(); await expect(page.getByTestId('action')).toHaveText('reset') }
+    if (surface === 'audio') await assertAudioPlaybackReset(page, control)
     if (surface === 'quick') { await control.press('Enter'); await expect(page.getByTestId('action')).toHaveText('next') }
     if (surface === 'files') { await control.press('Enter'); await expect(page.getByTestId('action')).toHaveText('open') }
     await expectAxeClear(page, 'main')

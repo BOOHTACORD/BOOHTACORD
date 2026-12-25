@@ -2,15 +2,7 @@ import { effectScope, nextTick, reactive } from 'vue'
 import { describe, expect, it, vi } from 'vitest'
 
 import { useConversationScreenState } from './use_conversation_screen_state'
-import type { ScreenViewerCard } from './screen_viewer_controller'
-
-function localScreen(id = 'local:account:screen'): ScreenViewerCard {
-  return { hasAudio: false, id, isLocal: true, participantId: 'account', participantName: 'Ваш экран' }
-}
-
-function voiceChannel() {
-  return { id: 'voice', kind: 'VOICE' as const, name: 'Общий', position: 0, admissionClosed: false }
-}
+import { localScreen, voiceChannel } from './use_conversation_screen_state_support'
 
 describe('conversation local screen preview', () => {
   it('opens the local screen when it becomes available and nothing else is selected', async () => {

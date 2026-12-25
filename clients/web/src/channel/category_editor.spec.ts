@@ -69,4 +69,52 @@ describe('category editor', () => {
     await expect(editor.move(-1)).resolves.toBe(true)
     expect(JSON.parse(String(request.mock.calls[1][1].body))).toEqual({ expected_revision: 5, ids: ['cat-b', 'cat-a'] })
   })
+
+  it('keeps the rename busy truth on the admitted PATCH only and clears it jointly', async () => {
+    let release!: () => void
+    const held = new Promise<void>(resolve => { release = resolve })
+    const request = vi.fn().mockImplementation(() => held.then(() => new Response(JSON.stringify({ id: 'cat-a', name: 'Новое', revision: 9 }))))
+    const editor = createCategoryEditor(() => ({ categories: [category('cat-a', 'Старое', 0)], revision: 7, selectedCategoryId: 'cat-a' }), vi.fn(), request)
+    editor.sync()
+    editor.setRenameDraft('   ')
+    await expect(editor.rename()).resolves.toBe(false)
+    expect(editor.renaming.value, 'an invalid draft never marks the rename busy').toBe(false)
+    expect(editor.pending.value).toBe(false)
+    expect(request).not.toHaveBeenCalled()
+    editor.setRenameDraft('Новое')
+    const running = editor.rename()
+    expect(editor.renaming.value, 'the admitted PATCH owns the rename busy flag').toBe(true)
+    expect(editor.pending.value, 'pending and renaming are set jointly').toBe(true)
+    release()
+    await expect(running).resolves.toBe(true)
+    expect(editor.renaming.value, 'the finally clears the rename busy flag').toBe(false)
+    expect(editor.pending.value).toBe(false)
+  })
+
+  it('leaves the rename busy flag false while a move is pending', async () => {
+    let release!: () => void
+    const held = new Promise<void>(resolve => { release = resolve })
+    const request = vi.fn().mockImplementation(() => held.then(() => new Response(JSON.stringify({ revision: 12 }))))
+    const editor = createCategoryEditor(() => ({ categories: [category('cat-a', 'A', 0), category('cat-b', 'B', 1)], revision: 11, selectedCategoryId: 'cat-b' }), vi.fn(), request)
+    editor.sync()
+    const running = editor.move(-1)
+    expect(editor.pending.value).toBe(true)
+    expect(editor.renaming.value, 'a move never marks the rename busy').toBe(false)
+    release()
+    await expect(running).resolves.toBe(true)
+    expect(editor.renaming.value).toBe(false)
+  })
+
+  it('keeps the move busy truth on the admitted directed PUT only and clears it jointly', async () => {
+    let release!: () => void
+    const held = new Promise<void>(resolve => { release = resolve })
+    const request = vi.fn().mockImplementation(() => held.then(() => new Response(JSON.stringify({ revision: 12 }))))
+    const editor = createCategoryEditor(() => ({ categories: [category('cat-a', 'A', 0), category('cat-b', 'B', 1)], revision: 11, selectedCategoryId: 'cat-b' }), vi.fn(), request)
+    const running = editor.move(-1)
+    expect(editor.movingDirection.value, 'the admitted PUT owns the move busy direction').toBe(-1)
+    expect(editor.pending.value, 'pending and movingDirection are set jointly').toBe(true)
+    release()
+    await expect(running).resolves.toBe(true)
+    expect(editor.movingDirection.value, 'the finally clears the move busy direction').toBeNull()
+  })
 })

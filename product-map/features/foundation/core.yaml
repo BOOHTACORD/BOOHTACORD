@@ -21,6 +21,10 @@
     {"id": "cmp.web.text_field", "paths": [
       "clients/web/src/shared/text_field/TextField.vue",
       "clients/web/src/design/design_v2_text_field.css"
+    ]},
+    {"id": "cmp.web.action_button", "paths": [
+      "clients/web/src/shared/action_button/ActionButton.vue",
+      "clients/web/src/design/design_v2_action_button.css"
     ]}
   ],
   "features": [
@@ -84,6 +88,23 @@
       "behavior_revisions": [],
       "parity_ids": [],
       "components": ["cmp.web.text_field"],
+      "platforms": {
+        "web": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
+        "windows": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
+        "macos": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
+        "android": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
+        "ios": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null}
+      }
+    },
+    {
+      "id": "foundation.action_button",
+      "title": "Общая кнопка действия",
+      "domain": "foundation",
+      "description": "Общая кнопка действия: семантические пары вариантов primary/secondary/destructive, доступное имя и синхронный busy-гейт внутри компонента; зарезервированная busy-метка резервирует обе метки в одной ячейке сетки, поэтому смена видимого имени не меняет геометрию контрола, busy блокирует повторный запуск команды, а геометрия и кольцо фокуса остаются за потребителем и общим токеном :focus-visible.",
+      "target_revision": null,
+      "behavior_revisions": [],
+      "parity_ids": [],
+      "components": ["cmp.web.action_button"],
       "platforms": {
         "web": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
         "windows": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},

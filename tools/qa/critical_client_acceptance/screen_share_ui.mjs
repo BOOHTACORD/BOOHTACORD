@@ -1,5 +1,6 @@
 import { miniPlayerInterface } from './mini_player_ui.mjs'
 import { verifyScreenPreview } from './screen_preview_acceptance.mjs'
+import { participantMenuInterface } from './participant_menu_ui.mjs'
 import assert from 'node:assert/strict'
 import { expect } from '../client_lifecycle/request.mjs'
 import { openViewerPanel, selectVisibleStream } from './select_stream.mjs'
@@ -75,6 +76,9 @@ export async function screenShareInterface(sender, receiver, input, report, subs
     const ownerParticipants = sender.getByTestId('viewer-participants')
     await expect(ownerParticipants.getByRole('status', { name: 'Активные сеансы просмотра: 1. Это не подтверждение внимания.' })).toBeVisible({ timeout: 15000 })
     await expect(ownerParticipants.getByRole('img', { name: 'Смотрит вашу трансляцию' })).toHaveCount(1)
+    // Issue #963 U09 B native leaf: the one point of the existing sequence where the admin/member
+    // voice sessions, the live screen source and both viewer participant overlays coexist.
+    await participantMenuInterface(sender, receiver, input, report, subscriptions)
     await receiver.locator('summary[aria-label="Статистика"]').click()
     const stats = receiver.getByRole('dialog', { name: 'Статистика трансляции' })
     await expect(stats.getByRole('heading', { name: 'У вас', exact: true })).toBeVisible()

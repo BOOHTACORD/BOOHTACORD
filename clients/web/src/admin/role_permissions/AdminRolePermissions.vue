@@ -5,6 +5,7 @@ import { loadRolePolicies, RolePolicyError, saveMemberPolicy, type RoleName, typ
 import { changed, copyPermissions, newlyGrantedDeletes } from './role_policy_editor'
 import { createConflictReview } from '../../channel/conflict_review/state'
 import { AdminResponseError, adminRequestFeedback } from '../admin_request_feedback'
+import ActionButton from '../../shared/action_button/ActionButton.vue'
 import Comparison from '../../channel/conflict_review/Comparison.vue'
 
 const labels: Record<PermissionKey, string> = {
@@ -75,7 +76,7 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', guard))
 
 <template>
   <section class="role-permissions" aria-labelledby="role-permissions-title">
-    <header class="admin-section-heading"><div><h2 id="role-permissions-title">Роли и разрешения</h2><p>Настройки применяются ко всем участникам выбранной роли.</p></div><button type="button" :disabled="loading" @click="load(false)">Обновить</button></header>
+    <header class="admin-section-heading"><div><h2 id="role-permissions-title">Роли и разрешения</h2><p>Настройки применяются ко всем участникам выбранной роли.</p></div><ActionButton variant="secondary" :disabled="loading" :busy="loading" label="Обновить" @click="load(false)" /></header>
     <div class="role-selector" role="tablist" aria-label="Роль"><button v-for="role in orderedRoles" :key="role.role" type="button" role="tab" :aria-selected="selected === role.role" @click="choose(role.role)">{{ role.role === 'MEMBER' ? 'Пользователь' : role.displayName }}</button></div>
     <p v-if="loading && !roles.length" class="state" aria-live="polite">Загружаем разрешения…</p>
     <fieldset v-else class="role-permission-fieldset" :disabled="selected === 'ADMINISTRATOR' || saving"><legend class="gc-sr-only">Разрешения роли</legend>
@@ -89,8 +90,8 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', guard))
       <p class="role-permission-notice"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5m0-8h.01" /></svg><span>Разрешение удаления действует на любые каналы, в том числе созданные другими участниками и администраторами.</span></p>
     </fieldset>
     <p v-if="selected === 'ADMINISTRATOR'" class="role-policy-note">Разрешения администратора обязательны и не изменяются.</p>
-    <Comparison v-if="review.before.value" :before="summary(review.before.value)" :current="review.current.value ? summary(review.current.value) : null" :proposed="summary(draft)" :ready="review.ready(revision)" :busy="saving || loading" @refresh="load(false)" @discard="cancel" @apply="save(true)" />
-    <div v-else class="role-policy-actions"><span v-if="dirty || saving" class="role-policy-status" role="status" aria-live="polite">{{ saving ? 'Сохраняем…' : 'Есть несохранённые изменения' }}</span><button type="button" :disabled="saving" @click="reset">По умолчанию</button><button type="button" :disabled="saving" @click="cancel">Отменить</button><button type="button" :disabled="!dirty || saving || denied" @click="save()">Сохранить</button></div>
+    <Comparison v-if="review.before.value" :before="summary(review.before.value)" :current="review.current.value ? summary(review.current.value) : null" :proposed="summary(draft)" :ready="review.ready(revision)" :busy="saving || loading" :apply-busy="saving && !loading" @refresh="load(false)" @discard="cancel" @apply="save(true)" />
+    <div v-else class="role-policy-actions"><span v-if="dirty || saving" class="role-policy-status" role="status" aria-live="polite">{{ saving ? 'Сохраняем…' : 'Есть несохранённые изменения' }}</span><ActionButton variant="secondary" :disabled="saving" label="По умолчанию" @click="reset" /><ActionButton variant="secondary" :disabled="saving" label="Отменить" @click="cancel" /><ActionButton variant="primary" :disabled="!dirty || saving || denied" :busy="saving" label="Сохранить" @click="save()" /></div>
     <p v-if="status" class="admin-status" role="status" aria-live="polite">{{ status }}</p><p v-if="error" class="admin-error" role="alert">{{ error }}</p>
   </section>
 </template>

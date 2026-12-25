@@ -2,7 +2,8 @@
 .admin-panel--members .admin-eyebrow { display: none; }
 .admin-panel--members .admin-panel-heading h1 { font-size: var(--gc-text-page); line-height: var(--gc-line-page); font-weight: var(--gc-weight-semibold); }
 .admin-panel--members .admin-panel-description { margin: 8px 0 0; color: var(--gc-text-secondary); font-size: 0.875rem; line-height: 1.25rem; }
-.workspace-main-panel--admin .admin-panel--members { gap: 24px; }
+/* The owner scroller keeps the 2+3px focus ring reach clear of its edges on focus-scroll. */
+.workspace-main-panel--admin .admin-panel--members { gap: 24px; scroll-padding: 8px; }
 .workspace-main-panel--admin .admin-panel--members .admin-directory { gap: 20px; }
 .admin-panel--members .admin-section-heading h2 { font-size: var(--gc-text-section); line-height: var(--gc-line-section); font-weight: var(--gc-weight-semibold); }
 .admin-panel--members .admin-section-heading h2 span { color: var(--gc-text-muted); }
@@ -64,10 +65,22 @@
   .admin-panel--members .admin-mobile-avatar { width: 36px; height: 36px; font-size: 0.75rem; }
   .admin-panel--members .admin-mobile-user strong { font-size: 1rem; line-height: 1.25rem; font-weight: 600; }
   .admin-panel--members .admin-mobile-user small { font-size: 0.75rem; line-height: 1rem; }
-  .admin-panel--members .admin-mobile-meta { align-items: center; padding-left: 0; font-size: 0.875rem; }
+  .admin-panel--members .admin-mobile-meta { align-items: center; padding-left: 0; font-size: 0.875rem; flex-wrap: wrap; }
   .admin-panel--members .admin-mobile-meta .is-active { border-radius: 4px; padding: 2px 6px; color: #78e6a0; background: #123320; font-size: 0.75rem; font-weight: 600; line-height: 1rem; }
+  .admin-panel--members .admin-mobile-actions { flex-wrap: wrap; }
+  /* The card stacks the voice control back-to-back with the edit block; this token gap keeps the
+     2+3px focus ring reach clear of the adjacent gray voice button (U05 visible whole ring). */
+  .admin-panel--members .admin-mobile-edit { margin-bottom: var(--gc-space-2); }
 }
 
 @media (max-width: 360px) {
   .admin-member-filters { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* The desktop panel scroller clips at its zero-side-padding content edge (mobile keeps its 16px
+   panel padding), so the flush-right command controls need a real inset for the 2+3px ring reach;
+   scroll-padding alone only offsets focus scrolling. */
+@media (min-width: 721px) {
+  .admin-panel--members .admin-section-heading > button { margin-right: var(--gc-space-2); }
+  .admin-panel--members .admin-filter-results button { margin-right: var(--gc-space-2); }
 }
