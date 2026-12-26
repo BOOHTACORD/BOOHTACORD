@@ -9,7 +9,7 @@ from . import artifacts
 
 class ArtifactTests(unittest.TestCase):
     def test_mandatory_visual_inventory_keeps_all_uiux_capture_scenarios(self):
-        self.assertEqual(175 + 29, sum(name.endswith('.png') for name in artifacts.VISUALS))
+        self.assertEqual(175 + 29 + 9, sum(name.endswith('.png') for name in artifacts.VISUALS))
         self.assertEqual(53 * 3, sum(name.endswith('.json') for name in artifacts.VISUALS))
         self.assertEqual(len(artifacts.VISUALS), len(set(artifacts.VISUALS)))
         self.assertIn('flutter-listener-room-web-parity.png', artifacts.VISUALS)
@@ -19,7 +19,7 @@ class ArtifactTests(unittest.TestCase):
         self.assertIn('guild-member-voice-channel.png', artifacts.VISUALS)
         self.assertIn('guild-member-screen-sharing.png', artifacts.VISUALS)
         parity = [name for name in artifacts.VISUALS if name.startswith('parity-')]
-        self.assertEqual(90, len(parity))
+        self.assertEqual(99, len(parity))
         self.assertIn('parity-pinned-workspace-320x480-ime180-scale2.png', parity)
         self.assertIn('parity-mini-320x240-scale2.png', parity)
         self.assertIn('parity-search-1440x480-scale2.png', parity)

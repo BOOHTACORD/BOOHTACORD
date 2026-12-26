@@ -103,7 +103,7 @@
 }
 .participant-list .participant:has(.participant-volume[open]) {
   overflow: auto;
-  height: min(240px, 42vh);
+  height: min(280px, 50vh);
   align-content: start;
 }
 .participant-list .participant:has(.participant-volume[open]) .participant-card-info { align-self: start; }
