@@ -14,7 +14,7 @@ function selectedScreen(): ScreenViewerCard {
 }
 
 describe('screen mini player state', () => {
-  it('keeps the selected stream in the mini player after navigation without pinning', () => {
+  it('requires an explicit pin before continuing remote playback during navigation', () => {
     const props = reactive({
       visible: true,
       channel: channel('voice', 'VOICE') as TopologyChannel | null,
@@ -30,6 +30,8 @@ describe('screen mini player state', () => {
 
     expect(state.keepVoiceRoom.value).toBe(true)
     expect(state.miniVisible.value).toBe(false)
+    expect(state.pinned.value).toBe(false)
+    state.togglePin()
     props.channel = channel('text', 'TEXT')
     props.visible = false
     expect(state.keepVoiceRoom.value).toBe(true)
@@ -56,6 +58,7 @@ describe('screen mini player state', () => {
 
     expect(state.keepVoiceRoom.value).toBe(true)
     expect(state.miniVisible.value).toBe(false)
+    state.togglePin()
     state.screenExpanded.value = true
     props.channel = channel('text', 'TEXT')
     props.visible = false
@@ -83,6 +86,7 @@ describe('screen mini player state', () => {
     let state!: ReturnType<typeof useConversationScreenState>
     scope.run(() => { state = useConversationScreenState(props) })
     await nextTick()
+    state.togglePin()
     state.screenExpanded.value = true
     await nextTick()
     expect(state.miniVisible.value).toBe(false)
@@ -112,8 +116,9 @@ describe('screen mini player state', () => {
     const scope = effectScope()
     let state!: ReturnType<typeof useConversationScreenState>
     scope.run(() => { state = useConversationScreenState(props) })
+    expect(state.miniVisible.value).toBe(false)
+    state.togglePin()
     expect(state.miniVisible.value).toBe(true)
-
     state.screenExpanded.value = true
     props.activeVoiceChannel = null
     await nextTick()
@@ -122,4 +127,23 @@ describe('screen mini player state', () => {
     expect(state.miniVisible.value).toBe(false)
     scope.stop()
   })
+})
+
+it('stops unpinned playback on navigation and never transfers pinning to a different source', async () => {
+  const voice = channel('voice', 'VOICE')
+  const props = reactive({ visible: true, channel: voice, activeVoiceChannel: voice, directMessage: null,
+    selectedScreenStreamId: 'remote:screen', screenViewerCards: [selectedScreen()], screenViewerEnded: false })
+  const scope = effectScope()
+  const state = scope.run(() => useConversationScreenState(props))!
+  props.channel = channel('text', 'TEXT')
+  await nextTick()
+  expect(state.keepVoiceRoom.value).toBe(false)
+  expect(state.miniVisible.value).toBe(false)
+  props.channel = voice
+  state.togglePin()
+  expect(state.pinned.value).toBe(true)
+  props.selectedScreenStreamId = 'another'
+  await nextTick()
+  expect(state.pinned.value).toBe(false)
+  scope.stop()
 })

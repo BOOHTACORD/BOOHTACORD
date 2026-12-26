@@ -146,7 +146,7 @@ test('screen viewer keeps participant cards compact without horizontal scrolling
   }
 })
 
-test('listener room embeds the stream preview in an equal-sized participant card', async ({ page }, info) => {
+test('listener room embeds the stream preview only in the row with an active screen', async ({ page }, info) => {
   await page.route('**/synthetic-screen.svg', route => route.fulfill({
     status: 200,
     contentType: 'image/svg+xml',
@@ -190,7 +190,7 @@ test('listener room embeds the stream preview in an equal-sized participant card
   expect(Math.abs(overlayPosition.buttonCenterY - overlayPosition.overlayCenterY)).toBeLessThanOrEqual(1)
   await expect(page.locator('.screen-rail-section')).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Смотреть экран', exact: true })).toHaveCount(0)
-  await expect(voiceOnlyCard.locator('.participant-voice-placeholder')).toBeVisible()
+  await expect(voiceOnlyCard.locator('.participant-voice-placeholder')).toHaveCount(0)
   await expect(streamCard.locator('.participant-card-info .participant-name')).toHaveCSS('text-align', 'left')
   await expect(voiceOnlyCard.locator('.participant-card-info .participant-name')).toHaveCSS('text-align', 'left')
   for (const card of [streamCard, voiceOnlyCard]) {
@@ -208,7 +208,7 @@ test('listener room embeds the stream preview in an equal-sized participant card
   }))
   const previewGeometry = await preview.boundingBox()
   expect(Math.abs(desktopGeometry[0].width - desktopGeometry[1].width)).toBeLessThanOrEqual(1)
-  expect(Math.abs(desktopGeometry[0].height - desktopGeometry[1].height)).toBeLessThanOrEqual(1)
+  expect(desktopGeometry[0].height - desktopGeometry[1].height).toBeGreaterThanOrEqual(120)
   expect(desktopGeometry[0].width).toBeGreaterThanOrEqual(250)
   expect(previewGeometry?.height ?? 0).toBeGreaterThanOrEqual(140)
   const muteScale = await streamCard.locator('.voice-person-state').evaluate(element => ({
@@ -256,13 +256,13 @@ test('listener room embeds the stream preview in an equal-sized participant card
     const rect = element.getBoundingClientRect()
     return { width: rect.width, height: rect.height }
   }))
-  expect(Math.abs(mobileGeometry[0].height - mobileGeometry[1].height)).toBeLessThanOrEqual(1)
+  expect(mobileGeometry[0].height).toBeGreaterThan(mobileGeometry[1].height)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   await clean(page)
   await page.screenshot({ path: info.outputPath('listener-participant-cards-390x200.png') })
 })
 
-test('participant volume controls overlay mute state with a watcher badge, keep it aligned and close outside', async ({ page }, info) => {
+test('participant volume controls sit beside mute state with a watcher badge, keep it aligned and close outside', async ({ page }, info) => {
   await open(page, 'participant-cards&watching', 876, 100, 656)
   const streamCard = page.locator('.participant--streaming')
   const watcher = streamCard.locator('.participant-watcher-indicator')
@@ -291,8 +291,8 @@ test('participant volume controls overlay mute state with a watcher badge, keep 
       vertical: trigger.top + trigger.height / 2 - (icon.top + icon.height / 2),
     }
   })
-  expect(controlAlignment.horizontal).toBeLessThanOrEqual(1)
-  expect(Math.abs(controlAlignment.vertical - 4)).toBeLessThanOrEqual(1)
+  expect(controlAlignment.horizontal).toBeGreaterThanOrEqual(28)
+  expect(Math.abs(controlAlignment.vertical)).toBeLessThanOrEqual(1)
   await expect(trigger).toHaveCSS('opacity', '0')
   await trigger.hover()
   await expect(trigger).toHaveCSS('opacity', '1')
@@ -327,7 +327,7 @@ test('participant volume controls overlay mute state with a watcher badge, keep 
   await page.screenshot({ path: info.outputPath('participant-card-deafened.png') })
 })
 
-test('participant volume button sits slightly below the mute icon when the watcher badge adds a row', async ({ page }) => {
+test('participant volume button stays aligned to the mute icon when the watcher badge adds a row', async ({ page }) => {
   await open(page, 'participant-cards&watching', 876, 100, 656)
   const streamCard = page.locator('.participant--streaming')
   const trigger = streamCard.locator('.participant-volume summary')
@@ -336,8 +336,8 @@ test('participant volume button sits slightly below the mute icon when the watch
     const iconRect = element.closest('.participant')!.querySelector<HTMLElement>('.participant-card-status .voice-person-state-icon')!.getBoundingClientRect()
     return triggerRect.top + triggerRect.height / 2 - (iconRect.top + iconRect.height / 2)
   })
-  expect(alignment).toBeGreaterThanOrEqual(3)
-  expect(alignment).toBeLessThanOrEqual(5)
+  expect(alignment).toBeGreaterThanOrEqual(-1)
+  expect(alignment).toBeLessThanOrEqual(1)
 })
 
 test('participant overlay wraps a four-member roster into a compact grid', async ({ page }, info) => {

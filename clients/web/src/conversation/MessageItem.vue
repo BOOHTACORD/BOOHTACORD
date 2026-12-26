@@ -40,27 +40,35 @@ const mentionRecipients = computed(() => (props.message.mentionUserIds ?? []).ma
 const unmatchedMentionIds = computed(() => decorateMessageMentions(props.message.body, mentionRecipients.value).unmatchedIds)
 const compact = computed(() => Boolean(props.grouped && !editing.value))
 const avatarFailed = ref(false)
-const { actionsOpen, actionsToggle, row, closeActions, onRowPointerDown, onRowPointerMove, onRowPointerEnd, onRowFocusOut } = useMessageActionDisclosure()
+const target = computed(() => {
+  const m = props.message
+  return editing.value || m.deleted || m.sendStatus || m.kind === 'SYSTEM_WELCOME' ? null
+    : JSON.stringify([m.channelId,m.directMessageId,m.id,m.revision])
+})
+const { actionsOpen, actionsToggle, row, pickerOpen, togglePicker, toggleMenu, rowKey, contextMenu, reset,
+  onRowPointerDown, onRowPointerMove, onRowPointerEnd, onRowFocusOut } = useMessageActionDisclosure(() => target.value)
 watch(() => props.message.authorId, (id) => { void authors.ensure(id) }, { immediate: true })
 watch(() => props.message.mentionUserIds, (ids) => { for (const id of ids ?? []) void authors.ensure(id) }, { immediate: true })
 watch(authorAvatar, () => { avatarFailed.value = false })
 
 function beginEdit(): void {
-  actionsOpen.value = false
+  reset()
   editor.begin(props.message)
   void nextTick(() => editInput.value?.focus())
 }
+function cancelEdit() {
+  editor.cancel()
+  void nextTick(() => row.value?.focus())
+}
 function onEditKeydown(event: KeyboardEvent): void {
-  handleMessageEditKeydown(event, () => {
-    editor.cancel()
-    void nextTick(() => row.value?.focus())
-  }, () => { void editor.submit() })
+  handleMessageEditKeydown(event, cancelEdit, () => { void editor.submit() })
 }
 
 function closeActionsAndRestoreFocus(): void {
-  actionsOpen.value = false
+  const fromMenu = actionsOpen.value
+  reset()
   void nextTick(() => {
-    if (actionsToggle.value?.isConnected && actionsToggle.value.getClientRects().length > 0) actionsToggle.value.focus()
+    if (fromMenu && actionsToggle.value?.isConnected && actionsToggle.value.getClientRects().length > 0) actionsToggle.value.focus()
     else row.value?.focus()
   })
 }
@@ -73,7 +81,7 @@ function remove(): void {
 
 <template>
   <SystemWelcomeMessage v-if="message.kind === 'SYSTEM_WELCOME'" :body="message.body" :author-id="message.authorId" :created-at="message.createdAt" :deleted="message.deleted" :can-delete="canDelete" @remove="emit('remove')" />
-  <article v-else ref="row" class="message-item message-row" :class="{ deleted: message.deleted, grouped: compact }" tabindex="-1" @pointerdown="onRowPointerDown" @pointermove="onRowPointerMove" @pointerup="onRowPointerEnd" @pointercancel="onRowPointerEnd" @focusout="onRowFocusOut">
+  <article v-else ref="row" class="message-item message-row" :class="{ deleted: message.deleted, grouped: compact }" :tabindex="target ? 0 : -1" @contextmenu="contextMenu" @keydown="rowKey" @pointerdown="onRowPointerDown" @pointermove="onRowPointerMove" @pointerup="onRowPointerEnd" @pointercancel="onRowPointerEnd" @focusout="onRowFocusOut">
     <span v-if="compact" class="message-avatar-spacer"><MessageTimestamp :created-at="message.createdAt" /></span>
     <img v-else-if="authorAvatar && !avatarFailed" class="message-avatar" :src="authorAvatar" alt="" @error="avatarFailed = true">
     <span v-else class="message-avatar" :style="avatarFallbackStyle(message.authorId)" aria-hidden="true">{{ avatarInitials(authorName) }}</span>
@@ -92,7 +100,7 @@ function remove(): void {
         <p v-if="editNotice" class="message-send-status" role="status">{{ editNotice }}</p>
         <button type="button" :disabled="pending || needsRefresh || !body" @click="editor.submit()">{{ pending ? 'Обрабатываем…' : 'Сохранить' }}</button>
         <button v-if="needsRefresh" type="button" :disabled="pending" @click="editor.refreshVersion()">Обновить версию</button>
-        <button type="button" :disabled="pending" @click="editor.cancel()">Отмена</button>
+        <button type="button" :disabled="pending" @click="cancelEdit">Отмена</button>
       </template>
       <p v-else-if="message.deleted">Сообщение удалено</p>
       <template v-else>
@@ -101,19 +109,29 @@ function remove(): void {
         <p v-if="unmatchedMentionIds.length" class="message-mentions">Упомянуты: <span v-for="id in unmatchedMentionIds" :key="id">@{{ authors.displayName(id) }} </span></p>
         <TextMessageAttachments v-if="textChannelId && textAttachments.length" :channel-id="textChannelId" :attachments="textAttachments" />
         <DirectMessageAttachments v-if="message.directMessageId && textAttachments.length" :direct-message-id="message.directMessageId" :attachments="textAttachments" />
-        <ReactionBar v-if="!message.sendStatus&&(message.channelId||message.directMessageId)" v-slot="{canPin}" :kind="message.directMessageId?'DIRECT_MESSAGE':'CHANNEL'" :conversation-id="message.directMessageId??message.channelId??''" :message-id="message.id"><PinMessageButton v-if="canPin&&message.channelId" :channel-id="message.channelId" :message-id="message.id" /></ReactionBar>
         <p v-if="message.sendStatus === 'sending'" class="message-send-status" role="status">Отправляется…</p>
         <p v-if="message.sendStatus === 'checking'" class="message-send-status" role="status">Проверяем доставку…</p>
         <div v-if="message.sendStatus === 'failed'" class="message-send-status" role="alert"><span>Не отправлено</span><button type="button" :disabled="retryDisabled || message.retryBlocked" @click="emit('retry')">Повторить отправку</button><button type="button" :disabled="retryDisabled" @click="emit('remove')">Убрать из очереди</button><small v-if="message.retryBlocked">Исправьте сообщение или доступ перед новой отправкой.</small></div>
       </template>
-      <div v-if="!editing && !message.deleted && !message.sendStatus" class="message-actions" :class="{ 'is-open': actionsOpen }" @keydown.esc="closeActions">
-        <button ref="actionsToggle" class="message-actions-toggle" type="button" aria-label="Действия с сообщением" :aria-expanded="actionsOpen" :aria-controls="`message-actions-${message.id}`" @click="actionsOpen = !actionsOpen">⋯</button>
-        <div :id="`message-actions-${message.id}`" class="message-action-buttons">
+      <ReactionBar v-if="target" :key="[message.channelId,message.directMessageId,message.id].join(':')"
+        :kind="message.directMessageId?'DIRECT_MESSAGE':'CHANNEL'" :picker-open="pickerOpen"
+        :conversation-id="message.directMessageId??message.channelId??''" :message-id="message.id" v-slot="{canPin}">
+        <div class="message-actions" role="group" aria-label="Быстрые действия"
+          :class="{ 'is-open': actionsOpen, 'has-picker': pickerOpen }">
+          <button type="button" class="message-quick" aria-label="Ответить" title="Ответить" @click="reply">↩</button>
+          <button v-if="message.channelId || message.directMessageId" type="button" class="message-quick"
+            aria-label="Добавить реакцию" title="Добавить реакцию" :aria-expanded="pickerOpen" @click="togglePicker">☺</button>
+          <button ref="actionsToggle" class="message-actions-toggle" type="button" aria-label="Действия с сообщением"
+            :aria-expanded="actionsOpen" :aria-controls="'message-actions-'+message.id" @mousedown.prevent @click="toggleMenu">⋯</button>
+        </div>
+        <div v-show="actionsOpen" :id="'message-actions-'+message.id" class="message-action-buttons">
           <button type="button" @click="reply">Ответить</button>
+          <button v-if="message.channelId || message.directMessageId" type="button" :aria-expanded="pickerOpen" @click="togglePicker">Добавить реакцию</button>
           <button v-if="canEdit" type="button" @click="beginEdit">Изменить</button>
           <button v-if="canDelete" type="button" @click="remove">Удалить</button>
+          <PinMessageButton v-if="canPin && message.channelId && !message.directMessageId" :channel-id="message.channelId" :message-id="message.id" />
         </div>
-      </div>
+      </ReactionBar>
     </div>
   </article>
 </template>

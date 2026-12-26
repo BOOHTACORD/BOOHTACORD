@@ -4,78 +4,16 @@ import '../../lifecycle/context.dart';
 extension VoiceParticipantCardPreviewRenderer
     on WorkspaceVoiceParticipantCardContext {
   Widget renderVoiceParticipantCardPreview() {
-    if (!hasScreen) {
-      return AspectRatio(
-        key: ValueKey('voice-participant-preview:$previewIdentity'),
-        aspectRatio: 16 / 9,
-        child: Container(
-          color: GcColors.raised,
-          alignment: Alignment.center,
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final textScale = MediaQuery.textScalerOf(context)
-                  .scale(1)
-                  .clamp(1.0, 2.0)
-                  .toDouble();
-              final icon = Icon(
-                Icons.headphones_outlined,
-                size: 16 * textScale,
-                color: GcColors.textSecondary,
-              );
-              final label = MediaQuery(
-                data: MediaQuery.of(context)
-                    .copyWith(textScaler: TextScaler.noScaling),
-                child: Text(
-                  'В голосовом канале',
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: GcColors.textSecondary,
-                    fontSize: 13 * textScale,
-                  ),
-                ),
-              );
-              if (constraints.maxWidth < 320 || textScale > 1.35) {
-                return FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: SizedBox(
-                    width: constraints.maxWidth,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        icon,
-                        SizedBox(height: 4 * textScale),
-                        label,
-                      ],
-                    ),
-                  ),
-                );
-              }
-              return Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  icon,
-                  const SizedBox(width: 8),
-                  Flexible(child: label),
-                ],
-              );
-            },
-          ),
-        ),
-      );
-    }
-
     return AspectRatio(
       key: ValueKey('voice-participant-preview:$previewIdentity'),
       aspectRatio: 16 / 9,
       child: Semantics(
         container: true,
         explicitChildNodes: true,
-        button: true,
+        button: onScreenTap != null,
         label: 'Участник показывает экран',
         value: previewCaption,
-        hint: 'Открыть демонстрацию экрана',
+        hint: onScreenTap == null ? null : 'Смотреть экран',
         onTap: onScreenTap,
         child: Material(
           color: Colors.black,
@@ -254,10 +192,7 @@ extension VoiceParticipantCardPreviewRenderer
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: GcColors.textSecondary,
-                  fontSize: 12,
-                ),
+                style: TextStyle(color: GcColors.textSecondary, fontSize: 12),
               ),
             ],
           ),

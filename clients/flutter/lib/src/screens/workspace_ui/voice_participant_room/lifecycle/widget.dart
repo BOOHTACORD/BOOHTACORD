@@ -10,5 +10,7 @@ class WorkspaceVoiceParticipantRoom extends WorkspaceVoiceParticipantRoomContext
     required super.participants,
     required super.screens,
     required super.onScreenSelected,
+    super.compact,
+    super.showingLocalScreen,
   });
 }

@@ -8,11 +8,19 @@ export async function routes(page:Page) {
  await page.route('**/api/v1/members?*',r=>r.fulfill({json:{members}}))
  await page.route('**/api/v1/members/*',r=>r.fulfill({json:members.find(m=>r.request().url().endsWith(m.user_id))??members[0]}))
 }
+export async function pinPreview(page:Page) {
+ const trigger = page.getByTestId('voice-nearby-toggle')
+ if (await trigger.isVisible()) await trigger.click()
+ await page.locator('[data-testid=participant-screen-preview]:visible').first().click()
+ const pin = page.getByRole('button',{name:'Закрепить просмотр',exact:true})
+ await expect(pin).toHaveAttribute('aria-pressed','false')
+ await pin.click()
+ await expect(page.getByRole('button',{name:'Открепить просмотр',exact:true})).toHaveAttribute('aria-pressed','true')
+}
 export async function mount(page:Page,width=1440,scale=100,height=900) {
  await page.setViewportSize({width,height});await routes(page)
  await page.goto(`/tests/member_roster/fixture.html?scale=${scale}`)
- await page.locator('[data-testid=participant-screen-preview]:visible').first().click()
- await expect(page.getByRole('button',{name:/закрепить просмотр|открепить просмотр/i})).toHaveCount(0)
+ await pinPreview(page)
  await page.evaluate(()=>(window as any).__membersFixture.navigate('text'))
  await expect(page.locator('.voice-room--mini')).toBeVisible()
  if(!(await page.getByTestId('members-panel').isVisible()))await page.getByRole('button',{name:'Открыть участников',exact:true}).click()

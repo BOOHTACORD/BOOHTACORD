@@ -1,5 +1,27 @@
 import 'package:flutter/material.dart';
 
+class MessagePopupActions extends InheritedWidget {
+  const MessagePopupActions({
+    super.key,
+    required this.popup,
+    required this.onOpen,
+    required this.onClose,
+    required this.onReact,
+    required this.onPin,
+    required super.child,
+  });
+
+  final GlobalKey<PopupMenuButtonState<String>> popup;
+  final VoidCallback onOpen, onClose;
+  final VoidCallback? onReact, onPin;
+
+  @override
+  bool updateShouldNotify(MessagePopupActions oldWidget) =>
+      popup != oldWidget.popup ||
+      onReact != oldWidget.onReact ||
+      onPin != oldWidget.onPin;
+}
+
 class WorkspaceMessageActionPopupButton extends StatefulWidget {
   const WorkspaceMessageActionPopupButton({
     super.key,
@@ -29,16 +51,46 @@ class _WorkspaceMessageActionPopupButtonState
 
   @override
   Widget build(BuildContext context) {
+    final extra = context
+        .dependOnInheritedWidgetOfExactType<MessagePopupActions>();
     final targetSize = widget.mobile ? 48.0 : 40.0;
     return Focus(
       focusNode: _focusNode,
       child: PopupMenuButton<String>(
+        key: extra?.popup,
         tooltip: 'Действия с сообщением',
+        onOpened: extra?.onOpen,
+        onCanceled: () {
+          extra?.onClose();
+          _focusNode.requestFocus();
+        },
         onSelected: (action) {
           _focusNode.requestFocus();
-          widget.onSelected(action);
+          extra?.onClose();
+          switch (action) {
+            case 'react':
+              extra?.onReact?.call();
+            case 'pin':
+              extra?.onPin?.call();
+            default:
+              if (widget.items.any((entry) => entry.represents(action))) {
+                widget.onSelected(action);
+              }
+          }
         },
-        itemBuilder: (_) => widget.items,
+        itemBuilder: (_) => [
+          ...widget.items,
+          if (extra?.onReact != null)
+            const PopupMenuItem(
+              value: 'react',
+              child: Text('Добавить реакцию'),
+            ),
+          if (extra?.onPin != null)
+            const PopupMenuItem(
+              value: 'pin',
+              child: Text('Закрепить сообщение'),
+            ),
+        ],
         style: ButtonStyle(
           tapTargetSize: widget.mobile
               ? MaterialTapTargetSize.padded

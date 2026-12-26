@@ -1,6 +1,6 @@
 import { createApp, h, reactive, watch } from 'vue'
 import { createPinia } from 'pinia'
-import ConversationPane from '../../src/conversation/ConversationPane.vue'
+import WorkspaceMain from '../../src/workspace/WorkspaceMain.vue'
 import { createVoiceVolumeControls } from '../../src/voice/participant_volume/controls'
 import { createParticipantVolumeSurfaceActions } from '../../src/voice/participant_volume/surface_actions'
 import { VoiceVolumePreferences } from '../../src/voice/participant_volume/preferences'
@@ -63,6 +63,8 @@ const authors = useAuthorDirectory(pinia)
 authors.acceptOwnProfile({ account_id: 'self', login: 'self', display_name: 'Тестовый клиент', role: 'MEMBER', avatar_url: '/avatar', profile_revision: 2 })
 authors.acceptOwnProfile({ account_id: 'peer', login: 'peer', display_name: 'Тестовый участник', role: 'MEMBER', avatar_url: '/avatar', profile_revision: 3 })
 Object.assign(window, { __voiceFixture: { patch: (patch: Partial<typeof state>) => Object.assign(state, patch), events, gainEvents, storedVolumes, failStorage: (value: boolean) => { storageFails = value }, flushVolumes: () => volumeControls.flush(), switchViewer: async (accountId: string) => { viewerAccount = accountId; await volumeControls.stop(); await volumeControls.start() } } })
+const renderDock = () => h(VoiceDock, { channel: state.active ? channel : null, activeSession: state.active, error: state.error, joinOutcome: state.joinOutcome, notice: state.notice, activationMode: state.mode, touchPttEnabled: params.get('touchPtt') === '1' || browserSupportsTouchPtt(), setTouchPttPressed, deafened: state.deafened, deafenChanging: state.deafenChanging, microphoneMuted: state.muted, microphonePermissionDenied: state.denied, audioPlaybackBlocked: state.audioPlaybackBlocked, screenShareState: state.screen, connectionQuality: 'GOOD', pingMs: 42, participantCount: 2, // #965 packet 8: mirrors the WorkspaceApp root mapping so a recovery re-admission reaches the dock as RECONNECTING, never as a fresh join.
+      state: state.recovering ? 'RECONNECTING' : state.state, onLeave: leave, onStartScreen: startScreen, onStopScreen: stopScreen, onToggleMicrophone: toggleMicrophone, onToggleDeafen: toggleDeafen, onResumeAudio: resumeAudioPlayback })
 createApp({ render: () => h('div', { class: 'app-shell', style: 'display:grid;grid-template-columns:280px minmax(0,1fr);height:100dvh' }, [
   h('aside', { class: params.has('closed') ? 'sidebar' : 'sidebar is-open', style: 'position:relative;width:280px;transform:none;min-width:0;z-index:1' }, [
     h('h1', { style: 'padding:16px;font-size:1rem' }, 'BOOHTACORD'),
@@ -70,25 +72,29 @@ createApp({ render: () => h('div', { class: 'app-shell', style: 'display:grid;gr
       ? h('div', { 'data-testid': 'dock-participants', style: 'flex:1;min-height:48px;padding:12px' }, 'Участники · Тестовый участник')
       : h('div', { style: 'flex:1' }),
     params.has('members') ? h(WorkspaceMembersPanel, { activeVoiceChannel: state.active && state.state !== 'LEAVING' ? channel : null, selectedVoiceChannel: channel, participants: volumeControls.participants.value, presenceResolver: (_id: string, fallback: any) => fallback, role: 'MEMBER', selfMicrophoneMuted: false, selfMicrophoneUnavailable: false, selfName: 'Тестовый клиент', open: true, modal: false, style: 'position:relative;width:100%', onSetVolume: (participant: any, volume: number) => volumeSurface.set(participant, volume), onRestoreVolume: (participant: any) => volumeSurface.restore(participant), onResetVolume: (participant: any) => volumeSurface.reset(participant) }) : null,
-    h(VoiceDock, { class: 'mobile-voice-dock', channel: state.active ? channel : null, activeSession: state.active, error: state.error, joinOutcome: state.joinOutcome, notice: state.notice, activationMode: state.mode, touchPttEnabled: params.get('touchPtt') === '1' || browserSupportsTouchPtt(), setTouchPttPressed, deafened: state.deafened, deafenChanging: state.deafenChanging, microphoneMuted: state.muted, microphonePermissionDenied: state.denied, audioPlaybackBlocked: state.audioPlaybackBlocked, screenShareState: state.screen, connectionQuality: 'GOOD', pingMs: 42, participantCount: 2, // #965 packet 8: mirrors the WorkspaceApp root mapping so a recovery re-admission reaches the dock as RECONNECTING, never as a fresh join.
-      state: state.recovering ? 'RECONNECTING' : state.state, onLeave: leave, onStartScreen: startScreen, onStopScreen: stopScreen, onToggleMicrophone: toggleMicrophone, onToggleDeafen: toggleDeafen, onResumeAudio: resumeAudioPlayback }),
+    !state.active && !state.recovering && !['JOINING', 'RECONNECTING', 'LEAVING'].includes(state.state) ? renderDock() : null,
   ]),
-  h('main', { class: 'main', style: 'min-width:0' }, [h(ConversationPane, {
-    accountId: 'self', activeVoiceChannel: state.active ? channel : null, visible: true, channel, directMessage: null, navOpen: false, membersOpen: false, showMembers: false,
-    selfDisplayName: 'Тестовый клиент', selfDeafened: state.deafened, voiceError: state.error, voiceJoinOutcome: state.joinOutcome, voiceIsActive: state.active, voiceState: state.state, voiceRecovering: state.recovering, activationMode: state.mode, deafenChanging: state.deafenChanging, voiceTransferRequired: state.transferRequired,
-    screenError: null, screenNotice: state.screenNotice, screenDiagnostics: { audioTrack: 'UNKNOWN', connectionQuality: 'UNKNOWN', source: 'UNKNOWN', measured: null }, screenProfile: null, selectedScreenProfile: 'P1080_30', screenState: state.screen,
-    // Intentionally retain stale cards/selection after leave to test the presentation boundary.
-    screenViewerCards: state.screen === 'IDLE' ? [] : cards, selectedScreenStreamId: state.selected, selectedScreenAudioVolume: 100, screenAudioMuted: false, screenViewerEnded: false, screenViewerError: null,
-    selfMicrophoneMuted: state.muted, selfMicrophoneUnavailable: state.denied, selfSpeaking: false, voiceVolumeError: volumeControls.error.value, voiceVolumeParticipants: volumeControls.participants.value,
-    voiceRoster: { channelId: channel.id, revision: 1, participants: [] }, toggleMicrophone, toggleDeafen,
-    onJoin: (_id: string, _transfer?: boolean, mode?: string) => { events.push(mode === 'listener' ? 'listener' : 'join'); state.recovering = false; state.state = 'JOINING' }, onLeave: leave, onStartScreen: startScreen, onStopScreen: stopScreen,
-    onSetParticipantVolume: (participant: any, percent: number) => volumeSurface.set(participant, percent),
-    onRestoreParticipantVolume: (participant: any) => volumeSurface.restore(participant),
-    onResetParticipantVolume: (participant: any) => volumeSurface.reset(participant),
-  })]),
+  h('main', { class: 'main', style: 'min-width:0' }, [h(WorkspaceMain, {
+    accountId: 'self', activeVoiceChannel: state.active ? channel : null, channel, directMessage: null, panel: 'none',
+    selfDisplayName: 'Тестовый клиент', navOpen: false, membersOpen: false, showMembers: false, activationMode: state.mode,
+    selectedScreenProfile: 'P1080_30', leaveVoice: leave, startScreen,
+    joinVoice: (_id: string, _transfer?: boolean, mode?: string) => { events.push(mode === 'listener' ? 'listener' : 'join'); state.recovering = false; state.state = 'JOINING' },
+    voiceRoster: { channelId: channel.id, revision: 1, participants: [] },
+    voiceConnection: {
+      ...state, active: state.active ? { channelId: channel.id } : null,
+      disconnectNotice: state.notice, screenState: state.screen, selectedScreenStreamId: state.selected,
+      screenError: null, screenDiagnostics: { audioTrack: 'UNKNOWN', connectionQuality: 'UNKNOWN', source: 'UNKNOWN', measured: null },
+      screenProfile: null, screenViewerCards: state.screen === 'IDLE' ? [] : cards, selectedScreenAudioVolume: 100,
+      screenAudioMuted: false, screenViewerEnded: false, screenViewerError: null, microphoneMuted: state.muted,
+      microphonePermissionDenied: state.denied, selfSpeaking: false, toggleMicrophone, toggleDeafen, stopScreen,
+      voiceVolumeError: volumeControls.error.value, voiceVolumeParticipants: volumeControls.participants.value,
+      setParticipantVolume: volumeControls.setParticipantVolume, resetParticipantVolume: volumeControls.resetParticipantVolume,
+      restoreParticipantVolume: volumeControls.restoreParticipantVolume,
+    } as any,
+  }, { voiceControls: renderDock })]),
 ]) }).use(pinia).mount('#app')
 
-// A narrow viewport has no persistent desktop sidebar; the production dock remains below the room.
+// A narrow viewport has no persistent desktop sidebar; the conversation trigger stays inside the main region.
 if (innerWidth < 1024) {
   const shell = document.querySelector<HTMLElement>('.app-shell')!
   shell.style.gridTemplateColumns = 'minmax(0,1fr)'
@@ -96,4 +102,5 @@ if (innerWidth < 1024) {
   const aside = document.querySelector<HTMLElement>('aside')!
   aside.style.cssText = 'position:relative;width:100%;transform:none;min-width:0;order:2;z-index:1'
   aside.querySelector('h1')!.remove()
+  aside.style.display = params.has('members') ? 'flex' : 'none'
 }

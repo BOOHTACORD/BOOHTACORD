@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { itemNamed, menu, percentOutput, roster, setRole, volumeEvents } from './roster_menu_support'
 import { replaceSessionReusingSource, setCards, watchEvents } from './roster_watch_support'
-import { cardName, openCardMenu, setupVoiceCardMenuTest } from './voice_card_menu_support'
+import { cardName, closeDrawer, openCardMenu, setupVoiceCardMenuTest } from './voice_card_menu_support'
 
 const REMOTE_CARD = { accountId: 'qa-member', hasAudio: true, id: 'qa-member:screen', participantId: 'qa-session-member', participantName: 'member' }
 const WATCHED = { id: 'qa-member:screen', video: 'VIDEO', audio: 'AUDIO' }
@@ -22,6 +22,7 @@ test.describe('voice participant card menu — commands through the shared owner
     expect((await roster(page)).find((row) => row.accountId === 'qa-member')?.volume).toBe(135)
     await expect(percentOutput(page)).toHaveText('135%')
     await page.keyboard.press('Escape')
+    await closeDrawer(page)
     await cardName(page, 'member').click()
     await expect(page.getByTestId('member-popover').locator('output')).toHaveText('135%')
   })
@@ -61,6 +62,7 @@ test.describe('voice participant card menu — commands through the shared owner
     await openCardMenu(page, 'member')
     await expect(itemNamed(page, 'Отключить от голоса...')).toHaveCount(0)
     await page.keyboard.press('Escape')
+    await closeDrawer(page)
     await setRole(page, 'ADMINISTRATOR')
     await openCardMenu(page, 'member')
     await itemNamed(page, 'Отключить от голоса...').click()
@@ -75,10 +77,12 @@ test.describe('voice participant card menu — commands through the shared owner
     await openCardMenu(page, 'member')
     await expect(itemNamed(page, 'Смотреть экран')).toBeVisible()
     await page.keyboard.press('Escape')
+    await closeDrawer(page)
     await setCards(page, [])
     await openCardMenu(page, 'member')
     await expect(itemNamed(page, 'Смотреть экран')).toHaveCount(0)
     await page.keyboard.press('Escape')
+    await closeDrawer(page)
     await setCards(page, [REMOTE_CARD])
     await openCardMenu(page, 'member')
     await expect(itemNamed(page, 'Смотреть экран')).toBeVisible()

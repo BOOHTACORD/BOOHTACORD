@@ -161,7 +161,7 @@ onBeforeUnmount(() => nameResizeObserver?.disconnect())
         <span class="voice-viewer-participant-indicators">
           <span v-if="watchesSelectedScreen(participant.id)" class="voice-viewer-watching-indicator" role="img" :aria-label="watcherLabel()" :title="watcherLabel()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.2-6 9.5-6 9.5 6 9.5 6-3.2 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg></span>
           <span v-if="sharesScreen(participant.id)" class="voice-viewer-stream-indicator" role="img" aria-label="Показывает экран" title="Показывает экран"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H3zM8 21h8m-4-4v4" /></svg></span>
-          <VoiceParticipantStatus compact :deafened="participant.deafened" :microphone-muted="participant.microphoneMuted" :speaking="participant.speaking" />
+          <VoiceParticipantStatus compact :deafened="participant.deafened" :microphone-muted="participant.microphoneMuted" :microphone-unavailable="participant.microphoneUnavailable" :speaking="participant.speaking" />
         </span>
         <button v-if="participant.accountId" type="button" class="voice-viewer-participant-menu-trigger" data-testid="viewer-participant-menu-trigger" :aria-label="`Действия участника ${participant.name || 'Участник'}`" title="Действия участника" @click="viewerTriggerClick(participant, $event)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
       </li>

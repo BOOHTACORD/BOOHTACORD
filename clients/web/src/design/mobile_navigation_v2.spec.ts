@@ -11,10 +11,15 @@ const navigation = readFileSync(new URL('./navigation.css', import.meta.url), 'u
 const dock = readFileSync(new URL('../voice/VoiceDock.vue', import.meta.url), 'utf8')
 
 describe('V2 mobile navigation drawer', () => {
-  it('keeps real navigation controls and voice session actions inside the open drawer', () => {
+  it('keeps real navigation and conversation access in the open drawer', () => {
     expect(workspace).toContain('aria-label="Закрыть навигацию"')
     expect(workspace).toContain('@click="toggleNavigation"')
-    expect(workspace).toMatch(/<VoiceDock\b[^>]*class="mobile-voice-dock"/)
+    expect(workspace).toContain('voice-sidebar-status')
+    expect(workspace).toContain('voice-search-status')
+    expect(workspace).toContain('workspaceMain.value?.focusConversation()')
+    expect(workspace).toContain("if (activePanel.value === 'search') activePanel.value = 'none'")
+    expect(workspace.slice(workspace.indexOf('<aside id="nav-sidebar"'), workspace.indexOf('</aside>'))).not.toContain('<VoiceDock')
+    expect(workspace).toContain('<template #voiceControls>')
     expect(mobileNavigation).toContain('.sidebar.is-open .mobile-voice-dock.mobile-visible')
     expect(mobileNavigation).toContain('.sidebar.is-open .user-footer')
   })

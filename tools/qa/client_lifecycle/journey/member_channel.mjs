@@ -19,15 +19,19 @@ export async function memberChannel(guest, b, value, input, report) {
   await expect(firstChannelMessage).toBeVisible()
   console.log('stage=qa-member-first-message-visible')
   const messageActionsToggle = firstChannelMessage.locator('.message-actions-toggle')
+  const toolbar = firstChannelMessage.locator('.message-actions')
   const messageActionButtons = firstChannelMessage.locator('.message-action-buttons')
   if (input.viewport.has_touch) {
     await messageActionsToggle.tap()
     await expect(firstChannelMessage.locator('.message-actions')).toHaveClass(/is-open/)
+    await expect(messageActionButtons.getByRole('button', { name: 'Ответить' })).toBeVisible()
     console.log('stage=qa-member-message-actions-open-touch')
   } else {
     await firstChannelMessage.hover()
     await expect(firstChannelMessage.getByRole('button', { name: 'Ответить' })).toBeVisible()
-    await expect(messageActionButtons).toHaveCSS('opacity', '1')
+    await expect(toolbar).toBeVisible()
+    await expect(messageActionsToggle).toBeVisible()
+    await expect(messageActionButtons).toBeHidden()
     console.log('stage=qa-member-message-actions-open-mouse')
   }
   await guest.screenshot({ path: input.directory+'/channel-text-actions.png' })
@@ -36,9 +40,11 @@ export async function memberChannel(guest, b, value, input, report) {
     await expect(firstChannelMessage.locator('.message-actions')).not.toHaveClass(/is-open/)
   } else {
     await guest.mouse.move(0, 0)
-    await expect(messageActionButtons).toHaveCSS('opacity', '0')
-    await expect(messageActionButtons).toHaveCSS('pointer-events', 'none')
+    await expect(toolbar).toHaveCSS('visibility', 'hidden')
+    await expect(messageActionsToggle).toBeHidden()
   }
+  await expect(messageActionButtons).toBeHidden()
+  await expect(messageActionsToggle).toHaveAttribute('aria-expanded', 'false')
   report.catalog_message_actions = { open: true, close: true, pointer: input.viewport.has_touch ? 'touch' : 'mouse' }
   console.log('stage=qa-member-message-actions-complete')
   await searchTabs(guest, input, report)

@@ -38,9 +38,17 @@ extension WorkspaceScreenWorkspacePanelsRenderer
               1,
           child: WorkspaceSidebar(
             state: widget.state,
-            showVoiceDock: !near.expanded,
-            conversationTrigger: near.available && !near.full && !near.expanded
-                ? voiceTrigger(near)
+            showVoiceDock: !workspaceDesktop,
+            conversationTrigger:
+                workspaceDesktop && widget.state.voiceChannel != null
+                ? Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (!near.full) ?roomPinControl,
+                      if (!searchPanelModal || !near.available)
+                        voiceTrigger(near),
+                    ],
+                  )
                 : roomPinControl,
             onSearch: workspaceToggleSearch,
             searchFocusNode: workspaceSearchTriggerFocus,
@@ -48,11 +56,21 @@ extension WorkspaceScreenWorkspacePanelsRenderer
         ),
         const VerticalDivider(width: 1),
         Expanded(
-          child: renderConversation(
-            near,
-            pinnedMiniVisible,
-            showMemberToggle,
-            pinnedMiniLayer,
+          child: Column(
+            children: [
+              Expanded(
+                child: renderConversation(
+                  near,
+                  pinnedMiniVisible,
+                  showMemberToggle,
+                  pinnedMiniLayer,
+                ),
+              ),
+              if (workspaceDesktop &&
+                  widget.state.voiceChannel != null &&
+                  (!near.available || near.full))
+                conversationDock(),
+            ],
           ),
         ),
         if (near.expanded) ...[
@@ -68,10 +86,7 @@ extension WorkspaceScreenWorkspacePanelsRenderer
         ],
         if (searchPanelActive && !searchPanelModal) ...[
           const VerticalDivider(width: 1),
-          SizedBox(
-            width: 380,
-            child: workspaceSearchView(widget.state),
-          ),
+          SizedBox(width: 380, child: workspaceSearchView(widget.state)),
         ],
       ],
     ),

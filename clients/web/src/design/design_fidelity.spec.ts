@@ -94,16 +94,14 @@ describe('GuildChat reference fidelity', () => {
 
   it('keeps C-29 participant cards readable and status-visible', () => {
     const cards = source('../voice/VoiceParticipantVolumes.vue')
-    const voice = source('./voice.css')
-    const cardRule = voice.match(/\.participant-grid \.participant \{([^}]+)\}/)?.[1] ?? ''
-    expect(cards).toContain('participant-grid')
+    const rows = source('./voice_participant_screens.css')
+    expect(cards).toContain('participant-list')
     expect(cards).toContain('voice-participant-self')
     expect(cards).toContain('<VoiceParticipantStatus')
-    expect(cardRule).toContain('min-height: 176px')
-    expect(cardRule).toContain('padding: var(--gc-space-5) var(--gc-space-3) var(--gc-space-3)')
-    expect(voice).toContain('minmax(160px, 1fr)')
-    expect(voice).not.toContain('minmax(144px, 1fr)')
-    expect(voice).toContain('overflow: auto')
+    expect(rows).toContain('min-height: 48px')
+    expect(rows).toContain('overflow-wrap: anywhere')
+    expect(rows).toContain('overflow: auto')
+    expect(rows).not.toContain('participant-voice-placeholder')
   })
 
   it('assigns decorative avatar colors deterministically without encoding presence', () => {

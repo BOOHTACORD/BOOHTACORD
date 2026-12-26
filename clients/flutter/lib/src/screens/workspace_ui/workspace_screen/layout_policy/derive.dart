@@ -20,7 +20,8 @@ extension WorkspaceLayoutPolicy on WorkspaceScreenStateContext {
     final desktop = desktopShell(context) && width >= 800;
     final near = nearLayout(constraints, desktop);
     final compact = !desktop && width < GcLayout.mobileBreakpoint;
-    if (!near.expanded && workspaceNearFocus.hasFocus && !near.full) {
+    if ((!near.expanded && workspaceNearFocus.hasFocus && !near.full) ||
+        (near.expanded && workspaceNearTrigger.hasFocus)) {
       focusVoiceEntry();
     }
     final medium = width >= GcLayout.mediumBreakpoint;

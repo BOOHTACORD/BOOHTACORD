@@ -57,8 +57,8 @@ VISUALS += tuple(
     for surface in ('text', 'search', 'dm', 'audio', 'voice', 'text-ime')
     for width in (320, 390, 768, 1024, 1440) for scale in (1, 2)
 ) + tuple(
-    f'parity-voice-{count}-{width}x480-scale2.png'
-    for count in (1, 5, 10) for width in (320, 768, 1440)
+    f'parity-voice-{count}-{width}x480-scale{scale}.png'
+    for count in (1, 5, 10) for width in (320, 768, 1440) for scale in (1, 2)
 ) + tuple(
     f'parity-profile-{width}x480-ime-scale2.png'
     for width in (320, 390, 768, 1024, 1440)

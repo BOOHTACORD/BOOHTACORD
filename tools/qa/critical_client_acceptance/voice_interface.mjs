@@ -7,8 +7,12 @@ import { channel, expect } from '../client_lifecycle/request.mjs'
 export async function voiceInterface(page, input, report) {
   const dock = page.getByTestId('voice-dock')
   const room = page.locator('.room-wrap')
-  const primaryControls = input.viewport.width <= 600 ? dock : room
-  await expect(room.getByTestId('participant-card')).toHaveCount(2, { timeout: 15000 })
+  const primaryControls = dock
+  const toggle = page.getByTestId('voice-nearby-toggle')
+  if (await toggle.isVisible()) await toggle.click()
+  await expect(page.getByRole('group', { name: 'Управление голосом' })).toHaveCount(1)
+  await expect(page.getByTestId('nav-sidebar').locator('.voice-actions')).toHaveCount(0)
+  await expect(page.getByTestId('voice-participants').getByTestId('participant-card')).toHaveCount(2, { timeout: 15000 })
   await expect(room.getByRole('status')).toHaveText('Режим слушателя')
   console.log('stage=voice-interface-room-ready')
   if (input.viewport.width <= 600) {
@@ -35,6 +39,7 @@ export async function voiceInterface(page, input, report) {
   const checkTransport = async () => {
     assert.equal(await page.evaluate(() => window.__qaVoicePeers.length > 0 && window.__qaVoicePeers.every(peer => window.__qaPeers.includes(peer) && peer.connectionState === 'connected') && window.__qaPeers.filter(peer => peer.connectionState === 'connected').length === window.__qaVoicePeers.length), true)
   }
+  if (await toggle.isVisible()) await page.keyboard.press('Escape')
   await voiceWorkspaceSearch(page, input, report)
   await checkTransport()
   console.log('stage=voice-interface-search-tested')
@@ -46,6 +51,7 @@ export async function voiceInterface(page, input, report) {
   await channel(page, 'Text')
   await checkTransport()
   console.log('stage=voice-interface-text-navigation-tested')
+  if (await toggle.isVisible() && !await dock.isVisible()) await toggle.click()
   await expect(dock.locator('.voice-actions button')).toHaveCount(4)
   for (const button of await dock.locator('.voice-actions button').all()) await expect(button).toBeVisible()
   await dock.getByRole('button', { name: 'Выключить удалённый звук', exact: true }).click()
@@ -53,6 +59,7 @@ export async function voiceInterface(page, input, report) {
   await dock.getByRole('button', { name: 'Включить удалённый звук', exact: true }).click()
   await checkTransport()
   await expect(dock.locator('.voice-status')).toHaveText('Голос подключён')
+  await expect(dock.locator('.voice-dock-subtitle')).toContainText('Слушатель')
   await page.screenshot({ path: input.directory + '/voice-text-navigation.png' })
   console.log('stage=voice-interface-dock-controls-tested')
   await page.setViewportSize({ width: input.viewport.width < 1024 ? 740 : 1000, height: input.viewport.height })
@@ -61,16 +68,28 @@ export async function voiceInterface(page, input, report) {
   console.log('stage=voice-interface-resize-tested')
   await channel(page, 'VoiceLab')
   await checkTransport()
-  await expect(room.getByTestId('participant-card')).toHaveCount(2)
+  await expect(page.getByTestId('voice-participants').getByTestId('participant-card')).toHaveCount(2)
   console.log('stage=voice-interface-returned-to-room')
   report.voice_interface = { actual_two_listener_sessions: true, compact_primary_controls: true, deafen_state: true,
-    share_dialog_cancel_without_capture: true, focus_return: true, text_drawer_resize_retains_same_transport: true, all_four_mobile_dock_actions_without_drawer: true,
+    share_dialog_cancel_without_capture: true, focus_return: true, text_drawer_resize_retains_same_transport: true, all_four_actions_in_conversation: true,
     hardware_capture_or_audio_quality: 'NOT_RUN' }
 }
 
+export async function showLeaveAction(page) {
+  const close = page.getByTestId('nav-sidebar').getByRole('button', { name: 'Закрыть навигацию', exact: true })
+  if (await close.isVisible()) await close.click()
+  await expect(page.locator('.drawer-scrim')).toBeHidden()
+  const dock = page.getByTestId('voice-dock')
+  if (!await dock.isVisible()) await page.getByTestId('voice-nearby-toggle').click()
+  const leave = dock.getByRole('button', { name: 'Выйти из голосового канала', exact: true })
+  await expect(leave).toBeVisible()
+  return leave
+}
+
 export async function leaveVoiceInterface(page, input, report) {
+  const leave = await showLeaveAction(page)
   const started = performance.now()
-  await page.getByTestId('voice-dock').getByRole('button', { name: 'Выйти из голосового канала', exact: true }).click()
+  await leave.click()
   await expect(page.locator('.participant-volume, .participant-watch, .members-voice-roster, .screen-viewer')).toHaveCount(0, { timeout: 2000 })
   const elapsed = Math.round(performance.now() - started)
   await expect(page.getByRole('button', { name: 'Без микрофона', exact: true })).toBeVisible()

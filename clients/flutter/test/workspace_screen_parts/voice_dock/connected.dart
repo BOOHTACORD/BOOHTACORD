@@ -65,5 +65,6 @@ void _verifyConnectedDock(
     qualitySemantics.every((item) => item.properties.liveRegion != true),
     isTrue,
   );
-  expect(find.text('В голосовом канале'), findsWidgets);
+  expect(find.text('В голосовом канале'), findsNothing);
+  expect(find.text('Демонстраций нет'), findsOneWidget);
 }

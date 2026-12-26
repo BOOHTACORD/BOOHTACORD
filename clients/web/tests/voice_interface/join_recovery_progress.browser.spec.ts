@@ -42,6 +42,7 @@ test('the dock recovery line keeps keyboard-operable cancellation at 1440', asyn
 test('the dock recovery line stays reachable and cancelable at 200% text', async ({ page }, info) => {
   await open(page, 1440, 200)
   await patch(page, { active: false, state: 'RECONNECTING' })
+  await page.getByTestId('voice-nearby-toggle').click()
   const dock = page.getByTestId('voice-dock')
   await expect(dock.getByRole('status')).toHaveText(RECONNECTING)
   const cancel = dock.getByRole('button', { name: CANCEL, exact: true })
@@ -58,6 +59,7 @@ test('the dock recovery line stays reachable and cancelable at 200% text', async
 test('the narrow dock keeps the recovery line and Space activates cancellation', async ({ page }) => {
   await open(page, 390)
   await patch(page, { active: false, state: 'RECONNECTING' })
+  await page.getByTestId('voice-nearby-toggle').click()
   const dock = page.getByTestId('voice-dock')
   await expect(dock.getByRole('status')).toHaveText(RECONNECTING)
   const cancel = dock.getByRole('button', { name: CANCEL, exact: true })

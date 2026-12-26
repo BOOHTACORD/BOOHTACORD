@@ -1,5 +1,4 @@
-import 'participants_grid/handler.dart';
-import 'column_policy.dart';
+import 'participants/handler.dart';
 import '../../error_banner/component.dart';
 import '../../people_word/component.dart';
 import '../../native_bindings.dart';
@@ -19,86 +18,117 @@ extension WorkspaceVoiceParticipantRoomBuildAction
     on WorkspaceVoiceParticipantRoomContext {
   Widget executeWorkspaceVoiceParticipantRoomBuild(
     BuildContext context,
-  ) => ColoredBox(
-    color: GcColors.canvas,
-    child: LayoutBuilder(
-      builder: (context, constraints) => SingleChildScrollView(
-        padding: EdgeInsets.all(constraints.maxWidth < 600 ? 16 : 24),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 1200),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Semantics(
-                  liveRegion: true,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        state.voicePhase == VoicePhase.reconnecting
-                            ? 'Восстанавливаем связь · состояние микрофона сохранено'
-                            : state.voicePhase == VoicePhase.listener
-                            ? 'Режим слушателя'
-                            : 'В голосе',
-                        style: const TextStyle(
-                          color: GcColors.text,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        _voiceRoomSummary(
-                          participants.length + 1,
-                          screens.length +
-                              (state.screenSharePhase ==
-                                      ScreenSharePhase.sharing
-                                  ? 1
-                                  : 0),
-                        ),
-                        style: const TextStyle(
-                          color: GcColors.muted,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                if (state.error != null) ...[
-                  const SizedBox(height: 18),
-                  WorkspaceErrorBanner(message: state.error!),
-                ],
-                if (state.microphoneUnavailable) ...[
-                  const SizedBox(height: 14),
-                  VoiceMicrophoneUnavailableNotice(
-                    useTouchPushToTalk:
-                        state.usesTouchPushToTalk &&
-                        state.audioActivationMode == AudioActivationMode.ptt,
-                    onRetry:
-                        state.audioActivationMode == AudioActivationMode.ptt
-                        ? null
-                        : () => unawaited(state.toggleMicrophone()),
-                  ),
-                ],
-                const SizedBox(height: 16),
-                LayoutBuilder(
-                  builder: (context, gridConstraints) {
-                    final columns = voiceParticipantColumns(
-                      viewportWidth: MediaQuery.sizeOf(context).width,
-                      availableWidth: gridConstraints.maxWidth,
-                      textScale: MediaQuery.textScalerOf(context).scale(1),
-                      participantCount: participants.length + 1,
-                    );
-                    return renderVoiceParticipantRoomParticipantsGrid(columns);
-                  },
-                ),
-              ],
+  ) => LayoutBuilder(
+    builder: (context, constraints) {
+      final wide = !compact && constraints.maxWidth >= voiceRosterBreakpoint;
+      if (state.voicePhase == VoicePhase.joining ||
+          (state.voicePhase == VoicePhase.reconnecting && room == null)) {
+        return Center(
+          child: Semantics(
+            liveRegion: true,
+            child: Text(
+              state.voicePhase == VoicePhase.joining
+                  ? 'Подключение'
+                  : 'Восстанавливаем связь · состояние микрофона сохранено',
             ),
           ),
+        );
+      }
+      final count =
+          screens.length +
+          (state.screenSharePhase == ScreenSharePhase.sharing ? 1 : 0);
+      final message = Text(
+        count == 0 ? 'Демонстраций нет' : 'Выберите демонстрацию в списке',
+        textAlign: TextAlign.center,
+        style: const TextStyle(color: GcColors.textSecondary, fontSize: 14),
+      );
+      final roster = ColoredBox(
+        color: GcColors.sidebar,
+        child: SingleChildScrollView(
+          key: const ValueKey('voice-participant-list'),
+          primary: false,
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (state.voiceChannel?.name case final channel?)
+                Text(
+                  channel,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              if (!compact || state.voicePhase == VoicePhase.reconnecting)
+                Text(
+                  switch (state.voicePhase) {
+                    VoicePhase.reconnecting =>
+                      'Восстанавливаем связь · состояние микрофона сохранено',
+                    VoicePhase.joining => 'Подключение',
+                    VoicePhase.leaving => 'Выход',
+                    VoicePhase.listener => 'Режим слушателя',
+                    _ => 'В голосе',
+                  },
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  _voiceRoomSummary(participants.length + 1, count),
+                  style: const TextStyle(color: GcColors.muted, fontSize: 12),
+                ),
+              ),
+              if (showingLocalScreen != null)
+                Semantics(
+                  liveRegion: true,
+                  label: 'Зрители трансляции: ${audience.length}',
+                  child: Text(
+                    'Зрители · ${audience.length}',
+                    key: const ValueKey('screen-viewer-audience-count'),
+                    style: const TextStyle(
+                      color: GcColors.accentText,
+                      fontSize: 12,
+                    ),
+                  ),
+                ),
+              if (!compact && state.error != null)
+                WorkspaceErrorBanner(message: state.error!),
+              if (!compact && state.microphoneUnavailable)
+                VoiceMicrophoneUnavailableNotice(
+                  useTouchPushToTalk:
+                      state.usesTouchPushToTalk &&
+                      state.audioActivationMode == AudioActivationMode.ptt,
+                  onRetry: state.audioActivationMode == AudioActivationMode.ptt
+                      ? null
+                      : () => unawaited(state.toggleMicrophone()),
+                ),
+              if (!compact && !wide)
+                Padding(padding: const EdgeInsets.only(top: 8), child: message),
+              const SizedBox(height: 8),
+              for (var index = 0; index <= participants.length; index++) ...[
+                if (index > 0) const SizedBox(height: 4),
+                participantRow(index),
+              ],
+            ],
+          ),
         ),
-      ),
-    ),
+      );
+      if (!wide) return roster;
+      return Row(
+        children: [
+          Expanded(
+            child: ColoredBox(
+              color: GcColors.canvas,
+              child: Center(child: message),
+            ),
+          ),
+          SizedBox(width: voiceRosterWidth, child: roster),
+        ],
+      );
+    },
   );
 }
 

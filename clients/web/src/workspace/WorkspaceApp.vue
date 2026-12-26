@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed, onMounted, onBeforeUnmount, ref } from 'vue'
+import { computed, nextTick, onMounted, onBeforeUnmount, ref } from 'vue'
 import GuildName from '../guild/profile/GuildName.vue'
 import ChannelTopologyActions from '../channel/member_topology/ChannelTopologyActions.vue'
 import AdminConfirmation from '../channel/AdminConfirmation.vue'
 import DirectMessageNavigation from '../direct_message/DirectMessageNavigation.vue'
 import ShortcutStatus from '../voice/shortcuts/Status.vue'
 import VoiceDock from '../voice/VoiceDock.vue'
+import { nearbyStatus } from '../voice/voice_nearby_status'
 import ScreenShareSetupDialog from '../voice/ScreenShareSetupDialog.vue'
 import AudioSettings from '../voice/AudioSettings.vue'
 import { useRealtimeStore } from '../realtime/realtime_store'
@@ -39,10 +40,20 @@ const volumeSurface = createParticipantVolumeSurfaceActions(() => voiceConnectio
 // WorkspaceMain -> ConversationPane, and the owner's live readiness (issue #963 U09 B cross-view
 // follow-up) reaches back through the same edge; this root only carries the command, the readiness
 // predicate and the viewer's live card set — never a view-derived copy of the owner's state.
-const workspaceMain = ref<{ watchScreen: (sourceID: string) => void; canWatchScreen: () => boolean } | null>(null)
+const workspaceMain = ref<{ focusConversation: () => void; watchScreen: (sourceID: string) => void; canWatchScreen: () => boolean } | null>(null)
 // The participant-card entries (issue #963 U09 B, Web packet 5) reach the panel's single accepted
 // participant-menu composition: the root first reveals the members drawer — the panel is the menu,
 // the profile popover and the kick feedback's only visible surface — then hands the entry over.
+const conversationActive = computed(() => Boolean(voiceConnection.active || voiceConnection.recovering ||
+  ['JOINING', 'RECONNECTING', 'LEAVING'].includes(voiceConnection.state)))
+async function focusConversation() {
+  if (activePanel.value === 'search') activePanel.value = 'none'
+  if (navOpen.value) toggleNavigation()
+  await nextTick()
+  // The drawer owner restores focus and clears inert in its post-flush tick.
+  await nextTick()
+  workspaceMain.value?.focusConversation()
+}
 const membersPanel = ref<InstanceType<typeof WorkspaceMembersPanel> | null>(null)
 const realtimeStore = useRealtimeStore()
 const reportActivity = () => realtimeStore.reportActivity()
@@ -139,15 +150,23 @@ const surfaceOverlayBindings = computed(() => ({
           />
           </div>
         </div>
-        <VoiceDock :notice="voiceConnection.disconnectNotice" class="mobile-voice-dock" :activation-mode="voiceActivation.mode" :touch-ptt-enabled="voiceActivation.touchPttEnabled" :set-touch-ptt-pressed="voiceActivation.setTouchPttPressed" :channel="activeVoiceChannel" :participant-count="voiceConnection.voiceVolumeParticipants.length + 1" :active-session="voiceConnection.active !== null" :error="voiceConnection.error" :join-outcome="voiceConnection.joinOutcome" :deafen-changing="voiceConnection.deafenChanging" :deafened="voiceConnection.deafened" :audio-playback-blocked="voiceConnection.audioPlaybackBlocked" :microphone-allowed="voiceConnection.active?.microphoneAllowed !== false"
-          :microphone-muted="voiceConnection.microphoneMuted" :microphone-permission-denied="voiceConnection.microphonePermissionDenied" :screen-share-state="voiceConnection.screenState" :connection-quality="voiceConnection.connectionQuality" :ping-ms="voiceConnection.pingMs" :state="voiceConnection.recovering ? 'RECONNECTING' : voiceConnection.state" @leave="leaveVoice" @start-screen="openScreenShareSetup" @stop-screen="voiceConnection.stopScreen"
-          @toggle-deafen="voiceConnection.toggleDeafen" @toggle-microphone="voiceConnection.toggleMicrophone" @resume-audio="voiceConnection.resumeAudioPlayback" />
+        <button v-if="conversationActive"
+          class="voice-sidebar-status" type="button" aria-controls="voice-nearby" @click="focusConversation">
+          Разговор · {{ nearbyStatus(voiceConnection) }}
+        </button>
+        <p v-else-if="voiceConnection.disconnectNotice && voiceConnection.disconnectNotice.reason !== 'VOLUNTARY_LEAVE'" class="state state-error" role="status">{{ voiceConnection.disconnectNotice.message }}</p>
+        <p v-else-if="voiceConnection.error" class="state state-error" role="alert">{{ voiceConnection.error }}</p>
         <WorkspaceUserFooter :online="realtimeStore.state === 'CONNECTED'" :role="props.role" :display-name="profile?.display_name" :avatar-u-r-l="profile?.avatar_url" :account-i-d="profile?.account_id" @open-support="requestSupport" :support-opening="directMessageStore.supportOpening" @open-profile="requestPanel('profile')" @open-settings="requestPanel('audio')" />
       </aside>
       <main id="main-region" class="main" data-testid="main-region">
-        <WorkspaceMain ref="workspaceMain" :account-id="props.accountId" :active-voice-channel="activeVoiceChannel" :panel="activePanel === 'search' ? 'none' : activePanel" :channel="selectedChannel" :direct-message="selectedDirectMessage" :join-voice="joinVoice" :leave-voice="leaveVoice" :activation-mode="voiceActivation.mode" :start-screen="openScreenShareSetup" :selected-screen-profile="selectedScreenProfile"
+        <WorkspaceMain ref="workspaceMain" :navigate-to-voice="requestReturnToVoice" :account-id="props.accountId" :active-voice-channel="activeVoiceChannel" :panel="activePanel === 'search' ? 'none' : activePanel" :channel="selectedChannel" :direct-message="selectedDirectMessage" :join-voice="joinVoice" :leave-voice="leaveVoice" :activation-mode="voiceActivation.mode" :start-screen="openScreenShareSetup" :selected-screen-profile="selectedScreenProfile"
           :self-display-name="profile?.display_name ?? null" :nav-open="navOpen" :members-open="memberHeaderExpandedState" :show-members="!selectedDirectMessage && activePanel === 'none'" :voice-connection="voiceConnection" :voice-roster="voiceRoster.channels.value?.find((room) => room.channelId === selectedChannel?.id) ?? null" :voice-roster-error="voiceRoster.error.value"
           @return-voice="requestReturnToVoice" @toggle-nav="toggleNavigation" @toggle-members="toggleMembers" @close-panel="requestPanel($event)" @open-participant-menu="surfaceBridge.cardParticipantMenu" @open-participant-profile="surfaceBridge.cardParticipantProfile">
+          <template #voiceControls>
+        <VoiceDock :notice="voiceConnection.disconnectNotice" settings-available @settings="requestPanel('audio')" :activation-mode="voiceActivation.mode" :touch-ptt-enabled="voiceActivation.touchPttEnabled" :set-touch-ptt-pressed="voiceActivation.setTouchPttPressed" :channel="activeVoiceChannel" :participant-count="voiceConnection.voiceVolumeParticipants.length + 1" :active-session="voiceConnection.active !== null" :error="voiceConnection.error" :join-outcome="voiceConnection.joinOutcome" :deafen-changing="voiceConnection.deafenChanging" :deafened="voiceConnection.deafened" :audio-playback-blocked="voiceConnection.audioPlaybackBlocked" :microphone-allowed="voiceConnection.active?.microphoneAllowed !== false"
+          :microphone-muted="voiceConnection.microphoneMuted" :microphone-permission-denied="voiceConnection.microphonePermissionDenied" :screen-share-state="voiceConnection.screenState" :connection-quality="voiceConnection.connectionQuality" :ping-ms="voiceConnection.pingMs" :state="voiceConnection.recovering ? 'RECONNECTING' : voiceConnection.state" @leave="leaveVoice" @start-screen="openScreenShareSetup" @stop-screen="voiceConnection.stopScreen"
+          @toggle-deafen="voiceConnection.toggleDeafen" @toggle-microphone="voiceConnection.toggleMicrophone" @resume-audio="voiceConnection.resumeAudioPlayback" />
+          </template>
           <template #admin>
             <AdminPanel v-if="props.role === 'ADMINISTRATOR'" v-model:section="adminSection" :account-id="props.accountId" :categories="topologyStore.topology?.categories ?? []" :revision="topologyStore.topology?.revision ?? 0" :topology-refreshing="topologyStore.loading" @topology-changed="refreshTopology" />
           </template>
@@ -160,7 +179,9 @@ const surfaceOverlayBindings = computed(() => ({
         </WorkspaceMain>
       </main>
       <WorkspaceMembersPanel v-if="!selectedDirectMessage && activePanel === 'none'" ref="membersPanel" :open="membersOpen" :active-voice-channel="voiceConnection.state === 'LEAVING' ? null : activeVoiceChannel" :selected-voice-channel="selectedChannel?.kind === 'VOICE' ? selectedChannel : null" :participants="voiceConnection.voiceVolumeParticipants" :voice-presence="guildVoicePresence" :presence-resolver="guildPresence.resolve" :role="props.role" :account-i-d="profile?.account_id" :self-name="profile?.display_name ?? null" :self-microphone-muted="voiceConnection.microphoneMuted" :self-microphone-unavailable="voiceConnection.microphonePermissionDenied" :self-deafened="voiceConnection.deafened" :modal="modalDrawer === 'members'" :screen-sources="voiceConnection.screenViewerCards" :watch-owner-ready="() => workspaceMain?.canWatchScreen() ?? false" @member-count="guildMemberCount = $event" @open-d-m="requestOpenDirectMessageFromMember" @set-volume="(participant, volume) => volumeSurface.set(participant, volume)" @restore-volume="(participant) => volumeSurface.restore(participant)" @reset-volume="(participant) => volumeSurface.reset(participant)" @watch-screen="(sourceID) => workspaceMain?.watchScreen(sourceID)" @participant-surface-closed="restoreDrawerHandoff" />
-      <aside v-else-if="activePanel === 'search'" id="search-aside-panel" class="members search-aside" :class="{ 'is-open': activePanel === 'search' }" :role="modalDrawer === 'search' ? 'dialog' : undefined" :aria-modal="modalDrawer === 'search' ? 'true' : undefined" aria-label="Поиск сообщений" tabindex="-1" data-testid="search-aside-panel"><WorkspaceSearchPanel @open-channel="selectChannel" @open-direct-message="selectDirectMessage" @close="activePanel = 'none'" /></aside>
+      <aside v-else-if="activePanel === 'search'" id="search-aside-panel" class="members search-aside" :class="{ 'is-open': activePanel === 'search' }" :role="modalDrawer === 'search' ? 'dialog' : undefined" :aria-modal="modalDrawer === 'search' ? 'true' : undefined" aria-label="Поиск сообщений" tabindex="-1" data-testid="search-aside-panel">
+        <button v-if="conversationActive && modalDrawer === 'search'" class="voice-sidebar-status voice-search-status" type="button" aria-controls="voice-nearby" @click="focusConversation">Разговор · {{ nearbyStatus(voiceConnection) }}</button>
+        <WorkspaceSearchPanel @open-channel="selectChannel" @open-direct-message="selectDirectMessage" @close="activePanel = 'none'" /></aside>
       <WorkspaceMembersPanel v-if="surfaceOverlayActive" ref="overlayPanel" v-bind="surfaceOverlayBindings" />
       <button v-if="navOpen || membersOpen || activePanel === 'search'" class="drawer-scrim" type="button" aria-label="Закрыть навигацию и участников" @click="requestWorkspaceScrimClose" />
     </div>
@@ -168,3 +189,13 @@ const surfaceOverlayBindings = computed(() => ({
     <AdminConfirmation ref="profileExitConfirmation" id="profile-unsaved-exit" title="Несохранённые изменения" confirm-label="Выйти без сохранения" />
   </div>
 </template>
+
+<style scoped>
+.voice-search-status { width: 100%; }
+.voice-sidebar-status { min-height: 44px; padding: 8px; border: 0; border-top: 1px solid var(--gc-border-subtle); background: var(--gc-surface); color: var(--gc-text-primary); font-size: .8125rem; cursor: pointer; overflow-wrap: anywhere; }
+@media (max-width: 1023px) {
+  .sidebar:not(.is-open) > :is(.voice-sidebar-status, .state) { display: none; }
+  .sidebar.is-open > .voice-sidebar-status { grid-row: 4; }
+  .gc-shell:has(.voice-layout.with-voice) { grid-template-rows: minmax(0, 1fr); }
+}
+</style>

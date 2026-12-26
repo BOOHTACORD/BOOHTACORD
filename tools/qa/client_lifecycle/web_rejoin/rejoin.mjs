@@ -4,6 +4,9 @@ import { rejoinThroughDiscoveryGap } from './connect.mjs'
 
 export async function logoutAndRejoin(receiver, input, report) {
   const mini = receiver.locator('.voice-room--mini')
+  const pin = receiver.getByRole('button', { name: 'Закрепить просмотр', exact: true })
+  await pin.click()
+  await expect(receiver.getByRole('button', { name: 'Открепить просмотр', exact: true })).toHaveAttribute('aria-pressed', 'true')
   await channel(receiver, 'Text')
   await receiver.evaluate(() => {
     const video = document.querySelector('video.screen-player'), audio = document.querySelector('.screen-viewer audio')
@@ -19,7 +22,7 @@ export async function logoutAndRejoin(receiver, input, report) {
     const state = window.__qaLogoutMedia
     return !state.video.srcObject && !state.audio.srcObject && state.peers.every(p => p.connectionState === 'closed')
   })).toBe(true)
-  console.log('stage=mini-player-auto-retained-logout-clean')
+  console.log('stage=mini-player-pinned-logout-clean')
   await receiver.getByLabel('Логин', { exact: true }).fill('qa_member')
   await receiver.getByLabel('Пароль', { exact: true }).fill(input.password)
   await receiver.getByRole('button', { name: 'Войти', exact: true }).click()

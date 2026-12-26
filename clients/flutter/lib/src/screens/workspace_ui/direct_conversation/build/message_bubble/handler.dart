@@ -1,7 +1,6 @@
 import '../../../mention_display_name/component.dart';
 import '../../../reply_preview/component.dart';
 import '../../../native_bindings.dart';
-import '../../../message_social/component.dart';
 import '../../lifecycle/context.dart';
 import '../../../../../widgets/message_timestamp.dart';
 
@@ -39,6 +38,11 @@ extension DirectConversationMessageBubbleRenderer
                   ),
                 ),
                 MessageTimestamp(message.createdAt),
+                if (message.editedAt != null)
+                  const Text(
+                    'изменено',
+                    style: TextStyle(color: GcColors.muted, fontSize: 12),
+                  ),
               ],
             ),
           if (workspaceDirectReplyLabel(message) case final label?)
@@ -58,8 +62,7 @@ extension DirectConversationMessageBubbleRenderer
             FormattedMessageBody(
               body: message.body,
               color: GcColors.text,
-              fontSize: 14,
-              lineHeight: 1.4,
+              lineHeight: 22 / 15,
             ),
           DeliveryStatus(
             status: message.sendStatus,
@@ -87,13 +90,6 @@ extension DirectConversationMessageBubbleRenderer
               style: const TextStyle(color: GcColors.muted, fontSize: 11),
             ),
           ],
-          if (!message.deleted && message.sendStatus == null)
-            MessageSocialControls(
-              transport: widget.state.api.transport,
-              direct: true,
-              conversation: message.directMessageId,
-              message: message.id,
-            ),
         ],
       ),
     ),

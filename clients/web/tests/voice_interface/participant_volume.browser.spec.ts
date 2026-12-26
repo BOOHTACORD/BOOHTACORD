@@ -11,6 +11,8 @@ async function open(page: Page, width = 1440, scale = 100, height = 900) {
     ? route.fulfill({ status: 200, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#278b82"/></svg>' })
     : route.fulfill({ status: 200, contentType: 'application/json', body: '{}' }))
   await page.goto(`/tests/voice_interface/fixture.html?scale=${scale}`)
+  const trigger = page.getByTestId('voice-nearby-toggle')
+  if (await trigger.isVisible()) await trigger.click()
   await expect(page.getByTestId('voice-participants')).toBeVisible()
 }
 function peerCard(page: Page) {

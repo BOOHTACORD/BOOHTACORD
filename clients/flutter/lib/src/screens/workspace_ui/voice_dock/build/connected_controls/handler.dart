@@ -7,6 +7,14 @@ import '../../../../voice_overlay_settings/factory.dart';
 
 extension VoiceDockConnectedControlsRenderer on WorkspaceVoiceDockContext {
   Widget renderVoiceDockConnectedControls(BuildContext context) {
+    final desktop =
+        !compact &&
+        switch (Theme.of(context).platform) {
+          TargetPlatform.windows ||
+          TargetPlatform.macOS ||
+          TargetPlatform.linux => true,
+          _ => false,
+        };
     final controls = <Widget>[
       if (compact &&
           state.usesTouchPushToTalk &&
@@ -41,6 +49,7 @@ extension VoiceDockConnectedControlsRenderer on WorkspaceVoiceDockContext {
               state.audioActivationMode != AudioActivationMode.ptt,
           toggled: !state.microphoneMuted,
           enabled:
+              (!desktop || workspaceConnected) &&
               state.microphoneAllowed &&
               state.audioActivationMode != AudioActivationMode.ptt &&
               !state.deafened,
@@ -48,7 +57,9 @@ extension VoiceDockConnectedControlsRenderer on WorkspaceVoiceDockContext {
         ),
       WorkspaceVoiceDockButton(
         compact: compact,
-        tooltip: state.deafened
+        tooltip: state.deafenChanging
+            ? 'Меняем состояние звука…'
+            : state.deafened
             ? 'Включить удалённый звук'
             : 'Выключить удалённый звук',
         icon: state.deafened ? Icons.headset_off : Icons.headphones,
@@ -56,7 +67,10 @@ extension VoiceDockConnectedControlsRenderer on WorkspaceVoiceDockContext {
         dangerActive: state.deafened,
         toggled: state.deafened,
         enabled:
-            !state.deafenChanging && state.voicePhase != VoicePhase.leaving,
+            !state.deafenChanging &&
+            (desktop
+                ? workspaceConnected
+                : state.voicePhase != VoicePhase.leaving),
         onTap: state.toggleDeafen,
       ),
       WorkspaceVoiceDockButton(
@@ -87,6 +101,8 @@ extension VoiceDockConnectedControlsRenderer on WorkspaceVoiceDockContext {
         compact: compact,
         tooltip: state.voicePhase == VoicePhase.leaving
             ? 'Выходим…'
+            : desktop && state.voicePhase == VoicePhase.reconnecting
+            ? 'Отменить переподключение'
             : 'Выйти из голосового канала',
         icon: Icons.call_end,
         danger: true,
@@ -170,12 +186,25 @@ extension VoiceDockConnectedControlsRenderer on WorkspaceVoiceDockContext {
           icon: const Icon(Icons.more_horiz),
         ),
       ),
-      controls.last,
+      if (desktop)
+        Padding(padding: const EdgeInsets.only(left: 8), child: controls.last)
+      else
+        controls.last,
     ];
     return LayoutBuilder(
       builder: (_, constraints) {
         final minimumWidth =
             4 * (compact ? 48.0 : 42.0) + (compact ? 48.0 : 40.0);
+        if (desktop) {
+          return Center(
+            child: Wrap(
+              alignment: WrapAlignment.center,
+              spacing: constraints.maxWidth >= minimumWidth + 24 ? 4 : 0,
+              runSpacing: 4,
+              children: buttons,
+            ),
+          );
+        }
         if (constraints.maxWidth < minimumWidth) {
           return Wrap(spacing: 4, runSpacing: 4, children: buttons);
         }

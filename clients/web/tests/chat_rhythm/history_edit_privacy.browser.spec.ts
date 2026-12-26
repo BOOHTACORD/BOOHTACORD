@@ -6,6 +6,7 @@ test('history edit full500-state registry shows visible feedback without renderi
   await setup(page, 500, 1440, true)
   await expect(page.locator('.message-item')).toHaveCount(1)
   await page.locator('.message-item').hover()
+  await page.locator('.message-actions-toggle').click()
   await page.getByRole('button', { name: 'Изменить', exact: true }).click()
   await expect(editor(page)).toHaveCount(0)
   await expect(page.getByRole('status')).toHaveText('Сначала сохраните или отмените одно из открытых редактирований.')

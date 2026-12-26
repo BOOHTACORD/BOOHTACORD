@@ -64,7 +64,7 @@ for(const width of [390,1024])test(`the participant toggle stays clickable above
  await expect(hide).toBeVisible();await hide.click();await expect(members).toBeHidden()
  await header.getByRole('button',{name:'Открыть участников',exact:true}).click();await expect(members).toBeVisible()
 })
-test('390px at 200% text keeps wrapped DM draft visible beside the automatically retained mini player',async({page},info)=>{
+test('390px at 200% text keeps wrapped DM draft visible beside the explicitly pinned mini player',async({page},info)=>{
  await mount(page,390,900,200);await navigate(page,'dm');await geometry(page)
  const textarea=page.locator('.composer textarea'),shortDraft='Черновик'
  await textarea.fill(shortDraft);await expect(textarea).toHaveValue(shortDraft)
@@ -140,8 +140,8 @@ test('deafen preserves mini stream audio controls; absent audio, source end and 
  await page.evaluate(()=>{const c=(window as any).__miniFixture.connection;c.deafened=false;c.screenViewerCards[0].hasAudio=false})
  await expect(mutedStreamAudio).toBeDisabled()
  await page.evaluate(()=>{const c=(window as any).__miniFixture.connection;c.screenViewerEnded=true;c.screenViewerCards=[]})
- await expect(page.getByRole('button',{name:'Выйти из просмотра',exact:true})).toBeEnabled()
- await expect(page.getByRole('button',{name:'Приостановить локальное воспроизведение',exact:true})).toBeDisabled()
+ await expect(page.locator('.voice-room--mini, video.screen-player')).toHaveCount(0)
+ await expect(page.getByRole('button',{name:'Приостановить локальное воспроизведение',exact:true})).toHaveCount(0)
  await page.evaluate(()=>{(window as any).__miniFixture.connection.active=null})
  await expect(page.locator('.voice-room--mini, video.screen-player')).toHaveCount(0)
 })
@@ -165,4 +165,11 @@ test('selecting a different voice room closes the old viewer and keeps the origi
  await expect(page.getByRole('button',{name:'Без микрофона',exact:true})).toBeVisible()
  await expect(page.getByTestId('voice-dock').locator('.voice-status')).toHaveText('Голос подключён')
  expect(await page.evaluate(()=>(window as any).__miniFixture.connection.active.channelId)).toBe('voice')
+})
+
+test('leaving the full viewer without an explicit pin clears remote playback', async ({ page }) => {
+  await mount(page, 1440, 900, 100, false)
+  await navigate(page, 'text')
+  await expect(page.locator('.voice-room--mini, video.screen-player')).toHaveCount(0)
+  expect(await page.evaluate(() => (window as any).__miniFixture.events)).toEqual(['select', 'clear'])
 })

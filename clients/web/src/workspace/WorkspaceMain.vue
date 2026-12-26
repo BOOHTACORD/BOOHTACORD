@@ -1,5 +1,8 @@
 <script setup lang="ts">
-import { ref, shallowRef } from 'vue'
+import { computed, nextTick, ref, shallowRef } from 'vue'
+import VoiceNearby from '../voice/VoiceNearby.vue'
+import { nearbyStatus } from '../voice/voice_nearby_status'
+import VoiceParticipantVolumes from '../voice/VoiceParticipantVolumes.vue'
 import type { TopologyChannel } from '../channel/topology_client'
 import ConversationPane from '../conversation/ConversationPane.vue'
 import type { DirectMessageListItem } from '../direct_message/direct_message_client'
@@ -23,6 +26,7 @@ const props = defineProps<{
   panel: 'none' | 'admin' | 'audio' | 'profile'
   channel: TopologyChannel | null
   directMessage: DirectMessageListItem | null
+  navigateToVoice?: (channelID: string) => Promise<void>
   joinVoice: WorkspaceVoiceControls['joinVoice']
   leaveVoice: WorkspaceVoiceControls['leaveVoice']
   activationMode: VoiceActivationMode
@@ -47,10 +51,30 @@ const emit = defineEmits<{ returnVoice: [channelId: string]; toggleNav: []; togg
 const conversationPane = ref<{ watchScreen: (sourceID: string) => void; canWatchScreen: () => boolean } | null>(null)
 function watchScreen(sourceID: string): void { conversationPane.value?.watchScreen(sourceID) }
 function canWatchScreen(): boolean { return conversationPane.value?.canWatchScreen() ?? false }
-defineExpose({ watchScreen, canWatchScreen })
+const nearby = ref<InstanceType<typeof VoiceNearby> | null>(null)
+const active = computed(() => Boolean(props.activeVoiceChannel || props.voiceConnection.active ||
+  props.voiceConnection.recovering || ['JOINING', 'RECONNECTING', 'LEAVING'].includes(props.voiceConnection.state)))
+const live = computed(() => !props.voiceConnection.recovering && props.activeVoiceChannel && !props.activeVoiceChannel.admissionClosed &&
+  ['CONNECTED', 'LISTENER'].includes(props.voiceConnection.state))
+async function watchScreenFromList(sourceID: string) {
+  const room = props.activeVoiceChannel
+  const source = props.voiceConnection.screenViewerCards.find(screen => screen.id === sourceID)
+  if (!room || !source || !live.value) return
+  if (props.channel?.id !== room.id || props.directMessage || props.panel !== 'none') {
+    await props.navigateToVoice?.(room.id)
+    await nextTick()
+  }
+  if (!live.value || props.activeVoiceChannel?.id !== room.id || props.channel?.id !== room.id ||
+      props.directMessage || props.panel !== 'none' || !canWatchScreen()) return
+  if (!props.voiceConnection.screenViewerCards.some(screen => screen.id === sourceID && screen.participantId === source.participantId)) return
+  nearby.value?.close()
+  watchScreen(sourceID)
+}
+defineExpose({ watchScreen, canWatchScreen, focusConversation: () => nearby.value?.reveal() })
 </script>
 
 <template>
+  <VoiceNearby ref="nearby" :active="active" :status="nearbyStatus(voiceConnection)">
   <div class="workspace-main-layout">
   <div ref="miniPlayerTarget" class="screen-mini-dock"></div>
   <p v-if="streamStartNotice && voiceConnection.active" class="workspace-stream-alert" role="status">В канале началась демонстрация экрана</p>
@@ -134,4 +158,21 @@ defineExpose({ watchScreen, canWatchScreen })
     @toggle-members="emit('toggleMembers')"
   />
   </div>
+  <template #roster>
+    <VoiceParticipantVolumes v-if="live" :error="voiceConnection.voiceVolumeError"
+      :participants="voiceConnection.voiceVolumeParticipants" :screen-streams="voiceConnection.screenViewerCards"
+      :screen-watcher-ids="voiceConnection.screenWatcherIds" :owner-screen-watcher-ids="voiceConnection.ownerScreenWatcherIds"
+      :own-screen-sharing="voiceConnection.screenState === 'SHARING'" :selected-screen-stream-id="voiceConnection.selectedScreenStreamId"
+      :self-account-id="accountId" :self-name="selfDisplayName" :self-deafened="voiceConnection.deafened"
+      :self-microphone-muted="voiceConnection.microphoneMuted" :self-microphone-unavailable="voiceConnection.microphonePermissionDenied || voiceConnection.active?.microphoneAllowed === false"
+      :self-speaking="voiceConnection.selfSpeaking"
+      @set-volume="(participant, percent) => volumeSurface.set(participant, percent)"
+      @restore-volume="(participant) => volumeSurface.restore(participant)"
+      @reset-volume="(participant) => volumeSurface.reset(participant)"
+      @watch-screen="watchScreenFromList"
+      @open-participant-menu="(participant, anchor) => emit('openParticipantMenu', participant, anchor)"
+      @open-participant-profile="(accountID, initiator) => emit('openParticipantProfile', accountID, initiator)" />
+  </template>
+  <template #controls><slot name="voiceControls" /></template>
+  </VoiceNearby>
 </template>

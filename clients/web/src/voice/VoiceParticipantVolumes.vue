@@ -13,7 +13,7 @@ import ParticipantVolumeControls from './participant_volume/ParticipantVolumeCon
 const NO_ACCOUNT_VOLUME_REASON = 'У участника нет учётной записи — громкость недоступна'
 const props = withDefaults(defineProps<{ error: string | null; participants: VoiceVolumeParticipant[]; screenStreams: ScreenViewerCard[]; screenWatcherIds?: string[]; ownerScreenWatcherIds?: string[]; ownScreenSharing?: boolean; selectedScreenStreamId: string | null; selfAccountId?: string; selfName: string | null; selfDeafened: boolean; selfMicrophoneMuted: boolean; selfMicrophoneUnavailable: boolean; selfSpeaking: boolean }>(), { screenWatcherIds: () => [], ownerScreenWatcherIds: () => [], ownScreenSharing: false })
 const emit = defineEmits<{ setVolume: [participant: VoiceVolumeParticipant, percent: number]; restoreVolume: [participant: VoiceVolumeParticipant]; resetVolume: [participant: VoiceVolumeParticipant]; watchScreen: [id: string]; openParticipantMenu: [participant: VoiceVolumeParticipant, anchor: ParticipantMenuAnchor]; openParticipantProfile: [accountID: string, initiator: HTMLElement] }>()
-const participantGrid = ref<HTMLElement | null>(null)
+const participantList = ref<HTMLElement | null>(null)
 const authors = useAuthorDirectory()
 function initial(name: string | null | undefined): string { return name?.trim().slice(0, 2).toLocaleUpperCase('ru-RU') || 'У' }
 function selfDisplayName(name: string | null): string { return name?.trim() || 'Вы' }
@@ -53,7 +53,7 @@ function cardTriggerClick(participant: VoiceVolumeParticipant, event: MouseEvent
   emit('openParticipantMenu', participant, triggerAnchor(event.currentTarget as HTMLElement))
 }
 function openVolumeMenus(): HTMLDetailsElement[] {
-  return Array.from(participantGrid.value?.querySelectorAll<HTMLDetailsElement>('.participant-volume[open]') ?? [])
+  return Array.from(participantList.value?.querySelectorAll<HTMLDetailsElement>('.participant-volume[open]') ?? [])
 }
 function closeVolumeMenusOutside(event: PointerEvent): void {
   const target = event.target
@@ -81,24 +81,20 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section ref="participantGrid" class="voice-participant-volumes participant-grid" aria-label="Участники голосового канала" data-testid="voice-participants">
+  <section ref="participantList" class="voice-participant-volumes participant-list" aria-label="Участники голосового канала" data-testid="voice-participants">
     <h3 class="gc-sr-only">Участники голосового канала</h3>
     <p v-if="error" class="state state-error participant-grid-message" role="status">{{ error }}</p>
-    <article v-for="participant in participants" :key="participant.accountId ?? participant.id" class="participant" :class="[{ talking: participant.speaking && !participant.microphoneMuted }, screenForParticipant(participant.id) ? 'participant--streaming' : 'participant--voice-only']" data-testid="participant-card" @contextmenu="participant.accountId && cardContextmenu(participant, $event)" @keydown="participant.accountId && cardKeydown(participant, $event)">
+    <article v-for="participant in participants" :key="participant.accountId ?? participant.id" class="participant" :class="[{ talking: participant.speaking && !participant.microphoneMuted && !participant.deafened && !participant.microphoneUnavailable }, screenForParticipant(participant.id) ? 'participant--streaming' : 'participant--voice-only']" data-testid="participant-card" @contextmenu="participant.accountId && cardContextmenu(participant, $event)" @keydown="participant.accountId && cardKeydown(participant, $event)">
       <ParticipantScreenPreview v-if="screenForParticipant(participant.id)" :screen="screenForParticipant(participant.id)!" :selected="screenForParticipant(participant.id)?.id === selectedScreenStreamId" @select="emit('watchScreen', $event)" />
-      <div v-else class="participant-voice-placeholder" aria-label="В голосовом канале">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13v-2a9 9 0 0 1 18 0v2m-18 0h4v6H5a2 2 0 0 1-2-2v-4Zm18 0h-4v6h2a2 2 0 0 0 2-2v-4Z" /></svg>
-        <span>В голосовом канале</span>
-      </div>
       <div class="participant-card-info">
         <span class="avatar lg" :style="{ backgroundColor: avatarBackground(participant.accountId ?? participant.id), color: avatarForeground(participant.accountId ?? participant.id) }" aria-hidden="true" @click="cardProfile(participant, $event.currentTarget as HTMLElement)"><img v-if="avatarUrl(participant.accountId)" :src="avatarUrl(participant.accountId)" alt=""><template v-else>{{ initial(participant.name) }}</template></span>
         <div class="participant-card-copy">
           <div class="participant-card-name-row">
-            <button type="button" class="participant-name participant-name-trigger" :disabled="!participant.accountId" :aria-label="`Профиль: ${participant.name || 'Участник'}`" @click="cardProfile(participant, $event.currentTarget as HTMLElement)">{{ participant.name || 'Участник' }}</button>
-            <VoiceParticipantStatus class="participant-card-status" compact :deafened="participant.deafened" :microphone-muted="participant.microphoneMuted" :speaking="participant.speaking" />
+            <button type="button" class="participant-name participant-name-trigger" :title="participant.name" :disabled="!participant.accountId" :aria-label="`Профиль: ${participant.name || 'Участник'}`" @click="cardProfile(participant, $event.currentTarget as HTMLElement)">{{ participant.name || 'Участник' }}</button>
+            <VoiceParticipantStatus class="participant-card-status" compact :deafened="participant.deafened" :microphone-muted="participant.microphoneMuted" :microphone-unavailable="participant.microphoneUnavailable" :speaking="participant.speaking" />
             <div class="participant-card-actions">
               <details class="participant-volume">
-                <summary :aria-label="`Настройки громкости ${participant.name || 'участника'}`" title="Настройки участника"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></summary>
+                <summary :aria-label="`Настройки громкости ${participant.name || 'участника'}`" title="Настройки участника"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3ZM16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14" stroke="currentColor" fill="none" stroke-width="2"/></svg></summary>
                 <ParticipantVolumeControls :participant-name="participant.name || 'участника'" :volume="participant.volume" :disabled="!participant.accountId" :disabled-reason="participant.accountId ? null : NO_ACCOUNT_VOLUME_REASON" heading="Громкость" @set-volume="emit('setVolume', participant, $event)" @restore-volume="emit('restoreVolume', participant)" @reset-volume="emit('resetVolume', participant)" />
               </details>
             </div>
@@ -110,15 +106,11 @@ onBeforeUnmount(() => {
     </article>
     <article class="participant participant-self voice-participant-self" :class="[{ talking: selfSpeaking && !selfDeafened && !selfMicrophoneMuted && !selfMicrophoneUnavailable }, localScreen() ? 'participant--streaming' : 'participant--voice-only']" data-testid="participant-card">
       <ParticipantScreenPreview v-if="localScreen()" :screen="localScreen()!" :selected="localScreen()?.id === selectedScreenStreamId" @select="emit('watchScreen', $event)" />
-      <div v-else class="participant-voice-placeholder" aria-label="В голосовом канале">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13v-2a9 9 0 0 1 18 0v2m-18 0h4v6H5a2 2 0 0 1-2-2v-4Zm18 0h-4v6h2a2 2 0 0 0 2-2v-4Z" /></svg>
-        <span>В голосовом канале</span>
-      </div>
       <div class="participant-card-info">
         <span class="avatar lg" :style="{ backgroundColor: avatarBackground(selfAccountId ?? selfName ?? 'Вы'), color: avatarForeground(selfAccountId ?? selfName ?? 'Вы') }" aria-hidden="true"><img v-if="avatarUrl(selfAccountId)" :src="avatarUrl(selfAccountId)" alt=""><template v-else>{{ initial(selfName ?? 'Вы') }}</template></span>
         <div class="participant-card-copy">
           <div class="participant-card-name-row">
-            <span class="participant-name">{{ selfDisplayName(selfName) }}</span>
+            <span class="participant-name" :title="selfDisplayName(selfName)">{{ selfDisplayName(selfName) }}</span><span v-if="selfName?.trim()" class="participant-you">Вы</span>
             <VoiceParticipantStatus class="participant-card-status" compact :deafened="selfDeafened" :microphone-muted="selfMicrophoneMuted" :microphone-unavailable="selfMicrophoneUnavailable" :speaking="selfSpeaking" />
           </div>
           <span v-if="selfAccountId && viewingRemoteScreen() && screenWatcherIds.includes(selfAccountId)" class="participant-watcher-indicator" role="img" :aria-label="watcherLabel()" :title="watcherLabel()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.2-6 9.5-6 9.5 6 9.5 6-3.2 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg><span>Смотрит</span></span>

@@ -24,7 +24,7 @@ async function cardFacts(page: Page, name: string): Promise<CardFacts> {
     const tb = trigger.getBoundingClientRect(), sb = summary.getBoundingClientRect(), ib = icon.getBoundingClientRect()
     const nb = nameButton.getBoundingClientRect(), cb = card.getBoundingClientRect(), rb = row.getBoundingClientRect()
     const icx = (ib.left + ib.right) / 2, icy = (ib.top + ib.bottom) / 2
-    return { triggerW: tb.width, triggerH: tb.height, summaryGap: sb.left - tb.right, iconCenterClear: tb.right < icx,
+    return { triggerW: tb.width, triggerH: tb.height, summaryGap: sb.left - tb.right, iconCenterClear: tb.right < icx || tb.left > icx,
       triggerHit: hit(trigger), summaryHit: hit(summary), nameHit: hit(nameButton), triggerOpacity: getComputedStyle(trigger).opacity,
       nameInsideCard: nb.left >= cb.left - 0.5 && nb.right <= cb.right + 0.5, iconInsideCard: ib.right <= cb.right + 0.5,
       overflow: card.scrollWidth - card.clientWidth, summaryBelowRowCenter: +((sb.top + sb.bottom) / 2 - (rb.top + rb.bottom) / 2).toFixed(1),
@@ -105,9 +105,9 @@ test.describe('card menu geometry — wide hover/focus', () => {
       await expect(card.locator('.participant-volume summary')).toHaveCSS('opacity', '1')
       const facts = await cardFacts(page, 'member')
       expectClearCard(facts)
-      // PR #621/#629: the U17 disclosure overlays the mic state on hover, 4px below the row center.
-      expect(facts.summaryCoversIconCenter).toBe(true)
-      expect(facts.summaryBelowRowCenter).toBeCloseTo(4, 1)
+      // U08 reserves a dedicated target beside the mic state.
+      expect(facts.summaryCoversIconCenter).toBe(false)
+      expect(facts.summaryBelowRowCenter).toBeCloseTo(0, 1)
       await page.evaluate((value) => { (window as unknown as { __qaSetCardName?: (id: string, name: string) => void }).__qaSetCardName?.('qa-member', value) }, LONG_NAME)
       await expect(cardMenuTrigger(page, LONG_NAME)).toBeAttached()
       expectClearCard(await cardFacts(page, LONG_NAME))

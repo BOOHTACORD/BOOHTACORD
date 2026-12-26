@@ -1,13 +1,15 @@
 import { expect, type Page } from '@playwright/test'
 import { miniRoutes as routes } from './routes'
 export const navigate=(page:Page,view:string)=>page.evaluate(view=>(window as any).__miniFixture.navigate(view),view)
-export async function mount(page:Page,width=1440,height=900,scale=100) {
+export async function mount(page:Page,width=1440,height=900,scale=100,pin=true) {
  await page.setViewportSize({width,height});await routes(page)
  await page.goto(`/tests/mini_player/fixture.html?scale=${scale}`)
+ const trigger = page.getByTestId('voice-nearby-toggle')
+ if (await trigger.isVisible()) await trigger.click()
  await page.locator('[data-testid=participant-screen-preview]:visible').first().click()
  await expect.poll(()=>page.locator('video.screen-player').evaluate((v:HTMLVideoElement)=>v.videoWidth)).toBe(640)
  await page.locator('video.screen-player').evaluate(v=>{(window as any).__originalVideo=v;(window as any).__originalStream=(v as HTMLVideoElement).srcObject})
- await expect(page.getByRole('button',{name:'Закрепить просмотр',exact:true})).toHaveCount(0)
+ if (pin) await page.getByRole('button',{name:'Закрепить просмотр',exact:true}).click()
 }
 export async function geometry(page:Page) {
  const data=await page.evaluate(()=>{

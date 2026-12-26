@@ -98,7 +98,7 @@ try {
   const traceparent = headers['traceparent'] || headers['Traceparent'] || ''
   if (!/^[0-9a-f]{2}-[0-9a-f]{32}-[0-9a-f]{16}-[0-9a-f]{2}$/i.test(traceparent)) throw new Error('bad-traceparent')
   stage = 'verify-kick'
-  await expect(member.getByTestId('voice-dock')).not.toHaveClass(/connected/, { timeout: 40000 })
+  await expect(member.getByTestId('voice-dock')).toHaveCount(0, { timeout: 40000 })
   await expect(admin.getByTestId('voice-dock')).toBeVisible({ timeout: 22000 })
   await expect(admin.getByTestId('voice-dock').locator('.voice-status')).toHaveText('Голос подключён', { timeout: 22000 })
 

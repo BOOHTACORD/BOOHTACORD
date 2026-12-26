@@ -15,6 +15,10 @@ extension VoiceRoomFullscreenContentRenderer on WorkspaceVoiceRoomStateContext {
     publisherName: publisherName,
     participantsOverlay: VoiceViewerParticipantsMenu(
       state: widget.state,
+      onScreenSelected: (identity) {
+        Navigator.of(dialogContext).pop();
+        widget.onSelectScreen(identity);
+      },
       showingLocalScreen: showingLocalScreen,
     ),
     video: ScreenVideoRendererSlot(

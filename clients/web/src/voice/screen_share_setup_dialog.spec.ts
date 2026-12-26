@@ -63,14 +63,21 @@ describe('screen-share setup dialog', () => {
       .toEqual({ mode: 'motion', resolution: 1440, frameRate: 30 })
   })
 
-  it('opens the dialog from both the room action and persistent voice dock', () => {
+  it('opens the same dialog from nearby controls and the viewer quality action', () => {
     const workspace = readFileSync(new URL('../workspace/WorkspaceApp.vue', import.meta.url), 'utf8')
     const pane = readFileSync(new URL('../conversation/ConversationPane.vue', import.meta.url), 'utf8')
 
     expect(workspace).toContain('<ScreenShareSetupDialog')
     expect(workspace).toContain('@start-screen="openScreenShareSetup"')
     expect(workspace).toContain('@start="confirmScreenShare"')
-    expect(pane).toContain('@start-screen="emit(\'startScreen\', $event)"')
+    const dock = readFileSync(new URL('./VoiceDock.vue', import.meta.url), 'utf8')
+    const main = readFileSync(new URL('../workspace/WorkspaceMain.vue', import.meta.url), 'utf8')
+    expect(workspace).toContain('<template #voiceControls>')
+    expect(workspace).toContain(':start-screen="openScreenShareSetup"')
+    expect(main).toContain('<template #controls><slot name="voiceControls" /></template>')
+    expect(main).toContain('@start-screen="startScreen"')
+    expect(dock).toContain('@start-screen="emit(\'startScreen\')"')
+    expect(pane).not.toContain('<VoiceRoomControls')
     expect(pane).toContain('@change-quality="emit(\'startScreen\', screenProfile ?? selectedScreenProfile)"')
     expect(pane).not.toContain('Целевой профиль<select')
   })

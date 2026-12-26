@@ -55,8 +55,8 @@ describe('C-22 inline edit shortcuts', () => {
   it('wires textarea keydown without changing the toolbar Escape handler', () => {
     const source = readFileSync(new URL('./MessageItem.vue', import.meta.url), 'utf8')
     expect(source).toContain('@keydown="onEditKeydown"')
-    expect(source).toContain('@keydown.esc="closeActions"')
-    expect(source).toContain('tabindex="-1"')
+    expect(source).toContain('@keydown="rowKey"')
+    expect(source).toContain(':tabindex="target ? 0 : -1"')
     expect(source).toContain('row.value?.focus()')
   })
 })

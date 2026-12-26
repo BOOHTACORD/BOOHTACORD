@@ -7,13 +7,76 @@ import 'package:boohtacord_desktop/src/screens/workspace_ui/voice_viewer_streams
 import 'package:boohtacord_desktop/src/app_state.dart';
 import 'package:boohtacord_desktop/src/services/api_client.dart';
 import 'package:boohtacord_desktop/src/theme.dart';
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'uiux_2026/capture_support.dart';
 
+import 'package:flutter/services.dart';
+import 'package:boohtacord_desktop/src/screens/workspace_ui/voice_participant_room/component.dart';
+
 void main() {
+  testWidgets(
+    'viewer keeps one stage and moves the roster to an explicit narrow menu',
+    (tester) async {
+      final state = AppState(ApiClient());
+      addTearDown(state.dispose);
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(1000, 640);
+      addTearDown(tester.view.reset);
+      final stage = GlobalKey();
+      var selections = 0;
+      void select(String? _) => selections++;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: VoiceViewerLayout(
+              stage: ColoredBox(key: stage, color: Colors.black),
+              diagnostics: const SizedBox.shrink(),
+              participants: const SizedBox.shrink(),
+              participantsSidebar: WorkspaceVoiceParticipantRoom(
+                state: state,
+                room: null,
+                participants: const [],
+                screens: const [],
+                compact: true,
+                onScreenSelected: select,
+              ),
+              participantsOverlay: VoiceViewerParticipantsMenu(
+                state: state,
+                onScreenSelected: select,
+              ),
+            ),
+          ),
+        ),
+      );
+      final roster = find.byKey(const ValueKey('voice-participant-list'));
+      final trigger = find.byTooltip('Участники трансляции');
+      final surface = stage.currentContext;
+      expect(trigger, findsNothing);
+      expect(
+        tester.getRect(find.byKey(stage)).right,
+        tester.getRect(roster).left,
+      );
+      tester.view.physicalSize = const Size(500, 640);
+      await tester.pumpAndSettle();
+      expect(stage.currentContext, same(surface));
+      expect(roster, findsNothing);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(roster, findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(roster, findsNothing);
+      expect(
+        Focus.of(tester.element(find.textContaining('Участники ·'))).hasFocus,
+        isTrue,
+      );
+      expect(selections, 0);
+      expect(tester.takeException(), isNull);
+    },
+  );
   testWidgets(
     'active screen viewer keeps the full stage and places details over it',
     (tester) async {

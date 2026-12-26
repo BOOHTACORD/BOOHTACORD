@@ -13,6 +13,8 @@ export async function openViewerPanel(page, name) {
 }
 
 export async function selectVisibleStream(page, index = 0) {
+  const toggle = page.getByTestId('voice-nearby-toggle')
+  if (await toggle.isVisible() && await toggle.getAttribute('aria-expanded') === 'false') await toggle.click()
   const participantPreviews = page.locator('[data-testid=participant-screen-preview]:visible')
   if (await participantPreviews.count() > index) {
     await participantPreviews.nth(index).click()

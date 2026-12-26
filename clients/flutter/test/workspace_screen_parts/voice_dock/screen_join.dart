@@ -36,7 +36,7 @@ Future<void> _verifyScreenAndJoining(
   state.notifyListeners();
   await tester.pump();
   final deafenButton = find.descendant(
-    of: find.byTooltip('Выключить удалённый звук'),
+    of: find.byTooltip('Меняем состояние звука…'),
     matching: find.byType(InkWell),
   );
   expect(tester.widget<InkWell>(deafenButton).onTap, isNull);

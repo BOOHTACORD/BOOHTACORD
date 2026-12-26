@@ -2012,7 +2012,7 @@ void main() {
     expect(find.text('Смотреть экран'), findsNothing);
     expect(find.bySemanticsLabel('Участник показывает экран'), findsOneWidget);
     expect(
-      find.byKey(const ValueKey('voice-participant-grid')),
+      find.byKey(const ValueKey('voice-participant-list')),
       findsOneWidget,
     );
     final selfCard = find.byKey(const ValueKey('voice-participant-card:self'));
