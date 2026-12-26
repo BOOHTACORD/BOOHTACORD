@@ -34,27 +34,33 @@ extension _TabKeys on _Tabs {
     final node = nodes[m]!..skipTraversal = !active;
     return Semantics(
       selected: active,
-      child: TextButton(
-        key: ValueKey('search-tab-${m.name}'),
-        focusNode: node,
-        style: TextButton.styleFrom(
-          padding: const EdgeInsets.symmetric(horizontal: 10),
-          foregroundColor: active ? GcColors.text : GcColors.textSecondary,
-          backgroundColor: active ? GcColors.raised : null,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        ),
-        onPressed: m == SearchMode.pins && !widget.pins
-            ? null
-            : () {
-                node.requestFocus();
-                widget.select(m);
-                reveal(m);
-              },
-        child: Text(
-          m.label,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: active ? FontWeight.bold : FontWeight.w500,
+      child: Tooltip(
+        message: m.label,
+        excludeFromSemantics: true,
+        child: TextButton(
+          key: ValueKey('search-tab-${m.name}'),
+          focusNode: node,
+          style: TextButton.styleFrom(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            foregroundColor: active ? GcColors.text : GcColors.textSecondary,
+            backgroundColor: active ? GcColors.raised : null,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
+          onPressed: m == SearchMode.pins && !widget.pins
+              ? null
+              : () {
+                  node.requestFocus();
+                  widget.select(m);
+                  reveal(m);
+                },
+          child: Text(
+            m.label,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: active ? FontWeight.bold : FontWeight.w500,
+            ),
           ),
         ),
       ),

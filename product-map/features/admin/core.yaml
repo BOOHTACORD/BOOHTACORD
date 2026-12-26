@@ -1,5 +1,9 @@
 {
   "components": [
+    {"id": "cmp.flutter.channel_tasks", "paths": [
+      "clients/flutter/lib/src/screens/admin_ui/build/channel_command.dart",
+      "clients/flutter/lib/src/screens/admin_ui/build/channel_tasks.dart"
+    ]},
     {"id": "cmp.flutter.member_access_drafts", "paths": [
       "clients/flutter/lib/src/screens/admin_ui/account_draft/actions.dart",
       "clients/flutter/lib/src/screens/admin_ui/account_draft/controls.dart",
@@ -51,7 +55,7 @@
       "target_revision": null,
       "behavior_revisions": [],
       "parity_ids": [],
-      "components": ["cmp.web.category_commands"],
+      "components": ["cmp.web.category_commands", "cmp.flutter.channel_tasks"],
       "platforms": {
         "web": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
         "windows": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},

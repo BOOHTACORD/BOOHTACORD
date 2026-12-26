@@ -66,6 +66,7 @@ void main() {
         t.widget<TextButton>(tab('navigation')).focusNode!.hasFocus,
         isTrue,
       );
+      expect(find.byTooltip('Каналы и люди').hitTestable(), findsOneWidget);
       await t.sendKeyEvent(LogicalKeyboardKey.enter);
       await t.pumpAndSettle();
       final quick = find.byKey(const ValueKey('guild-quick-jump-query'));
