@@ -4,7 +4,11 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: Published stable Windows release tag, for example windows-v1.0.39
+        description: Published stable Windows release tag, for example windows-v1.0.62
+        required: true
+        type: string
+      install_artifact:
+        description: Public publisher-signed Windows envelope as compact JSON. Never enter private keys.
         required: true
         type: string
       expected_catalog_revision:
@@ -59,6 +63,7 @@ jobs:
           gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
             --pattern "BOOHTACORD-${RELEASE_TAG}-x64.zip" \
             --pattern artifact-manifest.json --pattern SHA256SUMS \
+            --pattern "boohtacord_desktop-${RELEASE_TAG#windows-v}-stable-full.nupkg" \
             --dir "$RUNNER_TEMP/windows-release"
       - name: Verify release, preserve selectors and push or reuse only the exact candidate
         id: candidate
@@ -66,6 +71,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.release_tag }}
           EXPECTED_REVISION: ${{ inputs.expected_catalog_revision }}
+          INSTALL_ARTIFACT: ${{ inputs.install_artifact }}
         run: python -m tools.release.windows_promotion.prepare
       - name: Retain public promotion evidence
         if: always()

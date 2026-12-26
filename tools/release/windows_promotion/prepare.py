@@ -58,19 +58,24 @@ def main():
     metadata=Path(os.environ['RUNNER_TEMP'])/'windows-release'
     release=json.loads((metadata/'release.json').read_text());intent.require(release.get('tag_name')==tag)
     archive=metadata/f'BOOHTACORD-{tag}-x64.zip';manifest=metadata/'artifact-manifest.json';sums=metadata/'SHA256SUMS'
-    target=promote(source,revision,release,archive,manifest,sums,intent.REPOSITORY)
+    from .api import GitHub
+    from .release_proof import fingerprint, tag_source
+    observed = json.loads(manifest.read_bytes())
+    intent.require(tag_source(GitHub(), tag) == observed.get('source_revision'))
+    inventory = fingerprint(release)
+    envelope = os.environ.get('INSTALL_ARTIFACT', '')
+    if not envelope.strip() or len(envelope) > 18000:
+        raise ValueError('Missing or oversized Windows publisher envelope')
+    target = promote(source, revision, release, archive, manifest, sums, intent.REPOSITORY,
+                     envelope=json.loads(envelope))
     after=source.read_bytes()
     if target['catalog_revision']==revision:
         (OUT/'trace.json').write_text(json.dumps({'status':'NO_CHANGE','source_revision':base,'catalog_revision':revision,
             'physical_acceptance':'NOT_RUN','issue_249':'https://github.com/BOOHTACORD/BOOHTACORD/issues/249'})+'\n')
         outputs(changed='false');return
-    observed=json.loads(manifest.read_text())
-    from .api import GitHub
-    from .release_proof import fingerprint,tag_source
-    intent.require(tag_source(GitHub(),tag)==observed.get('source_revision'))
     record=intent.create(before,after,base,{'tag':tag,'source_revision':observed.get('source_revision'),
         'manifest_sha256':intent.digest(manifest.read_bytes()),'archive_sha256':intent.digest(archive.read_bytes()),
-        'checksums_sha256':intent.digest(sums.read_bytes()),'asset_inventory_sha256':fingerprint(release)})
+        'checksums_sha256':intent.digest(sums.read_bytes()),'asset_inventory_sha256':inventory})
     branch=intent.branch(record);open_reviews(branch)
     path=intent.DIRECTORY+intent.identifier(record)+'.json'
     destination=ROOT/path;destination.parent.mkdir(parents=True,exist_ok=True)

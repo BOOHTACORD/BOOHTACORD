@@ -21,7 +21,21 @@ def branch(record):return 'codex/windows-catalog-'+record['release']['tag']+'-'+
 def entry(document):return next(row for row in document['entries'] if tuple(row[k] for k in SELECTOR)==KEY)
 
 
-def delta(before,after):
+def check_transition(old, target):
+    if not old:
+        return
+    if target['release_order'] == old['release_order']:
+        # Enrich a fallback-only target once. No other edit may reuse this order.
+        require('install_artifact' not in old and bool(target.get('install_artifact'))
+                and {k: v for k, v in target.items() if k != 'install_artifact'} == old)
+        return
+    require(target['release_order'] > old['release_order']
+            and int(target['native_build']) >= int(old['native_build'])
+            and tuple(map(int, target['version'].split('.'))) >= tuple(map(int, old['version'].split('.'))))
+    require(not old.get('install_artifact') or bool(target.get('install_artifact')))
+
+
+def delta(before, after, *, historical=False):
     catalog(before);catalog(after)
     require(after['catalog_revision']==before['catalog_revision']+1)
     left={tuple(row[k] for k in SELECTOR):row for row in before['entries']}
@@ -32,11 +46,10 @@ def delta(before,after):
     row=right[KEY];target=row.get('target');require(row['state']=='published' and isinstance(target,dict))
     require(set(row)==set(SELECTOR)|{'state','target'})
     require(re.fullmatch(r'\d+\.\d+\.\d+',target['version']) and re.fullmatch('[1-9][0-9]*',target['native_build']))
-    old=left[KEY].get('target')
-    if old:
-        require(target['release_order']>old['release_order'] and int(target['native_build'])>=int(old['native_build'])
-                and tuple(map(int,target['version'].split('.')))>=tuple(map(int,old['version'].split('.'))))
-        require(not old.get('install_artifact') or bool(target.get('install_artifact')))
+    from . import signed
+    if 'install_artifact' in target or (not historical and signed.supported(target)):
+        signed.authenticated(target)
+    check_transition(left[KEY].get('target'), target)
     return target
 
 
@@ -51,13 +64,13 @@ def create(before_raw,after_raw,base,release):
     return record
 
 
-def validate(record,before_raw,after_raw):
+def validate(record,before_raw,after_raw, *, historical=False):
     require(set(record)=={'schema_version','kind','repository','selector','base_revision','expected_catalog_revision',
         'catalog_revision','base_catalog_sha256','catalog_sha256','target_sha256','release'})
     require(record['schema_version']==1 and record['kind']=='windows-catalog-promotion'
             and record['repository']==REPOSITORY and record['selector']==list(KEY)
             and re.fullmatch('[0-9a-f]{40}',record['base_revision']))
-    before,after=json.loads(before_raw),json.loads(after_raw);target=delta(before,after)
+    before,after=json.loads(before_raw),json.loads(after_raw);target=delta(before,after,historical=historical)
     require(record['expected_catalog_revision']==before['catalog_revision'] and record['catalog_revision']==after['catalog_revision']
             and record['base_catalog_sha256']==digest(before_raw) and record['catalog_sha256']==digest(after_raw)
             and record['target_sha256']==digest(raw(target)))

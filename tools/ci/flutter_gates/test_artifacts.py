@@ -9,7 +9,8 @@ from . import artifacts
 
 class ArtifactTests(unittest.TestCase):
     def test_mandatory_visual_inventory_keeps_all_uiux_capture_scenarios(self):
-        self.assertEqual(175, len(artifacts.VISUALS))
+        self.assertEqual(175 + 29, sum(name.endswith('.png') for name in artifacts.VISUALS))
+        self.assertEqual(53 * 3, sum(name.endswith('.json') for name in artifacts.VISUALS))
         self.assertEqual(len(artifacts.VISUALS), len(set(artifacts.VISUALS)))
         self.assertIn('flutter-listener-room-web-parity.png', artifacts.VISUALS)
         self.assertIn('flutter-participant-cards-stream-and-voice.png', artifacts.VISUALS)
@@ -86,7 +87,7 @@ class ArtifactTests(unittest.TestCase):
             root = Path(temporary).resolve()
             png = b'\x89PNG\r\n\x1a\n' + b'\0\0\0\rIHDR' + (390).to_bytes(4, 'big') + (800).to_bytes(4, 'big') + b'\x08\x06\0\0\0' + b'\0' * 32
             for name in artifacts.VISUALS:
-                (root / name).write_bytes(png)
+                (root / name).write_bytes(png if name.endswith('.png') else b'{}')
             result = artifacts.visuals(root)
             self.assertEqual(set(artifacts.VISUALS), set(result))
             victim = root / artifacts.VISUALS[0]

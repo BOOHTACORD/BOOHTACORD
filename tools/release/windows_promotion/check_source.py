@@ -14,7 +14,13 @@ def validate(base,head):
     intent.require(re.fullmatch('[0-9a-f]{40}',base) and re.fullmatch('[0-9a-f]{40}',head))
     rows=git('diff','--name-status',base,head).decode().splitlines()
     changes=[row.split('\t') for row in rows if intent.DIRECTORY in row]
-    if not changes:return
+    if not changes:
+        if any(intent.PATH in row.split('\t') for row in rows):
+            old = intent.entry(json.loads(git('show', base+':'+intent.PATH)))
+            new = intent.entry(json.loads(git('show', head+':'+intent.PATH)))
+            if old != new and new['state'] == 'published':
+                raise ValueError('Windows publication requires a reviewed promotion intent')
+        return
     intent.require(len(changes)==1 and changes[0][0]=='A')
     path=changes[0][1]
     intent.require({row.split('\t')[-1] for row in rows}=={intent.PATH,path})

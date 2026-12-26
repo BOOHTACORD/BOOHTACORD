@@ -27,10 +27,15 @@ def tag_source(api,tag):
     raise ValueError('Windows release tag nesting exceeds limit')
 
 
-def verify(record,api):
+def verify(record, api, target=None):
     proof=record['release'];release=api.read('/releases/tags/'+proof['tag'])
     intent.require(release.get('tag_name')==proof['tag'] and release.get('draft') is False and release.get('prerelease') is False
         and fingerprint(release)==proof['asset_inventory_sha256'] and tag_source(api,proof['tag'])==proof['source_revision'])
+    if 'target_sha256' in record:
+        intent.require(target is not None and intent.digest(intent.raw(target)) == record['target_sha256'])
+        if 'install_artifact' in target:
+            from . import signed
+            signed.published(release, signed.authenticated(target))
     lookup={row['name']:row for row in release['assets']}
     for name,key in ((f'BOOHTACORD-{proof["tag"]}-x64.zip','archive_sha256'),('artifact-manifest.json','manifest_sha256'),('SHA256SUMS','checksums_sha256')):
         intent.require(lookup[name]['digest']=='sha256:'+proof[key])

@@ -73,17 +73,17 @@ class CapturePublicationTests(unittest.TestCase):
             self.assertEqual(before, (package / 'artifact-manifest.json').read_bytes())
 
     def test_flutter_payloads_must_match_the_mandatory_profile_measurements(self):
-        import hashlib
-        from tools.ci.flutter_gates.artifacts import VISUALS
+        from .test_scenario_evidence import populate
+        from tools.ci.flutter_gates.artifacts import VISUALS, visuals
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp).resolve(); current = {**identity(), 'component': 'flutter', 'profile': 'dart', 'namespace': 'flutter'}
             inventory.begin(root, current)
             directory = root / '.out/visual/flutter'; directory.mkdir(parents=True)
-            measured = {'bytes': len(PNG), 'sha256': hashlib.sha256(PNG).hexdigest()}
             for name in VISUALS: (directory / name).write_bytes(PNG)
+            populate(directory, current)
             part = inventory.part_path(root, current); part.parent.mkdir(parents=True)
             report = {**{k: current[k] for k in ('source_revision', 'profile', 'run_id', 'run_attempt', 'namespace')},
-                      'status': 'PASS', 'artifacts': dict.fromkeys(VISUALS, measured)}
+                      'status': 'PASS', 'artifacts': visuals(directory)}
             part.write_text(json.dumps(report))
             (directory / VISUALS[0]).write_bytes(PNG + b'changed')
             with self.assertRaises(ValueError): publication.finish(root, current, 'success')

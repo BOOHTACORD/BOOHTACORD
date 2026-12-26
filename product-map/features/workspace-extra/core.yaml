@@ -1,5 +1,11 @@
 {
   "components": [
+    {"id": "cmp.flutter.profile_password", "paths": [
+      "clients/flutter/lib/src/screens/profile_password_form.dart",
+      "clients/flutter/lib/src/screens/profile_password_field.dart",
+      "clients/flutter/lib/src/features/profile/state/controller.dart",
+      "clients/flutter/lib/src/features/profile/state/edit.dart"
+    ]},
     {"id": "cmp.flutter.profile_load_failure", "paths": [
       "clients/flutter/lib/src/widgets/profile_load_failure.dart"
     ]},
@@ -22,7 +28,7 @@
       "target_revision": null,
       "behavior_revisions": [],
       "parity_ids": ["settings.profile"],
-      "components": ["cmp.flutter.profile_load_failure", "cmp.flutter.panel_exit", "cmp.web.workspace", "cmp.web.profile_tabs", "cmp.flutter.profile"],
+      "components": ["cmp.flutter.profile_password", "cmp.flutter.profile_load_failure", "cmp.flutter.panel_exit", "cmp.web.workspace", "cmp.web.profile_tabs", "cmp.flutter.profile"],
       "platforms": {
         "web": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
         "windows": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},

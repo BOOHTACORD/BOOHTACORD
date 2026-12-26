@@ -45,3 +45,17 @@ describe('authentication client', () => {
     expect(request).toHaveBeenCalledOnce()
   })
 })
+
+it('keeps all login denials indistinguishable and associates only a registration conflict with login', async () => {
+  const input = { login: 'sample', password: 'synthetic-only' }
+  const deny = (status: number, message: string) => async () =>
+    new Response(JSON.stringify({ error: { message } }), { status })
+  for (const reason of ['unknown', 'blocked', 'incorrect']) {
+    await expect(login(input, deny(401, reason))).rejects.toThrow('Не удалось войти. Проверьте логин и пароль.')
+  }
+  await expect(register(input, deny(409, 'taken'))).rejects.toMatchObject({ field: 'login', status: 409 })
+  const busy = async () => new Response(JSON.stringify({ error: { code: 'AUTH_UNAVAILABLE' } }),
+    { status: 503, headers: { 'Retry-After': '4' } })
+  await expect(login(input, busy)).rejects.toMatchObject({ status: 503, code: 'AUTH_UNAVAILABLE', retryAfter: 4 })
+  await expect(login(input, async () => { throw new TypeError('offline') })).rejects.toThrow('Проверьте сеть')
+})

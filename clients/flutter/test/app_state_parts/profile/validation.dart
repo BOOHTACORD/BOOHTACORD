@@ -49,12 +49,19 @@ void _registerProfileValidation() {
       final valid = List.filled(12, '😀').join();
       final tooLong = List.filled(129, '😀').join();
 
+      final eleven = '😀${'e\u0301' * 5}';
+      final composedLimit = 'e\u0301' * 64;
+      expect(await state.updatePassword(eleven, valid), isFalse);
+      expect(await state.updatePassword(valid, eleven), isFalse);
       expect(await state.updatePassword(tooLong, valid), isFalse);
       expect(await state.updatePassword(valid, tooLong), isFalse);
       expect(api.passwordChangeRequests, 0);
 
       expect(await state.updatePassword(valid, valid), isTrue);
       expect(api.passwordChangeRequests, 1);
+      expect(await state.updatePassword(composedLimit, valid), isTrue);
+      expect(await state.updatePassword(valid, composedLimit), isTrue);
+      expect(api.passwordChangeRequests, 3);
     },
   );
 }

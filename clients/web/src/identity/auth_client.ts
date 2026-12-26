@@ -1,7 +1,7 @@
 import { tracedFetch } from '../telemetry/client_tracing'
 import { apiBaseUrl } from '../config/runtime'
 import { validCodePointLength } from '../validation/unicode_limits/unicode_limits'
-import { capacityError, rateLimitError } from './authentication_flow/retry_after'
+import { capacityFromHeaders, rateLimitError } from './authentication_flow/retry_after'
 import { sessionCookieOperation } from './session_cookie/operation'
 import { sessionCookieChanged } from './session_cookie/sync'
 
@@ -12,20 +12,42 @@ export interface AuthenticationInput {
 
 export type AuthenticationRequest = (input: string, init: RequestInit) => Promise<Response>
 
-async function errorMessage(response: Response): Promise<string> {
-  try {
-    const source: unknown = await response.json()
-    if (typeof source === 'object' && source !== null && !Array.isArray(source)) {
-      const error = (source as Record<string, unknown>).error
-      if (typeof error === 'object' && error !== null && !Array.isArray(error)) {
-        const message = (error as Record<string, unknown>).message
-        if (typeof message === 'string' && message.length > 0) return message
-      }
+export class AuthenticationFieldError extends Error {
+  constructor(readonly field: keyof AuthenticationInput, message: string) { super(message) }
+}
+
+const knownCodes = new Set([
+  'VALIDATION_FAILED', 'CONFLICT', 'UNAUTHENTICATED', 'AUTH_BUSY', 'AUTH_UNAVAILABLE',
+  'REGISTRATION_NOT_READY', 'MAINTENANCE', 'MAINTENANCE_UNAVAILABLE', 'RATE_LIMITED',
+  'INTERNAL', 'ORIGIN_REJECTED', 'FORBIDDEN',
+])
+
+async function responseError(path: string, response: Response): Promise<Error> {
+  const { status } = response
+  const body: unknown = await response.json().catch(() => null)
+  const detail = body && typeof body === 'object' && 'error' in body ? body.error : null
+  const record = detail && typeof detail === 'object' ? detail as Record<string, unknown> : {}
+  const code = typeof record.code === 'string' && knownCodes.has(record.code) ? record.code : null
+  function classify() {
+    if (status === 401 && path === '/auth/login') {
+      return new Error('Не удалось войти. Проверьте логин и пароль.')
     }
-  } catch {
-    // The status below remains safe to display when the server has no JSON error body.
+    if (status === 409 && path === '/auth/register') {
+      return new AuthenticationFieldError('login', 'Этот логин уже занят. Выберите другой.')
+    }
+    if (status === 429) return rateLimitError(response)
+    if (status === 503 && (code === 'AUTH_BUSY' || response.headers.has('retry-after'))) {
+      return capacityFromHeaders(response)
+    }
+    if (status === 503 && code === 'AUTH_UNAVAILABLE') {
+      return new Error('Вход недоступен. Повторите вручную позже.')
+    }
+    if (typeof record.message === 'string' && record.message.length > 0 && record.message.length <= 256) {
+      return new Error(record.message)
+    }
+    return new Error('Не удалось выполнить запрос. Повторите вручную позже.')
   }
-  return `Не удалось выполнить запрос (${response.status}).`
+  return Object.assign(classify(), { status, code })
 }
 
 async function send(path: string, input: AuthenticationInput, request: AuthenticationRequest): Promise<void> {
@@ -36,11 +58,8 @@ async function send(path: string, input: AuthenticationInput, request: Authentic
     headers: { accept: 'application/json', 'content-type': 'application/json' },
     body: JSON.stringify(input),
     signal,
-  })
-  if (response.status === 429) throw rateLimitError(response)
-  const busy = await capacityError(response)
-  if (busy) throw busy
-  if (!response.ok) throw new Error(await errorMessage(response))
+  }).catch(() => { throw new Error('Нет соединения с сервером. Проверьте сеть и повторите вручную.') })
+  if (!response.ok) throw await responseError(path, response)
   if (path === '/auth/login') sessionCookieChanged()
  })
 }
@@ -50,6 +69,6 @@ export function login(input: AuthenticationInput, request: AuthenticationRequest
 }
 
 export function register(input: AuthenticationInput, request: AuthenticationRequest = tracedFetch): Promise<void> {
-  if (!validCodePointLength(input.password, 12, 128)) return Promise.reject(new Error('Пароль должен содержать от 12 до 128 символов.'))
+  if (!validCodePointLength(input.password, 12, 128)) return Promise.reject(new AuthenticationFieldError('password', 'Пароль должен содержать от 12 до 128 символов.'))
   return send('/auth/register', input, request)
 }

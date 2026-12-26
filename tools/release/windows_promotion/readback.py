@@ -53,7 +53,8 @@ def main():
         before=git_bytes('show',record['base_revision']+':'+intent.PATH)
         introduced=introduced_revision(source,path)
         subprocess.run(['git','merge-base','--is-ancestor',introduced,source],cwd=ROOT,check=True,stdout=subprocess.DEVNULL)
-        intent.validate(record,before,git_bytes('show',introduced+':'+intent.PATH))
+        # Old link-only records remain readable. Signed targets always authenticate.
+        intent.validate(record, before, git_bytes('show', introduced+':'+intent.PATH), historical=True)
         trace['source']={'status':'PASS','source_revision':source,'catalog_sha256':intent.digest(catalog_raw),
             'url':f'https://github.com/{intent.REPOSITORY}/commit/{source}'}
         stage='review_pr'
@@ -73,7 +74,7 @@ def main():
             merge={'status':'PASS','source_revision':introduced,'url':f'https://github.com/{intent.REPOSITORY}/commit/{introduced}'})
         stage='release'
         from .release_proof import verify
-        verify(record,api)
+        verify(record, api, intent.entry(catalog)['target'])
         trace['release']={'status':'PASS',**record['release']}
         stage='endpoint'
         for attempt in range(6):

@@ -17,40 +17,40 @@
       "distribution": "direct",
       "channel": "stable",
       "arch": "any",
-      "release_id": "android-direct-stable-r78",
-      "release_order": 78,
-      "version": "1.0.63",
-      "native_build": "99"
+      "release_id": "android-direct-stable-r79",
+      "release_order": 79,
+      "version": "1.0.64",
+      "native_build": "100"
     },
     "windows": {
       "platform": "windows",
       "distribution": "direct",
       "channel": "stable",
       "arch": "x64",
-      "release_id": "windows-direct-stable-r78",
-      "release_order": 78,
-      "version": "1.0.63",
-      "native_build": "99"
+      "release_id": "windows-direct-stable-r79",
+      "release_order": 79,
+      "version": "1.0.64",
+      "native_build": "100"
     },
     "ios": {
       "platform": "ios",
       "distribution": "testflight",
       "channel": "beta",
       "arch": "arm64",
-      "release_id": "ios-testflight-beta-r78",
-      "release_order": 78,
-      "version": "1.0.63",
-      "native_build": "99"
+      "release_id": "ios-testflight-beta-r79",
+      "release_order": 79,
+      "version": "1.0.64",
+      "native_build": "100"
     },
     "macos": {
       "platform": "macos",
       "distribution": "direct",
       "channel": "stable",
       "arch": "arm64",
-      "release_id": "macos-direct-stable-r78",
-      "release_order": 78,
-      "version": "1.0.63",
-      "native_build": "99"
+      "release_id": "macos-direct-stable-r79",
+      "release_order": 79,
+      "version": "1.0.64",
+      "native_build": "100"
     }
   }
 }

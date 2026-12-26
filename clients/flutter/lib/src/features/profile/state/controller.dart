@@ -73,7 +73,10 @@ class ProfileController extends ChangeNotifier {
     profileSaving = false;
   }
 
-  Future<bool> save(Future<void> Function(bool Function()) operation) async {
+  Future<bool> save(
+    Future<void> Function(bool Function()) operation, {
+    void Function(Object)? onFailure,
+  }) async {
     final ticket = scope.capture();
     if (disposed || !ticket.isActive) return false;
     final request = revision;
@@ -85,7 +88,13 @@ class ProfileController extends ChangeNotifier {
       await operation(active);
       return active();
     } catch (cause) {
-      if (active()) error(message(cause));
+      if (active()) {
+        if (onFailure == null) {
+          error(message(cause));
+        } else {
+          onFailure(cause);
+        }
+      }
       return false;
     } finally {
       if (active()) {

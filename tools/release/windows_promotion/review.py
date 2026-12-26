@@ -22,7 +22,7 @@ def main():
     intent.require(master.get('encoding')=='base64' and master.get('size',0)<=262144)
     intent.require(intent.digest(base64.b64decode(master['content'],validate=False))==record['base_catalog_sha256'])
     from .release_proof import verify
-    verify(record,api)
+    verify(record, api, intent.entry(json.loads((OUT/'after.json').read_bytes()))['target'])
     current=api.read(f'/actions/runs/{proof["run_id"]}')
     intent.require(current.get('run_attempt')==proof['run_attempt'] and current.get('conclusion')=='success' and current.get('status')=='completed')
     existing=open_reviews(branch)
