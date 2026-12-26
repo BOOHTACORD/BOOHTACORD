@@ -87,6 +87,8 @@ test.describe('voice roster menu — watch screen through the existing screen ow
 
   test('preserves the existing participant-card screen preview and its select', async ({ page }) => {
     await setupRosterWatchTest(page)
+    const trigger = page.getByTestId('voice-nearby-toggle')
+    if (await trigger.isVisible()) await trigger.click()
     const preview = page.getByTestId('participant-screen-preview')
     await expect(preview).toBeVisible()
     await preview.click()

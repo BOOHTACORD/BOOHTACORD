@@ -87,6 +87,11 @@ test.describe('card menu overlay — root text 200%', () => {
       await page.setViewportSize({ width, height })
       await setupVoiceCardMenuTest(page)
       await page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
+      const trigger = page.getByTestId('voice-nearby-toggle')
+      if (width === 1008) {
+        await expect(trigger).toBeVisible()
+        await trigger.click()
+      }
       await cardMenuTrigger(page, 'member').click()
       await expect(menu(page)).toBeVisible()
       for (const name of Object.keys(menuControls) as (keyof typeof menuControls)[]) expect(await menuHitViolations(page, name), `${name} loses a hit to an overlay at root 200%`).toEqual([])

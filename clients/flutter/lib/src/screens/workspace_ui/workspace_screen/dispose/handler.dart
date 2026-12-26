@@ -26,6 +26,7 @@ extension WorkspaceScreenStateDisposeAction on WorkspaceScreenStateContext {
     widget.state.removeListener(workspaceWorkspaceChanged);
     workspaceNearTrigger.dispose();
     workspaceNearExpand.dispose();
+    workspaceCommandGroup.dispose();
     workspaceNearFocus.dispose();
     workspaceSearchTriggerFocus.dispose();
   }

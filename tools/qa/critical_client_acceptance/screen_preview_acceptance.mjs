@@ -9,7 +9,7 @@ export async function verifyScreenPreview(sender, receiver, input) {
   const framesBeforeShortViewport = await sender.locator('video.screen-player').evaluate(video => video.getVideoPlaybackQuality().totalVideoFrames)
   await sender.setViewportSize({ width: ownerViewport.width, height: 208 })
   const shortStage = await sender.locator('.screen-stage').evaluate(stage => {
-    const rect = stage.getBoundingClientRect(), dock = document.querySelector('.mobile-voice-dock')
+    const rect = stage.getBoundingClientRect(), dock = document.querySelector('.near-trigger, .voice-nearby .voice-dock')
     const dockStyle = dock ? getComputedStyle(dock) : null
     const dockRect = dock && dockStyle?.display !== 'none' ? dock.getBoundingClientRect() : null
     const dockCoversStage = Boolean(dockRect && rect.right > dockRect.left && rect.left < dockRect.right)
@@ -24,6 +24,8 @@ export async function verifyScreenPreview(sender, receiver, input) {
   await sender.screenshot({ path: input.directory + '/screen-share-owner-preview-short-height.png' })
   await sender.setViewportSize(ownerViewport)
   await receiver.bringToFront()
+  const toggle = receiver.getByTestId('voice-nearby-toggle')
+  if (await toggle.isVisible() && await toggle.getAttribute('aria-expanded') === 'false') await toggle.click()
   const participantPreview = receiver.getByTestId('participant-screen-preview')
   await expect(participantPreview).toBeVisible({ timeout: 30000 })
   console.log('stage=screen-preview-card-ok')

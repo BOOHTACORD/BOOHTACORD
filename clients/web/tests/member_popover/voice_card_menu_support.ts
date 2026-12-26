@@ -24,6 +24,8 @@ export async function setupVoiceCardMenuTest(page: Page): Promise<QaKickContext>
   })
   await page.goto('/tests/member_popover/voice_card_menu_fixture.html')
   await page.evaluate(async () => { await (window as unknown as { __qaWarmMember?: (id: string) => Promise<void> }).__qaWarmMember?.('qa-member') })
+  const trigger = page.getByTestId('voice-nearby-toggle')
+  if (await trigger.isVisible()) await trigger.click()
   return { kickPosts: () => kickPosts, confirmations: () => confirmations, acceptConfirmation: (value: boolean) => { accept = value } }
 }
 

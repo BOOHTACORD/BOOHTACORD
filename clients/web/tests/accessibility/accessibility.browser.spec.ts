@@ -504,34 +504,31 @@ test('voice prejoin announces connecting and blocks duplicate joins', async ({ p
 
 test('connected voice room keeps connection status and stream action available', async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto('/')
-  await page.evaluate(async () => {
-    const load = (path: string) => import(path)
-    const { createApp, h } = await load('/node_modules/.vite/deps/vue.js')
-    const { default: VoiceRoomConnected } = await load('/src/voice/VoiceRoomConnected.vue')
-    document.body.innerHTML = '<div id="mount"></div>'
-    createApp({ render: () => h(VoiceRoomConnected, {
-      roomName: 'Основная комната', voiceState: 'CONNECTED', screenState: 'IDLE',
-      screenError: null,
-      screenDiagnostics: { audioTrack: 'UNKNOWN', connectionQuality: 'UNKNOWN', source: 'UNKNOWN', measured: null },
-      screenProfile: null, selectedScreenProfile: 'P1080_30', screenViewerCards: [],
-      voiceVolumeError: null, voiceVolumeParticipants: [], selfName: 'Алексей',
-      selfDeafened: false, selfMicrophoneMuted: false, selfMicrophoneUnavailable: false,
-      selfSpeaking: false, toggleMicrophone: () => {}, toggleDeafen: () => {},
-    }) }).mount('#mount')
-  })
-
+  await page.route('**/api/**/avatar**', route => route.fulfill({
+    contentType: 'image/svg+xml',
+    body: '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><circle cx="20" cy="20" r="20" fill="#278b82"/></svg>',
+  }))
+  await page.goto('/tests/voice_interface/fixture.html')
+  await expect(page.getByRole('group', { name: 'Управление голосом' })).toHaveCount(1)
   const intro = page.locator('.room-intro')
   await expect(intro.getByRole('status')).toHaveText('В голосе')
   await expect(intro.getByRole('status')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Начать демонстрацию экрана', exact: true })).toBeEnabled()
   await expect(page.getByRole('button', { name: 'Выйти из голосового канала' })).toBeEnabled()
-  await expectAxeClear(page, '#mount')
+  await expectAxeClear(page, '#app')
   await page.screenshot({ path: testInfo.outputPath('desktop-voice-room-after.png'), fullPage: true })
 
   await page.setViewportSize({ width: 390, height: 844 })
+  // The fixture selects its sidebar layout at mount, like the other voice interface scenarios.
+  await page.reload()
+  await expect(intro.getByRole('status')).toHaveText('В голосе')
+  await page.getByTestId('voice-nearby-toggle').click()
+  await expect(page.getByRole('group', { name: 'Управление голосом' })).toHaveCount(1)
+  await expect(page.getByRole('button', { name: 'Начать демонстрацию экрана', exact: true })).toBeEnabled()
+  await expect(page.getByRole('button', { name: 'Выйти из голосового канала' })).toBeEnabled()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
-  await expectAxeClear(page, '#mount')
+  await expectAxeClear(page, '#app')
+  await page.mouse.move(1, 1)
   await page.screenshot({ path: testInfo.outputPath('mobile-voice-room-after.png'), fullPage: true })
 })
 

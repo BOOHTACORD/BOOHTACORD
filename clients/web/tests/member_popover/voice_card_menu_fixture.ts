@@ -11,7 +11,7 @@ import { createVoiceCardMenuConnection, type QaVolumeEvent } from './voice_card_
 import '../../src/style.css'
 
 // The mounted card+roster fixture (issue #963 U09 B, Web packet 5): the real participant-card
-// chain (WorkspaceMain -> ConversationPane -> VoiceRoomConnected -> VoiceParticipantVolumes) and
+// chain (WorkspaceMain -> VoiceNearby -> VoiceParticipantVolumes) and
 // the real members panel with the accepted participant-menu composition, wired like the
 // WorkspaceApp root wires them. The fixture plays the root's card-bridge role: a card menu or
 // profile entry first reveals the members drawer (the panel is its only visible surface), then
@@ -87,7 +87,7 @@ createApp(defineComponent({
     }
     function ensureMembersDrawer(): void { if (!drawerOpen.value) drawerOpen.value = true }
     return () => h('div', { class: 'app-frame' }, h('div', { class: 'gc-shell voice-stage-wide' }, [
-      h('main', { class: 'main' }, h(WorkspaceMain, {
+      h('main', { class: 'main', style: 'grid-column: 1 / -1' }, h(WorkspaceMain, {
         ref: workspaceMain, accountId: accountID.value, activeVoiceChannel: channel.value, panel: 'none', channel: channel.value,
         directMessage: null, joinVoice: async () => {}, leaveVoice: async () => {}, activationMode: 'VAD', startScreen: () => {},
         selectedScreenProfile: 'P1080_30', navOpen: false, membersOpen: drawerOpen.value, showMembers: true, selfDisplayName: 'Вы',

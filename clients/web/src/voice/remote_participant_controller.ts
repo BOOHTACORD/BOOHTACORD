@@ -14,6 +14,7 @@ export interface RemoteParticipantCard {
   accountId: string | null
   deafened: boolean
   id: string
+  microphoneUnavailable?: boolean
   microphoneMuted: boolean
   name: string | undefined
   speaking: boolean
@@ -46,7 +47,8 @@ export class RemoteParticipantController {
       accountId: participant.accountId,
       deafened: participant.deafened === true,
       id: participant.id,
-      microphoneMuted: !participant.microphone || participant.microphone.isMuted === true,
+      microphoneUnavailable: participant.microphone?.isMuted === undefined,
+      microphoneMuted: participant.microphone?.isMuted !== false,
       name: participant.name,
       speaking: this.playback.isSpeaking(participant.id),
     }))

@@ -1,5 +1,5 @@
 import { expect, test, chromium } from '@playwright/test'
-import { mount, openProfile, geometry, fullName, members, routes } from './helpers'
+import { mount, openProfile, geometry, fullName, members, routes, pinPreview } from './helpers'
 import { expectAxeClear } from '../accessibility/axe'
 import { withBrowserZoom, captureZoomedPage } from '../control_consistency/browser_zoom'
 const profileAction=(page:import('@playwright/test').Page)=>page.getByTestId('member-popover').getByRole('button',{name:'Написать сообщение',exact:true})
@@ -157,7 +157,7 @@ test('independent roster scroll and switching members retain bounds without expo
 for(const width of [640,780,2048,2880])test(`actual browser zoom 200% at ${width}`,async({},info)=>{
  await withBrowserZoom(chromium,width,2,async(page)=>{
  await routes(page);await page.goto('http://127.0.0.1:4964/tests/member_roster/fixture.html')
- await page.locator('[data-testid=participant-screen-preview]:visible').first().click()
+ await pinPreview(page)
  await page.evaluate(()=>(window as any).__membersFixture.navigate('text'))
  if(!(await page.getByTestId('members-panel').isVisible()))await page.getByRole('button',{name:'Открыть участников',exact:true}).click()
  await openProfile(page);await geometry(page)

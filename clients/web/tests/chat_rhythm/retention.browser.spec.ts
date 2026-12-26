@@ -14,6 +14,7 @@ for (const kind of kinds) for (const width of [320, 390, 768, 1024, 1440, 1920, 
         await expect(toggle).toHaveAttribute('aria-expanded', 'true')
       } else {
         await row(page, message).hover()
+        await row(page, message).locator('.message-actions-toggle').click()
       }
     }
     await revealActions(4)

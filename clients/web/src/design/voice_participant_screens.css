@@ -1,17 +1,4 @@
-.voice-room .voice-participant-volumes .participant.participant--streaming,
-.voice-room .voice-participant-volumes .participant.participant--voice-only {
-  min-height: 0;
-  justify-content: flex-start;
-  align-items: stretch;
-  gap: 0;
-  overflow: hidden;
-  border-width: 2px;
-  padding: 0;
-  text-align: left;
-}
-.voice-room .voice-participant-volumes .participant:has(.participant-volume[open]) { overflow: auto; }
-.participant-screen-preview,
-.participant-voice-placeholder {
+.participant-screen-preview {
   position: relative;
   display: flex;
   box-sizing: border-box;
@@ -91,58 +78,82 @@
 }
 .participant-screen-preview__play svg { width: 16px; height: 16px; fill: currentColor; stroke: none; transform: translateX(1px); }
 .participant-screen-preview.is-selected { box-shadow: inset 0 0 0 2px var(--gc-accent); }
-.participant-voice-placeholder { color: var(--gc-text-muted); background: var(--gc-surface-raised); font-size: var(--gc-text-caption); }
-.participant-voice-placeholder svg { width: 20px; height: 20px; flex: 0 0 20px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
-.participant-card-info { position: relative; display: flex; min-width: 0; min-height: 80px; align-self: stretch; align-items: center; gap: 10px; padding: 10px 12px; }
-.voice-room .voice-participant-volumes .participant-card-info .avatar.lg { width: 40px; height: 40px; flex: 0 0 40px; font-size: .9375rem; }
-.participant-card-copy { display: grid; min-width: 0; flex: 1 1 auto; align-content: center; justify-items: start; gap: 3px; }
-.participant-card-name-row { display: flex; position: relative; width: 100%; min-width: 0; align-items: center; gap: 4px; }
-.voice-room .voice-participant-volumes .participant-card-info .participant-name { width: auto; min-width: 0; max-width: 100%; flex: 1 1 auto; margin: 0; overflow: hidden; font-size: .9375rem; line-height: 1.35; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
-.participant-card-actions { position: absolute; top: calc(50% + 4px); right: 0; z-index: 2; display: flex; width: 20px; height: 20px; flex: 0 0 20px; align-items: center; justify-content: center; transform: translateY(-50%); }
-.voice-room .voice-participant-volumes .participant-card-status { display: inline-flex; width: auto; min-width: 20px; height: 20px; flex: 0 0 auto; align-items: center; justify-content: center; margin: 0; font-size: 1rem; }
-.voice-room .voice-participant-volumes .participant-card-status .voice-person-state { display: grid; width: 100%; height: 100%; place-items: center; }
-.voice-room .voice-participant-volumes .participant-card-status .voice-person-state-icon { width: 1rem; height: 1rem; flex: 0 0 1rem; stroke-width: 1.8; }
-.participant-card-actions .participant-volume { position: relative; top: auto; right: auto; z-index: 2; width: 20px; height: 20px; margin: 0; }
-.participant-card-actions .participant-volume[open] { z-index: 4; }
-.voice-room .voice-participant-volumes .participant-card-actions .participant-volume summary { position: absolute; top: 50%; left: 50%; display: grid; width: 32px; height: 32px; place-items: center; border: 1px solid rgb(255 255 255 / 16%); border-radius: var(--gc-radius-sm); color: var(--gc-text-primary); background: rgb(15 16 22 / 82%); font-size: .875rem; line-height: 1; list-style: none; opacity: 0; transform: translate(-50%, -50%); transition: opacity 120ms ease; }
-.voice-room .voice-participant-volumes .participant-card-actions .participant-volume summary svg { width: 16px; height: 16px; fill: currentColor; }
-.voice-room .voice-participant-volumes .participant-card-actions .participant-volume summary::-webkit-details-marker { display: none; }
-.voice-room .voice-participant-volumes .participant:hover .participant-card-actions .participant-volume summary,
-.voice-room .voice-participant-volumes .participant:focus-within .participant-card-actions .participant-volume summary,
-.voice-room .voice-participant-volumes .participant-card-actions .participant-volume[open] summary { opacity: 1; }
-.voice-room .voice-participant-volumes .participant-card-actions .participant-volume summary:hover { background: var(--gc-surface-hover); }
-.voice-room .voice-participant-volumes .participant-card-actions .participant-volume summary:focus-visible { outline: 2px solid var(--gc-accent); outline-offset: 2px; }
-.participant-card-actions .participant-volume .participant-volume-controls { z-index: 1; }
-/* The participant-card entries of the accepted participant menu (issue #963 U09 B, Web packet 5):
- * the name/avatar open the profile, and the trailing ellipsis opens the same menu the roster uses.
- * Like the volume disclosure it reveals on card hover or focus only on precise pointers — touch and
- * narrow contexts keep it always visible. Both entries keep the voice room's established touch
- * contract: every visible button on the room stage is at least 40px tall (the issue #347
- * accessibility checks pin it, and the 24px axe target-size rule with safe clickable spacing
- * follows from it). The name button grows its box, never its text metrics. */
-.voice-room .voice-participant-volumes .participant-card-info button.participant-name { border: 0; padding: 0; background: transparent; color: inherit; font-family: inherit; font-weight: inherit; cursor: pointer; min-height: 40px; }
-.voice-room .voice-participant-volumes .participant-card-info button.participant-name:disabled { cursor: default; }
-.voice-room .voice-participant-volumes .participant-card-name-row .participant-card-menu-trigger { position: absolute; top: calc(50% + 4px); right: 30px; z-index: 2; display: flex; width: 40px; height: 40px; align-items: center; justify-content: center; transform: translateY(-50%); border: 1px solid rgb(255 255 255 / 16%); border-radius: var(--gc-radius-sm); padding: 0; color: var(--gc-text-primary); background: rgb(15 16 22 / 82%); cursor: pointer; }
-.voice-room .voice-participant-volumes .participant-card-name-row .participant-card-menu-trigger svg { width: 16px; height: 16px; fill: currentColor; }
-.voice-room .voice-participant-volumes .participant-card-name-row .participant-card-menu-trigger:hover { background: var(--gc-surface-hover); }
-.voice-room .voice-participant-volumes .participant-card-name-row .participant-card-menu-trigger:focus-visible { outline: 2px solid var(--gc-accent); outline-offset: 2px; }
-/* The trailing trigger owns the name row's trailing 40px (right: 30px + 40px wide, above the
- * in-flow name): a row carrying it reserves that footprint on the name button — the trigger's
- * 70px span from the row's right edge minus the 24px the status icon and gap already keep at
- * root 100% (36px at 200% root text), plus the card's 4px separation — so the name's glyphs and
- * its own ellipsis always end before the ellipsis target instead of rendering under it, at any
- * width, pointer and root-text scale (the roster-row reservation precedent). Rows without the
- * trigger (self, account-less) reserve nothing; the status icon, the U17 summary and the trigger
- * keep their exact boxes, so the PR #621/#629 overlay contract is untouched. */
-.voice-room .voice-participant-volumes .participant-card-name-row:has(> .participant-card-menu-trigger) .participant-name { padding-right: 50px; }
-@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
-  .voice-room .voice-participant-volumes .participant-card-name-row .participant-card-menu-trigger { opacity: 0; }
-  .voice-room .voice-participant-volumes .participant:hover .participant-card-menu-trigger,
-  .voice-room .voice-participant-volumes .participant:focus-within .participant-card-menu-trigger,
-  .voice-room .voice-participant-volumes .participant-card-name-row .participant-card-menu-trigger:focus-visible { opacity: 1; }
+
+.voice-participant-volumes.participant-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: max-content;
+  align-content: start;
+  gap: 4px;
+  min-height: 0;
+  width: min(100%, 300px);
+  margin: 0 auto;
+  overflow: auto;
+  overscroll-behavior: contain;
 }
-@media (prefers-reduced-motion: reduce) { .voice-room .voice-participant-volumes .participant-card-actions .participant-volume summary { transition: none; } }
-.voice-room .voice-participant-volumes .participant--streaming.talking { border-color: var(--gc-success); }
-.voice-room .voice-participant-volumes .participant--voice-only.talking { border-color: var(--gc-success); }
+.participant-list .participant {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  gap: 0;
+  align-items: stretch;
+  text-align: left;
+  border-radius: var(--gc-radius-md);
+}
+.participant-list .participant-card-info {
+  display: flex;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 48px;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+}
+.participant-list .avatar.lg { width: 40px; height: 40px; flex: 0 0 40px; font-size: .9375rem; }
+.participant-list .avatar.lg img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+.participant-card-copy { min-width: 0; flex: 1 1 auto; }
+.participant-card-name-row { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, auto); align-items: center; gap: 3px; }
+.participant-card-info .participant-name {
+  display: -webkit-box;
+  min-width: 0;
+  width: 100%;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  font-size: .875rem;
+  font-family: inherit;
+  line-height: 1.35;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.participant-card-info button.participant-name { min-height: 40px; cursor: pointer; }
+.participant-card-info button.participant-name:disabled { cursor: default; }
+.participant-you { color: var(--gc-text-muted); font-size: var(--gc-text-caption); }
+.participant-list .participant-card-status { font-size: 1rem; }
+.participant-list .participant-card-status .voice-person-state-icon { width: 1rem; height: 1rem; flex: 0 0 1rem; }
+.participant-card-actions { order: 1; }
+.participant-list .participant-card-menu-trigger, .participant-list .participant-volume summary {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 0;
+  padding: 0;
+  border-radius: var(--gc-radius-sm);
+  color: var(--gc-text-primary);
+  background: transparent;
+  cursor: pointer;
+}
+.participant-list .participant-card-menu-trigger svg, .participant-list .participant-volume summary svg { width: 18px; height: 18px; fill: currentColor; }
+.participant-list .participant-card-menu-trigger:hover { background: var(--gc-surface-hover); }
+.participant-list :is(button, summary):focus-visible { outline: 2px solid var(--gc-focus); outline-offset: -2px; }
+@media (hover: hover) and (pointer: fine) {
+  .participant-list .participant:not(:hover, :focus-within, :has(details[open])) :is(.participant-card-menu-trigger, .participant-volume summary) { opacity: 0; }
+}
 .participant-watcher-indicator { display: inline-flex; align-items: center; gap: 5px; border-radius: 0; padding: 0; color: var(--gc-text-secondary); background: transparent; font-size: var(--gc-text-caption); font-weight: var(--gc-weight-regular); line-height: 1.3; }
 .participant-watcher-indicator svg { width: 14px; height: 14px; flex: 0 0 14px; fill: none; stroke: var(--gc-accent-text); stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }

@@ -17,8 +17,6 @@
 .screen-cards .stream-option.selected { border-color: var(--gc-accent); background: var(--gc-surface-selected); }
 .stream-avatar { background: var(--gc-brand-accent); }
 .people-stage { gap: var(--gc-space-4); }
-.voice-participant-volumes { width: min(792px, 100%); height: 216px; grid-template-columns: repeat(4, minmax(0, 1fr)); align-self: flex-start; margin: 177px auto 0; }
-.voice-participant-volumes .participant { height: 100%; min-height: 0; }
 .person-tile { border: 1px solid var(--gc-border-subtle); border-radius: var(--gc-radius-lg); background: var(--gc-surface); }
 .person-tile.speaking { border-color: var(--gc-voice); box-shadow: 0 0 0 1px var(--gc-voice); }
 .stats-popover { z-index: var(--gc-z-modal); border: 1px solid var(--gc-border-subtle); border-radius: var(--gc-radius-lg); background: var(--gc-surface-raised); box-shadow: var(--gc-shadow-popup); }
@@ -38,7 +36,6 @@
   .screen-cards.stream-rail { min-height: 84px; }
   .screen-rail-section { display: block; }
   .screen-rail-section h3 { display: none; }
-  .voice-participant-volumes { width: 100%; height: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: auto; }
   .screen-voice-return { inset: 12px 12px auto; height: 40px; overflow-x: auto; flex-wrap: nowrap; }
   .stream-voice-return-copy { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
   .stream-voice-return button { min-height: 40px; flex: 0 0 auto; padding-inline: 8px; font-size: var(--gc-text-caption); }

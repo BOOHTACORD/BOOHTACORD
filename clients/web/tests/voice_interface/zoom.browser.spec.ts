@@ -7,7 +7,9 @@ for (const { width } of ux2026ActualZoomPhysicalViewports) test(`voice at actual
   await withBrowserZoom(chromium, width, 2, async page => {
     await page.route('**/api/**', route => route.fulfill({ status: 200, contentType: 'application/json', body: '{}' }))
     await page.goto('http://127.0.0.1:4957/tests/voice_interface/fixture.html')
-    const controls = width / 2 <= 600 ? page.getByTestId('voice-dock').locator('.voice-actions') : page.locator('.voice-room-controls')
+    const trigger = page.getByTestId('voice-nearby-toggle')
+    if (await trigger.isVisible()) await trigger.click()
+    const controls = page.getByTestId('voice-dock').locator('.voice-actions')
     if (width / 2 <= 600) {
       await expect(page.locator('.room-wrap .voice-room-controls')).toBeHidden()
       await expect(controls).toBeVisible()
@@ -33,6 +35,7 @@ test('touch primary controls need no room disclosure; connection metrics remain 
     const page = await context.newPage()
     await page.route('**/api/**', route => route.fulfill({ status: 200, contentType: 'application/json', body: '{}' }))
     await page.goto('http://127.0.0.1:4957/tests/voice_interface/fixture.html')
+    await page.getByTestId('voice-nearby-toggle').tap()
     const room = page.locator('.room-wrap')
     const dock = page.getByTestId('voice-dock')
     await dock.getByRole('button', { name: 'Выключить микрофон', exact: true }).tap()

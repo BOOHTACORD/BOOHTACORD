@@ -17,8 +17,10 @@ async function open(page: Page, width = 1440, scale = 100, scenario = '', height
     routedVoicePages.add(page)
   }
   await page.goto(`/tests/voice_interface/fixture.html?scale=${scale}${scenario ? `&${scenario}` : ''}`)
-  if (width <= 600) await expect(page.locator('.voice-room-controls').first()).toBeHidden()
-  else await expect(page.locator('.voice-room-controls').first()).toBeVisible()
+  const trigger = page.getByTestId('voice-nearby-toggle')
+  if (await trigger.isVisible()) await trigger.click()
+  await expect(page.getByRole('group', { name: 'Управление голосом' })).toHaveCount(1)
+  await expect(page.locator('.voice-nearby .voice-actions')).toBeVisible()
 }
 
 test('prejoin has two short explicit actions, retains listener mode and blocks double joins', async ({ page }) => {
@@ -121,7 +123,7 @@ test('connected room header uses the singular participant form when only the loc
   await page.screenshot({ path: info.outputPath('solo-channel-header.png') })
 })
 
-test('connected voice participant cards never exceed four columns on wide screens', async ({ page }) => {
+test('connected voice participant cards stay in one column on wide screens', async ({ page }) => {
   await open(page, 1920)
   await patch(page, { voiceVolumeParticipants: Array.from({ length: 11 }, (_, index) => ({
     id: `peer-${index}`, accountId: `peer-${index}`, name: `Участник ${index + 1}`,
@@ -129,12 +131,12 @@ test('connected voice participant cards never exceed four columns on wide screen
   })) })
   const grid = page.getByTestId('voice-participants')
   await expect(grid.getByTestId('participant-card')).toHaveCount(12)
-  await expect.poll(() => grid.evaluate(element => getComputedStyle(element).gridTemplateColumns.trim().split(/\s+/).length)).toBeLessThanOrEqual(4)
+  await expect.poll(() => grid.evaluate(element => getComputedStyle(element).gridTemplateColumns.trim().split(/\s+/).length)).toBe(1)
 })
 
-test('room and dock share icons, named states and keyboard actions without opening details', async ({ page }) => {
+test('a single nearby dock exposes icons, named states and keyboard actions without opening details', async ({ page }) => {
   await open(page)
-  for (const scope of [page.locator('.room-wrap'), page.getByTestId('voice-dock')]) {
+  for (const scope of [page.getByTestId('voice-dock')]) {
     const mute = scope.getByRole('button', { name: 'Выключить микрофон', exact: true })
     await mute.focus(); await page.keyboard.press('Space')
     await expect(scope.getByRole('button', { name: 'Включить микрофон', exact: true })).toHaveAttribute('data-state', 'muted')
@@ -156,14 +158,14 @@ test('room and dock share icons, named states and keyboard actions without openi
   await expect(page.getByText('Микрофон и звук трансляции управляются отдельно.', { exact: true })).not.toBeVisible()
 })
 
-test('permission denial and PTT keep the existing retry and activation contract in both places', async ({ page }) => {
+test('permission denial and PTT keep the existing retry and activation contract in the single control cluster', async ({ page }) => {
   await open(page)
   await patch(page, { state: 'LISTENER', denied: true })
   await expect(page.getByTestId('voice-dock').getByRole('status').filter({ hasText: 'браузер запретил' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Повторить доступ к микрофону', exact: true })).toHaveCount(2)
+  await expect(page.getByRole('button', { name: 'Повторить доступ к микрофону', exact: true })).toHaveCount(1)
   for (const retry of await page.getByRole('button', { name: 'Повторить доступ к микрофону', exact: true }).all()) await expect(retry).toBeEnabled()
   await patch(page, { mode: 'PTT' })
-  await expect(page.getByRole('button', { name: 'Микрофон управляется push-to-talk', exact: true })).toHaveCount(2)
+  await expect(page.getByRole('button', { name: 'Микрофон управляется push-to-talk', exact: true })).toHaveCount(1)
   for (const mic of await page.getByRole('button', { name: 'Микрофон управляется push-to-talk', exact: true }).all()) await expect(mic).toBeDisabled()
   await expect(page.getByRole('button', { name: 'Повторить доступ к микрофону', exact: true })).toHaveCount(0)
 })
@@ -235,7 +237,7 @@ const voiceStates = [
 ] as const
 
 async function expectVoiceStateFits(page: Page, width: number, name: string) {
-  const target = page.locator('.room-wrap')
+  const target = page.locator('.room-wrap, .voice-nearby')
   for (const button of await target.getByRole('button').all()) if (await button.isVisible()) {
     const rect = await button.boundingBox()
     expect(rect!.x).toBeGreaterThanOrEqual(0)
@@ -290,10 +292,11 @@ test('critical voice states stay usable at responsive and breakpoint samples', a
   }
 })
 
-for (const scale of [100, 200]) test(`mobile dock exposes all four actions with drawer closed, text ${scale}%`, async ({ page }, info) => {
+for (const scale of [100, 200]) test(`mobile conversation exposes all four actions with navigation closed, text ${scale}%`, async ({ page }, info) => {
   await open(page, 320, scale)
   await page.goto(`/tests/voice_interface/fixture.html?closed&scale=${scale}`)
   const dock = page.getByTestId('voice-dock')
+  await page.getByTestId('voice-nearby-toggle').click()
   const buttons = dock.locator('.voice-actions button')
   await expect(buttons).toHaveCount(4)
   for (const button of await buttons.all()) {
@@ -311,7 +314,7 @@ test('mobile mute stays visibly filled without a red border and enlarged denied 
   await open(page, 320, 200)
   await patch(page, { muted: true })
   const mic = page.getByTestId('voice-dock').locator('[data-state=muted]')
-  expect(await mic.evaluate(button => getComputedStyle(button, '::before').backgroundColor)).toBe('rgb(185, 28, 28)')
+  expect(await mic.evaluate(button => getComputedStyle(button).backgroundColor)).toBe('rgb(185, 28, 28)')
   expect(await mic.evaluate(button => getComputedStyle(button).borderWidth)).toBe('0px')
   await page.screenshot({ path: info.outputPath('mobile-muted-dock-no-red-border.png'), fullPage: true })
   await patch(page, { denied: true, state: 'LISTENER' })
@@ -329,7 +332,9 @@ test('a pending active join never claims to be connected and blocks microphone a
   await page.screenshot({ path: info.outputPath('pending-active-join.png') })
   await patch(page, { state: 'CONNECTED', deafenChanging: true })
   await expect(page.getByTestId('voice-dock').getByRole('button', { name: 'Выключить микрофон', exact: true })).toBeDisabled()
-  await expect(page.getByTestId('voice-dock').getByRole('button', { name: 'Выключить удалённый звук', exact: true })).toBeDisabled()
+  const pending = page.getByTestId('voice-dock').getByRole('button', { name: 'Выключить удалённый звук', exact: true })
+  await expect(pending).toBeDisabled()
+  await expect(pending).toHaveAttribute('aria-busy', 'true')
 })
 
 test('unsupported capture explains itself only when requested while voice and leave stay usable', async ({ page }, info) => {
@@ -340,7 +345,7 @@ test('unsupported capture explains itself only when requested while voice and le
   await expect(room.getByRole('status').filter({ hasText: 'нельзя начать трансляцию' })).toHaveCount(0)
   await expect(room.locator('.voice-room-controls')).toBeHidden()
   expect(await room.evaluate(element => Number.parseFloat(getComputedStyle(element).paddingTop))).toBeLessThanOrEqual(24)
-  await expect(page.locator('.mobile-voice-dock.mobile-visible')).toBeVisible()
+  await expect(page.locator('.voice-nearby .voice-dock.mobile-visible')).toBeVisible()
   const share = dock.getByRole('button', { name: 'Начать демонстрацию экрана', exact: true })
   await expect(share).toBeEnabled()
   await expect(dock.getByRole('button', { name: 'Выключить микрофон', exact: true })).toBeEnabled()
@@ -364,7 +369,7 @@ test('Android screen-capture alert appears after tapping the mobile dock action'
   await expect(room.getByRole('status').filter({ hasText: 'нельзя начать трансляцию' })).toHaveCount(0)
   await expect(room.locator('.voice-room-controls')).toBeHidden()
   expect(await room.evaluate(element => Number.parseFloat(getComputedStyle(element).paddingTop))).toBeLessThanOrEqual(24)
-  await expect(page.locator('.mobile-voice-dock.mobile-visible')).toBeVisible()
+  await expect(page.locator('.voice-nearby .voice-dock.mobile-visible')).toBeVisible()
   const share = dock.getByRole('button', { name: 'Начать демонстрацию экрана', exact: true })
   await expect(share).toBeEnabled()
   await expect(dock.locator('.voice-capture-unavailable')).toHaveCount(0)
@@ -384,9 +389,9 @@ test('Android screen-capture alert appears after tapping the mobile dock action'
 for (const width of [320, 390]) test(`screen-sharing participant cards can scroll above the fixed voice dock at ${width}px / 200% text`, async ({ page }) => {
   await open(page, width, 200)
   await patch(page, { state: 'CONNECTED', active: true, screen: 'SHARING' })
-  const room = page.locator('.voice-room .room-wrap')
-  const lastParticipant = room.locator('.voice-participant-volumes .participant').last()
-  const dock = page.locator('.mobile-voice-dock.mobile-visible')
+  const room = page.getByTestId('voice-participants')
+  const lastParticipant = room.locator('.participant').last()
+  const dock = page.locator('.voice-nearby .voice-dock.mobile-visible')
   await expect(lastParticipant).toBeVisible()
   await room.evaluate(element => { element.scrollTop = element.scrollHeight })
   const [participantBox, dockBox, roomBox] = await Promise.all([lastParticipant.boundingBox(), dock.boundingBox(), room.boundingBox()])
@@ -435,7 +440,7 @@ test('touch PTT dock transmits only while pressed and releases on cancellation o
 
 test('PTT is visibly ready and can be held in the dock below participants', async ({ page }) => {
   await open(page, 390, 100, 'touchPtt=1&mode=PTT&participants=1')
-  await expect(page.getByTestId('dock-participants')).toBeVisible()
+  await expect(page.getByTestId('voice-participants')).toBeVisible()
   await expect(page.getByText('Удерживайте кнопку микрофона, чтобы говорить.', { exact: true })).toBeVisible()
 
   const ptt = page.getByTestId('voice-dock').getByTestId('touch-ptt-button')
@@ -448,7 +453,7 @@ test('PTT is visibly ready and can be held in the dock below participants', asyn
     document.body.append(sample)
     const danger = getComputedStyle(sample).color
     sample.remove()
-    return { idle: getComputedStyle(element, '::before').backgroundColor, danger }
+    return { idle: getComputedStyle(element).backgroundColor, danger }
   })
   expect(colors.idle).toBe(colors.danger)
 
@@ -457,7 +462,7 @@ test('PTT is visibly ready and can be held in the dock below participants', asyn
   await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2)
   await page.mouse.down()
   await expect(ptt).toHaveAttribute('aria-pressed', 'true')
-  const heldBackground = await ptt.evaluate(element => getComputedStyle(element, '::before').backgroundColor)
+  const heldBackground = await ptt.evaluate(element => getComputedStyle(element).backgroundColor)
   expect(heldBackground).not.toBe(colors.danger)
   expect(await page.evaluate(() => (window as any).__voiceFixture.events)).toEqual(['ptt:press'])
 
@@ -475,14 +480,14 @@ test('Android touch browsers show on-screen PTT without a keyboard binding', asy
   })
   const page = await context.newPage()
   await open(page, 390, 100, 'mode=PTT&participants=1')
-  await expect(page.getByTestId('dock-participants')).toBeVisible()
+  await expect(page.getByTestId('voice-participants')).toBeVisible()
   await expect(page.getByTestId('voice-dock').getByTestId('touch-ptt-button')).toBeVisible()
   const ptt = page.getByTestId('voice-dock').getByTestId('touch-ptt-button')
   await expect(ptt).toBeEnabled()
   await expect(ptt).toHaveAttribute('aria-pressed', 'false')
   await expect(page.getByText('Удерживайте кнопку микрофона, чтобы говорить.', { exact: true })).toBeVisible()
   await page.screenshot({ path: info.outputPath('android-touch-ptt-ready-390x900.png') })
-  const readyColor = await ptt.evaluate(element => getComputedStyle(element, '::before').backgroundColor)
+  const readyColor = await ptt.evaluate(element => getComputedStyle(element).backgroundColor)
   const dangerColor = await ptt.evaluate(() => {
     const expected = document.createElement('span')
     expected.style.color = 'var(--gc-danger-solid)'
@@ -500,7 +505,7 @@ test('Android touch browsers show on-screen PTT without a keyboard binding', asy
     touchPoints: [{ x: box!.x + box!.width / 2, y: box!.y + box!.height / 2, id: 19 }],
   })
   await expect(ptt).toHaveAttribute('aria-pressed', 'true')
-  const heldColor = await ptt.evaluate(element => getComputedStyle(element, '::before').backgroundColor)
+  const heldColor = await ptt.evaluate(element => getComputedStyle(element).backgroundColor)
   expect(heldColor).not.toBe(dangerColor)
   await page.screenshot({ path: info.outputPath('android-touch-ptt-held-390x900.png') })
   await touchscreen.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })

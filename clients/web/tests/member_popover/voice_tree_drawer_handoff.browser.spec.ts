@@ -17,6 +17,7 @@ test.describe('card surface origins — touch 390', () => {
 
   test('the card menu trigger stays the usable focus origin after Escape', async ({ page }) => {
     await setupTreeDrawerTest(page)
+    await page.getByTestId('voice-nearby-toggle').click()
     await cardMenuTrigger(page, 'member').tap()
     await expect(menu(page)).toBeVisible()
     await expect(itemNamed(page, 'Открыть профиль')).toBeFocused()
@@ -33,6 +34,7 @@ test.describe('card surface origins — touch 390', () => {
 
   test('the card name entry stays the usable focus origin after Escape', async ({ page }) => {
     await setupTreeDrawerTest(page)
+    await page.getByTestId('voice-nearby-toggle').click()
     await cardName(page, 'member').click()
     await expect(page.getByRole('dialog', { name: 'Профиль участника' })).toBeVisible()
     await page.screenshot({ path: fileURLToPath(new URL(SHOTS + 'card-drawer-390-profile.png', import.meta.url)) })
@@ -45,6 +47,7 @@ test.describe('card surface origins — touch 390', () => {
 
   test('the menu-to-profile dispatch returns Escape to the card menu trigger', async ({ page }) => {
     await setupTreeDrawerTest(page)
+    await page.getByTestId('voice-nearby-toggle').click()
     await cardMenuTrigger(page, 'member').tap()
     await expect(menu(page)).toBeVisible()
     await itemNamed(page, 'Открыть профиль').click()

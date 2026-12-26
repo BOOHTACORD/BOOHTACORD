@@ -64,7 +64,7 @@ export async function teardown(a, b, channelId, input, report, observed) {
       throw error
     }
     const received = Date.now()
-    await expect(a.getByTestId('voice-dock')).not.toHaveClass(/connected/, { timeout: 2000 })
+    await expect(a.getByTestId('voice-dock')).toHaveCount(0, { timeout: 2000 })
     await mediaClosed(a)
     report.connection_status.lease_revoke_during_blocked_rest = true
     report.connection_status.revoke_timing = { server_hint_wait_ms: received-started, local_disconnect_after_hint_ms: Date.now()-received }

@@ -67,3 +67,17 @@ test('history edit preserves the oldest row across newer eviction and older retu
   await expect(editor).toHaveValue('Oldest local edit')
   await expect.poll(() => cacheSize(page)).toBe(500)
 })
+
+test('keyboard focus on another row cannot unmount the parked editor', async ({ page }) => {
+  await setup(page)
+  const input = await begin(page)
+  await input.fill('Local keyboard draft')
+  await input.evaluate(element => { Object.assign(window, { retainedEditor: element }) })
+  await older(page)
+  await expect.poll(() => cacheHas(page, 999)).toBe(false)
+  const other = page.locator('[data-message-id] .message-row[tabindex="0"]').first()
+  await other.focus()
+  await expect(other).toBeFocused()
+  await expect(input).toHaveValue('Local keyboard draft')
+  expect(await input.evaluate(element => element === (window as any).retainedEditor)).toBe(true)
+})

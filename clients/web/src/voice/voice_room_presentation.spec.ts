@@ -38,7 +38,7 @@ describe('voice-room visual status and screen presentation', () => {
     expect(status).not.toContain('voice-person-state-icons')
     expect(cards).toContain(':deafened="selfDeafened"')
     expect(source('../workspace/WorkspaceMain.vue')).toContain(':self-deafened="voiceConnection.deafened"')
-    expect(source('../conversation/ConversationPane.vue')).toContain(':self-deafened="selfDeafened"')
+    expect(source('../conversation/ConversationPane.vue')).toContain(':deafened="selfDeafened"')
   })
 
   it('keeps voice connected and provides a direct return to the participant room', () => {
@@ -76,7 +76,7 @@ describe('voice-room visual status and screen presentation', () => {
     expect(connected).not.toContain('show-return-to-voice')
     expect(connected).not.toContain('room-watch-primary')
     expect(participants).toContain('<ParticipantScreenPreview')
-    expect(participants).toContain('participant-voice-placeholder')
+    expect(participants).not.toContain('participant-voice-placeholder')
     expect(participants).toContain('participant--voice-only')
     expect(preview).toContain('screen.thumbnailUrl')
     expect(preview).toContain('screenPreviewCardVisibility.setCardVisible')
@@ -123,7 +123,7 @@ describe('voice-room visual status and screen presentation', () => {
     expect(source('./VoiceRoomControls.vue')).toContain('function activateScreenShare(event: MouseEvent)')
     expect(source('./VoiceRoomControls.vue')).toContain("emit('startScreen', props.selectedScreenProfile)")
     expect(source('./VoiceRoomControls.vue')).toContain("emit('captureUnavailable', captureMessage)")
-    expect(pane).toContain('@start-screen="emit(\'startScreen\', $event)"')
+    expect(pane).toContain('@change-quality="emit(\'startScreen\', screenProfile ?? selectedScreenProfile)"')
     expect(main).toContain(':selected-screen-profile="selectedScreenProfile"')
     expect(workspace).toContain('@start-screen="openScreenShareSetup"')
     expect(workspace).toContain('@start="confirmScreenShare"')

@@ -13,20 +13,20 @@ describe('voice participant screen actions', () => {
     expect(pane).toContain('screenViewerCards.length || selectedScreenStreamId || screenViewerEnded')
     expect(pane).toContain('v-show="selectedScreenStreamId !== null"')
     expect(pane).toContain(`!voiceIsActive || voiceState === 'LEAVING' || !selectedScreenStreamId`)
-    expect(pane).toContain('@watch-screen="watchScreen"')
+    expect(source('../workspace/WorkspaceMain.vue')).toContain('@watch-screen="watchScreenFromList"')
     expect(pane).toContain('ref="screenViewerRef"')
     expect(pane).toContain('@clear="clearScreenPreview"')
     expect(pane).toContain('dismissLocalPreview()')
   })
 
-  it('embeds screen previews in stream cards and gives voice-only cards the same preview area', () => {
+  it('embeds screen previews in stream cards only when the row has an actual source', () => {
     const participants = source('./VoiceParticipantVolumes.vue')
     const preview = source('./ParticipantScreenPreview.vue')
     const styles = source('../design/voice_participant_screens.css')
 
     expect(participants).toContain('screenForParticipant')
     expect(participants).toContain('<ParticipantScreenPreview')
-    expect(participants).toContain('participant-voice-placeholder')
+    expect(participants).not.toContain('participant-voice-placeholder')
     expect(participants).toContain('participant--voice-only')
     expect(participants).not.toContain('Смотреть экран')
     expect(preview).toContain(':aria-pressed="selected === true"')

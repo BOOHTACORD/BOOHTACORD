@@ -22,6 +22,7 @@ export async function memberLog(a, value, input, report) {
     await expect(firstLogMessage.locator('.message-actions')).toHaveClass(/is-open/)
   } else {
     await firstLogMessage.hover()
+    await firstLogMessage.getByRole('button', { name: 'Действия с сообщением' }).click()
   }
   await expect(firstLogMessage.getByRole('button', { name: 'Удалить', exact: true })).toBeVisible()
   await expect.poll(() => a.locator('#message-body').evaluate(element =>

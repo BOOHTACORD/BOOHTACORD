@@ -1,3 +1,4 @@
+import 'package:boohtacord_desktop/src/screens/workspace_ui/voice_participant_card/component.dart';
 import 'package:boohtacord_desktop/src/app_state.dart';
 import 'package:boohtacord_desktop/src/screens/workspace_ui/voice_participant_room/component.dart';
 import 'package:boohtacord_desktop/src/services/api_client.dart';
@@ -7,6 +8,67 @@ import 'package:livekit_client/livekit_client.dart';
 import 'package:livekit_client/src/proto/livekit_models.pb.dart' as lk;
 
 void main() {
+  testWidgets('participant identity and watcher keep independent volume target', (
+    tester,
+  ) async {
+    final state = AppState(ApiClient());
+    addTearDown(state.dispose);
+    final collisions = <String>[];
+    for (final width in [200.0, 239.0, 240.0, 280.0]) {
+      for (final scale in [1.0, 1.5, 2.0]) {
+        for (final length in [64, 80]) {
+          final name = 'Ж' * length;
+          await tester.pumpWidget(
+            MaterialApp(
+              home: MediaQuery(
+                data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+                child: Scaffold(
+                  body: SizedBox(
+                    width: width + 28,
+                    child: WorkspaceVoiceParticipantCard(
+                      state: state,
+                      name: name,
+                      avatarUrl: null,
+                      memberAccountId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+                      muted: length == 80,
+                      speaking: length == 64,
+                      watchingScreen: true,
+                      hasScreen: length == 64,
+                      volume: 100,
+                      onVolumeChanged: (_) {},
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+          final menu = tester.getRect(
+            find.byTooltip('Настройки громкости $name'),
+          );
+          final watcher = find.text('Смотрит трансляцию');
+          final status = tester.getRect(watcher);
+          final title = tester.getRect(find.text(name));
+          final icon = tester.getRect(
+            find.byIcon(length == 80 ? Icons.mic_off : Icons.graphic_eq),
+          );
+          final size = tester.widget<Text>(watcher).style!.fontSize!;
+          if ([status, title, icon].any(menu.overlaps) || size != 11) {
+            collisions.add(
+              'details=$width scale=$scale menu=$menu status=$status name=$title mic=$icon font=$size',
+            );
+          }
+          expect(find.byTooltip(name), findsOneWidget);
+          expect(menu.right, lessThanOrEqualTo(width + 14));
+          expect(
+            find.byTooltip('Настройки громкости $name').hitTestable(),
+            findsOneWidget,
+          );
+          expect(tester.takeException(), isNull);
+        }
+      }
+    }
+    expect(collisions, isEmpty);
+  });
   for (final scale in [1.0, 2.0]) {
     testWidgets('320dp voice cards remain readable at text scale $scale', (
       tester,
@@ -58,8 +120,8 @@ void main() {
         await tester.pumpAndSettle();
         expect(other.hitTestable(), findsOneWidget);
       } else {
-        expect(first.top, second.top);
-        expect(second.left, greaterThan(first.right));
+        expect(first.left, second.left);
+        expect(second.top, greaterThanOrEqualTo(first.bottom));
       }
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());

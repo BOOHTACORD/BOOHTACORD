@@ -29,8 +29,8 @@ describe('screen viewer layout reference', () => {
     expect(viewer).not.toMatch(/<(video|audio)\b[^>]*\bv-if=/)
     expect(pane).toContain(':disabled="!screenExpanded && !(miniVisible && activeMiniPlayerTarget)"')
     expect(pane).toContain(':mini="miniVisible"')
-    expect(viewer).not.toContain('Закрепить просмотр')
-    expect(viewer).not.toContain('Открепить просмотр')
+    expect(viewer).toContain('Закрепить просмотр')
+    expect(viewer).toContain('Открепить просмотр')
   })
 
   it('stacks viewer controls at zoomed and narrow widths', () => {

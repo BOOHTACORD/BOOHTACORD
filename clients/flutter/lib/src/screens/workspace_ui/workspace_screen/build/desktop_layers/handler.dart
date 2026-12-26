@@ -1,4 +1,6 @@
 import '../../near_voice/layout.dart';
+import '../../near_voice/pane.dart';
+import '../../near_voice/status.dart';
 import '../workspace_panels/handler.dart';
 import '../../../drawer_scrim/component.dart';
 import '../../../drawer_surface/component.dart';
@@ -60,7 +62,24 @@ extension WorkspaceScreenDesktopLayersRenderer on WorkspaceScreenStateContext {
           width: (constraints.maxWidth - 32).clamp(0.0, 320.0).toDouble(),
           child: WorkspaceDrawerSurface(
             debugLabel: 'workspace-search',
-            child: workspaceSearchView(widget.state),
+            child: Column(
+              children: [
+                Expanded(child: workspaceSearchView(widget.state)),
+                if (near.available)
+                  voiceTrigger(near)
+                else if (workspaceDesktop && widget.state.voiceChannel != null)
+                  TextButton.icon(
+                    icon: const Icon(Icons.headset),
+                    label: const Text('К управлению разговором'),
+                    onPressed: () {
+                      widget.state.closeSearchPanel();
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        if (mounted) focusCommands();
+                      });
+                    },
+                  ),
+              ],
+            ),
           ),
         ),
     ],

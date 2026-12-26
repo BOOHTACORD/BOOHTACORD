@@ -1,6 +1,7 @@
 import '../../../participant_name/component.dart';
 import '../../../voice_participant_account_id/component.dart';
-import '../../../voice_participant_strip/component.dart';
+import '../../../voice_viewer_participants_menu.dart';
+import '../../../voice_participant_room/component.dart';
 import '../../../native_bindings.dart';
 import '../../../../../features/voice/viewer_pending/recovery.dart';
 import '../../lifecycle/context.dart';
@@ -45,15 +46,17 @@ extension VoiceRoomEndedScreenRenderer on WorkspaceVoiceRoomStateContext {
           hasAudio: screenShareAudioPublication(participant) != null,
         ),
     ],
-    participants: WorkspaceVoiceParticipantStrip(
+    participants: VoiceViewerParticipantsMenu(
       state: state,
-      localName: state.profile?.displayName.trim().isNotEmpty == true
-          ? state.profile!.displayName
-          : 'Вы',
-      localAvatarUrl: state.profile?.avatarUrl,
-      localMuted: state.microphoneMuted,
-      localSpeaking: room?.localParticipant?.isSpeaking ?? false,
+      onScreenSelected: widget.onSelectScreen,
+    ),
+    participantsSidebar: WorkspaceVoiceParticipantRoom(
+      state: state,
+      room: room,
       participants: participants,
+      screens: screens,
+      compact: true,
+      onScreenSelected: widget.onSelectScreen,
     ),
     onScreenSelected: widget.onSelectScreen,
     onReturnToParticipants: () => widget.onSelectScreen(''),

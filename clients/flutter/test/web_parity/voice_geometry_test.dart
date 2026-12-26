@@ -1,4 +1,5 @@
 import '../support/voice_attempt_fixture.dart';
+
 import 'dart:collection';
 
 import 'package:livekit_client/livekit_client.dart';
@@ -18,6 +19,65 @@ import 'package:boohtacord_desktop/src/screens/workspace_ui/voice_participant_ro
 import 'package:boohtacord_desktop/src/screens/workspace_ui/voice_participant_strip/component.dart';
 
 void main() {
+  testWidgets('roster only selects a live publication by an explicit action', (
+    tester,
+  ) async {
+    final room = _Room();
+    final state = _LiveState(room)
+      ..voiceAttemptFixture.voicePhase = VoicePhase.connected;
+    addTearDown(state.dispose);
+    final selections = <String?>[];
+    for (final id in ['alpha', 'beta']) {
+      // ignore: invalid_use_of_internal_member
+      final remote = await RemoteParticipant.createFromInfo(
+        room: room,
+        info: lk.ParticipantInfo(
+          sid: 'sid-$id',
+          identity: id,
+          name: id,
+          tracks: [
+            lk.TrackInfo(
+              sid: 'screen-$id',
+              type: lk.TrackType.VIDEO,
+              source: lk.TrackSource.SCREEN_SHARE,
+            ),
+          ],
+        ),
+      );
+      room.members[id] = remote.participant;
+    }
+    final participants = room.members.values.toList();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: WorkspaceVoiceParticipantRoom(
+            state: state,
+            room: room,
+            participants: participants,
+            screens: participants,
+            onScreenSelected: selections.add,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(selections, isEmpty);
+    for (final id in ['alpha', 'beta']) {
+      final preview = find.byKey(ValueKey('voice-participant-preview:$id'));
+      await tester.ensureVisible(preview);
+      await tester.tap(preview);
+      await tester.pumpAndSettle();
+    }
+    expect(selections, ['alpha', 'beta']);
+    room.members.remove('beta');
+    await tester.tap(
+      find.byKey(const ValueKey('voice-participant-preview:beta')),
+    );
+    await tester.pumpAndSettle();
+    expect(selections, ['alpha', 'beta']);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.runAsync(room.dispose);
+  });
   for (final platform in [TargetPlatform.windows, TargetPlatform.android]) {
     testWidgets(
       'voice dock keeps leave reachable on $platform at narrow width',
@@ -90,7 +150,7 @@ void main() {
       expect(t.takeException(), isNull);
     },
   );
-  testWidgets('voice room places four participant cards in a desktop row', (
+  testWidgets('voice room places the desktop roster beside the idle stage', (
     t,
   ) async {
     t.view.devicePixelRatio = 1;
@@ -112,7 +172,8 @@ void main() {
       room.members[created.participant.identity] = created.participant;
       participants.add(created.participant);
     }
-    final state = AppState(ApiClient())..voiceAttemptFixture.voicePhase = VoicePhase.connected;
+    final state = AppState(ApiClient())
+      ..voiceAttemptFixture.voicePhase = VoicePhase.connected;
     addTearDown(state.dispose);
 
     await t.pumpWidget(
@@ -132,7 +193,7 @@ void main() {
     );
     await t.pumpAndSettle();
 
-    final firstRow = [
+    final rows = [
       find.byKey(const ValueKey('voice-participant-card:self')),
       for (var index = 1; index <= 3; index++)
         find.byKey(ValueKey('voice-participant-card:sid-$index')),
@@ -140,8 +201,16 @@ void main() {
     final fifthCard = t.getRect(
       find.byKey(const ValueKey('voice-participant-card:sid-4')),
     );
-    expect(firstRow.map((rect) => rect.top), everyElement(firstRow.first.top));
-    expect(fifthCard.top, greaterThan(firstRow.first.bottom));
+    expect(rows.map((rect) => rect.left), everyElement(rows.first.left));
+    expect(rows.first.width, inInclusiveRange(248, 300));
+    expect(
+      rows.first.left,
+      greaterThan(t.getRect(find.text('Демонстраций нет')).right),
+    );
+    for (var i = 1; i < rows.length; i++) {
+      expect(rows[i].top, greaterThanOrEqualTo(rows[i - 1].bottom));
+    }
+    expect(fifthCard.top, greaterThan(rows.last.bottom));
     expect(t.takeException(), isNull);
 
     await t.pumpWidget(const SizedBox.shrink());
@@ -187,79 +256,101 @@ void main() {
   );
   for (final count in [1, 5, 10]) {
     for (final width in [320.0, 768.0, 1440.0]) {
-      testWidgets('voice $count participants at $width large text', (t) async {
-        t.view.devicePixelRatio = 1;
-        t.view.physicalSize = Size(width, 480);
-        addTearDown(t.view.reset);
-        await loadUiuxVisualCaptureFonts();
-        final room = _Room();
-        final state = AppState(ApiClient())..voiceAttemptFixture.voicePhase = VoicePhase.connected;
-        addTearDown(state.dispose);
-        for (var i = 1; i < count; i++) {
-          // ignore: invalid_use_of_internal_member
-          final created = await RemoteParticipant.createFromInfo(
-            room: room,
-            info: lk.ParticipantInfo(
-              sid: 'sid-$i',
-              identity: 'remote-$i',
-              name: 'Очень длинное имя участника $i',
-              metadata: 'account:person-$i',
-              tracks: [
-                lk.TrackInfo(
-                  sid: 'screen-$i',
-                  type: lk.TrackType.VIDEO,
-                  source: lk.TrackSource.SCREEN_SHARE,
-                  muted: false,
-                ),
-              ],
-            ),
-          );
-          room.members[created.participant.identity] = created.participant;
-        }
-        state.voice.screenViewerAccountIds = const ['person-1'];
-        final root = GlobalKey();
-        await t.pumpWidget(
-          MaterialApp(
-            theme: guildTheme(),
-            debugShowCheckedModeBanner: false,
-            home: MediaQuery(
-              data: MediaQueryData(
-                size: Size(width, 480),
-                textScaler: const TextScaler.linear(2),
+      for (final scale in [1.0, 2.0]) {
+        testWidgets('voice $count participants at $width text scale $scale', (
+          t,
+        ) async {
+          t.view.devicePixelRatio = 1;
+          t.view.physicalSize = Size(width, 480);
+          addTearDown(t.view.reset);
+          await loadUiuxVisualCaptureFonts();
+          final room = _Room();
+          final state = AppState(ApiClient())
+            ..voiceAttemptFixture.voicePhase = VoicePhase.connected;
+          addTearDown(state.dispose);
+          for (var i = 1; i < count; i++) {
+            // ignore: invalid_use_of_internal_member
+            final created = await RemoteParticipant.createFromInfo(
+              room: room,
+              info: lk.ParticipantInfo(
+                sid: 'sid-$i',
+                identity: 'remote-$i',
+                name: 'Очень длинное имя участника $i',
+                metadata: 'account:person-$i',
+                tracks: [
+                  lk.TrackInfo(
+                    sid: 'screen-$i',
+                    type: lk.TrackType.VIDEO,
+                    source: lk.TrackSource.SCREEN_SHARE,
+                    muted: false,
+                  ),
+                ],
               ),
-              child: Scaffold(
-                body: RepaintBoundary(
-                  key: root,
-                  child: WorkspaceVoiceParticipantRoom(
-                    state: state,
-                    room: room,
-                    participants: room.members.values.toList(),
-                    screens: const [],
-                    onScreenSelected: (_) {},
+            );
+            room.members[created.participant.identity] = created.participant;
+          }
+          state.voice.screenViewerAccountIds = const ['person-1'];
+          final root = GlobalKey();
+          await t.pumpWidget(
+            MaterialApp(
+              theme: guildTheme(),
+              debugShowCheckedModeBanner: false,
+              home: MediaQuery(
+                data: MediaQueryData(
+                  size: Size(width, 480),
+                  textScaler: TextScaler.linear(scale),
+                ),
+                child: Scaffold(
+                  body: RepaintBoundary(
+                    key: root,
+                    child: WorkspaceVoiceParticipantRoom(
+                      state: state,
+                      room: room,
+                      participants: room.members.values.toList(),
+                      screens: const [],
+                      onScreenSelected: (_) {},
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-        );
-        await t.pumpAndSettle();
-        expect(
-          find.byKey(const ValueKey('voice-participant-card:self')),
-          findsOneWidget,
-        );
-        if (count > 1) expect(find.text('Смотрит трансляцию'), findsOneWidget);
-        expect(t.takeException(), isNull);
-        await captureUiuxBoundary(
-          t,
-          find.byKey(root),
-          fileName: 'parity-voice-$count-${width.toInt()}x480-scale2.png',
-          pixelRatio: 1,
-        );
-        await t.pumpWidget(const SizedBox.shrink());
-        await t.runAsync(room.dispose);
-      });
+          );
+          await t.pumpAndSettle();
+          expect(
+            find.byKey(const ValueKey('voice-participant-card:self')),
+            findsOneWidget,
+          );
+          if (count > 1) {
+            expect(find.text('Смотрит трансляцию'), findsOneWidget);
+          }
+          expect(t.takeException(), isNull);
+          await captureUiuxBoundary(
+            t,
+            find.byKey(root),
+            fileName:
+                'parity-voice-$count-${width.toInt()}x480-scale${scale.toInt()}.png',
+            pixelRatio: 1,
+          );
+          if (count > 1) {
+            final last = find.byKey(
+              ValueKey('voice-participant-card:sid-${count - 1}'),
+            );
+            await t.ensureVisible(last);
+            await t.pumpAndSettle();
+            expect(last.hitTestable(), findsOneWidget);
+          }
+          await t.pumpWidget(const SizedBox.shrink());
+          await t.runAsync(room.dispose);
+        });
+      }
     }
   }
+}
+
+class _LiveState extends AppState {
+  _LiveState(this.room) : super(ApiClient());
+  @override
+  final Room room;
 }
 
 class _Room extends Room {

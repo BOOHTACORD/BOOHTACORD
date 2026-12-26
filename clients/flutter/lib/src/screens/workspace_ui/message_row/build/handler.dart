@@ -41,18 +41,23 @@ extension WorkspaceMessageRowBuildAction on WorkspaceMessageRowContext {
             : null,
       );
     }
-    final time = MessageTimestamp.short(message.createdAt);
+    final time = MessageTimestamp.full(message.createdAt);
     final gutter = (MediaQuery.textScalerOf(context).scale(10) * 3.6).clamp(
       avatarDiameter,
       double.infinity,
     );
-    return Row(
+    final content = Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (grouped)
           SizedBox(
             width: gutter,
-            child: MessageTimestamp(message.createdAt, compact: true),
+            child: Semantics(
+              label:
+                  '$authorName, $time${message.editedAt != null ? ', изменено' : ''}',
+              excludeSemantics: true,
+              child: MessageTimestamp(message.createdAt, compact: true),
+            ),
           )
         else
           SizedBox(
@@ -73,10 +78,7 @@ extension WorkspaceMessageRowBuildAction on WorkspaceMessageRowContext {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (!grouped)
-                renderMessageRowSenderHeader(authorName, time)
-              else
-                renderMessageRowSenderMetadata(authorName, time),
+              if (!grouped) renderMessageRowSenderHeader(authorName),
               if (!grouped) const SizedBox(height: 4),
               if (replyPreview != null && !message.deleted)
                 WorkspaceReplyPreview(
@@ -94,7 +96,11 @@ extension WorkspaceMessageRowBuildAction on WorkspaceMessageRowContext {
                   ),
                 )
               else
-                FormattedMessageBody(body: message.body, color: GcColors.text),
+                FormattedMessageBody(
+                  body: message.body,
+                  color: GcColors.text,
+                  lineHeight: 22 / 15,
+                ),
               DeliveryStatus(
                 status: message.sendStatus,
                 attachments: message.attachments,
@@ -116,17 +122,21 @@ extension WorkspaceMessageRowBuildAction on WorkspaceMessageRowContext {
                 ),
               if (message.mentionUserIds.isNotEmpty && !message.deleted)
                 renderMessageMentionLabel(),
-              if (!message.deleted && message.sendStatus == null)
-                MessageSocialControls(
-                  transport: state.api.transport,
-                  direct: false,
-                  conversation: message.channelId,
-                  message: message.id,
-                ),
             ],
           ),
         ),
       ],
+    );
+    if (message.deleted || message.sendStatus != null) return content;
+    return MessageSocialControls(
+      transport: state.api.transport,
+      direct: false,
+      conversation: message.channelId,
+      message: message.id,
+      revision: message.revision,
+      onReply: onReply == null ? null : () => onReply!(message),
+      menu: renderMessageRowMenu(),
+      child: content,
     );
   }
 }

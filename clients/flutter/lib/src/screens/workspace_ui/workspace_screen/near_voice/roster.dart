@@ -1,67 +1,35 @@
 import '../../native_bindings.dart';
-import '../../participant_name/component.dart';
+import '../../voice_participant_room/component.dart';
 import '../lifecycle/context.dart';
 import 'pane.dart';
 
 extension ConversationRoster on WorkspaceScreenStateContext {
   Widget conversationRoster() {
     final state = widget.state;
-    final room = state.room;
     return ListenableBuilder(
-      listenable: room ?? state,
+      listenable: Listenable.merge([state, ?state.room]),
       builder: (context, _) {
+        final room = state.room;
+        if (state.voicePhase != VoicePhase.connected &&
+            state.voicePhase != VoicePhase.listener &&
+            state.voicePhase != VoicePhase.reconnecting) {
+          return Center(child: Text(state.voiceChannel?.name ?? ''));
+        }
         final people =
             room?.remoteParticipants.values.toList() ??
             const <RemoteParticipant>[];
-        return ListView(
-          padding: const EdgeInsets.all(12),
-          children: [
-            Text(
-              state.voiceChannel?.name ?? '',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 12),
-            if (state.voicePhase == VoicePhase.connected ||
-                state.voicePhase == VoicePhase.listener)
-              const ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: Icon(Icons.person_outline),
-                title: Text('Вы'),
-              ),
-            for (final person in people)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: Icon(
-                  person.isSpeaking ? Icons.graphic_eq : Icons.person_outline,
-                ),
-                title: Text(
-                  workspaceParticipantName(person),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                trailing:
-                    person.videoTrackPublications.any(
-                      isDiscoverableRemoteScreenPublication,
-                    )
-                    ? IconButton(
-                        tooltip: 'Открыть демонстрацию',
-                        icon: const Icon(Icons.screen_share_outlined),
-                        onPressed: () {
-                          if (state.room != room ||
-                              room?.remoteParticipants[person.identity] !=
-                                  person ||
-                              !person.videoTrackPublications.any(
-                                isDiscoverableRemoteScreenPublication,
-                              )) {
-                            return;
-                          }
-                          openVoiceView();
-                          workspaceSelectVoiceScreen(person.identity);
-                        },
-                      )
-                    : null,
-              ),
-          ],
+        return WorkspaceVoiceParticipantRoom(
+          state: state,
+          room: room,
+          compact: true,
+          participants: people,
+          screens: people
+              .where((p) => firstDiscoverableRemoteScreenPublication(p) != null)
+              .toList(),
+          onScreenSelected: (identity) {
+            openVoiceView();
+            workspaceSelectVoiceScreen(identity);
+          },
         );
       },
     );

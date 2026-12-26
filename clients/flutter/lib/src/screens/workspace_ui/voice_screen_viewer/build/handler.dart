@@ -2,6 +2,7 @@ import 'screen_stage/handler.dart';
 import '../../selected_voice_screen_sender/component.dart';
 import '../../voice_participant_account_id/component.dart';
 import '../../voice_viewer_participants_menu.dart';
+import '../../voice_participant_room/component.dart';
 import '../../native_bindings.dart';
 
 import '../lifecycle/context.dart';
@@ -79,7 +80,17 @@ extension WorkspaceVoiceScreenViewerBuildAction
     audioControls: null,
     streamRail: workspaceStreamRail,
     participants: const SizedBox.shrink(),
+    participantsSidebar: WorkspaceVoiceParticipantRoom(
+      state: state,
+      room: state.room,
+      participants: participants,
+      screens: screens,
+      onScreenSelected: onScreenSelected,
+      compact: true,
+      showingLocalScreen: showingLocalScreen,
+    ),
     participantsOverlay: VoiceViewerParticipantsMenu(
+      onScreenSelected: onScreenSelected,
       state: state,
       showingLocalScreen: showingLocalScreen,
     ),

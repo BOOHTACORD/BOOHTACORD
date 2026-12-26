@@ -703,6 +703,7 @@
       }
     ],
     "parity_review": {
+      "desktop_959_964_969_975": "Web derives the nearby status from the current voice session. The global realtime indicator and Flutter connection policy remain independent.",
       "desktop_958_960_961_970_973": "#958 uses the existing voice phase for the conversation and reports idle and failed states in the Flutter dock. Web realtime transport is unchanged. Android and iOS device acceptance remains unverified.",
       "issue965_join_outcome_actions": "Issue #965 Web. Shared workspace, room and voice owner bindings pass a channel-scoped join outcome to the voice presentation. The voice browser scenario checks denial and deadline states. The existing connection_status actions and native platform decisions retain their scope.",
       "issue835_afk_join_trigger": "Issue #835 selector overlap: shared composition and admission paths forward only the optional AFK join trigger into the existing terminal telemetry. Screen, shell, realtime recovery and product UI contracts are unchanged. Existing platform checks retain their scope; AFK diagnostics are verified under telemetry and idle_afk.",
@@ -750,6 +751,7 @@
       "integration_test/issue786_deafen_test.dart"
     ],
     "paths": [
+      "clients/flutter/lib/src/widgets/participant_volume/**",
       "clients/flutter/test/voice_scope/afk_join_telemetry_test.dart",
       "clients/flutter/packages/livekit_client/lib/src/core/transport.dart",
       "clients/flutter/packages/livekit_client/lib/src/core/transport_types.dart",
@@ -918,6 +920,7 @@
       "tests/voice_disconnect_notice/playwright.config.ts"
     ],
     "flutter": [
+      "test/participant_volume_ui_test.dart",
       "test/near_voice_test.dart",
       "test/pinned_screen_mini_player_layout_test.dart",
       "test/voice_scope/afk_join_telemetry_test.dart",
@@ -973,6 +976,21 @@
       "test/voice_scope/attempt_corpus_test.dart"
     ],
     "acceptance": {
+      "issue969": {
+        "focused": [
+          "clients/flutter/test/voice_room_large_text_layout_test.dart",
+          "clients/flutter/test/participant_volume_ui_test.dart"
+        ],
+        "scope": "Separate participant identity, status and actions at narrow widths and large text."
+      },
+      "issue975": {
+        "focused": [
+          "clients/flutter/test/near_voice_test.dart",
+          "clients/web/tests/accessibility/voice_dock_layout.browser.spec.ts",
+          "clients/web/tests/voice_interface/controls.browser.spec.ts"
+        ],
+        "scope": "Keep one active voice control cluster with a sidebar status entry, keyboard focus return and responsive chat."
+      },
       "issue958": {
         "focused": [
           "clients/flutter/test/near_voice_test.dart",
@@ -1837,6 +1855,7 @@
       }
     ],
     "parity_review": {
+      "desktop_959_964_968_969_975": "Web and Flutter desktop use a status entry and a single conversation cluster. Flutter participant details wrap before the controls.",
       "desktop_958_960_961_970_973": "Flutter desktop shows one voice session beside the chat and keeps the existing viewer selection. Mobile voice and Web room layout unchanged. Android and iOS device acceptance remains unverified.",
       "flutter_desktop_949_956": "#949 delays voice selection until consent. #956 retains participant details and volume when voice removal fails. Media transport stays unchanged. Web implementation is unchanged. Shared Flutter code requires Android and iOS regression checks. Device acceptance remains open.",
       "issue965_join_outcome_actions": "Issue #965 Web. The typed outcome and its channel ID are exposed only while the matching join error is current. The prejoin card disables actions for the denied channel, while a separate room stays available. A timeout is reported as uncertain. Web tests cover the owner and browser fixture. Native wording and physical acceptance remain open.",
@@ -2133,6 +2152,15 @@
       "test/features/screen/capture/update_notice_test.dart"
     ],
     "acceptance": {
+      "issue964": {
+        "focused": [
+          "clients/flutter/test/voice_viewer_participants_panel_test.dart",
+          "clients/flutter/test/voice_participant_stream_cards_test.dart",
+          "clients/web/tests/screen_share_ui/disclosure.browser.spec.ts",
+          "clients/web/tests/mini_player/mini.browser.spec.ts"
+        ],
+        "scope": "Use a participant list beside the viewer and keep remote viewing opt-in across navigation."
+      },
       "issue960": {
         "focused": [
           "clients/flutter/test/screen_setup/desktop_picker_test.dart",
@@ -2508,6 +2536,7 @@
       }
     ],
     "parity_review": {
+      "desktop_959_964_968_969_975": "Web and Flutter show participant lists with explicit stream selection. Media quality and physical devices were not measured.",
       "desktop_958_960_961_970_973": "Flutter desktop source selection stays explicit, supports keyboard cancellation and survives source loss. Browser picker unchanged. Android and iOS device acceptance remains unverified.",
       "flutter_desktop_949_956": "#950 discloses a running screen share before logout. Screen capture and viewer policies stay unchanged. Web implementation is unchanged. Shared Flutter code requires Android and iOS regression checks. Device acceptance remains open.",
       "issue965_join_outcome_actions": "Issue #965 Web. Shared workspace, room and voice owner bindings pass a channel-scoped join outcome to the voice presentation. The voice browser scenario checks denial and deadline states. The existing screen actions and native platform decisions retain their scope.",
@@ -3940,6 +3969,7 @@
       "tests/mini_player/playwright.config.ts"
     ],
     "flutter": [
+      "test/message_social/toolbar_test.dart",
       "test/direct_send_hydration/outbox_test.dart",
       "test/direct_send_hydration/outbox_widget_test.dart",
       "test/uiux_2026/dialog_visual_capture_test.dart",
@@ -3959,6 +3989,21 @@
       "test/features/workspace/direct_follow_latest/"
     ],
     "acceptance": {
+      "issue959": {
+        "focused": [
+          "clients/flutter/test/message_social/toolbar_test.dart",
+          "clients/web/tests/message_social/social.browser.spec.ts",
+          "clients/web/tests/conversation_action_disclosure/message_action.browser.spec.ts"
+        ],
+        "scope": "Message actions follow row focus, pointer and touch while counts and permissions stay tied to TEXT or DM."
+      },
+      "issue968": {
+        "focused": [
+          "clients/web/tests/accessibility/emoji_picker.browser.spec.ts",
+          "clients/web/src/conversation/emoji_navigation.spec.ts"
+        ],
+        "scope": "One keyboard entry per emoji group, geometry-based movement and safe return to the shared TEXT and DM composer."
+      },
       "issue970": {
         "focused": [
           "clients/flutter/test/direct_send_hydration/outbox_test.dart",
@@ -4240,6 +4285,7 @@
       }
     ],
     "parity_review": {
+      "desktop_959_964_968_969_975": "Web and Flutter share the same TEXT and DM action policy. Keyboard grid behavior is specific to the Web picker.",
       "desktop_958_960_961_970_973": "Shared Flutter TEXT and DM composers keep drafts separate from queued snapshots. Reconcile history and late acknowledgements per destination. Web delivery unchanged. Android and iOS device acceptance remains unverified.",
       "issue965_join_outcome_actions": "Issue #965 Web. Shared workspace, room and voice owner bindings pass a channel-scoped join outcome to the voice presentation. The voice browser scenario checks denial and deadline states. The existing chat actions and native platform decisions retain their scope.",
       "issue957_adaptive_dialog_shell": "2026-12-20 (issue #957 U16 B): Web-only. The shared design_v2_contextual_overlays.css category dialog variant adopts the shared adaptive dialog shell geometry (content-driven height, viewport-bounded max-height, pinned chrome, bounded body scroller); composer, conversation and DM behavior is unchanged. Existing chat regressions remain required. Flutter/iOS/Android sources and platform decisions are unchanged; native runtime and physical acceptance remain NOT_RUN.",
@@ -5062,6 +5108,7 @@
       }
     ],
     "parity_review": {
+      "desktop_959_964_969_975": "Web and Flutter desktop move active conversation commands out of the sidebar. Narrow layouts expose the same actions through a status trigger. Android and iOS retain their compact navigation.",
       "desktop_958_960_961_970_973": "Flutter desktop search retains the current conversation across tabs and sidebar changes. Preserve mobile search layout and the Web search session. Android and iOS device acceptance remains unverified.",
       "desktop_1_0_64": "Flutter desktop version 1.0.64+100 r79 is shared with the Android and iOS build definitions. Check package and version labels on native builds. No mobile rollout or device acceptance is asserted. Web shell and browser release identity are unchanged.",
       "flutter_desktop_949_956": "#949 and #950 gate editor exits before changing panels, starting a conversation or ending the session. Drawer dismissal leaves the editor mounted. Web implementation is unchanged. Shared Flutter code requires Android and iOS regression checks. Device acceptance remains open.",
@@ -5595,6 +5642,7 @@
       }
     ],
     "parity_review": {
+      "desktop_959_964_969_975": "TEXT and DM use one action surface per row. Reply, edits and reaction commands retain existing scope. No support transport or mobile routing changes.",
       "desktop_958_960_961_970_973": "#970 preserves recipient and session boundaries for Flutter support DMs. Existing Web support navigation remains unchanged. Android and iOS device acceptance remains unverified.",
       "flutter_desktop_949_956": "#949 requests consent before support navigation can replace an editor. Support publication consent remains separate. Web implementation is unchanged. Shared Flutter code requires Android and iOS regression checks. Device acceptance remains open.",
       "issue965_join_outcome_actions": "Issue #965 Web. Shared workspace, room and voice owner bindings pass a channel-scoped join outcome to the voice presentation. The voice browser scenario checks denial and deadline states. The existing support actions and native platform decisions retain their scope.",
@@ -5853,6 +5901,7 @@
       }
     },
     "parity_review": {
+      "desktop_959_964_969_975": "Shared controls still use the existing permission and mute checks. No change to AFK routing or activity timeouts. Mobile device audio is unverified.",
       "desktop_958_960_961_970_973": "#958 keeps existing activity reporting, AFK restrictions and microphone ownership on resize. No change to Web AFK transitions. Android and iOS device acceptance remains unverified.",
       "flutter_desktop_949_956": "#949 checks editor consent before voice navigation. Idle detection and disconnect policy stay unchanged. Web implementation is unchanged. Shared Flutter code requires Android and iOS regression checks. Device acceptance remains open.",
       "issue965_join_outcome_actions": "Issue #965 Web. Shared workspace, room and voice owner bindings pass a channel-scoped join outcome to the voice presentation. The voice browser scenario checks denial and deadline states. The existing idle_afk actions and native platform decisions retain their scope.",

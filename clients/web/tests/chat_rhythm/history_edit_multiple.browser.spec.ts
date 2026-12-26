@@ -10,7 +10,7 @@ test('history edit diagnostic two simultaneous editors preserve both unsaved val
     const input = element as HTMLTextAreaElement; input.setSelectionRange(2, 7)
   })
   const second = page.locator(`[data-message-id="${uid(1998)}"]`)
-  await second.hover(); await second.getByRole('button', { name: 'Изменить', exact: true }).click()
+  await second.hover(); await second.locator('.message-actions-toggle').click(); await second.getByRole('button', { name: 'Изменить', exact: true }).click()
   const firstInput = page.locator(`[data-message-id="${uid(1999)}"] textarea`)
   const secondInput = second.locator('textarea')
   await secondInput.fill('Second unsaved fixture')

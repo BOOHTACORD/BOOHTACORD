@@ -16,6 +16,7 @@ abstract class WorkspaceScreenStateContext extends State<WorkspaceScreen>
   String? workspaceFullVoice;
   int? workspaceFullOrigin;
   bool workspaceDesktop = false;
+  final workspaceCommandGroup = FocusNode(debugLabel: 'conversation-commands');
   final workspaceNearTrigger = FocusNode(debugLabel: 'near-trigger');
   final workspaceNearExpand = FocusNode(debugLabel: 'near-expand');
   final workspaceNearFocus = FocusNode(debugLabel: 'near-pane');

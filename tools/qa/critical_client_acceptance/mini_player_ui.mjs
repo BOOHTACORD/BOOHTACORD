@@ -35,7 +35,9 @@ export async function miniPlayerInterface(sender, receiver, input, report, subsc
   // Set the existing per-stream mixer through its production volume control, including its CSS-hidden retained range at touch widths; this is a state-continuity check, not a claim that mobile exposes volume adjustment.
   const range = receiver.locator('.screen-audio-control > .volume-control input[type="range"], .screen-volume-popover input[type="range"]').first()
   await range.evaluate(el => { el.value = '65'; el.dispatchEvent(new Event('input', { bubbles: true })) })
-  await expect(receiver.getByRole('button', { name: /закрепить просмотр|открепить просмотр/i })).toHaveCount(0)
+  await expect(receiver.getByRole('button', { name: 'Закрепить просмотр', exact: true })).toHaveAttribute('aria-pressed', 'false')
+  await receiver.getByRole('button', { name: 'Закрепить просмотр', exact: true }).click()
+  await expect(receiver.getByRole('button', { name: 'Открепить просмотр', exact: true })).toHaveAttribute('aria-pressed', 'true')
   await channel(receiver, 'Text')
   await expect(mini).toBeVisible(); await safeChat()
   await receiver.locator('.composer textarea').fill('Synthetic mini-player TEXT check')
@@ -66,7 +68,7 @@ export async function miniPlayerInterface(sender, receiver, input, report, subsc
   // Compact clients intentionally use the persistent dock, just as the
   // voiceInterface acceptance above verifies; room controls stay hidden.
   if (input.viewport.width <= 600) {
-    await expect(receiver.getByTestId('voice-dock').locator('.voice-actions')).toBeVisible()
+    await expect(receiver.locator('.voice-room--screen-expanded .stream-microphone-toggle')).toBeVisible()
     await expect(receiver.locator('.voice-room-controls')).toBeHidden()
     const volumeOpener = receiver.getByRole('button', { name: 'Открыть регулировку громкости трансляции', exact: true })
     await expect(volumeOpener).toBeVisible()
@@ -76,7 +78,7 @@ export async function miniPlayerInterface(sender, receiver, input, report, subsc
     await receiver.keyboard.press('Escape')
     await expect(volumeOpener).toBeFocused()
   } else {
-    await expect(receiver.locator('.voice-room-controls')).toBeVisible()
+    await expect(receiver.locator('.voice-room--screen-expanded .stream-microphone-toggle')).toBeVisible()
     await expect(receiver.getByRole('button', { name: 'Включить звук трансляции', exact: true })).toBeVisible()
   }
   await expect(receiver.getByRole('button', { name: 'Продолжить локальное воспроизведение', exact: true })).toBeVisible()
@@ -103,11 +105,11 @@ export async function miniPlayerInterface(sender, receiver, input, report, subsc
   await channel(receiver, 'VoiceLab')
   await selectVisibleStream(receiver)
   await expect.poll(() => receiver.locator('video.screen-player').evaluate(v => v.videoWidth > 0)).toBe(true)
-  await expect(receiver.getByRole('button', { name: /закрепить просмотр|открепить просмотр/i })).toHaveCount(0)
+  await expect(receiver.getByRole('button', { name: 'Закрепить просмотр', exact: true })).toHaveAttribute('aria-pressed', 'false')
   await logoutAndRejoin(receiver, input, report)
   report.mini_player_interface = { actual_api_sfu: true, source: 'synthetic canvas and quiet oscillator', text_and_dm_send: true,
     same_video_audio_tracks_and_peer_connections: true, no_extra_subscription_during_navigation: true,
-    pause_video_and_audio: true, mute_and_volume_retained: true, expand_escape_returns_to_automatic_mini_player: true, explicit_stop_two_unsubscriptions: true,
-    composer_and_dock_clear: true, settings_retains_viewer: true, automatic_mini_player_logout_detaches_outputs_and_closes_peers: true, hardware_capture_and_qoe: 'NOT_RUN' }
+    pause_video_and_audio: true, mute_and_volume_retained: true, expand_escape_returns_to_pinned_mini_player: true, explicit_stop_two_unsubscriptions: true,
+    composer_and_dock_clear: true, settings_retains_viewer: true, pinned_mini_player_logout_detaches_outputs_and_closes_peers: true, hardware_capture_and_qoe: 'NOT_RUN' }
   await receiver.evaluate(() => { delete window.__qaMiniIdentity; delete window.__qaLogoutMedia })
 }

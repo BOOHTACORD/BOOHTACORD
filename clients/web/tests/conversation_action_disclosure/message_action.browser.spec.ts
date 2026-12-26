@@ -129,7 +129,8 @@ test('R02 preserves touch actions and passes WCAG axe scan for grouped, system, 
   expect((await groupedButton.boundingBox())?.height).toBeGreaterThanOrEqual(44)
 
   const reactionGroup = grouped.getByRole('group', { name: 'Реакции на сообщение' })
-  await reactionGroup.locator('summary').click()
+  await groupedButton.tap()
+  await reactionGroup.getByRole('button', { name: 'Добавить реакцию' }).tap()
   const reactions = reactionGroup.getByRole('button', { name: /^Реакция / })
   await expect(reactions).toHaveCount(6)
   for (const button of await reactions.all()) {
@@ -137,6 +138,8 @@ test('R02 preserves touch actions and passes WCAG axe scan for grouped, system, 
     expect(bounds?.width).toBeGreaterThanOrEqual(44)
     expect(bounds?.height).toBeGreaterThanOrEqual(44)
   }
+  await reactions.last().press('Escape')
+  await expect(reactionGroup.getByRole('button', { name: 'Добавить реакцию' })).toBeFocused()
   const pin = reactionGroup.getByRole('button', { name: 'Закрепить сообщение' })
   await expect(pin).toBeVisible()
   const pinBounds = await pin.boundingBox()

@@ -6,7 +6,7 @@ import { installRosterFailureObserver } from './roster_observer.mjs'
 import { observeRosterNetwork } from './roster_network.mjs'
 import { observeMiniSubscriptions } from './mini_player_ui.mjs'
 import { screenShareInterface } from './screen_share_ui.mjs'
-import { voiceInterface, leaveVoiceInterface } from './voice_interface.mjs'
+import { voiceInterface, leaveVoiceInterface, showLeaveAction } from './voice_interface.mjs'
 import { connected } from './media_connected.mjs'
 export async function media(a, b, member, channelId, report, input) {
   const directory = input.directory
@@ -76,9 +76,9 @@ export async function media(a, b, member, channelId, report, input) {
   console.log('stage=roster-transport-restored')
   const manualRosterRefreshAvailable = await rosterOutage(a, banner, rosterNetwork, directory, manualRetryAvailable, report)
   await leaveVoiceInterface(a, input, report)
-  for (const page of [member]) {
-    const leave = page.getByTestId('voice-dock').getByRole('button', { name: 'Выйти из голосового канала', exact: true })
-    if (await leave.count()) await leave.click()
+  if (await member.getByTestId('voice-dock').count()) {
+    const leave = await showLeaveAction(member)
+    await leave.click()
   }
   await channel(a, 'Text')
   await channel(b, 'Text')

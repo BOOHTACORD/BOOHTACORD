@@ -10,6 +10,7 @@ import { voiceConnectionQualityLabel, type VoiceConnectionQuality } from './voic
 
 const props = withDefaults(defineProps<{
   channel: TopologyChannel | null
+  settingsAvailable?: boolean
   activeSession: boolean
   error: string | null
   joinOutcome?: import('./connection_state/join_error').VoiceJoinOutcome | null
@@ -29,7 +30,7 @@ const props = withDefaults(defineProps<{
   audioPlaybackBlocked?: boolean
   state: VoiceConnectionState
 }>(), { screenShareState: 'IDLE', connectionQuality: 'UNKNOWN', pingMs: null, microphoneAllowed: true, audioPlaybackBlocked: false })
-const emit = defineEmits<{ leave: []; startScreen: []; stopScreen: []; toggleDeafen: []; toggleMicrophone: []; resumeAudio: [] }>()
+const emit = defineEmits<{ settings: []; leave: []; startScreen: []; stopScreen: []; toggleDeafen: []; toggleMicrophone: []; resumeAudio: [] }>()
 const captureUnavailableNotice = ref<string | null>(null)
 watch(() => props.state, state => { if (state === 'LEAVING' || state === 'IDLE') captureUnavailableNotice.value = null })
 function leave() { captureUnavailableNotice.value = null; emit('leave') }
@@ -56,7 +57,7 @@ const status = computed(() => {
     <div class="voice-dock-header">
       <svg v-if="connected" class="voice-dock-headset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14v-3a9 9 0 0 1 18 0v3"/><rect x="3" y="12" width="4" height="9" rx="2"/><rect x="17" y="12" width="4" height="9" rx="2"/></svg>
       <span class="status-dot" :class="{ connected }" aria-hidden="true"></span>
-      <div class="voice-dock-copy"><p class="voice-status" role="status" aria-atomic="true">{{ status }}</p><p v-if="channel && connected" class="voice-dock-subtitle" :title="channel.name">{{ channel.name }}<template v-if="participantCount"> · {{ voiceRoomSummary(participantCount, 0) }}</template></p></div>
+      <div class="voice-dock-copy"><p class="voice-status" role="status" aria-atomic="true">{{ status }}</p><p v-if="channel && connected" class="voice-dock-subtitle" :title="channel.name">{{ channel.name }}<template v-if="state === 'LISTENER'"> · Слушатель</template><template v-if="participantCount"> · {{ voiceRoomSummary(participantCount, 0) }}</template></p></div>
 
     </div>
     <p v-if="connected" class="voice-mobile-background-notice" role="note">В фоне браузер может приостановить голос. После возврата соединение проверяется.</p>
@@ -71,6 +72,7 @@ const status = computed(() => {
     <p v-if="captureUnavailableNotice" class="voice-capture-unavailable" role="status"><svg class="voice-capture-unavailable__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>{{ captureUnavailableNotice }}</span></p>
     <button v-if="state === 'RECONNECTING'" class="gc-button gc-button--secondary" type="button" @click="leave">Отменить восстановление</button>
     <VoiceRoomControls v-if="channel || activeSession" dock :channel-available="Boolean(channel)" :voice-state="state" :screen-state="screenShareState" :activation-mode="activationMode" :touch-ptt-enabled="touchPttEnabled" :set-touch-ptt-pressed="setTouchPttPressed" :microphone-muted="microphoneMuted" :microphone-allowed="microphoneAllowed" :microphone-permission-denied="microphonePermissionDenied" :deafened="deafened" :deafen-changing="deafenChanging" :toggle-microphone="() => emit('toggleMicrophone')" :toggle-deafen="() => emit('toggleDeafen')" @capture-unavailable="captureUnavailableNotice = $event" @start-screen="emit('startScreen')" @stop-screen="emit('stopScreen')" @leave="leave" />
+    <button v-if="connected && settingsAvailable" class="near-audio-settings" type="button" @click="emit('settings')">Настройки звука</button>
     <details v-if="connected" class="voice-connection-details">
       <summary class="voice-quality" :class="[`voice-quality--${connectionQuality.toLowerCase()}`, { 'voice-quality--unmeasured': pingMs === null }]" :aria-label="`Сведения о соединении. ${connectionQualityDescription}`" :title="connectionQualityDescription">
         <svg class="voice-quality-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 13h3v5H2zM7 9h3v9H7zM12 5h3v13h-3zM17 1h2v17h-2z" /></svg>
@@ -79,3 +81,8 @@ const status = computed(() => {
     </details>
   </section>
 </template>
+
+<style scoped>
+.near-audio-settings { display: block; min-height: 36px; width: 100%; margin-top: 6px; border: 0; border-radius: var(--gc-radius-sm); color: var(--gc-text-secondary); background: transparent; cursor: pointer; }
+.near-audio-settings:hover { background: var(--gc-surface-hover); }
+</style>

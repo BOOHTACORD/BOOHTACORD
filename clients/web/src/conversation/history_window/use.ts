@@ -16,9 +16,19 @@ export function useHistoryWindow<T extends HistoryRow>(rows: ComputedRef<T[]>, r
   const renderedRows = computed<RenderedRow<T>[]>(() => {
     const current = range.value, output = rows.value.slice(current.start, current.end).map((row, index) => ({ ...row, index: current.start + index, pinned: false }))
     const pin = editingPin.row.value
-    const pinIndex = rowIndex.value.get((isEditing ? focusedMessage.value ?? pin?.messageId : pin?.messageId ?? focusedMessage.value) ?? '')
-    if (pinIndex !== undefined && (pinIndex < current.start || pinIndex >= current.end)) output.push({ ...rows.value[pinIndex]!, index: pinIndex, pinned: true })
-    else if (isEditing && pin && pinIndex === undefined) output.push({ ...pin, index: -1, pinned: true, detached: true })
+    // Keyboard navigation can focus a different row while the editor is outside the cache.
+    const retain = (id?: string) => {
+      if (!id) return
+      const index = rowIndex.value.get(id)
+      if (index !== undefined && (index < current.start || index >= current.end)) {
+        output.push({ ...rows.value[index]!, index, pinned: true })
+      }
+    }
+    retain(pin?.messageId ?? focusedMessage.value)
+    if (isEditing && pin) {
+      if (!rowIndex.value.has(pin.messageId!)) output.push({ ...pin, index: -1, pinned: true, detached: true })
+      if (focusedMessage.value !== pin.messageId) retain(focusedMessage.value)
+    }
     return output.sort((left, right) => left.index - right.index)
   })
   const topSpacer = computed(() => range.value.top), bottomSpacer = computed(() => range.value.bottom)

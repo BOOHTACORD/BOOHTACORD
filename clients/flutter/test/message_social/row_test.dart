@@ -1,12 +1,14 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:boohtacord_desktop/src/app_state.dart';
 import 'package:boohtacord_desktop/src/models.dart';
+import 'package:boohtacord_desktop/src/widgets/message_timestamp.dart';
 import 'package:boohtacord_desktop/src/services/api_client.dart';
 import 'package:boohtacord_desktop/src/screens/workspace_ui/message_row/component.dart';
 import 'package:boohtacord_desktop/src/features/realtime/social_hints/hints.dart';
@@ -68,13 +70,42 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Original text'), findsOneWidget);
+      expect(find.byKey(const ValueKey('reaction:👍')), findsNothing);
+      await tester.tap(find.byTooltip('Действия с сообщением'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Добавить реакцию'));
+      await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('reaction:👍')), findsOneWidget);
+      expect(find.byKey(const ValueKey('reaction:😂')), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('reaction:👍')));
       await tester.pumpAndSettle();
       expect(find.text('👍 1'), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(find.text('👍 1'), findsOneWidget);
+      expect(find.byKey(const ValueKey('reaction:😂')), findsNothing);
       await tester.tap(find.byKey(const ValueKey('reaction:👍')));
       await tester.pumpAndSettle();
       expect(methods, ['PUT', 'DELETE']);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: WorkspaceMessageRow(
+              state: state,
+              message: message,
+              grouped: true,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.bySemanticsLabel(
+          '$author, ${MessageTimestamp.full(message.createdAt)}',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Original text'), findsOneWidget);
       final bus = SocialHints.forTransport(api.transport);
       expect(bus.observerCount, 1);
       await tester.pumpWidget(const SizedBox.shrink());

@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 
 test.describe('desktop message Reply focus', () => {
   test.use({ viewport: { width: 1440, height: 900 }, hasTouch: false, isMobile: false })
-  test('returns focus to the message when the mobile disclosure is hidden', async ({ page }) => {
+  test('returns focus to the message after using the desktop shortcut', async ({ page }) => {
     await page.goto('/')
     await page.evaluate(async () => {
       const load = (path: string) => import(path)
@@ -19,7 +19,7 @@ test.describe('desktop message Reply focus', () => {
     })
     const row = page.locator('.message-row')
     await row.focus()
-    await expect(row.locator('.message-actions-toggle')).toBeHidden()
+    await expect(row.locator('.message-actions-toggle')).toBeVisible()
     const reply = row.getByRole('button', { name: 'Ответить', exact: true })
     await reply.focus()
     await reply.press('Enter')

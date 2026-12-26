@@ -17,7 +17,6 @@
 .stream-quality-row { box-sizing: border-box; height: 48px; min-height: 48px; gap: 8px; border: 1px solid var(--gc-border-subtle); border-radius: 10px; padding: 4px 8px; background: var(--gc-sidebar); }
 .screen-cards.stream-rail { height: 100px; align-items: normal; gap: 12px; overflow-y: auto; padding: 2px; }
 .stream-diagnostics-panel { padding: 16px; color: var(--gc-text-muted); font-size: 0.75rem; box-shadow: 0 24px 64px #0000007A; }
-.voice-participant-volumes { display: flex; justify-content: center; gap: 24px; }
 .topology-dialog { display: flex; flex-direction: column; gap: 20px; overflow: hidden; border-radius: 16px; padding: 0; background: var(--gc-surface); box-shadow: 0 24px 64px #0000007A; }
 .admin-confirm-dialog { display: flex; flex-direction: column; overflow: hidden; box-sizing: border-box; border-radius: 16px; padding: var(--gc-space-6); background: var(--gc-surface); box-shadow: 0 24px 64px #0000007A; }
 .admin-confirm-dialog .admin-confirm-actions { margin-top: auto; }

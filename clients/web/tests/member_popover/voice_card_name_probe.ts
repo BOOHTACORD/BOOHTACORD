@@ -34,7 +34,7 @@ export async function nameZoneFacts(page: Page): Promise<NameZoneFacts> {
       const r = rects[rects.length - 1]
       // Only a rendered glyph counts: a clipped glyph keeps a phantom layout rect extending past
       // the clip edge that is never painted, so it can neither cover nor steal anything visibly.
-      if (r.right > contentEdge + 0.5) continue
+      if (r.right > contentEdge + 0.5 || (r.top + r.bottom) / 2 >= nb.bottom || (r.top + r.bottom) / 2 < nb.top) continue
       if (r.left < tb.right && r.right > tb.left) glyphsUnderTrigger += 1
       const x = (r.left + r.right) / 2, y = (r.top + r.bottom) / 2
       glyphPoints += 1
@@ -50,7 +50,7 @@ export async function nameZoneFacts(page: Page): Promise<NameZoneFacts> {
     const icx = (ib.left + ib.right) / 2, icy = (ib.top + ib.bottom) / 2
     return {
       glyphsUnderTrigger, glyphPoints, glyphPointsOnName, ellipsisGap: tb.left - contentEdge,
-      targetX, targetY, iconCenterClear: tb.right < icx,
+      targetX, targetY, iconCenterClear: tb.right < icx || tb.left > icx,
       summaryCoversIconCenter: sb.left <= icx && icx <= sb.right && sb.top <= icy && icy <= sb.bottom,
     }
   })
@@ -65,5 +65,5 @@ export function expectNameZoneClear(f: NameZoneFacts): void {
   // The reservation narrows the content, so a long name renders fewer glyphs at 200% wide (4);
   // the floor only guards against a vacuously empty scan — the tap assertion catches those.
   expect(f.glyphPoints).toBeGreaterThan(3)
-  expect(f.iconCenterClear && f.summaryCoversIconCenter, 'the U17 overlay geometry is untouched').toBe(true)
+  expect(f.iconCenterClear && !f.summaryCoversIconCenter, 'status, volume and menu have separate targets').toBe(true)
 }

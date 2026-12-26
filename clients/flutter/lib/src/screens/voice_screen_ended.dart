@@ -10,6 +10,7 @@ class VoiceScreenEndedView extends StatelessWidget {
     super.key,
     required this.choices,
     required this.participants,
+    this.participantsSidebar,
     required this.onScreenSelected,
     required this.onReturnToParticipants,
     this.connecting = false,
@@ -19,6 +20,7 @@ class VoiceScreenEndedView extends StatelessWidget {
 
   final List<VoiceScreenChoice> choices;
   final Widget participants;
+  final Widget? participantsSidebar;
   final ValueChanged<String?> onScreenSelected;
   final VoidCallback onReturnToParticipants;
   final bool connecting;
@@ -79,5 +81,6 @@ class VoiceScreenEndedView extends StatelessWidget {
       ),
     ),
     participants: participants,
+    participantsSidebar: participantsSidebar,
   );
 }

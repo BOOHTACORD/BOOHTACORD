@@ -1,4 +1,5 @@
 import 'support/voice_attempt_fixture.dart';
+
 import 'dart:typed_data';
 
 import 'package:boohtacord_desktop/src/app_state.dart';
@@ -125,7 +126,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('voice-only preview wraps at narrow width and large text', (
+  testWidgets('voice-only row omits media at narrow width and large text', (
     tester,
   ) async {
     tester.view.devicePixelRatio = 1;
@@ -175,12 +176,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final status = find.text('В голосовом канале');
-    expect(status, findsOneWidget);
-    expect(
-      tester.renderObject<RenderParagraph>(status).didExceedMaxLines,
-      isFalse,
-    );
+    expect(find.text('В голосовом канале'), findsNothing);
+    expect(find.byTooltip('В канале'), findsOneWidget);
     final name = find.text('Listener');
     expect(name, findsOneWidget);
     expect(tester.getSize(name).width, greaterThan(0));
@@ -193,7 +190,7 @@ void main() {
     );
   });
 
-  testWidgets('stream and voice-only participant cards share the same layout', (
+  testWidgets('only a streaming participant reserves a preview', (
     tester,
   ) async {
     tester.view.devicePixelRatio = 1;
@@ -270,7 +267,11 @@ void main() {
     final voicePreview = find.byKey(
       const ValueKey('voice-participant-preview:voice-only'),
     );
-    expect(tester.getSize(streamCard), tester.getSize(voiceCard));
+    expect(tester.getSize(streamCard).width, tester.getSize(voiceCard).width);
+    expect(
+      tester.getSize(streamCard).height,
+      greaterThan(tester.getSize(voiceCard).height),
+    );
     final streamPreviewSize = tester.getSize(streamPreview);
     expect(streamPreviewSize.width, lessThan(288));
     expect(streamPreviewSize.width, greaterThan(270));
@@ -278,7 +279,7 @@ void main() {
       streamPreviewSize.height,
       closeTo(streamPreviewSize.width * 9 / 16, 0.1),
     );
-    expect(tester.getSize(voicePreview), streamPreviewSize);
+    expect(voicePreview, findsNothing);
     expect(find.text('1080p · 60 FPS'), findsOneWidget);
     final captionSize = tester.getSize(
       find.byKey(const ValueKey('participant-screen-preview-caption')),
@@ -311,7 +312,7 @@ void main() {
     );
     expect(playButton, findsOneWidget);
     expect(tester.getSize(playButton), const Size(36, 36));
-    expect(find.text('В голосовом канале'), findsOneWidget);
+    expect(find.text('В голосовом канале'), findsNothing);
     expect(find.text('Микрофон выключен'), findsNothing);
     final nameRect = tester.getRect(find.text('Streamer'));
     final muteRect = tester.getRect(find.byIcon(Icons.mic_off));

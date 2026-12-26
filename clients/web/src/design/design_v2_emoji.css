@@ -12,3 +12,9 @@
 .emoji-results p { margin: var(--gc-space-2); color: var(--gc-text-muted); font-size: var(--gc-text-caption); }
 .emoji-more { width: 100%; min-height: 44px; margin-top: var(--gc-space-2); border: 1px solid var(--gc-border-control); border-radius: var(--gc-radius-sm); color: var(--gc-text-primary); background: var(--gc-surface); cursor: pointer; }
 @media (max-width: 720px) { .message-composer .emoji-picker { position: static; } .message-composer .emoji-menu { position: absolute; right: 0; bottom: calc(100% + 8px); left: 0; width: auto; } }
+
+.emoji-grid > [role="row"] { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; }
+.emoji-menu :is(.emoji-expand, .emoji-more) { width: 100%; height: auto; }
+.emoji-menu :is(.emoji-quick, .emoji-results, .emoji-recent) { overscroll-behavior: contain; min-width: 0; }
+.emoji-menu .emoji-quick { min-height: 44px; }
+.emoji-menu .emoji-search, .emoji-menu .emoji-search input { min-width: 0; }

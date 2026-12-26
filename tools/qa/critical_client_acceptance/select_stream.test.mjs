@@ -2,9 +2,16 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { openViewerPanel, selectVisibleStream } from './select_stream.mjs'
 
-function fixture({ panel = null, previewCount = 0 } = {}) {
+function fixture({ panel = null, previewCount = 0, compact = false } = {}) {
   const state = { panel, previewCount, previewSelected: [], selected: [] }
   const page = {
+    getByTestId(id) {
+      assert.equal(id, 'voice-nearby-toggle')
+      return {
+        isVisible: async () => compact, getAttribute: async () => 'false',
+        click: async () => { state.previewCount = 1 },
+      }
+    },
     locator(selector) {
       assert.ok(['[data-testid=participant-screen-preview]:visible', '[data-testid=stream-select]:visible', '[data-testid=viewer-participants]:visible'].includes(selector))
       return {
@@ -53,4 +60,11 @@ test('opens the collapsed participants panel and leaves an open panel untouched'
   const expanded = fixture({ panel: 'participants' })
   await openViewerPanel(expanded.page, 'participants')
   assert.equal(expanded.state.panel, 'participants')
+})
+
+test('reveals the compact conversation before selecting an explicit screen', async () => {
+  const { page, state } = fixture({ compact: true })
+  await selectVisibleStream(page)
+  assert.deepEqual(state.previewSelected, [0])
+  assert.deepEqual(state.selected, [])
 })
