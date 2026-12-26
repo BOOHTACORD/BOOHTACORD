@@ -13,8 +13,13 @@ import '../uiux_2026/capture_support.dart';
 
 class _Api extends ApiClient {
   final response = Completer<GuildMember>();
+  final requests = <String>[];
+
   @override
-  Future<GuildMember> memberProfile(String id) => response.future;
+  Future<GuildMember> memberProfile(String id) {
+    requests.add(id);
+    return response.future;
+  }
 }
 
 void main() {
@@ -27,7 +32,8 @@ void main() {
         addTearDown(t.view.reset);
         await loadUiuxVisualCaptureFonts();
         final api = _Api(), root = GlobalKey();
-        final state = AppState(api);
+        final state = AppState(api)
+          ..user = const SessionUser(accountId: 'viewer', role: 'MEMBER');
         addTearDown(state.dispose);
         await t.pumpWidget(
           RepaintBoundary(
@@ -64,6 +70,7 @@ void main() {
         await t.pumpAndSettle();
         final popup = find.byKey(const ValueKey('member-profile-popover'));
         expect(popup, findsOneWidget);
+        expect(api.requests, ['person']);
         final rect = t.getRect(popup);
         expect(rect.left, greaterThanOrEqualTo(8));
         expect(rect.right, lessThanOrEqualTo(width - 8));
@@ -86,6 +93,7 @@ void main() {
         // Reopen with completed data, then navigation must dismiss the same route.
         await t.tap(find.text('Открыть'));
         await t.pumpAndSettle();
+        expect(api.requests, ['person', 'person']);
         expect(find.text('Поздний профиль'), findsOneWidget);
         final viewport = t.getRect(
           find

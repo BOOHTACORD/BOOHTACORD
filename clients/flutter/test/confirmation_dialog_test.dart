@@ -93,7 +93,8 @@ void main() {
       await tester.pumpAndSettle();
       final field = find.byType(TextField);
       await tester.enterText(field, 'Новый раздел');
-      final submit = find.byType(FilledButton);
+      final submit = find.widgetWithText(FilledButton, 'Создать');
+      expect(submit, findsOneWidget);
 
       api.firstCategoryRequest = Completer<TopologyCommandResult>();
       await tester.tap(submit);

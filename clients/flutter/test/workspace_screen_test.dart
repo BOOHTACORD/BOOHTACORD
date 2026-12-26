@@ -1874,9 +1874,10 @@ void main() {
     await tester.pumpAndSettle();
     state.profileSaving = true;
     state.notifyListeners();
-    await tester.pumpAndSettle();
+    await tester.pump();
+    expect(find.byType(LinearProgressIndicator), findsWidgets);
     await tester.tap(find.byTooltip('Закрыть настройки'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 300));
     expect(state.workspacePanel, WorkspacePanel.profile);
     expect(find.text('Несохранённые изменения'), findsNothing);
     state.profileSaving = false;

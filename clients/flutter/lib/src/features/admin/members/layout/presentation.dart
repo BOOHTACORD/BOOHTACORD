@@ -76,7 +76,10 @@ extension AdminMembersLayout on AdminMembersPanel {
     final key = PageStorageKey(
       'admin-member-list:$search:$roleFilter:$statusFilter',
     );
-    if (MediaQuery.textScalerOf(context).scale(14) > 21 ||
+    // On compact screens the filters stack. Keep the editor in one scroll
+    // view even when Scaffold has already consumed the keyboard insets.
+    final stacked = MediaQuery.sizeOf(context).width <= 720;
+    if (MediaQuery.textScalerOf(context).scale(14) > (stacked ? 14 : 21) ||
         MediaQuery.viewInsetsOf(context).bottom > 0) {
       return ListView(
         // This scroll view owns the editor as well as the results. Changing

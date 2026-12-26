@@ -150,6 +150,18 @@ void main() {
       reason: 'the compact filter uses a readable short selected label',
     );
     expect(find.text('Алиса'), findsOneWidget);
+    // The second expanded card may be outside the lazy viewport.
+    await tester.scrollUntilVisible(
+      find.text('Борис'),
+      180,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.pumpAndSettle();
     expect(find.text('Борис'), findsOneWidget);
 
     await tester.enterText(

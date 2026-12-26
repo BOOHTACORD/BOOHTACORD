@@ -32,8 +32,13 @@ mixin AppNavigationAccess on AppOwners {
 
   Future<void> refreshTopology() => workspace.refreshTopology();
 
-  Future<void> selectChannel(GuildChannel channel) => requestPanelExit(() {
-    voice.selectDisconnectChannel(channel.id);
-    return workspace.selectChannel(channel);
-  }, targetAvailable: () => channelAvailable(channel));
+  Future<void> selectChannel(GuildChannel channel) => requestPanelExit(
+    () {
+      voice.selectDisconnectChannel(channel.id);
+      return workspace.selectChannel(channel);
+    },
+    targetAvailable: () =>
+        workspace.workspacePanel == WorkspacePanel.none ||
+        channelAvailable(channel),
+  );
 }
