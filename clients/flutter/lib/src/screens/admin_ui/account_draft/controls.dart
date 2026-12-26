@@ -3,6 +3,21 @@ import '../lifecycle/context.dart';
 import 'actions.dart';
 
 extension AdminDraftControls on AdminScreenStateContext {
+  Widget adminSaveFeedback(AdminAccount account) {
+    final error = adminSaveErrors[account.accountId];
+    final message = error ?? adminSaveSuccesses[account.accountId];
+    if (message == null) return const SizedBox.shrink();
+    return Semantics(
+      liveRegion: true,
+      child: Text(
+        message,
+        style: TextStyle(
+          color: error == null ? GcColors.success : GcColors.dangerText,
+        ),
+      ),
+    );
+  }
+
   Widget adminApplyAccountButton(AdminAccount account) {
     final id = account.accountId;
     return ActionButton(

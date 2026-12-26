@@ -1,5 +1,4 @@
 import '../../conversation/lifecycle/controller.dart';
-import '../../conversation/delivery/recovery.dart';
 import 'delivery.dart';
 
 extension ConversationSend on ConversationController {
@@ -8,94 +7,90 @@ extension ConversationSend on ConversationController {
     String? replyToId,
     List<String> mentionUserIds = const [],
     List<MessageAttachment> attachments = const [],
-  }) async {
-    final active = admission(selection: false);
-    if (!active()) return false;
+  }) =>
+      enqueueText(
+        body,
+        replyToId: replyToId,
+        mentionUserIds: mentionUserIds,
+        attachments: attachments,
+      ) ??
+      Future.value(false);
+
+  /// Null means local rejection. The returned future tracks server completion.
+  Future<bool>? enqueueText(
+    String body, {
+    String? replyToId,
+    List<String> mentionUserIds = const [],
+    List<MessageAttachment> attachments = const [],
+  }) {
     final channel = selectedChannel;
+    final owner = user?.accountId ?? '';
     final trimmed = body.trim();
     if (channel == null ||
+        channel.id.isEmpty ||
         channel.kind != ChannelKind.text ||
-        sending ||
-        trimmed.isEmpty && attachments.isEmpty ||
-        trimmed.runes.length > 8000) {
-      return false;
+        !textAvailable(channel.id) ||
+        !canSend(owner, trimmed, attachments)) {
+      return null;
     }
-    final mentions = mentionUserIds.take(100).toSet().toList();
-    final attachmentIds = attachments.map((item) => item.id).toList();
-    final retryKey = sendRetryKey(
-      'text',
-      channel.id,
-      trimmed,
-      replyToId,
-      mentions,
-      attachmentIds,
+    final id = uuid.v4();
+    final draft = ChatMessage(
+      id: 'optimistic:$id',
+      channelId: channel.id,
+      authorId: owner,
+      body: trimmed,
+      createdAt: DateTime.now(),
+      deleted: false,
+      revision: 0,
+      clientMessageId: id,
+      replyToId: replyToId,
+      mentionUserIds: List.unmodifiable(mentionUserIds.take(100).toSet()),
+      attachments: List.unmodifiable(attachments),
     );
-    final clientMessageId = sendRetryIds.putIfAbsent(retryKey, uuid.v4);
-    final retry = pendingTextSends.containsKey(clientMessageId);
-    if (blockedSendRetries.contains(clientMessageId)) return false;
-    final pending =
-        pendingTextSends[clientMessageId] ??
-        ChatMessage(
-          id: 'optimistic:$clientMessageId',
-          channelId: channel.id,
-          authorId: user?.accountId ?? '',
-          body: trimmed,
-          createdAt: DateTime.now(),
-          deleted: false,
-          revision: 0,
-          clientMessageId: clientMessageId,
-          replyToId: replyToId,
-          mentionUserIds: mentions,
-          attachments: attachments,
+    return queueText(draft, retry: false);
+  }
+
+  Future<bool> queueText(ChatMessage draft, {required bool retry}) {
+    final destination = draft.channelId;
+    final id = draft.clientMessageId!;
+    return scheduleDelivery<ChatMessage>(
+      destination: 'text:$destination',
+      id: id,
+      owner: draft.authorId,
+      pending: pendingTextSends,
+      snapshot: draft.withSendStatus,
+      available: () => textAvailable(destination),
+      visible: () => selectedChannel?.id == destination,
+      refresh: () => messages = withPendingText(destination, messages),
+      sameDestination: (row) => row.channelId == destination,
+      deliver: (active) => deliverText(draft, retry, active),
+      confirm: (message) {
+        final current = messages
+            .where((row) => row.id == message.id && row.sendStatus == null)
+            .firstOrNull;
+        final newest =
+            current != null &&
+                (current.deleted || current.revision > message.revision)
+            ? current
+            : message;
+        // Replace the optimistic slot. A delayed HTTP timestamp must not
+        // move the bubble past later drafts or resurrect a deleted row.
+        final rows = messages
+            .where(
+              (row) =>
+                  row.id != message.id &&
+                  (row.clientMessageId != id || row.authorId != draft.authorId),
+            )
+            .toList();
+        final index = messages.indexWhere(
+          (row) => row.id == draft.id || row.id == message.id,
         );
-    pendingTextSends[clientMessageId] = pending.withSendStatus(
-      MessageSendStatus.sending,
+        rows.insert(
+          index < 0 ? rows.length : index.clamp(0, rows.length),
+          newest,
+        );
+        messages = rows;
+      },
     );
-    messages = withPendingText(channel.id, messages);
-    sending = true;
-    error = null;
-    changed();
-    final action = sendObservation.begin(clientMessageId);
-    try {
-      final message = await action.run(
-        () => deliverText(pending, retry, active),
-      );
-      if (!active()) return false;
-      sendObservation.accepted(clientMessageId, message);
-      sendRetryIds.remove(retryKey);
-      pendingTextSends.remove(clientMessageId);
-      if (isReady() && selectedChannel?.id == channel.id) {
-        messages = [
-          ...messages.where(
-            (value) =>
-                value.id != message.id &&
-                value.clientMessageId != clientMessageId,
-          ),
-          message,
-        ];
-      }
-      return true;
-    } catch (cause) {
-      sendObservation.failed(clientMessageId, cause);
-      if (!active()) return false;
-      if (!uncertainDelivery(cause)) blockedSendRetries.add(clientMessageId);
-      if (pendingTextSends.containsKey(clientMessageId)) {
-        pendingTextSends[clientMessageId] = pending.withSendStatus(
-          MessageSendStatus.failed,
-        );
-        if (selectedChannel?.id == channel.id) {
-          messages = withPendingText(channel.id, messages);
-        }
-      }
-      if (isReady() && selectedChannel?.id == channel.id) {
-        error = formatError(cause);
-      }
-      return false;
-    } finally {
-      if (active()) {
-        sending = false;
-        changed();
-      }
-    }
   }
 }

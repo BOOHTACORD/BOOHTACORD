@@ -5,17 +5,15 @@ import 'package:flutter_webrtc/flutter_webrtc.dart' as rtc;
 import '../../../../services/screen_share_quality.dart';
 import '../../profile/content_mode.dart';
 import '../../capabilities/preflight.dart';
-import '../../capabilities/notice.dart';
 import '../selection/result.dart';
 import '../select_source/inventory.dart';
-import '../select_source/grid.dart';
 import '../quality/picker.dart';
 import '../quality/mode_picker.dart';
+import 'desktop_content.dart';
 import 'header.dart';
 import 'footer.dart';
 import 'quality_content.dart';
 import 'surface.dart';
-import 'source_tabs.dart';
 
 class SetupBody extends StatefulWidget {
   const SetupBody({
@@ -69,8 +67,9 @@ class _SetupState extends State<SetupBody> {
   @override
   Widget build(BuildContext context) {
     final platform = defaultTargetPlatform;
+    final selected = inventory.selected;
     final dimensions = ScreenShareQuality.sourceDimensionsFromJpeg(
-      inventory.selected?.thumbnail,
+      selected?.thumbnail,
     );
     final capability = ScreenPreflight.detect(
       platform: platform,
@@ -82,6 +81,10 @@ class _SetupState extends State<SetupBody> {
     final canStart =
         capability.captureConfigured &&
         (!widget.allowSourceSelection || inventory.selected != null);
+    final mode = ContentModePicker(
+      value: contentMode,
+      onChanged: (value) => setState(() => contentMode = value),
+    );
     final picker = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -89,37 +92,27 @@ class _SetupState extends State<SetupBody> {
           quality: quality,
           onChanged: (value) => setState(() => quality = value),
           advancedInitiallyExpanded: widget.updating,
+          desktopModePicker: widget.allowSourceSelection ? mode : null,
         ),
-        ContentModePicker(
-          value: contentMode,
-          onChanged: (value) => setState(() => contentMode = value),
-        ),
+        if (!widget.allowSourceSelection) mode,
       ],
     );
     return SetupSurface(
       children: [
-        SetupHeader(updating: widget.updating, onClose: close),
+        SetupHeader(
+          updating: widget.updating,
+          selecting: widget.allowSourceSelection,
+          onClose: close,
+        ),
         if (widget.allowSourceSelection)
-          // Source enumeration and expanded quality controls have variable
-          // height. Scroll them together within the space left by the header
-          // and footer, even on wide desktop windows.
           Expanded(
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  ScreenCapabilityNotice(capability: capability),
-                  if (capability.captureAudioConfigured && !widget.updating)
-                    _ScreenAudioToggle(
-                      selected: captureScreenAudio,
-                      onChanged: (value) =>
-                          setState(() => captureScreenAudio = value),
-                    ),
-                  SourceTabs(inventory: inventory),
-                  SourceGrid(inventory: inventory, shrinkWrap: true),
-                  picker,
-                ],
-              ),
+            child: DesktopSetupContent(
+              inventory: inventory,
+              capability: capability,
+              picker: picker,
+              audio: captureScreenAudio,
+              onAudioChanged: (value) =>
+                  setState(() => captureScreenAudio = value),
             ),
           )
         else
@@ -138,38 +131,31 @@ class _SetupState extends State<SetupBody> {
           updating: widget.updating,
           selecting: widget.allowSourceSelection,
           keyboardConstrained: MediaQuery.of(context).viewInsets.bottom > 0,
-          selectedName: inventory.selected?.name,
+          selectedName: selected?.name,
+          sourceLost: inventory.selectionLost,
+          awaitingDimensions:
+              platform == TargetPlatform.windows &&
+              selected != null &&
+              dimensions == null,
           onCancel: close,
-          onStart: () => close(
-            ScreenShareSetupSelection(
-              sourceId: inventory.selectedId,
-              quality: quality,
-              sourceDimensions: dimensions,
-              captureScreenAudio: captureScreenAudio,
-              contentMode: contentMode,
-            ),
-          ),
+          onStart: () {
+            if (widget.allowSourceSelection &&
+                (inventory.selected == null ||
+                    inventory.selectedId != selected?.id)) {
+              return;
+            }
+            close(
+              ScreenShareSetupSelection(
+                sourceId: inventory.selectedId,
+                quality: quality,
+                sourceDimensions: dimensions,
+                captureScreenAudio: captureScreenAudio,
+                contentMode: contentMode,
+              ),
+            );
+          },
         ),
       ],
     );
   }
-}
-
-class _ScreenAudioToggle extends StatelessWidget {
-  const _ScreenAudioToggle({required this.selected, required this.onChanged});
-
-  final bool selected;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) => SwitchListTile.adaptive(
-    key: const ValueKey('capture-screen-audio'),
-    contentPadding: const EdgeInsets.symmetric(horizontal: 20),
-    value: selected,
-    onChanged: onChanged,
-    title: const Text('Передавать звук экрана'),
-    subtitle: const Text(
-      'Звук игры или приложения передаётся, если источник и система разрешают захват.',
-    ),
-  );
 }

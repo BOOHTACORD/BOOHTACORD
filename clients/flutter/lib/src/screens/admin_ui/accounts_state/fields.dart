@@ -18,6 +18,8 @@ mixin AdminAccountsFields {
   Completer<void>? adminAccountRefresh;
   bool get adminAccountsLoading => adminAccountRefresh != null;
   String? adminOwnerId;
+  final adminSaveErrors = <String, String>{};
+  final adminSaveSuccesses = <String, String>{};
   String? adminAccountsError;
   String? adminAccountsStatus;
   AdminPasswordResetLink? adminResetLink;

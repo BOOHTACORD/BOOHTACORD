@@ -44,7 +44,11 @@ class ConversationController extends ChangeNotifier {
   String? olderDirectHistoryError;
   bool loadingDirectMessages = false;
   bool sending = false;
-  final Map<String, String> sendRetryIds = {};
+  // The pending maps hold the only snapshots. Each tail just serializes work
+  // for one destination while allowing independent conversations to progress.
+  final deliveryTails = <String, Future<void>>{};
+  final sendOrigins = <String, String>{};
+  final releaseDeliveries = <String, void Function()>{};
   final Set<String> blockedSendRetries = {};
   final Map<String, ChatMessage> pendingTextSends = {};
   final Map<String, DirectChatMessage> pendingDirectSends = {};

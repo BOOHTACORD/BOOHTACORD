@@ -1,3 +1,4 @@
+import '../../../account_draft/actions.dart';
 import '../../../native_bindings.dart';
 import '../../../lifecycle/context.dart';
 import '../../../account_draft/model.dart';
@@ -17,7 +18,8 @@ extension AdminMemberActionSelection on AdminScreenStateContext {
     switch (action) {
       case 'role':
         if (draft != null) {
-          adminMutateView(
+          adminEditDraft(
+            account,
             () => draft.role = draft.role == 'ADMINISTRATOR'
                 ? 'MEMBER'
                 : 'ADMINISTRATOR',
@@ -26,7 +28,7 @@ extension AdminMemberActionSelection on AdminScreenStateContext {
         break;
       case 'blocked':
         if (draft != null) {
-          adminMutateView(() => draft.blocked = !draft.blocked);
+          adminEditDraft(account, () => draft.blocked = !draft.blocked);
         }
         break;
       case 'save':

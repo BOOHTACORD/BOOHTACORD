@@ -9,7 +9,7 @@ extension ConversationComposerActionsRenderer
     children: compactComposerActions
         ? [
             CompactMessageComposerActions(
-              enabled: !widget.state.sending && !workspaceAttachmentsPending,
+              enabled: !workspaceAttachmentsPending,
               onAttach: () =>
                   workspaceAttachmentComposerKey.currentState?.pickFiles(),
               onPaste: workspacePasteFromClipboard,
@@ -20,7 +20,7 @@ extension ConversationComposerActionsRenderer
         : [
             PopupMenuButton<String>(
               tooltip: 'Вложение и вставка',
-              enabled: !widget.state.sending && !workspaceAttachmentsPending,
+              enabled: !workspaceAttachmentsPending,
               onSelected: (action) {
                 if (action == 'file') {
                   workspaceAttachmentComposerKey.currentState?.pickFiles();
@@ -59,7 +59,6 @@ extension ConversationComposerActionsRenderer
               selfId: widget.state.user?.accountId ?? '',
               selectedIds: workspaceMentionUserIds,
               triggerOnly: true,
-              disabled: widget.state.sending,
               onChanged: (ids) {
                 workspaceMutateView(() {
                   workspaceMentionUserIds
@@ -70,7 +69,7 @@ extension ConversationComposerActionsRenderer
               },
             ),
             MessageEmojiPickerButton(
-              enabled: !widget.state.sending,
+              enabled: true,
               onSelected: workspaceInsertEmoji,
             ),
           ],

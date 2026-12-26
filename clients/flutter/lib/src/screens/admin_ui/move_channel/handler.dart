@@ -11,13 +11,13 @@ extension AdminScreenStateAdminMoveChannelBindingAction
   Future<void> executeAdminMoveChannel() async {
     final topology = widget.state.topology;
     if (topology == null ||
-        adminMoveChannelId == null ||
+        adminChannelId == null ||
         adminMoveTargetCategoryId == null) {
       return;
     }
     final channel = topology.categories
         .expand((category) => category.channels)
-        .where((item) => item.id == adminMoveChannelId)
+        .where((item) => item.id == adminChannelId)
         .firstOrNull;
     if (channel == null) return;
     await adminTopologyMutations.actions.moveChannel(

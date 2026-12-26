@@ -22,10 +22,9 @@ class SourceThumbnail extends StatelessWidget {
         const ColoredBox(
           color: GcColors.canvas,
           child: Center(
-            child: Icon(
-              Icons.desktop_windows_outlined,
-              color: GcColors.muted,
-              size: 34,
+            child: Text(
+              'Нет миниатюры',
+              style: TextStyle(color: GcColors.textSecondary, fontSize: 12),
             ),
           ),
         ),

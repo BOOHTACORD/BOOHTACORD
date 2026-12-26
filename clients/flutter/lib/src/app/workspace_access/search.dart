@@ -51,5 +51,6 @@ mixin AppSearchAccess on AppOwners {
         () => workspace.openSearchContext(target, heading: heading),
       );
 
-  Future<void> returnFromSearchContext() => workspace.returnFromSearchContext();
+  Future<void> returnFromSearchContext({bool reopen = false}) =>
+      workspace.returnFromSearchContext(reopen: reopen);
 }

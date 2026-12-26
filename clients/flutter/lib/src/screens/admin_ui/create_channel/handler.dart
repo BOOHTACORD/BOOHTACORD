@@ -10,7 +10,8 @@ extension AdminScreenStateAdminCreateChannelBindingAction
     on AdminScreenStateContext {
   Future<void> executeAdminCreateChannel() async {
     final categoryId =
-        adminCategoryId ?? widget.state.topology?.categories.firstOrNull?.id;
+        adminCreateCategoryId ??
+        widget.state.topology?.categories.firstOrNull?.id;
     if (categoryId == null) {
       adminTopologyMutations.reportError('Сначала создайте раздел.');
       return;

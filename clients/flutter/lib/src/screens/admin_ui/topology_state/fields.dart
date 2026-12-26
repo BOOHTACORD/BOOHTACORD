@@ -1,5 +1,15 @@
 import '../native_bindings.dart';
 
+enum AdminChannelTask {
+  create('Создать'),
+  edit('Изменить выбранный объект'),
+  move('Переместить'),
+  danger('Опасные действия');
+
+  const AdminChannelTask(this.title);
+  final String title;
+}
+
 mixin AdminTopologyFields {
   final adminTitleFocus = FocusNode(debugLabel: 'admin-screen-title');
   final adminCategoryName = TextEditingController();
@@ -10,10 +20,11 @@ mixin AdminTopologyFields {
   String? adminCategoryId;
   final adminCollapsedTopologyCategories = <String>{};
   String? adminChannelId;
-  String? adminMoveChannelId;
+  AdminChannelTask? adminOpenTask = AdminChannelTask.create;
+  AdminChannelTask? adminFeedbackTask;
+  bool adminSubmittingTask = false;
+  String? adminCreateCategoryId;
   String? adminMoveTargetCategoryId;
-  String? adminArchiveChannelId;
-  String? adminCloseVoiceChannelId;
   ChannelKind adminChannelKind = ChannelKind.voice;
   late final AdminTopologyMutationController adminTopologyMutations;
   late AdminSection adminSelectedAdminSection;

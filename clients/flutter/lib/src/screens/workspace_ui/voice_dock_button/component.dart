@@ -1,4 +1,5 @@
 import '../native_bindings.dart';
+import '../show_screen_share_setup/launcher_focus.dart';
 
 class WorkspaceVoiceDockButton extends StatelessWidget {
   const WorkspaceVoiceDockButton({
@@ -12,6 +13,7 @@ class WorkspaceVoiceDockButton extends StatelessWidget {
     this.semanticsLabel,
     this.toggled,
     this.dangerActive = false,
+    this.setupLauncher = false,
   });
   final IconData icon;
   final String tooltip;
@@ -21,9 +23,12 @@ class WorkspaceVoiceDockButton extends StatelessWidget {
   final bool enabled;
   final String? semanticsLabel;
   final bool? toggled;
-  final bool dangerActive;
+  final bool dangerActive, setupLauncher;
   @override
-  Widget build(BuildContext context) => Semantics(
+  Widget build(BuildContext context) =>
+      setupLauncher ? SetupLauncherFocus(builder: _button) : _button(null);
+
+  Widget _button(FocusNode? focus) => Semantics(
     container: true,
     button: true,
     enabled: enabled,
@@ -47,6 +52,7 @@ class WorkspaceVoiceDockButton extends StatelessWidget {
           ),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
+            focusNode: focus,
             onTap: enabled ? onTap : null,
             borderRadius: BorderRadius.circular(10),
             child: SizedBox.square(

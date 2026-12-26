@@ -15,9 +15,7 @@ extension AdminScreenStateBuildBindingAction on AdminScreenStateContext {
     final compact = width < GcLayout.mobileBreakpoint;
     final categories =
         widget.state.topology?.categories ?? const <ChannelCategory>[];
-    final selectedId = categories.any((item) => item.id == adminCategoryId)
-        ? adminCategoryId
-        : categories.firstOrNull?.id;
+    final selectedId = adminCategoryId ?? categories.firstOrNull?.id;
     final selectedCategory = categories
         .where((item) => item.id == selectedId)
         .firstOrNull;
@@ -30,22 +28,6 @@ extension AdminScreenStateBuildBindingAction on AdminScreenStateContext {
     final selectedChannel = channels
         .where((item) => item.id == adminChannelId)
         .firstOrNull;
-    final moveSourceCategory = categories
-        .where(
-          (category) => category.channels.any(
-            (channel) => channel.id == adminMoveChannelId,
-          ),
-        )
-        .firstOrNull;
-    final allChannels = categories
-        .expand((category) => category.channels)
-        .toList(growable: false);
-    final textChannels = allChannels
-        .where((channel) => channel.kind == ChannelKind.text)
-        .toList(growable: false);
-    final voiceChannels = allChannels
-        .where((channel) => channel.kind == ChannelKind.voice)
-        .toList(growable: false);
     return AdminAccessibleSurface(
       onClose:
           widget.onClose ??
@@ -61,13 +43,7 @@ extension AdminScreenStateBuildBindingAction on AdminScreenStateContext {
               categories,
               expandedCategoryId,
               selectedCategory,
-              selectedId,
-              channels,
               selectedChannel,
-              moveSourceCategory,
-              textChannels,
-              allChannels,
-              voiceChannels,
             ),
           ],
         ),

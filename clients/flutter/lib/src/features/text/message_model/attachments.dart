@@ -29,7 +29,7 @@ class MessageAttachment {
   }
 }
 
-enum MessageSendStatus { sending, checking, failed }
+enum MessageSendStatus { queued, sending, checking, failed }
 
 List<MessageAttachment> parseMessageAttachments(Object? value) {
   if (value == null) return const [];

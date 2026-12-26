@@ -33,7 +33,7 @@ extension WorkspaceSearchPanelScopeFieldRenderer
         constraints: switch (Theme.of(context).platform) {
           TargetPlatform.android ||
           TargetPlatform.iOS => const BoxConstraints(minHeight: 48),
-          _ => const BoxConstraints.tightFor(height: 32),
+          _ => const BoxConstraints(minHeight: 32),
         },
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(GcRadii.md),

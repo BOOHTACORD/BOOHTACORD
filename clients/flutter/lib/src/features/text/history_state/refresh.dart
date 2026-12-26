@@ -34,9 +34,7 @@ extension ConversationRefreshSelectedTextHistory on ConversationController {
           byId[message.id] = message;
         }
       }
-      acknowledgeMessageIds(
-        page.messages.map((message) => message.clientMessageId),
-      );
+      acknowledgeText(page.messages);
       messages = withPendingText(channel.id, byId.values);
       if (replace) textHistoryHasLoadedOlderPages = false;
       if (!textHistoryHasLoadedOlderPages) {

@@ -1,6 +1,131 @@
 part of '../../app_state_test.dart';
 
 void _registerTextSend() {
+  test('outbox drops queued sends when a channel is archived', () async {
+    final gate = Completer<void>();
+    final api = _FakeApi(topology)..textSendGate = gate;
+    final state = AppState(api);
+    addTearDown(state.dispose);
+    await state.initialize();
+    final first = state.send('one');
+    final second = state.send('two');
+    state.workspace.topology = const ChannelTopology(
+      revision: 2,
+      categories: [],
+    );
+    gate.complete();
+    expect(await Future.wait([first, second]), [false, false]);
+    expect(api.textSendIds, hasLength(1));
+    expect(await state.send('three'), isFalse);
+    expect(state.conversation.blockedSendRetries, hasLength(2));
+  });
+
+  test('outbox preserves a realtime deletion against late HTTP', () async {
+    final gate = Completer<void>();
+    final api = _FakeApi(topology)..textSendGate = gate;
+    final state = AppState(api);
+    addTearDown(state.dispose);
+    await state.initialize();
+    final first = state.send('one');
+    final draft = state.messages.last;
+    final row = ChatMessage(
+      id: 'message-2',
+      channelId: textChannel.id,
+      authorId: 'account-1',
+      body: '',
+      deleted: true,
+      revision: 2,
+      createdAt: DateTime.utc(2026, 9, 20, 1),
+      clientMessageId: draft.clientMessageId,
+    );
+    api.messagePageGate = Completer<ChatMessagePage>()
+      ..complete(ChatMessagePage(messages: [row], nextCursor: null));
+    await state.refreshSelectedTextHistory();
+    await state.refreshSelectedTextHistory();
+    final beforeHttp = await first.timeout(
+      const Duration(seconds: 1),
+      onTimeout: () => false,
+    );
+    gate.complete();
+    expect(
+      beforeHttp,
+      isTrue,
+      reason: 'authoritative history should release the next operation',
+    );
+    await Future<void>.delayed(Duration.zero);
+    expect(await first, isTrue);
+    expect(
+      state.messages
+          .where((m) => m.clientMessageId == draft.clientMessageId)
+          .single
+          .deleted,
+      isTrue,
+    );
+    expect(await state.retryTextSend(draft.clientMessageId!), isFalse);
+  });
+
+  test('outbox snapshots equal drafts in FIFO order without waiting', () async {
+    final gate = Completer<void>();
+    final api = _FakeApi(topology)..textSendGate = gate;
+    final state = AppState(api);
+    addTearDown(state.dispose);
+    await state.initialize();
+    final mentions = ['account-2'];
+    final files = [
+      const MessageAttachment(
+        id: 'file',
+        originalName: 'note.txt',
+        sizeBytes: 3,
+      ),
+    ];
+    final first = state.send('same');
+    final second = state.send('same');
+    final third = state.send(
+      '',
+      attachments: files,
+      mentionUserIds: mentions,
+      replyToId: 'original',
+    );
+    files.clear();
+    mentions.clear();
+    final pending = state.conversation.pendingTextSends;
+    final ids = pending.keys.toList();
+    final statuses = pending.values.map((m) => m.sendStatus?.name).toList();
+    gate.complete();
+    expect(await Future.wait([first, second, third]), [true, true, true]);
+    expect(statuses, ['sending', 'queued', 'queued']);
+    expect(ids.toSet(), hasLength(3));
+    expect(api.textSendIds, ids);
+    expect(api.sentAttachmentIds, ['file']);
+    expect(api.sentMentionIds, ['account-2']);
+    expect(api.sentReplyToId, 'original');
+    expect(state.messages.where((m) => m.body == 'same'), hasLength(2));
+  });
+
+  test('outbox retry targets one operation even with identical text', () async {
+    final api = _FakeApi(topology)..failTextSends = 1;
+    final state = AppState(api);
+    addTearDown(state.dispose);
+    await state.initialize();
+    expect(await state.send('same'), isFalse);
+    final id = api.textSendIds.single;
+    expect(await state.send('same'), isTrue);
+    expect(api.textSendIds.last, isNot(id));
+    expect(await state.retryTextSend(id), isTrue);
+    expect(api.textSendIds.last, id);
+    expect(state.messages.where((m) => m.body == 'same'), hasLength(2));
+  });
+
+  test('outbox counts emoji code points at the server limit', () async {
+    final api = _FakeApi(topology);
+    final state = AppState(api);
+    addTearDown(state.dispose);
+    await state.initialize();
+    for (final count in [7999, 8000, 8001]) {
+      expect(await state.send('🙂' * count), count <= 8000);
+    }
+    expect(api.textSendIds, hasLength(2));
+  });
   test('adds a server-confirmed message to the conversation', () async {
     final api = _FakeApi(topology);
     final state = AppState(api);

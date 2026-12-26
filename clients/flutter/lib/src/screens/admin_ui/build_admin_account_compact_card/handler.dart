@@ -1,3 +1,6 @@
+import '../build_admin_account_desktop_row/member_identity/handler.dart';
+import '../account_draft/actions.dart';
+import '../build_admin_account_desktop_row/member_controls/handler.dart';
 import '../account_draft/controls.dart';
 import 'actions/handler.dart';
 import '../native_bindings.dart';
@@ -15,13 +18,7 @@ extension AdminScreenStateAdminBuildAdminAccountCompactCardBindingAction
   Widget executeAdminBuildAdminAccountCompactCard(AdminAccount account) {
     final draft = adminAccountDrafts[account.accountId];
     final busy = adminBusyAccountIds.contains(account.accountId);
-    final sameVoiceParticipant =
-        widget.state.voiceChannel != null &&
-        widget.state.room?.remoteParticipants.values.any((participant) {
-              final metadata = participant.metadata;
-              return metadata == 'account:${account.accountId}';
-            }) ==
-            true;
+    final sameVoiceParticipant = adminSharesVoice(account);
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(14),
@@ -45,20 +42,9 @@ extension AdminScreenStateAdminBuildAdminAccountCompactCardBindingAction
             backgroundColor: adminMemberAvatarColor(account.accountId),
             child: Text(adminMemberInitials(account.displayName)),
           ),
-          title: Text(
-            account.displayName,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: 16,
-              height: 20 / 16,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          subtitle: Text(
-            '@${account.login}',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+          title: AdminMemberIdentity(
+            account,
+            key: ValueKey('admin-identity:${account.accountId}'),
           ),
           children: [
             Semantics(
@@ -95,7 +81,7 @@ extension AdminScreenStateAdminBuildAdminAccountCompactCardBindingAction
                         ? null
                         : (value) {
                             if (value != null) {
-                              adminMutateView(() => draft.role = value);
+                              adminEditDraft(account, () => draft.role = value);
                             }
                           },
                   ),
@@ -118,10 +104,12 @@ extension AdminScreenStateAdminBuildAdminAccountCompactCardBindingAction
                 value: draft?.blocked ?? account.blocked,
                 onChanged: busy || draft == null
                     ? null
-                    : (value) => adminMutateView(() => draft.blocked = value),
+                    : (value) =>
+                          adminEditDraft(account, () => draft.blocked = value),
               ),
             ),
             adminAccountChanges(account),
+            adminSaveFeedback(account),
             renderAdminCompactActions(account, busy, sameVoiceParticipant),
           ],
         ),

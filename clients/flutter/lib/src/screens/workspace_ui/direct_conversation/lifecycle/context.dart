@@ -73,6 +73,7 @@ abstract class WorkspaceDirectConversationStateContext
   final Set<String> workspaceMentionUserIds = {};
   List<MessageAttachment> workspaceAttachments = const [];
   bool workspaceAttachmentsPending = false;
+  bool workspaceAdmitting = false;
   String? workspaceDraftAccountId;
   int workspaceDraftEpoch = 0;
   bool workspaceRestoringDraft = false;

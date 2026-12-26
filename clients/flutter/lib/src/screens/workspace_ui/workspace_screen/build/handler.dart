@@ -37,7 +37,7 @@ extension WorkspaceScreenStateBuildAction on WorkspaceScreenStateContext {
         onPointerSignal: (_) => widget.state.realtime.reportActivity(),
         child: LayoutBuilder(
         builder: (context, constraints) {
-          final layout = workspaceLayout(constraints.maxWidth);
+          final layout = workspaceLayout(constraints);
           final compact = layout.compact;
           final medium = layout.medium;
           final wide = layout.wide;
@@ -49,7 +49,7 @@ extension WorkspaceScreenStateBuildAction on WorkspaceScreenStateContext {
           final showMemberToggle = layout.showMemberToggle;
           final activeVoiceChannel = widget.state.voiceChannel;
           final pinnedMiniVisible = screenViewerMiniPlayerVisible(
-            selectedScreenIdentity: workspaceMiniScreenIdentity,
+            selectedScreenIdentity: workspaceDesktop ? workspacePinnedScreenIdentity : workspaceMiniScreenIdentity,
             activeVoiceChannelId: activeVoiceChannel?.id,
             selectedChannelId: widget.state.selectedChannel?.id,
             directMessageOpen: widget.state.selectedDirectMessage != null,
@@ -73,6 +73,7 @@ extension WorkspaceScreenStateBuildAction on WorkspaceScreenStateContext {
                   constraints,
                 )
               : renderWorkspaceScreenDesktopLayers(
+                  layout.near,
                   modalOverlayActive,
                   wide,
                   medium,

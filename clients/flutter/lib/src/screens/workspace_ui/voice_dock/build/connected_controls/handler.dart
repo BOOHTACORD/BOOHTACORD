@@ -61,6 +61,7 @@ extension VoiceDockConnectedControlsRenderer on WorkspaceVoiceDockContext {
       ),
       WorkspaceVoiceDockButton(
         compact: compact,
+        setupLauncher: state.screenSharePhase != ScreenSharePhase.sharing,
         tooltip: switch (state.screenSharePhase) {
           ScreenSharePhase.starting => 'Запускаем демонстрацию экрана…',
           ScreenSharePhase.stopping => 'Останавливаем демонстрацию…',

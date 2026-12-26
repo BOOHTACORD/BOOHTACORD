@@ -18,4 +18,5 @@ ID: `admin.category_management`
 
 ## Компоненты
 
+- cmp.flutter.channel\_tasks: [clients/flutter/lib/src/screens/admin\_ui/build/channel\_command.dart](../../../../clients/flutter/lib/src/screens/admin_ui/build/channel_command.dart), [clients/flutter/lib/src/screens/admin\_ui/build/channel\_tasks.dart](../../../../clients/flutter/lib/src/screens/admin_ui/build/channel_tasks.dart)
 - cmp.web.category\_commands: [clients/web/src/channel/category\_command\_state.ts](../../../../clients/web/src/channel/category_command_state.ts), [clients/web/src/channel/category\_delete\_command.ts](../../../../clients/web/src/channel/category_delete_command.ts)

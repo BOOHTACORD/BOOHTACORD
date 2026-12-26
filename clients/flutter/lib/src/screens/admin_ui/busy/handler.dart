@@ -6,5 +6,6 @@ mixin AdminScreenStateAdminBusyBinding on AdminScreenStateContext {
 }
 
 extension AdminScreenStateAdminBusyBindingAction on AdminScreenStateContext {
-  bool get executeAdminBusy => adminTopologyMutations.busy;
+  bool get executeAdminBusy =>
+      adminSubmittingTask || adminTopologyMutations.busy;
 }

@@ -7,7 +7,14 @@ import '../../features/workspace/quick_jump/state/controller.dart';
 import 'content.dart';
 
 class GuildQuickJumpPanel extends StatefulWidget {
-  const GuildQuickJumpPanel({super.key, required this.createOwner});
+  const GuildQuickJumpPanel({
+    super.key,
+    required this.createOwner,
+    this.initialQuery = "",
+    this.onChanged,
+  });
+  final String initialQuery;
+  final ValueChanged<String>? onChanged;
   final QuickJumpController Function() createOwner;
   @override
   State<GuildQuickJumpPanel> createState() => GuildQuickJumpState();
@@ -21,7 +28,10 @@ class GuildQuickJumpState extends State<GuildQuickJumpPanel> {
   @override
   void initState() {
     super.initState();
-    owner = widget.createOwner()..addListener(changed);
+    query.text = widget.initialQuery;
+    owner = widget.createOwner()
+      ..setQuery(query.text)
+      ..addListener(changed);
     unawaited(owner.load());
   }
 
@@ -32,6 +42,7 @@ class GuildQuickJumpState extends State<GuildQuickJumpPanel> {
   void edit(String text) {
     selected = 0;
     owner.setQuery(text);
+    widget.onChanged?.call(text);
   }
 
   KeyEventResult keyEvent(FocusNode _, KeyEvent event) {

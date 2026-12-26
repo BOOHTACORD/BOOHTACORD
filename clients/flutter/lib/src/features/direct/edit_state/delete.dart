@@ -5,11 +5,13 @@ extension ConversationDeleteDirect on ConversationController {
     final active = admission(selection: true);
     if (!active()) return;
     if (message.id.startsWith('optimistic:')) {
-      if (message.sendStatus != MessageSendStatus.failed) return;
-      pendingDirectSends.remove(message.clientMessageId);
-      directSendReceipts.remove(message.clientMessageId);
-      blockedSendRetries.remove(message.clientMessageId);
-      sendRetryIds.removeWhere((_, id) => id == message.clientMessageId);
+      final id = message.clientMessageId;
+      if (id == null ||
+          message.sendStatus != MessageSendStatus.failed ||
+          !identical(pendingDirectSends[id], message)) {
+        return;
+      }
+      forgetSend(id);
       directMessageHistory = directMessageHistory
           .where((row) => row.id != message.id)
           .toList();

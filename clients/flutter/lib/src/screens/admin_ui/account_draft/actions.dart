@@ -20,6 +20,14 @@ extension AdminDraftActions on AdminScreenStateContext {
         !adminAccountConflicts.containsKey(id);
   }
 
+  void adminEditDraft(AdminAccount account, VoidCallback edit) {
+    adminMutateView(() {
+      adminSaveSuccesses.remove(account.accountId);
+      adminSaveErrors.remove(account.accountId);
+      edit();
+    });
+  }
+
   void adminAcceptAccount(AdminAccount account) {
     final id = account.accountId;
     adminAccountBaselines[id] = account;
@@ -28,6 +36,8 @@ extension AdminDraftActions on AdminScreenStateContext {
       blocked: account.blocked,
     );
     adminAccountConflicts.remove(id);
+    adminSaveErrors.remove(id);
+    adminSaveSuccesses.remove(id);
   }
 
   void adminCancelAccount(AdminAccount account) {

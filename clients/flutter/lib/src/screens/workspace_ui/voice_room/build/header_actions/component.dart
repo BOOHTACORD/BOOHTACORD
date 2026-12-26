@@ -1,4 +1,5 @@
 import '../../../native_bindings.dart';
+import '../../../show_screen_share_setup/launcher_focus.dart';
 
 class VoiceRoomHeaderActions extends StatelessWidget {
   const VoiceRoomHeaderActions({
@@ -32,34 +33,39 @@ class VoiceRoomHeaderActions extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (!compact && onConfigureShare != null)
-          IconButton(
-            tooltip: 'Изменить качество и FPS',
-            constraints: actionConstraints,
-            padding: EdgeInsets.zero,
-            onPressed: onConfigureShare,
-            icon: const Icon(Icons.tune),
+          SetupLauncherFocus(
+            builder: (focus) => IconButton(
+              focusNode: focus,
+              tooltip: 'Изменить качество и FPS',
+              constraints: actionConstraints,
+              padding: EdgeInsets.zero,
+              onPressed: onConfigureShare,
+              icon: const Icon(Icons.tune),
+            ),
           ),
-        if (showScreenShareInHeader &&
-            (onToggleShare != null || shareBusy))
-          IconButton(
-            tooltip: shareBusy
-                ? 'Демонстрация экрана обновляется'
-                : sharing
-                ? 'Остановить демонстрацию экрана'
-                : 'Начать демонстрацию экрана',
-            constraints: actionConstraints,
-            padding: EdgeInsets.zero,
-            onPressed: shareBusy ? null : onToggleShare,
-            icon: shareBusy
-                ? const SizedBox.square(
-                    dimension: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : Icon(
-                    sharing
-                        ? Icons.stop_screen_share_outlined
-                        : Icons.screen_share_outlined,
-                  ),
+        if (showScreenShareInHeader && (onToggleShare != null || shareBusy))
+          SetupLauncherFocus(
+            builder: (focus) => IconButton(
+              focusNode: focus,
+              tooltip: shareBusy
+                  ? 'Демонстрация экрана обновляется'
+                  : sharing
+                  ? 'Остановить демонстрацию экрана'
+                  : 'Начать демонстрацию экрана',
+              constraints: actionConstraints,
+              padding: EdgeInsets.zero,
+              onPressed: shareBusy ? null : onToggleShare,
+              icon: shareBusy
+                  ? const SizedBox.square(
+                      dimension: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : Icon(
+                      sharing
+                          ? Icons.stop_screen_share_outlined
+                          : Icons.screen_share_outlined,
+                    ),
+            ),
           ),
         if (onSearch != null)
           IconButton(

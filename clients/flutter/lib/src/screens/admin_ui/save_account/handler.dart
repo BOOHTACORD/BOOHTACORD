@@ -11,7 +11,7 @@ mixin AdminScreenStateAdminSaveAccountBinding on AdminScreenStateContext {
     final draft = adminAccountDrafts[id]!;
     if (account.updatedAt == null) {
       adminMutateView(
-        () => adminAccountsError =
+        () => adminSaveErrors[id] =
             'Обновите список участников: серверная версия аккаунта недоступна.',
       );
       return;
@@ -22,7 +22,8 @@ mixin AdminScreenStateAdminSaveAccountBinding on AdminScreenStateContext {
       adminBusyAccountIds.add(id);
       adminSavingAccountIds.add(id);
       adminAccountsStatus = null;
-      adminAccountsError = null;
+      adminSaveErrors.remove(id);
+      adminSaveSuccesses.remove(id);
     });
     try {
       await widget.state.api.updateAdminAccount(
@@ -40,9 +41,9 @@ mixin AdminScreenStateAdminSaveAccountBinding on AdminScreenStateContext {
             id,
             () => AdminAccountConflict(before: account),
           );
-          adminAccountsError = 'Не удалось подтвердить изменения. Обновите список и сравните данные.';
+          adminSaveErrors[id] = 'Не удалось подтвердить изменения. Обновите список и сравните данные.';
         } else {
-          adminAccountsStatus = 'Изменения для @${account.login} сохранены.';
+          adminSaveSuccesses[id] = 'Изменения для @${account.login} сохранены.';
         }
       });
     } catch (cause) {
@@ -52,11 +53,11 @@ mixin AdminScreenStateAdminSaveAccountBinding on AdminScreenStateContext {
         await adminLoadAccounts();
         if (current()) {
           adminMutateView(
-            () => adminAccountsError = 'Участник изменён другим администратором. Черновик сохранён. Сравните данные и повторите действие.',
+            () => adminSaveErrors[id] = 'Участник изменён другим администратором. Черновик сохранён. Сравните данные и повторите действие.',
           );
         }
       } else {
-        adminMutateView(() => adminAccountsError = cause.toString());
+        adminMutateView(() => adminSaveErrors[id] = cause.toString());
       }
     } finally {
       if (mounted) {

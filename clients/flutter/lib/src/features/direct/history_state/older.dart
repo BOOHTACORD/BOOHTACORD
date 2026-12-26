@@ -28,9 +28,7 @@ extension ConversationLoadOlderDirectMessages on ConversationController {
           byId[message.id] = message;
         }
       }
-      acknowledgeMessageIds(
-        page.messages.map((message) => message.clientMessageId),
-      );
+      acknowledgeDirect(page.messages);
       directMessageHistory = withPendingDirect(conversation.id, byId.values);
       nextDirectMessageCursor = page.nextCursor;
       return true;

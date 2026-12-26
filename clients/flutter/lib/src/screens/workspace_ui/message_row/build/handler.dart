@@ -97,7 +97,7 @@ extension WorkspaceMessageRowBuildAction on WorkspaceMessageRowContext {
                 FormattedMessageBody(body: message.body, color: GcColors.text),
               DeliveryStatus(
                 status: message.sendStatus,
-                busy: state.sending,
+                attachments: message.attachments,
                 retryBlocked: state.conversation.blockedSendRetries.contains(
                   message.clientMessageId,
                 ),

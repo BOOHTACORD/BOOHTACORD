@@ -5,6 +5,7 @@ extension ConversationCancellation on ConversationController {
     cacheGeneration++;
     invalidateSelection();
     sending = false;
+    releasePendingDeliveries();
     pendingTextReads.clear();
     pendingTextReadCursor.clear();
     lastReadDirectMessageId = null;

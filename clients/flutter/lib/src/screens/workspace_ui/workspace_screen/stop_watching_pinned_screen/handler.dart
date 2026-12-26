@@ -21,12 +21,12 @@ extension WorkspaceScreenStateWorkspaceStopWatchingPinnedScreenAction
         event: VoiceRoomEventSound.streamViewStopped,
       );
     }
-    unawaited(widget.state.selectRemoteScreenForViewing(null));
     workspaceMutateView(() {
       workspaceScreenWaitingToRestart = null;
       workspaceScreenSelectionVoiceChannelId = widget.state.voiceChannel?.id;
       workspaceSelectedScreenIdentity = '';
       workspacePinnedScreenIdentity = null;
     });
+    unawaited(widget.state.selectRemoteScreenForViewing(null));
   }
 }

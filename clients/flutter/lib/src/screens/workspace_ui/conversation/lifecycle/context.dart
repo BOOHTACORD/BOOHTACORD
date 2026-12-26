@@ -16,6 +16,7 @@ abstract class WorkspaceConversationStateContext
   final Set<String> workspaceMentionUserIds = {};
   List<MessageAttachment> workspaceAttachments = const [];
   bool workspaceAttachmentsPending = false;
+  bool workspaceAdmitting = false;
   ChatMessage? workspaceReplyTarget;
   String? workspacePendingReplyId;
   bool workspaceFollowLatest = true;

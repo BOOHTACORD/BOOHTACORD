@@ -14,6 +14,6 @@ extension AdminScreenStateAdminCreateCategoryBindingAction
     );
     if (!mounted || id == null) return;
     adminCategoryName.clear();
-    adminMutateView(() => adminCategoryId = id);
+    adminMutateView(() => adminCreateCategoryId = id);
   }
 }

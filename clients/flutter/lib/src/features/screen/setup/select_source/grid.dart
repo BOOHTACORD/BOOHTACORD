@@ -12,9 +12,11 @@ class SourceGrid extends StatelessWidget {
     super.key,
     required this.inventory,
     this.shrinkWrap = false,
+    this.viewportHeight,
   });
   final SourceInventory inventory;
   final bool shrinkWrap;
+  final double? viewportHeight;
   @override
   Widget build(BuildContext context) {
     if (inventory.loading && inventory.sources.isEmpty) {
@@ -68,15 +70,24 @@ class SourceGrid extends StatelessWidget {
         ),
       );
     }
+    final available = viewportHeight;
+    final single = sources.length == 1;
     return GridView.builder(
+      primary: false,
       padding: const EdgeInsets.fromLTRB(24, 4, 24, 18),
       shrinkWrap: shrinkWrap,
       physics: shrinkWrap ? const NeverScrollableScrollPhysics() : null,
-      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-        maxCrossAxisExtent: 300,
+      gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+        maxCrossAxisExtent: single
+            ? 1000
+            : sources.length == 2
+            ? 520
+            : 320,
         mainAxisSpacing: 14,
         crossAxisSpacing: 14,
-        childAspectRatio: 1.58,
+        mainAxisExtent: available == null
+            ? 164
+            : (available - 22).clamp(110.0, single ? 420.0 : 164.0),
       ),
       itemCount: sources.length,
       itemBuilder: (context, index) {

@@ -1,3 +1,5 @@
+import '../../near_voice/pane.dart';
+import '../../near_voice/layout.dart';
 import '../../../pinned_screen_mini_player/component.dart';
 import '../../../native_bindings.dart';
 import '../../lifecycle/context.dart';
@@ -26,8 +28,13 @@ extension RenderWorkspaceScreenPinnedLayerAction
             selectedIdentity: workspaceMiniScreenIdentity,
             pinnedMiniVisible: pinnedMiniVisible,
             fullscreenSelection: workspaceFullscreenScreenSelection,
-            onReturnToVoice: () =>
-                unawaited(widget.state.selectChannel(activeVoiceChannel!)),
+            onReturnToVoice: () {
+              if (!compact && desktopShell(context) && voiceWithChat) {
+                openVoiceView();
+              } else {
+                unawaited(widget.state.selectChannel(activeVoiceChannel!));
+              }
+            },
             onStopWatching: workspaceStopWatchingPinnedScreen,
             onFullscreenSelectionChanged: workspaceSetFullscreenScreenSelection,
           ),

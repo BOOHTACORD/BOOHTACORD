@@ -1,3 +1,4 @@
+import '../../near_voice/layout.dart';
 import '../workspace_panels/handler.dart';
 import '../../../drawer_scrim/component.dart';
 import '../../../drawer_surface/component.dart';
@@ -8,6 +9,7 @@ import '../../lifecycle/context.dart';
 
 extension WorkspaceScreenDesktopLayersRenderer on WorkspaceScreenStateContext {
   Stack renderWorkspaceScreenDesktopLayers(
+    NearLayout near,
     bool modalOverlayActive,
     bool wide,
     bool medium,
@@ -22,6 +24,7 @@ extension WorkspaceScreenDesktopLayersRenderer on WorkspaceScreenStateContext {
   ) => Stack(
     children: [
       renderWorkspaceScreenWorkspacePanels(
+        near,
         modalOverlayActive,
         wide,
         medium,
@@ -57,10 +60,7 @@ extension WorkspaceScreenDesktopLayersRenderer on WorkspaceScreenStateContext {
           width: (constraints.maxWidth - 32).clamp(0.0, 320.0).toDouble(),
           child: WorkspaceDrawerSurface(
             debugLabel: 'workspace-search',
-            child: WorkspaceWorkspaceSearchPanel(
-              key: ValueKey(widget.state.workspace.searchSessionEpoch),
-              state: widget.state,
-            ),
+            child: workspaceSearchView(widget.state),
           ),
         ),
     ],

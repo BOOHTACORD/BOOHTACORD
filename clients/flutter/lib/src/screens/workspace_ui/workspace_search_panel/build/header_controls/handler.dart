@@ -1,3 +1,4 @@
+import '../../../../../features/workspace/search/session.dart';
 import '../../../native_bindings.dart';
 import '../../lifecycle/context.dart';
 
@@ -20,9 +21,9 @@ extension WorkspaceSearchPanelHeaderControlsRenderer
         children: [
           Expanded(
             child: Text(
-              pinsMode
+              mode == SearchMode.pins
                   ? 'Закреплённые'
-                  : navigationMode
+                  : mode == SearchMode.navigation
                   ? 'Каналы и люди'
                   : 'Поиск сообщений',
               maxLines: 1,
@@ -34,25 +35,27 @@ extension WorkspaceSearchPanelHeaderControlsRenderer
               ),
             ),
           ),
-          if (workspaceCurrentConversation()?.direct == false)
+          if (pinsChannel != null)
             IconButton(
               tooltip: 'Закреплённые',
-              onPressed: workspaceCurrentConversation()?.direct == false
-                  ? () => workspaceMutateView(() {
-                      pinsMode = !pinsMode;
-                      navigationMode = false;
-                    })
-                  : null,
+              onPressed: () => selectSearchMode(
+                mode == SearchMode.pins ? SearchMode.messages : SearchMode.pins,
+              ),
               icon: const Icon(Icons.push_pin_outlined, size: 20),
             ),
           IconButton(
-            tooltip: navigationMode ? 'Поиск сообщений' : 'Каналы и люди',
-            onPressed: () => workspaceMutateView(() {
-              navigationMode = !navigationMode;
-              pinsMode = false;
-            }),
+            tooltip: mode == SearchMode.navigation
+                ? 'Поиск сообщений'
+                : 'Каналы и люди',
+            onPressed: () => selectSearchMode(
+              mode == SearchMode.navigation
+                  ? SearchMode.messages
+                  : SearchMode.navigation,
+            ),
             icon: Icon(
-              navigationMode ? Icons.chat_bubble_outline : Icons.people_outline,
+              mode == SearchMode.navigation
+                  ? Icons.chat_bubble_outline
+                  : Icons.people_outline,
               size: 20,
             ),
           ),

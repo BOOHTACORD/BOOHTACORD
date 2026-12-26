@@ -50,6 +50,7 @@ extension AdminScreenStateAdminBuildAccountConflictCardBindingAction
         if (current == null) return;
         adminAccountBaselines[accountId] = current;
         adminAccountConflicts.remove(accountId);
+        adminSaveErrors.remove(accountId);
         adminAccountsError = null;
         adminAccountsStatus = !adminHasChanges(accountId)
             ? 'Данные уже совпадают.'

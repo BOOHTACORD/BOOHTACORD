@@ -11,57 +11,59 @@ class QualityPicker extends StatelessWidget {
     required this.quality,
     required this.onChanged,
     this.advancedInitiallyExpanded = false,
+    this.desktopModePicker,
   });
   final ScreenShareQuality quality;
   final ValueChanged<ScreenShareQuality> onChanged;
   final bool advancedInitiallyExpanded;
+  final Widget? desktopModePicker;
 
   @override
   Widget build(BuildContext context) {
+    final desktop = desktopModePicker != null;
     final compact = MediaQuery.sizeOf(context).width < 640;
     return Padding(
-      padding: EdgeInsets.fromLTRB(
-        compact ? 16 : 24,
-        12,
-        compact ? 16 : 24,
-        16,
-      ),
+      padding: desktop
+          ? const EdgeInsets.symmetric(horizontal: 20)
+          : EdgeInsets.fromLTRB(compact ? 16 : 24, 12, compact ? 16 : 24, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              const Icon(Icons.tune, size: 17, color: GcColors.textSecondary),
-              const SizedBox(width: 8),
-              Flexible(
-                child: Text(
-                  'Качество трансляции',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    fontSize: compact ? 13 : 14,
+          if (!desktop) ...[
+            Row(
+              children: [
+                const Icon(Icons.tune, size: 17, color: GcColors.textSecondary),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    'Качество трансляции',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: compact ? 13 : 14,
+                    ),
                   ),
                 ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                'Выбрано: ${quality.resolution}p · ${quality.frameRate} FPS',
+                style: const TextStyle(fontWeight: FontWeight.w600),
               ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Semantics(
-            liveRegion: true,
-            child: Text(
-              'Выбрано: ${quality.resolution}p · ${quality.frameRate} FPS',
-              style: const TextStyle(fontWeight: FontWeight.w600),
             ),
-          ),
-          const Text(
-            'Фактическое качество зависит от источника, устройства и сети.',
-            style: TextStyle(
-              color: GcColors.muted,
-              fontSize: GcTypography.caption,
+            const Text(
+              'Фактическое качество зависит от источника, устройства и сети.',
+              style: TextStyle(
+                color: GcColors.muted,
+                fontSize: GcTypography.caption,
+              ),
             ),
-          ),
-          const SizedBox(height: 8),
+            const SizedBox(height: 8),
+          ],
           Material(
             color: Colors.transparent,
             child: ExpansionTile(
@@ -70,7 +72,20 @@ class QualityPicker extends StatelessWidget {
               maintainState: true,
               tilePadding: EdgeInsets.zero,
               childrenPadding: EdgeInsets.zero,
-              title: const Text('Дополнительные настройки качества'),
+              title: desktop
+                  ? Semantics(
+                      liveRegion: true,
+                      child: Text(
+                        'Цель: ${quality.resolution}p · ${quality.frameRate} FPS',
+                      ),
+                    )
+                  : const Text('Дополнительные настройки качества'),
+              leading: desktop ? const Icon(Icons.tune) : null,
+              subtitle: desktop
+                  ? const Text(
+                      'Качество зависит от источника, устройства и сети.',
+                    )
+                  : null,
               children: [
                 QualityOption(
                   label: 'Разрешение',
@@ -103,6 +118,7 @@ class QualityPicker extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 BandwidthNotice(quality: quality, compact: compact),
+                ?desktopModePicker,
               ],
             ),
           ),

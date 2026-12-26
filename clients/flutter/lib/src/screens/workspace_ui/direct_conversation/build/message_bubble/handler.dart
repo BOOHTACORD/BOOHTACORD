@@ -63,7 +63,7 @@ extension DirectConversationMessageBubbleRenderer
             ),
           DeliveryStatus(
             status: message.sendStatus,
-            busy: widget.state.sending,
+            attachments: message.attachments,
             retryBlocked: widget.state.conversation.blockedSendRetries.contains(
               message.clientMessageId,
             ),

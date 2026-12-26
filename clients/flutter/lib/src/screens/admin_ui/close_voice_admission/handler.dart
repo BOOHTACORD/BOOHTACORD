@@ -15,9 +15,7 @@ extension AdminScreenStateAdminCloseVoiceAdmissionBindingAction
   ) async {
     final channel = channels
         .where(
-          (item) =>
-              item.id == adminCloseVoiceChannelId &&
-              item.kind == ChannelKind.voice,
+          (item) => item.id == adminChannelId && item.kind == ChannelKind.voice,
         )
         .firstOrNull;
     final revision = widget.state.topology?.revision;

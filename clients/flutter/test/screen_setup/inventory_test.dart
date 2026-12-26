@@ -6,6 +6,36 @@ import 'source_support.dart';
 
 void main() {
   test(
+    'removal wins over a pending inventory result and stale events',
+    () async {
+      final native = FakeDesktopCapturer();
+      final inventory = SourceInventory(enabled: true, capturer: native);
+      addTearDown(native.close);
+      addTearDown(inventory.dispose);
+      final source = FakeSource('screen', rtc.SourceType.Screen);
+      inventory.start();
+      native.onAdded.add(source);
+      await Future<void>.delayed(Duration.zero);
+      inventory.select(source.id);
+      expect(inventory.selected, same(source));
+      native.onRemoved.add(source);
+      await Future<void>.delayed(Duration.zero);
+      native.calls.single.complete([source]);
+      native.onNameChanged.add(source);
+      await Future<void>.delayed(Duration.zero);
+      inventory.select(source.id);
+      expect(inventory.sources, isEmpty);
+      expect(inventory.selectionLost, isTrue);
+      expect(inventory.selectedId, isNull);
+      native.onAdded.add(source);
+      await Future<void>.delayed(Duration.zero);
+      expect(inventory.selected, isNull);
+      inventory.select(source.id);
+      expect(inventory.selectionLost, isFalse);
+      expect(inventory.selected, same(source));
+    },
+  );
+  test(
     'late screen inventory cannot replace newer selected window inventory',
     () async {
       final native = FakeDesktopCapturer();

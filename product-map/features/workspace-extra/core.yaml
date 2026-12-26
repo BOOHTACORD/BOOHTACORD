@@ -1,5 +1,10 @@
 {
   "components": [
+    {"id": "cmp.flutter.search_tabs", "paths": [
+      "clients/flutter/lib/src/screens/workspace_ui/workspace_search_panel/build/header_controls/tab_keys.dart",
+      "clients/flutter/lib/src/screens/workspace_ui/workspace_search_panel/build/header_controls/tabs.dart",
+      "clients/flutter/lib/src/screens/workspace_ui/workspace_search_panel/build/messages.dart"
+    ]},
     {"id": "cmp.flutter.profile_password", "paths": [
       "clients/flutter/lib/src/screens/profile_password_form.dart",
       "clients/flutter/lib/src/screens/profile_password_field.dart",
@@ -44,7 +49,7 @@
       "target_revision": null,
       "behavior_revisions": [],
       "parity_ids": ["navigation.search"],
-      "components": ["cmp.web.workspace", "cmp.flutter.workspace"],
+      "components": ["cmp.web.workspace", "cmp.flutter.workspace", "cmp.flutter.search_tabs"],
       "platforms": {
         "web": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
         "windows": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},

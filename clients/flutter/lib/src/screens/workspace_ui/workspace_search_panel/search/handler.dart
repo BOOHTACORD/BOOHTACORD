@@ -52,7 +52,7 @@ extension WorkspaceWorkspaceSearchPanelStateWorkspaceSearchAction
         before: before,
         limit: 20,
       );
-      if (!mounted || sequence != workspaceSequence) return;
+      if (!acceptsSearch(sequence)) return;
       workspaceMutateView(() {
         workspaceResults = before == null
             ? page.messages
@@ -66,7 +66,7 @@ extension WorkspaceWorkspaceSearchPanelStateWorkspaceSearchAction
         final offset = workspaceRestoreScrollOffset;
         workspaceRestoreScrollOffset = 0;
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (!mounted || !workspaceScroll.hasClients) return;
+          if (!acceptsSearch(sequence) || !workspaceScroll.hasClients) return;
           final position = workspaceScroll.position;
           workspaceScroll.jumpTo(
             offset.clamp(0.0, position.maxScrollExtent).toDouble(),
@@ -74,15 +74,21 @@ extension WorkspaceWorkspaceSearchPanelStateWorkspaceSearchAction
         });
       }
     } catch (cause) {
-      if (mounted && sequence == workspaceSequence) {
+      if (acceptsSearch(sequence)) {
         workspaceMutateView(() {
+          if (cause is ApiFailure &&
+              const {401, 403, 404}.contains(cause.status)) {
+            workspaceResults = const [];
+            workspaceNextCursor = null;
+            workspaceSearched = false;
+          }
           workspaceError = cause is ApiFailure
               ? cause.message
               : 'Не удалось выполнить поиск сообщений.';
         });
       }
     } finally {
-      if (mounted && sequence == workspaceSequence) {
+      if (acceptsSearch(sequence)) {
         workspaceMutateView(() => workspaceLoading = false);
         workspaceSaveSearchSession();
       }

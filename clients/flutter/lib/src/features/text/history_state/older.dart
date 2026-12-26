@@ -27,9 +27,7 @@ extension ConversationLoadOlderMessages on ConversationController {
           byId[message.id] = message;
         }
       }
-      acknowledgeMessageIds(
-        page.messages.map((message) => message.clientMessageId),
-      );
+      acknowledgeText(page.messages);
       messages = withPendingText(channel.id, byId.values);
       nextMessageCursor = page.nextCursor;
       return true;
