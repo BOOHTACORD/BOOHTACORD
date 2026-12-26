@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "catalog_revision": 50,
+  "catalog_revision": 51,
   "application_family": "boohtacord",
   "entries": [
     {
@@ -114,14 +114,14 @@
       "arch": "x64",
       "state": "published",
       "target": {
-        "release_id": "windows-direct-stable-r77",
-        "release_order": 77,
-        "version": "1.0.62",
-        "native_build": "98",
+        "release_id": "windows-direct-stable-r78",
+        "release_order": 78,
+        "version": "1.0.63",
+        "native_build": "99",
         "priority": "normal",
-        "published_at": "2026-12-22T20:52:44Z",
-        "summary": "BOOHTACORD Windows 1.0.62 build 98.",
-        "release_notes_url": "https://github.com/BOOHTACORD/BOOHTACORD/releases/tag/windows-v1.0.62",
+        "published_at": "2026-12-26T10:14:51Z",
+        "summary": "BOOHTACORD Windows 1.0.63 build 99.",
+        "release_notes_url": "https://github.com/BOOHTACORD/BOOHTACORD/releases/tag/windows-v1.0.63",
         "requirements": {
           "supported_arches": [
             "x64"
@@ -129,7 +129,7 @@
         },
         "action": {
           "kind": "open_download_page",
-          "url": "https://github.com/BOOHTACORD/BOOHTACORD/releases/tag/windows-v1.0.62"
+          "url": "https://github.com/BOOHTACORD/BOOHTACORD/releases/tag/windows-v1.0.63"
         }
       }
     },
