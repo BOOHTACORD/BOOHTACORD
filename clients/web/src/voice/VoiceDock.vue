@@ -83,6 +83,7 @@ const status = computed(() => {
 </template>
 
 <style scoped>
-.near-audio-settings { display: block; min-height: 36px; width: 100%; margin-top: 6px; border: 0; border-radius: var(--gc-radius-sm); color: var(--gc-text-secondary); background: transparent; cursor: pointer; }
+.voice-dock .gc-button, .near-audio-settings { min-height: 44px; }
+.near-audio-settings { display: block; width: 100%; margin-top: 6px; border: 0; border-radius: var(--gc-radius-sm); color: var(--gc-text-secondary); background: transparent; cursor: pointer; }
 .near-audio-settings:hover { background: var(--gc-surface-hover); }
 </style>

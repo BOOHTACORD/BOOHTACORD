@@ -101,6 +101,12 @@
   text-align: left;
   border-radius: var(--gc-radius-md);
 }
+.participant-list .participant:has(.participant-volume[open]) {
+  overflow: auto;
+  height: min(240px, 42vh);
+  align-content: start;
+}
+.participant-list .participant:has(.participant-volume[open]) .participant-card-info { align-self: start; }
 .participant-list .participant-card-info {
   display: flex;
   box-sizing: border-box;

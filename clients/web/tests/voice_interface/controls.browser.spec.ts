@@ -242,7 +242,7 @@ async function expectVoiceStateFits(page: Page, width: number, name: string) {
     const rect = await button.boundingBox()
     expect(rect!.x).toBeGreaterThanOrEqual(0)
     expect(rect!.x + rect!.width).toBeLessThanOrEqual(width + 1)
-    expect(rect!.height).toBeGreaterThanOrEqual(40)
+    expect(rect!.height, name + ' ' + await button.evaluate(el => el.outerHTML.slice(0, 155))).toBeGreaterThanOrEqual(40)
   }
   if (!await page.evaluate(() => Boolean((window as any).axe))) {
     await page.addScriptTag({ content: axe.source })

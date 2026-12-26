@@ -62,6 +62,7 @@ test('the narrow prejoin keeps the recovery line beside the narrow dock', async 
   await open(page, 390)
   await patch(page, { active: false, state: 'RECONNECTING', recovering: true })
   await expect(prejoinTitle(page)).toHaveText(PREJOIN_RECOVERING)
+  await page.getByTestId('voice-nearby-toggle').click()
   await expect(dockStatus(page)).toHaveText(RECOVERING)
   await page.screenshot({ path: info.outputPath('prejoin-reconnecting-390.png') })
 })

@@ -15,7 +15,7 @@ async function openRoom(page: Page) {
     ? route.fulfill({ status: 200, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#278b82"/></svg>' })
     : route.fulfill({ status: 200, contentType: 'application/json', body: '{}' }))
   await page.goto('/tests/voice_interface/fixture.html')
-  await expect(page.locator('.voice-room-controls').first()).toBeVisible()
+  await expect(page.locator('.voice-nearby .voice-actions')).toBeVisible()
 }
 
 test('the cancelled outcome settles as a calm status line, never as an error', async ({ page }) => {
