@@ -32,6 +32,17 @@ void main() {
       await tester.pumpAndSettle();
       final offset = tester.state<ScrollableState>(scroll).position.pixels;
       expect(offset, greaterThan(100));
+      for (final tab in ['channels', 'members']) {
+        final section = find.byKey(ValueKey('admin-section-tab-$tab'));
+        await tester.ensureVisible(section);
+        await tester.pumpAndSettle();
+        await tester.tap(section);
+        await tester.pumpAndSettle();
+      }
+      expect(
+        tester.state<ScrollableState>(scroll).position.pixels,
+        closeTo(offset, .01),
+      );
       for (final size in [
         const Size(600, 844),
         const Size(1440, 900),

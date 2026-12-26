@@ -30,6 +30,9 @@ extension WorkspaceScreenStateWorkspaceSelectVoiceScreenAction
       workspaceSelectedScreenIdentity = identity;
       if (identity == null || identity.isEmpty) {
         workspacePinnedScreenIdentity = null;
+      } else if (workspaceDesktop &&
+          identity != workspacePinnedScreenIdentity) {
+        workspacePinnedScreenIdentity = null;
       } else if (workspacePinnedScreenIdentity != null) {
         workspacePinnedScreenIdentity = identity;
       }

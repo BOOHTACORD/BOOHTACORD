@@ -1,3 +1,4 @@
+import '../near_voice/layout.dart';
 import '../../native_bindings.dart';
 
 import '../lifecycle/context.dart';
@@ -17,9 +18,17 @@ extension WorkspaceScreenStateWorkspaceHandleEscapeAction
     if (workspaceShowMobileSidebar || workspaceShowMembersDrawer) {
       workspaceCloseDrawers();
       return true;
+    } else if (widget.state.workspacePanel == WorkspacePanel.searchContext &&
+        desktopShell(context)) {
+      unawaited(widget.state.returnFromSearchContext(reopen: true));
+      return true;
     } else if (widget.state.workspacePanel == WorkspacePanel.search ||
         widget.state.workspacePanel == WorkspacePanel.searchContext) {
       widget.state.closeSearchPanel();
+      return true;
+    }
+    if (workspaceFullVoice != null) {
+      closeVoiceView();
       return true;
     }
     return false;

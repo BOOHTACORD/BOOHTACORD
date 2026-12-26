@@ -15,8 +15,7 @@ extension AdminScreenStateAdminArchiveTextChannelBindingAction
   ) async {
     final channel = channels
         .where(
-          (item) =>
-              item.id == adminArchiveChannelId && item.kind == ChannelKind.text,
+          (item) => item.id == adminChannelId && item.kind == ChannelKind.text,
         )
         .firstOrNull;
     final revision = widget.state.topology?.revision;

@@ -10,13 +10,7 @@ extension RenderAdminShellContentAction on AdminScreenStateContext {
     List<ChannelCategory> categories,
     String? expandedCategoryId,
     ChannelCategory? selectedCategory,
-    String? selectedId,
-    List<GuildChannel> channels,
     GuildChannel? selectedChannel,
-    ChannelCategory? moveSourceCategory,
-    List<GuildChannel> textChannels,
-    List<GuildChannel> allChannels,
-    List<GuildChannel> voiceChannels,
   ) => [
     Expanded(
       child: Align(
@@ -40,13 +34,7 @@ extension RenderAdminShellContentAction on AdminScreenStateContext {
                     categories,
                     expandedCategoryId,
                     selectedCategory,
-                    selectedId,
-                    channels,
                     selectedChannel,
-                    moveSourceCategory,
-                    textChannels,
-                    allChannels,
-                    voiceChannels,
                   ),
                 ],
               ),

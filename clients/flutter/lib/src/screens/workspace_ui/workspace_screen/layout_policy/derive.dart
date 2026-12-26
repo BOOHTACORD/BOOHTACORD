@@ -1,8 +1,10 @@
+import '../near_voice/layout.dart';
 import '../../native_bindings.dart';
 import '../lifecycle/context.dart';
 
 extension WorkspaceLayoutPolicy on WorkspaceScreenStateContext {
   ({
+    NearLayout near,
     bool compact,
     bool medium,
     bool wide,
@@ -13,8 +15,14 @@ extension WorkspaceLayoutPolicy on WorkspaceScreenStateContext {
     bool showPermanentMembers,
     bool showMemberToggle,
   })
-  workspaceLayout(double width) {
-    final compact = width < GcLayout.mobileBreakpoint;
+  workspaceLayout(BoxConstraints constraints) {
+    final width = constraints.maxWidth;
+    final desktop = desktopShell(context) && width >= 800;
+    final near = nearLayout(constraints, desktop);
+    final compact = !desktop && width < GcLayout.mobileBreakpoint;
+    if (!near.expanded && workspaceNearFocus.hasFocus && !near.full) {
+      focusVoiceEntry();
+    }
     final medium = width >= GcLayout.mediumBreakpoint;
     final wide = width >= GcLayout.wideBreakpoint;
     final voiceStageWide =
@@ -26,6 +34,7 @@ extension WorkspaceLayoutPolicy on WorkspaceScreenStateContext {
     final modalOverlayActive = workspaceShowMembersDrawer || searchPanelModal;
     final showPermanentMembers =
         medium &&
+        !near.available &&
         widget.state.workspacePanel == WorkspacePanel.none &&
         widget.state.selectedDirectMessage == null &&
         !voiceStageWide;
@@ -34,6 +43,7 @@ extension WorkspaceLayoutPolicy on WorkspaceScreenStateContext {
         widget.state.workspacePanel == WorkspacePanel.none &&
         widget.state.selectedDirectMessage == null;
     return (
+      near: near,
       compact: compact,
       medium: medium,
       wide: wide,

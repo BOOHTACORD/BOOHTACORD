@@ -5,7 +5,9 @@ extension WorkspaceSearchPanelScopePickerRenderer
     on WorkspaceWorkspaceSearchPanelStateContext {
   SizedBox renderWorkspaceSearchPanelScopePicker(bool compact) => SizedBox(
     key: const ValueKey('workspace-search-query'),
-    height: 44,
+    height: compact
+        ? 44
+        : 44 + (MediaQuery.textScalerOf(context).scale(14) - 14).clamp(0, 40),
     child: TextField(
       controller: workspaceQuery,
       autofocus: true,

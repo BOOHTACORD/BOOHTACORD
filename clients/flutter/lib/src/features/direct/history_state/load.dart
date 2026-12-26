@@ -14,9 +14,7 @@ extension ConversationLoadDirectHistory on ConversationController {
       final page = await api.directMessageHistoryPage(conversation.id);
       if (!active()) return;
       if (selectedDirectMessage?.id == conversation.id) {
-        acknowledgeMessageIds(
-          page.messages.map((message) => message.clientMessageId),
-        );
+        acknowledgeDirect(page.messages);
         directMessageHistory = withPendingDirect(
           conversation.id,
           page.messages,

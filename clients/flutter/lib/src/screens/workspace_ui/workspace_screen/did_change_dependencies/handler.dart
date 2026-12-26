@@ -1,3 +1,4 @@
+import '../near_voice/layout.dart';
 import '../../native_bindings.dart';
 
 import '../lifecycle/context.dart';
@@ -15,6 +16,7 @@ mixin WorkspaceScreenStateDidChangeDependenciesBinding
 extension WorkspaceScreenStateDidChangeDependenciesAction
     on WorkspaceScreenStateContext {
   void executeWorkspaceScreenStateDidChangeDependencies() {
+    workspaceDesktop = desktopShell(context);
     if (workspaceInitialNavigationApplied) return;
     workspaceInitialNavigationApplied = true;
     final mobile =

@@ -20,10 +20,7 @@ extension RenderWorkspaceScreenSearchOverlayAction
           key: const ValueKey('workspace-search-overlay'),
           child: WorkspaceDrawerSurface(
             debugLabel: 'workspace-search',
-            child: WorkspaceWorkspaceSearchPanel(
-              key: ValueKey(widget.state.workspace.searchSessionEpoch),
-              state: widget.state,
-            ),
+            child: workspaceSearchView(widget.state),
           ),
         ),
       ),

@@ -26,9 +26,7 @@ Future<void> refreshDirectEvent(
       byId[message.id] = message;
     }
   }
-  conversation.acknowledgeMessageIds(
-    page.messages.map((m) => m.clientMessageId),
-  );
+  conversation.acknowledgeDirect(page.messages);
   conversation.directMessageHistory = conversation.withPendingDirect(
     current.id,
     byId.values,

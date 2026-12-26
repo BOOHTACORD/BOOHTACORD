@@ -41,6 +41,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'uiux_2026/capture_support.dart';
 import 'voice_sound_preferences/dock_fixture.dart';
 
+part 'workspace_screen_parts/desktop_search_return.dart';
 part 'workspace_screen_parts/voice_dock/connected.dart';
 part 'workspace_screen_parts/voice_dock/microphone.dart';
 part 'workspace_screen_parts/voice_dock/preferences.dart';
@@ -3142,46 +3143,49 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Роли и доступ к этой гильдии'), findsOneWidget);
     expect(find.text('@peer'), findsOneWidget);
-    expect(find.text('Сбросить пароль'), findsOneWidget);
+    final menu = find.byKey(const ValueKey('admin-member-actions:account-2'));
+    if (menu.evaluate().isNotEmpty) {
+      await tester.tap(menu);
+      await tester.pumpAndSettle();
+      expect(find.text('Сбросить пароль'), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+    } else {
+      expect(find.text('Сбросить пароль'), findsOneWidget);
+    }
     await tester.tap(find.byKey(const ValueKey('admin-section-tab-channels')));
     await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('admin-screen-title')), findsOneWidget);
+    expect(find.text('Создать раздел'), findsOneWidget);
+    expect(find.text('Создать канал'), findsOneWidget);
+    expect(find.byTooltip('Обновить список каналов'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('admin-task-move')));
+    await tester.pumpAndSettle();
+    expect(find.text('Раздел выше'), findsOneWidget);
     final channelPicker = find.byType(DropdownButtonFormField<String>).at(1);
-    await tester.ensureVisible(channelPicker);
     await tester.tap(channelPicker);
     await tester.pumpAndSettle();
     await tester.tap(find.text('общий').last);
     await tester.pumpAndSettle();
-
-    expect(find.byKey(const ValueKey('admin-screen-title')), findsOneWidget);
-    expect(find.text('Создать раздел'), findsOneWidget);
-    expect(find.text('Создать канал'), findsOneWidget);
-    expect(find.text('Раздел выше'), findsOneWidget);
     expect(find.text('Канал выше'), findsOneWidget);
-    expect(find.text('Перенести канал'), findsNWidgets(2));
-    expect(find.text('Текстовый канал для архивации'), findsOneWidget);
-    expect(find.text('Голосовой канал для закрытия'), findsOneWidget);
-    expect(find.text('Архивировать канал'), findsOneWidget);
-    expect(find.text('Закрыть вход'), findsOneWidget);
-    expect(find.byTooltip('Обновить список каналов'), findsOneWidget);
-
-    final archivePicker = find.byKey(const ValueKey('archive-channel:null'));
-    await tester.ensureVisible(archivePicker);
-    await tester.tap(archivePicker);
+    expect(find.text('Перенести канал'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('admin-task-danger')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('общий').last);
-    await tester.pumpAndSettle();
+    expect(find.textContaining('Текстовый канал «общий»'), findsOneWidget);
+    expect(find.text('Закрыть вход'), findsNothing);
     await tester.tap(find.text('Архивировать канал'));
     await tester.pumpAndSettle();
     expect(find.textContaining('История сообщений сохранится'), findsOneWidget);
     await tester.tap(find.text('Отмена').last);
     await tester.pumpAndSettle();
 
-    final closePicker = find.byKey(const ValueKey('close-channel:null'));
-    await tester.ensureVisible(closePicker);
-    await tester.tap(closePicker);
+    await tester.tap(channelPicker);
     await tester.pumpAndSettle();
     await tester.tap(find.text('комната').last);
     await tester.pumpAndSettle();
+    expect(find.textContaining('Голосовой канал «комната»'), findsOneWidget);
+    expect(find.text('Архивировать канал'), findsNothing);
     await tester.tap(find.text('Закрыть вход'));
     await tester.pumpAndSettle();
     expect(find.textContaining('отзыв media-доступа в SFU'), findsOneWidget);
@@ -3262,10 +3266,17 @@ void main() {
       isTrue,
     );
 
-    final resetButton = find.byKey(const ValueKey('reset-account:account-2'));
-    await tester.ensureVisible(resetButton);
-    await tester.tap(resetButton);
-    await tester.pumpAndSettle();
+    Future<void> resetPassword() async {
+      final menu = find.byKey(const ValueKey('admin-member-actions:account-2'));
+      if (menu.evaluate().isNotEmpty) {
+        await tester.tap(menu);
+        await tester.pumpAndSettle();
+      }
+      await tester.tap(find.text('Сбросить пароль'));
+      await tester.pumpAndSettle();
+    }
+
+    await resetPassword();
     expect(find.text('Одноразовая ссылка для @peer'), findsOneWidget);
     expect(
       find.text('https://v.bootybay.ru/reset-password#token=one-time'),
@@ -3302,8 +3313,7 @@ void main() {
     );
 
     api.failResetLink = true;
-    await tester.tap(resetButton);
-    await tester.pumpAndSettle();
+    await resetPassword();
     expect(find.text('Не удалось создать ссылку.'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
@@ -4484,6 +4494,8 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     state.dispose();
   });
+
+  desktopSearchReturn();
 
   testWidgets('search opens a hit in context and returns to the origin', (
     tester,

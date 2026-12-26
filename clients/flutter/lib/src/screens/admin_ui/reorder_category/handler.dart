@@ -11,9 +11,10 @@ extension AdminScreenStateAdminReorderCategoryBindingAction
     on AdminScreenStateContext {
   Future<void> executeAdminReorderCategory(int direction) async {
     final topology = widget.state.topology;
-    if (topology == null || adminCategoryId == null) return;
+    final selected = adminCategoryId ?? topology?.categories.firstOrNull?.id;
+    if (topology == null || selected == null) return;
     await adminTopologyMutations.actions.reorderCategory(
-      adminCategoryId!,
+      selected,
       topology.revision,
       direction,
     );

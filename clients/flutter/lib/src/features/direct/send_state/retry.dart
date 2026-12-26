@@ -10,11 +10,12 @@ extension ConversationRetryDirectSend on ConversationController {
         selectedDirectMessage?.id != pending.directMessageId) {
       return false;
     }
-    return sendDirect(
-      pending.body,
-      replyToId: pending.replyToId,
-      mentionUserIds: pending.mentionUserIds,
-      attachments: pending.attachments,
-    );
+    if (!isReady() ||
+        pending.authorId != user?.accountId ||
+        sendOrigins[clientMessageId] != api.transport.session.baseUrl ||
+        blockedSendRetries.contains(clientMessageId)) {
+      return false;
+    }
+    return queueDirect(pending, retry: true);
   }
 }

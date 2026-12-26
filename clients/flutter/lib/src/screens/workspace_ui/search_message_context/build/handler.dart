@@ -1,3 +1,4 @@
+import '../../workspace_screen/near_voice/layout.dart';
 import 'context_messages/handler.dart';
 import '../../header/component.dart';
 import '../../search_context_message/component.dart';
@@ -19,7 +20,17 @@ extension WorkspaceSearchMessageContextStateBuildAction
   Widget executeWorkspaceSearchMessageContextStateBuild(BuildContext context) {
     final target = widget.state.searchContextMessage;
     final isDirect = target?.kind == SearchMessageKind.directMessage;
-    final backLabel = widget.state.searchContextHeading == 'Контекст ответа'
+    final restore =
+        desktopShell(context) &&
+        (widget.state.workspace.searchOriginChannel != null ||
+            widget.state.workspace.searchOriginDirectMessage != null);
+    void goBack() {
+      unawaited(widget.state.returnFromSearchContext(reopen: restore));
+    }
+
+    final backLabel = restore
+        ? 'Вернуться к поиску'
+        : widget.state.searchContextHeading == 'Контекст ответа'
         ? 'К последним сообщениям'
         : 'Вернуться к беседе';
     final List<WorkspaceSearchContextMessage> messages = isDirect
@@ -80,11 +91,11 @@ extension WorkspaceSearchMessageContextStateBuildAction
               trailing: compact
                   ? IconButton(
                       tooltip: backLabel,
-                      onPressed: widget.state.returnFromSearchContext,
+                      onPressed: goBack,
                       icon: const Icon(Icons.arrow_back, size: 18),
                     )
                   : TextButton.icon(
-                      onPressed: widget.state.returnFromSearchContext,
+                      onPressed: goBack,
                       icon: const Icon(Icons.arrow_back, size: 18),
                       label: Text(backLabel),
                     ),

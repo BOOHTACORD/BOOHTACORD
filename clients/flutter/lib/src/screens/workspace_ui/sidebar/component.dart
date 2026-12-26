@@ -11,6 +11,7 @@ class WorkspaceSidebar extends StatelessWidget {
     super.key,
     required this.state,
     this.showVoiceDock = true,
+    this.conversationTrigger,
     this.onChannelSelected,
     this.onClose,
     this.onSearch,
@@ -18,6 +19,7 @@ class WorkspaceSidebar extends StatelessWidget {
   });
   final AppState state;
   final bool showVoiceDock;
+  final Widget? conversationTrigger;
   final VoidCallback? onChannelSelected;
   final VoidCallback? onClose;
   final VoidCallback? onSearch;
@@ -105,6 +107,7 @@ class WorkspaceSidebar extends StatelessWidget {
                 ),
               ),
             ),
+            ?conversationTrigger,
             if (showVoiceDock && state.voiceChannel != null)
               WorkspaceVoiceDock(state: state),
             const Divider(height: 1),

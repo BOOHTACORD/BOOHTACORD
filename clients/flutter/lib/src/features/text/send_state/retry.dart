@@ -10,11 +10,13 @@ extension ConversationRetryTextSend on ConversationController {
         selectedChannel?.id != pending.channelId) {
       return false;
     }
-    return send(
-      pending.body,
-      replyToId: pending.replyToId,
-      mentionUserIds: pending.mentionUserIds,
-      attachments: pending.attachments,
-    );
+    if (!isReady() ||
+        pending.authorId != user?.accountId ||
+        sendOrigins[clientMessageId] != api.transport.session.baseUrl ||
+        blockedSendRetries.contains(clientMessageId) ||
+        !textAvailable(pending.channelId)) {
+      return false;
+    }
+    return queueText(pending, retry: true);
   }
 }

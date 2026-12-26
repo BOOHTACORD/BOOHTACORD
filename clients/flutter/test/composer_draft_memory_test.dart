@@ -1,9 +1,74 @@
+import 'package:boohtacord_desktop/src/screens/workspace_ui/direct_conversation/component.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
+import 'direct_send_hydration/fixture.dart';
+
 import 'package:boohtacord_desktop/src/models.dart';
 import 'package:boohtacord_desktop/src/services/composer_draft_memory.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   setUp(ComposerDraftMemory.clear);
+
+  testWidgets(
+    'outbox protects composing input, newlines and over-limit drafts',
+    (tester) async {
+      FlutterSecureStorage.setMockInitialValues({});
+      final f = SendFixture();
+      addTearDown(f.dispose);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: WorkspaceDirectConversation(
+              state: f.state,
+              conversation: pair,
+            ),
+          ),
+        ),
+      );
+      final field = find.byType(TextField);
+      final controller = tester.widget<TextField>(field).controller!;
+      await tester.tap(field);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+      expect(
+        find.text('Введите сообщение или прикрепите файл'),
+        findsOneWidget,
+      );
+      controller.value = const TextEditingValue(
+        text: 'one',
+        selection: TextSelection.collapsed(offset: 3),
+        composing: TextRange(start: 0, end: 3),
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      expect(controller.text, 'one');
+      controller.clearComposing();
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+      expect(controller.text, 'one\n');
+      for (final count in [7999, 8000, 8001]) {
+        await tester.enterText(field, 'a' * (count - 1) + '🙂');
+        await tester.pump();
+        expect(find.text('$count / 8000'), findsOneWidget);
+      }
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+      expect(controller.text.runes.length, 8001);
+      expect(f.posts, 0);
+      expect(
+        ComposerDraftMemory.load<DirectChatMessage>(
+          'owner',
+          ComposerDraftKind.directMessage,
+          pair.id,
+        )?.body,
+        controller.text,
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
 
   test(
     'async restore preserves fresh edits and explicit empty draft tombstones',

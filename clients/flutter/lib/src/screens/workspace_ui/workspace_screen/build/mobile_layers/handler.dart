@@ -74,10 +74,7 @@ extension WorkspaceScreenMobileLayersRenderer on WorkspaceScreenStateContext {
           width: (constraints.maxWidth - 40).clamp(0.0, 320.0).toDouble(),
           child: WorkspaceDrawerSurface(
             debugLabel: 'workspace-search',
-            child: WorkspaceWorkspaceSearchPanel(
-              key: ValueKey(widget.state.workspace.searchSessionEpoch),
-              state: widget.state,
-            ),
+            child: workspaceSearchView(widget.state),
           ),
         ),
     ],

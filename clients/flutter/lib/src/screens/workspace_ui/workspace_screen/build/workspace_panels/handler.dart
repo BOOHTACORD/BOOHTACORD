@@ -1,14 +1,17 @@
-import '../../../main_surface/component.dart';
+import '../../near_voice/full.dart';
+import 'conversation.dart';
+import '../../near_voice/layout.dart';
+import '../../near_voice/pane.dart';
 import '../../../members_panel/component.dart';
 import '../../../sidebar/component.dart';
 import '../../../workspace_search_panel/component.dart';
 import '../../../native_bindings.dart';
 import '../../lifecycle/context.dart';
-import '../../../../../widgets/pinned_screen_dock.dart';
 
 extension WorkspaceScreenWorkspacePanelsRenderer
     on WorkspaceScreenStateContext {
   ExcludeFocus renderWorkspaceScreenWorkspacePanels(
+    NearLayout near,
     bool modalOverlayActive,
     bool wide,
     bool medium,
@@ -25,7 +28,9 @@ extension WorkspaceScreenWorkspacePanelsRenderer
         SizedBox(
           key: const ValueKey('workspace-sidebar'),
           width:
-              (wide
+              (near.available
+                  ? 248
+                  : wide
                   ? GcLayout.navWide
                   : medium
                   ? GcLayout.navMedium
@@ -33,43 +38,27 @@ extension WorkspaceScreenWorkspacePanelsRenderer
               1,
           child: WorkspaceSidebar(
             state: widget.state,
-            showVoiceDock: true,
+            showVoiceDock: !near.expanded,
+            conversationTrigger: near.available && !near.full && !near.expanded
+                ? voiceTrigger(near)
+                : roomPinControl,
             onSearch: workspaceToggleSearch,
             searchFocusNode: workspaceSearchTriggerFocus,
           ),
         ),
         const VerticalDivider(width: 1),
         Expanded(
-          child: PinnedScreenDock(
-            mini: pinnedMiniVisible ? pinnedMiniLayer() : null,
-            content: KeyedSubtree(
-              key: const ValueKey('workspace-main-surface'),
-              child: KeyedSubtree(
-                key: workspaceMainSurfaceKey,
-                child: WorkspaceMainSurface(
-                  state: widget.state,
-                  selectedScreenIdentity: workspaceVisibleVoiceScreenIdentity,
-                  onSelectScreen: workspaceSelectVoiceScreen,
-                  pinnedMiniVisible: pinnedMiniVisible,
-                  fullscreenSelection: workspaceFullscreenScreenSelection,
-                  onFullscreenSelectionChanged:
-                      workspaceSetFullscreenScreenSelection,
-                  pinnedScreenIdentity: workspaceVisiblePinnedScreenIdentity,
-                  onOpenMembers: showMemberToggle
-                      ? workspaceToggleMembers
-                      : null,
-                  onSearch: workspaceToggleSearch,
-                  onCapturePttKey: workspaceBeginPttKeyCapture,
-                  capturingPttKey: workspaceCapturingPttKey,
-                  onCaptureVoiceShortcut: workspaceBeginVoiceShortcutCapture,
-                  capturingVoiceShortcut: workspaceCapturingVoiceShortcut,
-                  hardwareKeyboardAvailable:
-                      workspaceShortcutAvailability.hardwareKeyboard,
-                ),
-              ),
-            ),
+          child: renderConversation(
+            near,
+            pinnedMiniVisible,
+            showMemberToggle,
+            pinnedMiniLayer,
           ),
         ),
+        if (near.expanded) ...[
+          const VerticalDivider(width: 1),
+          SizedBox(width: near.width - 1, child: conversationPane()),
+        ],
         if (showPermanentMembers) ...[
           const VerticalDivider(width: 1),
           SizedBox(
@@ -81,10 +70,7 @@ extension WorkspaceScreenWorkspacePanelsRenderer
           const VerticalDivider(width: 1),
           SizedBox(
             width: 380,
-            child: WorkspaceWorkspaceSearchPanel(
-              key: ValueKey(widget.state.workspace.searchSessionEpoch),
-              state: widget.state,
-            ),
+            child: workspaceSearchView(widget.state),
           ),
         ],
       ],

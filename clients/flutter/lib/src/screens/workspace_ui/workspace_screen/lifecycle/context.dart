@@ -12,6 +12,13 @@ abstract class WorkspaceScreenStateContext extends State<WorkspaceScreen>
     debugLabel: 'workspace-main-content',
   );
   final workspacePinnedMiniKey = GlobalKey(debugLabel: 'workspace-pinned-mini');
+  bool workspaceNearWanted = true;
+  String? workspaceFullVoice;
+  int? workspaceFullOrigin;
+  bool workspaceDesktop = false;
+  final workspaceNearTrigger = FocusNode(debugLabel: 'near-trigger');
+  final workspaceNearExpand = FocusNode(debugLabel: 'near-expand');
+  final workspaceNearFocus = FocusNode(debugLabel: 'near-pane');
   bool workspaceShowMobileSidebar = false;
   bool workspaceInitialNavigationApplied = false;
   bool workspaceShowMembersDrawer = false;

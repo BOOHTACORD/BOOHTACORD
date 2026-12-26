@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart';
 
 import '../../../../theme.dart';
 
@@ -11,11 +10,14 @@ class SetupFooter extends StatelessWidget {
     required this.selecting,
     required this.keyboardConstrained,
     required this.selectedName,
+    this.sourceLost = false,
+    this.awaitingDimensions = false,
     required this.onCancel,
     required this.onStart,
   });
   final bool canStart, updating, selecting, keyboardConstrained;
   final String? selectedName;
+  final bool sourceLost, awaitingDimensions;
   final VoidCallback onCancel, onStart;
   @override
   Widget build(BuildContext context) {
@@ -24,17 +26,22 @@ class SetupFooter extends StatelessWidget {
     final keyboardCompact = keyboardConstrained && media.size.width < 400;
     final wrapActions =
         compact || media.textScaler.scale(GcTypography.body) > 18;
-    final sourceStatus = Text(
-      canStart
-          ? 'Выбрано: ${selectedName ?? ''}'
-          : selectedName != null &&
-                defaultTargetPlatform == TargetPlatform.windows
-          ? 'Получаем размер источника…'
-          : 'Сначала выберите экран или окно',
-      overflow: TextOverflow.ellipsis,
-      style: const TextStyle(
-        color: GcColors.textSecondary,
-        fontSize: GcTypography.small,
+    final sourceStatus = Semantics(
+      liveRegion: true,
+      child: Text(
+        sourceLost
+            ? 'Источник исчез. Выберите другой.'
+            : selectedName == null
+            ? 'Сначала выберите экран или окно'
+            : awaitingDimensions
+            ? 'Размер уточняется · Выбрано: $selectedName'
+            : 'Выбрано: $selectedName',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(
+          color: GcColors.textSecondary,
+          fontSize: GcTypography.small,
+        ),
       ),
     );
     final buttons = [

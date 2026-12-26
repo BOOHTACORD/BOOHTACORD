@@ -1,20 +1,35 @@
-import '../category_editor/handler.dart';
+import '../channel_command.dart';
 import '../channel_selection/handler.dart';
-import '../channel_editor/handler.dart';
 import '../../native_bindings.dart';
 import '../../lifecycle/context.dart';
 
 extension RenderAdminCategorySelectionAction on AdminScreenStateContext {
   List<Widget> renderAdminCategorySelection(
-    String? selectedId,
     List<ChannelCategory> categories,
+    String? expandedCategoryId,
     ChannelCategory? selectedCategory,
-    List<GuildChannel> channels,
     GuildChannel? selectedChannel,
   ) => [
+    TopologyTree(
+      categories: categories,
+      selectedCategoryId: expandedCategoryId,
+      selectedChannelId: selectedChannel?.id,
+      onCategorySelected: (category) {
+        if (adminBusy) return;
+        if (category.id == expandedCategoryId) {
+          adminCollapsedTopologyCategories.add(category.id);
+        } else {
+          adminCollapsedTopologyCategories.remove(category.id);
+        }
+        selectTopologyTarget(category, null);
+      },
+      onChannelSelected: (channel) =>
+          selectTopologyTarget(selectedCategory, channel),
+    ),
+    const SizedBox(height: 16),
     DropdownButtonFormField<String>(
-      key: ValueKey(selectedId),
-      initialValue: selectedId,
+      key: ValueKey('category:${selectedCategory?.id}'),
+      initialValue: selectedCategory?.id,
       isExpanded: true,
       decoration: const InputDecoration(labelText: 'Раздел'),
       items: [
@@ -23,29 +38,15 @@ extension RenderAdminCategorySelectionAction on AdminScreenStateContext {
       ],
       onChanged: adminBusy
           ? null
-          : (value) => adminMutateView(() {
-              adminCategoryId = value;
-              final category = categories
-                  .where((item) => item.id == value)
-                  .firstOrNull;
-              adminCategoryRename.text = category?.name ?? '';
-              adminChannelId = null;
-              adminChannelRename.clear();
-              adminChannelDescription.clear();
-            }),
+          : (value) {
+              adminCollapsedTopologyCategories.remove(value);
+              selectTopologyTarget(
+                categories.where((item) => item.id == value).firstOrNull,
+                null,
+              );
+            },
     ),
-    if (selectedCategory != null) ...[
-      ...renderAdminCategoryEditor(selectedCategory, categories),
-      ...renderAdminChannelSelection(channels),
-      ...renderAdminChannelEditor(selectedChannel, channels),
-    ],
-    const Divider(height: 32),
-    TextField(
-      controller: adminChannelName,
-      enabled: !adminBusy && categories.isNotEmpty,
-      maxLength: 80,
-      decoration: const InputDecoration(labelText: 'Новый канал'),
-      onSubmitted: (_) => adminCreateChannel(),
-    ),
+    if (selectedCategory != null)
+      ...renderAdminChannelSelection(selectedCategory, selectedChannel),
   ];
 }

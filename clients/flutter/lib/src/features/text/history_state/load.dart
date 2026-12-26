@@ -25,9 +25,7 @@ extension ConversationLoadChannelHistory on ConversationController {
         if (!current()) return;
         if (textHistoryLoadSequence == loadSequence &&
             selectedChannel?.id == channel.id) {
-          acknowledgeMessageIds(
-            page.messages.map((message) => message.clientMessageId),
-          );
+          acknowledgeText(page.messages);
           messages = withPendingText(channel.id, page.messages);
           nextMessageCursor = page.nextCursor;
         }

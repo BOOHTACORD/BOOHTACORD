@@ -1,3 +1,4 @@
+import '../near_voice/layout.dart';
 import '../../native_bindings.dart';
 
 import '../lifecycle/context.dart';
@@ -31,7 +32,8 @@ extension RestoreWorkspacePanelFocusAction on WorkspaceScreenStateContext {
         current == WorkspacePanel.none &&
         widget.state.workspace.restoreSearchLauncherFocus) {
       final compact =
-          MediaQuery.sizeOf(context).width < GcLayout.mobileBreakpoint;
+          MediaQuery.sizeOf(context).width <
+          (desktopShell(context) ? 800 : GcLayout.mobileBreakpoint);
       if (compact) {
         workspaceMutateView(() => workspaceShowMobileSidebar = true);
       }

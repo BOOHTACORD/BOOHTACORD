@@ -16,12 +16,7 @@ extension AdminScreenStateAdminBuildAdminAccountDesktopRowBindingAction
   Widget executeAdminBuildAdminAccountDesktopRow(AdminAccount account) {
     final draft = adminAccountDrafts[account.accountId];
     final busy = adminBusyAccountIds.contains(account.accountId);
-    final sameVoiceParticipant =
-        widget.state.voiceChannel != null &&
-        widget.state.room?.remoteParticipants.values.any((participant) {
-              return participant.metadata == 'account:${account.accountId}';
-            }) ==
-            true;
+    final sameVoiceParticipant = adminSharesVoice(account);
     final avatarColor = adminMemberAvatarColor(account.accountId);
     final initials = adminMemberInitials(account.displayName);
     return Container(
@@ -37,7 +32,22 @@ extension AdminScreenStateAdminBuildAdminAccountDesktopRowBindingAction
         children: [
           Row(
             children: [
-              ...renderAdminMemberIdentity(avatarColor, initials, account),
+              CircleAvatar(
+                radius: 20,
+                backgroundColor: avatarColor,
+                child: Text(
+                  initials,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: AdminMemberIdentity(
+                  account,
+                  key: ValueKey('admin-identity:${account.accountId}'),
+                ),
+              ),
+              const SizedBox(width: 12),
               ...renderAdminMemberControls(
                 account,
                 draft,
@@ -47,6 +57,7 @@ extension AdminScreenStateAdminBuildAdminAccountDesktopRowBindingAction
             ],
           ),
           adminAccountChanges(account),
+          adminSaveFeedback(account),
         ],
       ),
     );

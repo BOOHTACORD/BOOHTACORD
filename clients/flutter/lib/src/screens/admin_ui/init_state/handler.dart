@@ -14,13 +14,19 @@ mixin AdminScreenStateInitStateBinding on AdminScreenStateContext {
 extension AdminScreenStateInitStateBindingAction on AdminScreenStateContext {
   void executeAdminInitState() {
     adminSelectedAdminSection = widget.state.workspace.adminSection;
+    final initial = widget.state.topology?.categories.firstOrNull;
+    adminCategoryId = initial?.id;
+    adminCreateCategoryId = initial?.id;
+    adminCategoryRename.text = initial?.name ?? '';
     adminTopologyMutations = AdminTopologyMutationController(
       api: widget.state.api,
       topologyProvider: () => widget.state.topology,
       refreshTopology: widget.state.refreshTopology,
-      confirm: (confirmation) {
+      confirm: (confirmation) async {
+        final target = (adminCategoryId, adminChannelId, adminOpenTask);
+        final ticket = widget.state.workspace.scope.capture();
         final accountId = widget.state.session.user?.accountId;
-        return showConfirmationDialog<bool>(
+        final approved = await showConfirmationDialog<bool>(
           context: context,
           cancelOn: widget.state,
           shouldCancel: () =>
@@ -44,6 +50,13 @@ extension AdminScreenStateInitStateBindingAction on AdminScreenStateContext {
             ],
           ),
         );
+        return mounted &&
+            ticket.isActive &&
+            adminAccountsCurrent &&
+            adminSelectedAdminSection == AdminSection.channels &&
+            target == (adminCategoryId, adminChannelId, adminOpenTask) &&
+            (confirmation.stillCurrent?.call() ?? true) &&
+            approved == true;
       },
     )..addListener(adminOnTopologyMutationChanged);
     WidgetsBinding.instance.addObserver(this);

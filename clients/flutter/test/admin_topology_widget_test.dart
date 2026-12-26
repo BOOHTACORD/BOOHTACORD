@@ -21,6 +21,11 @@ Future<AppState> _openChannels(WidgetTester tester, TopologyTestApi api) async {
   await tester.pump();
   await tester.tap(find.byKey(const ValueKey('admin-section-tab-channels')));
   await tester.pumpAndSettle();
+  final move = find.byKey(const ValueKey('admin-task-move'));
+  await tester.ensureVisible(move);
+  await tester.pumpAndSettle();
+  await tester.tap(move);
+  await tester.pumpAndSettle();
   expect(
     tester
         .widget<OutlinedButton>(
@@ -348,7 +353,13 @@ void main() {
       state.dispose();
     });
 
-    await tester.tap(find.widgetWithText(OutlinedButton, 'Раздел выше'));
+    final reorder = tester
+        .widget<OutlinedButton>(
+          find.widgetWithText(OutlinedButton, 'Раздел выше'),
+        )
+        .onPressed!;
+    reorder();
+    reorder();
     await tester.pump();
     expect(api.revisions, [1]);
     expect(
@@ -365,9 +376,14 @@ void main() {
           .onPressed,
       isNull,
     );
+    expect(find.text('Выполняем действие…'), findsOneWidget);
     expect(
-      tester.widget<TextField>(find.byType(TextField).first).enabled,
-      isFalse,
+      tester
+          .widget<DropdownButtonFormField<String>>(
+            find.byType(DropdownButtonFormField<String>).first,
+          )
+          .onChanged,
+      isNull,
     );
 
     api.pending!.complete();
@@ -416,6 +432,11 @@ void main() {
     await tester.tap(find.text('Общее').last);
     await tester.pumpAndSettle();
 
+    final edit = find.byKey(const ValueKey('admin-task-edit'));
+    await tester.ensureVisible(edit);
+    await tester.pumpAndSettle();
+    await tester.tap(edit);
+    await tester.pumpAndSettle();
     final descriptionField = find.byWidgetPredicate(
       (widget) =>
           widget is TextField &&
@@ -427,6 +448,8 @@ void main() {
       'Старое описание',
     );
     await tester.enterText(descriptionField, 'Новое описание');
+    await tester.ensureVisible(find.text('Сохранить описание'));
+    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(OutlinedButton, 'Сохранить описание'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));

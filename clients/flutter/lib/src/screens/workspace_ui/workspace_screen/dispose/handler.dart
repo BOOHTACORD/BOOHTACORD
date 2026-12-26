@@ -24,6 +24,9 @@ extension WorkspaceScreenStateDisposeAction on WorkspaceScreenStateContext {
     }
     unawaited(widget.state.setPushToTalkPressed(false));
     widget.state.removeListener(workspaceWorkspaceChanged);
+    workspaceNearTrigger.dispose();
+    workspaceNearExpand.dispose();
+    workspaceNearFocus.dispose();
     workspaceSearchTriggerFocus.dispose();
   }
 }

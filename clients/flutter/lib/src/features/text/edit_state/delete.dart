@@ -5,10 +5,13 @@ extension ConversationDeleteText on ConversationController {
     final active = admission(selection: true);
     if (!active()) return;
     if (message.id.startsWith('optimistic:')) {
-      if (message.sendStatus != MessageSendStatus.failed) return;
-      pendingTextSends.remove(message.clientMessageId);
-      blockedSendRetries.remove(message.clientMessageId);
-      sendRetryIds.removeWhere((_, id) => id == message.clientMessageId);
+      final id = message.clientMessageId;
+      if (id == null ||
+          message.sendStatus != MessageSendStatus.failed ||
+          !identical(pendingTextSends[id], message)) {
+        return;
+      }
+      forgetSend(id);
       messages = messages.where((row) => row.id != message.id).toList();
       changed();
       return;

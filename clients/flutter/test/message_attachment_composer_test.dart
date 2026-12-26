@@ -54,6 +54,7 @@ void main() {
     expect(find.text('Вставить'), findsNothing);
     expect(find.text('До 10 файлов · 25 МБ каждый'), findsNothing);
 
+    state.sending = true; // An earlier message is still awaiting its receipt.
     await key.currentState!.pickFiles();
     await tester.pumpAndSettle();
 
@@ -441,6 +442,49 @@ void main() {
 
     expect(state.uploadedNames, isEmpty);
   });
+
+  testWidgets(
+    'outbox upload cannot cross account replacement in the same channel',
+    (tester) async {
+      final gate = Completer<void>();
+      final state = _UploadState()..uploadGate = gate;
+      addTearDown(state.dispose);
+      final controller = TextEditingController();
+      final focusNode = FocusNode();
+      addTearDown(controller.dispose);
+      addTearDown(focusNode.dispose);
+      final key = GlobalKey<MessageAttachmentComposerState>();
+      final changes = <List<MessageAttachment>>[];
+      Widget composer() => MaterialApp(
+        home: Scaffold(
+          body: MessageAttachmentComposer(
+            key: key,
+            state: state,
+            channelId: 'text-a',
+            textController: controller,
+            focusNode: focusNode,
+            attachments: const [],
+            onChanged: changes.add,
+            onPending: (_) {},
+          ),
+        ),
+      );
+      await tester.pumpWidget(composer());
+      final upload = key.currentState!.addClipboardImage(
+        Uint8List(3),
+        fileName: 'old.png',
+      );
+      await tester.pump();
+      expect(state.uploadedNames, ['old.png']);
+      state.user = const SessionUser(accountId: 'other', role: 'MEMBER');
+      await tester.pumpWidget(composer());
+      gate.complete();
+      await upload;
+      await tester.pumpAndSettle();
+      expect(changes, isEmpty);
+      expect(find.textContaining('old.png'), findsNothing);
+    },
+  );
 
   testWidgets('shows progress for the active file before the server responds', (
     tester,

@@ -13,6 +13,7 @@ String voicePlaybackWorkspaceStatus(
     VoicePhase.reconnecting => 'Восстанавливаем голосовое соединение',
     VoicePhase.leaving => 'Завершаем голосовое подключение',
     VoicePhase.connected || VoicePhase.listener => 'Голос подключён',
-    _ => 'В голосовом канале',
+    VoicePhase.error => 'Ошибка подключения к голосу',
+    VoicePhase.idle => 'Голос не подключён',
   };
 }

@@ -5,12 +5,21 @@ import '../../../../theme.dart';
 import '../../capture/update_notice.dart';
 
 class SetupHeader extends StatelessWidget {
-  const SetupHeader({super.key, required this.updating, required this.onClose});
-  final bool updating;
+  const SetupHeader({
+    super.key,
+    required this.updating,
+    this.selecting = false,
+    required this.onClose,
+  });
+  final bool updating, selecting;
   final VoidCallback onClose;
   @override
   Widget build(BuildContext context) {
-    final compact = MediaQuery.sizeOf(context).width < 400;
+    final compact =
+        MediaQuery.sizeOf(context).width < 400 ||
+        (selecting &&
+            MediaQuery.textScalerOf(context).scale(14) > 18 &&
+            MediaQuery.sizeOf(context).width >= 640);
     final title = Text(
       'Демонстрация экрана',
       style: TextStyle(

@@ -12,7 +12,8 @@ extension ConversationCleanup on ConversationController {
     clearText();
     clearDirect();
     sending = false;
-    sendRetryIds.clear();
+    releasePendingDeliveries();
+    sendOrigins.clear();
     blockedSendRetries.clear();
     pendingTextSends.clear();
     pendingDirectSends.clear();

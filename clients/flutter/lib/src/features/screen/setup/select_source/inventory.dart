@@ -11,6 +11,13 @@ class SourceInventory extends ChangeNotifier {
   final subscriptions = <StreamSubscription<rtc.DesktopCapturerSource>>[];
   rtc.SourceType type = rtc.SourceType.Screen;
   String? selectedId;
+  bool selectionLost = false;
+  final _removedDuringLoad = <String>{};
+  void _loseSelection() {
+    selectionLost = selectedId != null || selectionLost;
+    selectedId = null;
+  }
+
   String? error;
   bool loading = true;
   bool disposed = false;
@@ -23,14 +30,25 @@ class SourceInventory extends ChangeNotifier {
       return;
     }
     final capturer = this.capturer ?? rtc.desktopCapturer;
+    subscriptions.add(
+      capturer.onAdded.stream.listen((source) {
+        if (disposed || source.type != type) return;
+        _removedDuringLoad.remove(source.id);
+        sources[source.id] = source;
+        notifyListeners();
+      }),
+    );
     for (final stream in [
-      capturer.onAdded.stream,
       capturer.onThumbnailChanged.stream,
       capturer.onNameChanged.stream,
     ]) {
       subscriptions.add(
         stream.listen((source) {
-          if (disposed || source.type != type) return;
+          if (disposed ||
+              source.type != type ||
+              !sources.containsKey(source.id)) {
+            return;
+          }
           sources[source.id] = source;
           notifyListeners();
         }),
@@ -38,9 +56,10 @@ class SourceInventory extends ChangeNotifier {
     }
     subscriptions.add(
       capturer.onRemoved.stream.listen((source) {
-        if (disposed) return;
+        if (disposed || source.type != type) return;
+        if (loading) _removedDuringLoad.add(source.id);
         sources.remove(source.id);
-        if (selectedId == source.id) selectedId = null;
+        if (selectedId == source.id) _loseSelection();
         notifyListeners();
       }),
     );
@@ -55,6 +74,7 @@ class SourceInventory extends ChangeNotifier {
     if (disposed || !enabled) return;
     final expected = ++generation;
     final requested = type;
+    _removedDuringLoad.clear();
     loading = true;
     error = null;
     notifyListeners();
@@ -66,8 +86,15 @@ class SourceInventory extends ChangeNotifier {
       if (disposed || expected != generation) return;
       sources
         ..clear()
-        ..addEntries(result.map((source) => MapEntry(source.id, source)));
-      if (!sources.containsKey(selectedId)) selectedId = null;
+        ..addEntries(
+          result
+              .where(
+                (s) =>
+                    s.type == requested && !_removedDuringLoad.contains(s.id),
+              )
+              .map((source) => MapEntry(source.id, source)),
+        );
+      if (!sources.containsKey(selectedId)) _loseSelection();
       loading = false;
       notifyListeners();
     } catch (_) {
@@ -88,12 +115,15 @@ class SourceInventory extends ChangeNotifier {
   void selectType(rtc.SourceType value) {
     if (type == value) return;
     type = value;
+    selectionLost = false;
     selectedId = null;
     sources.clear();
     unawaited(load());
   }
 
   void select(String id) {
+    if (!sources.containsKey(id)) return;
+    selectionLost = false;
     selectedId = id;
     notifyListeners();
   }

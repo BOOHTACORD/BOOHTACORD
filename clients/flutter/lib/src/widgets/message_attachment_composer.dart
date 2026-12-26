@@ -40,18 +40,47 @@ class MessageAttachmentComposer extends StatefulWidget {
 
 class MessageAttachmentComposerState extends State<MessageAttachmentComposer> {
   bool _pending = false;
+  bool get hasFailures => _failedFiles.isNotEmpty;
   String? _error;
   final List<_AttachmentSource> _failedFiles = [];
   String? _activeName;
   int? _activePercent;
   int _generation = 0;
+  late bool Function() _ownerCurrent;
+
+  void _captureOwner() {
+    final state = widget.state;
+    final session = state.conversation.admission();
+    final account = state.user?.accountId;
+    final origin = state.api.transport.session.baseUrl;
+    _ownerCurrent = () =>
+        identical(state, widget.state) &&
+        session() &&
+        account == state.user?.accountId &&
+        origin == state.api.transport.session.baseUrl;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _captureOwner();
+  }
+
+  // A file picker or clipboard read can still be open when Enter is pressed.
+  void draftAccepted() {
+    _generation++;
+    _error = null;
+  }
 
   String get _scope => widget.channelId == null
       ? 'dm:${widget.directMessageId}'
       : 'text:${widget.channelId}';
 
   bool _isCurrent(int generation, String scope) =>
-      mounted && _generation == generation && _scope == scope;
+      mounted &&
+      _ownerCurrent() &&
+      _generation == generation &&
+      _scope == scope;
 
   Future<void> pickFiles() => _pick();
 
@@ -61,23 +90,27 @@ class MessageAttachmentComposerState extends State<MessageAttachmentComposer> {
     final oldScope = oldWidget.channelId == null
         ? 'dm:${oldWidget.directMessageId}'
         : 'text:${oldWidget.channelId}';
-    if (oldScope != _scope) {
+    if (oldScope != _scope || !_ownerCurrent()) {
+      _captureOwner();
       _generation++;
       _failedFiles.clear();
       _pending = false;
       _error = null;
       _activeName = null;
       _activePercent = null;
+      final generation = _generation;
       if (oldWidget.onPending != widget.onPending) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) widget.onPending(false);
+          if (mounted && !_pending && generation == _generation) {
+            widget.onPending(false);
+          }
         });
       }
     }
   }
 
   Future<void> _pick() async {
-    if (_pending || widget.state.sending) return;
+    if (_pending) return;
     final remaining = 10 - widget.attachments.length - _failedFiles.length;
     if (remaining <= 0) {
       setState(
@@ -115,7 +148,6 @@ class MessageAttachmentComposerState extends State<MessageAttachmentComposer> {
   }
 
   Future<void> pasteFromClipboard() async {
-    if (widget.state.sending) return;
     final generation = _generation;
     final scope = _scope;
     final originalValue = widget.textController.value;
@@ -175,7 +207,7 @@ class MessageAttachmentComposerState extends State<MessageAttachmentComposer> {
         );
       }
     }
-    widget.focusNode.requestFocus();
+    if (_isCurrent(generation, scope)) widget.focusNode.requestFocus();
   }
 
   void _insertText(String text, TextEditingValue value) {
@@ -200,7 +232,7 @@ class MessageAttachmentComposerState extends State<MessageAttachmentComposer> {
     int? expectedGeneration,
     String? expectedScope,
   }) async {
-    if (_pending || widget.state.sending) return;
+    if (_pending) return;
     final generation = expectedGeneration ?? _generation;
     final scope = expectedScope ?? _scope;
     if (!_isCurrent(generation, scope)) return;
@@ -219,7 +251,7 @@ class MessageAttachmentComposerState extends State<MessageAttachmentComposer> {
   }
 
   Future<void> _retry(_AttachmentSource file) async {
-    if (_pending || widget.state.sending || !_failedFiles.contains(file)) {
+    if (_pending || !_failedFiles.contains(file)) {
       return;
     }
     setState(() => _failedFiles.remove(file));
@@ -366,7 +398,7 @@ class MessageAttachmentComposerState extends State<MessageAttachmentComposer> {
                   '${attachment.originalName} · ${_sizeLabel(attachment.sizeBytes)}',
                   overflow: TextOverflow.ellipsis,
                 ),
-                onDeleted: _pending || widget.state.sending
+                onDeleted: _pending
                     ? null
                     : () => widget.onChanged(
                         widget.attachments
@@ -387,10 +419,8 @@ class MessageAttachmentComposerState extends State<MessageAttachmentComposer> {
                 child: InputChip(
                   avatar: const Icon(Icons.error_outline, size: 17),
                   label: Text('${file.name} · не загружено'),
-                  onPressed: _pending || widget.state.sending
-                      ? null
-                      : () => _retry(file),
-                  onDeleted: _pending || widget.state.sending
+                  onPressed: _pending ? null : () => _retry(file),
+                  onDeleted: _pending
                       ? null
                       : () => setState(() => _failedFiles.remove(file)),
                 ),
