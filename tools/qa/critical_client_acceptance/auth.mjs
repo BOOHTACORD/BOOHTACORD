@@ -17,7 +17,12 @@ export async function registration(browser, input, report) {
       await page.getByLabel('Логин', { exact: true }).fill('qa_flow')
       await page.getByLabel('Пароль', { exact: true }).fill('abcdefghijk')
       await page.locator('.authentication-submit').click()
-      await expect(page.getByRole('alert')).toContainText('от 12 до 128')
+      const invalidPassword = page.getByLabel('Пароль', { exact: true })
+      await expect(invalidPassword).toBeFocused()
+      await expect(invalidPassword).toHaveAttribute('aria-invalid', 'true')
+      await expect(invalidPassword).toHaveAccessibleDescription(/от 12 до 128/)
+      await expect(page.getByLabel('Логин', { exact: true })).toHaveAttribute('aria-invalid', 'false')
+      await expect(page.getByRole('alert')).toHaveCount(0)
       assert.equal(registrations, 0)
       await page.screenshot({ path: input.directory+'/registration-short-password.png' })
       const password = input.password+' é🙂е́ '

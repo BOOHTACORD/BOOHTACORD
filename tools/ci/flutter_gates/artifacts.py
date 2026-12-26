@@ -4,6 +4,8 @@ import json
 import re
 from tools.build.android.signature import APPLICATION
 from .recent_bug_visuals import VISUALS as RECENT_BUG_VISUALS
+from .scenario_inventory import FILES as SCENARIOS
+from tools.ci.artifact_policy import capture_data
 VISUALS = (
     'R14-navigation-top.png', 'maintenance-banner-safe-area-390x800.png',
     'flutter-screen-audience-viewer-strip-1024x92@2x.png',
@@ -77,6 +79,11 @@ VISUALS += tuple(
     for width, scale in ((393, 1), (393, 2), (1440, 1)) for position in ('top', 'bottom')) + RECENT_BUG_VISUALS
 
 
+# Existing PNG names remain stable. New files are finite, profile-measured
+# companions, not a JSON glob.
+VISUALS += tuple(name for name in SCENARIOS if name not in VISUALS)
+
+
 def regular(path, maximum):
     if path.is_symlink() or path.resolve() != path or not path.is_file() or not 0 < path.stat().st_size <= maximum:
         raise ValueError('Required public CI artifact is missing, indirect, empty or oversized')
@@ -89,6 +96,10 @@ def visuals(directory):
     result = {}
     for name in VISUALS:
         path = directory / name
+        if path.suffix == '.json':
+            raw, digest = capture_data.payload(path, '.json')
+            result[name] = {'bytes': len(raw), 'sha256': digest}
+            continue
         result[name] = regular(path, 16 * 1024 * 1024)
         with path.open('rb') as stream:
             header = stream.read(33)

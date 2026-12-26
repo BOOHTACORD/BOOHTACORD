@@ -38,7 +38,7 @@ def finish(root, identity, upstream_status):
         if identity['component'] == 'flutter':
             measured = {}
             for name, path in files.items():
-                raw, digest = data.payload(path, '.png')
+                raw, digest = data.payload(path, path.suffix)
                 measured[name] = {'bytes': len(raw), 'sha256': digest}
             data.require(part.get('artifacts') == measured)
     report = {'schema_version': 1, 'kind': 'synthetic-capture-publication',

@@ -3,7 +3,7 @@ import json
 import re
 import shutil
 from pathlib import Path
-from . import capture_data as data
+from . import capture_data as data, scenario_evidence
 
 
 def pack(files, destination, identity):
@@ -69,6 +69,15 @@ def verify(directory, expected_identity):
     for name, (digest, size, extension) in blobs.items():
         raw, actual = data.payload(directory / name, extension)
         data.require(actual == digest and len(raw) == size)
+    if expected_identity['component'] == 'flutter':
+        source = {name: directory / item['payload'] for name, item in files.items()}
+        publication = source.get('capture-publication.json')
+        success = False
+        if publication is not None:
+            report = data.strict_json(publication.read_bytes())
+            data.require(type(report) is dict and report.get('upstream_status') in ('success', 'failure', 'cancelled'))
+            success = report['upstream_status'] == 'success'
+        scenario_evidence.validate(source, expected_identity, success=success)
     return value
 
 

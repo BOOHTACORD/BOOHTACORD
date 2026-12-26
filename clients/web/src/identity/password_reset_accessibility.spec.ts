@@ -8,6 +8,6 @@ describe('password reset field descriptions', () => {
     const passwordInput = screen.match(/<input[^>]+v-model="password"[^>]*>/)?.[0]
     expect(passwordInput).toBeDefined()
     expect(screen).toMatch(/<p[^>]+id="password-reset-length-hint"[^>]*>От 12 до 128 символов\.<\/p>/)
-    expect(passwordInput).toContain("error ? 'password-reset-length-hint password-reset-error' : 'password-reset-length-hint'")
+    expect(passwordInput).toContain("invalidField === 'password' ? 'password-reset-length-hint password-reset-error' : 'password-reset-length-hint'")
   })
 })

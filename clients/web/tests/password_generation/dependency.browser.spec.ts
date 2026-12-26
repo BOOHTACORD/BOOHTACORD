@@ -17,6 +17,7 @@ test('unavailable login keeps masked editable credentials and waits for delibera
   await expect(password).toHaveValue('synthetic password')
   await expect(password).toHaveAttribute('type', 'password')
   await expect(password).toBeEditable()
+  await expect(page.locator('[aria-invalid="true"]')).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Войти', exact: true })).toBeEnabled()
   await page.waitForTimeout(1200)
   expect(requests).toBe(1)
@@ -24,4 +25,36 @@ test('unavailable login keeps masked editable credentials and waits for delibera
   await page.screenshot({ path: test.info().outputPath('auth-unavailable.png'), fullPage: true })
   await page.getByRole('button', { name: 'Войти', exact: true }).click()
   await expect.poll(() => requests).toBe(2)
+})
+
+test('account creation switches to login and retries only login', async ({ page }) => {
+  let registrations = 0
+  let logins = 0
+  await page.route('**/api/v1/auth/register', async route => {
+    registrations++
+    await route.fulfill({ status: 201 })
+  })
+  await page.route('**/api/v1/auth/login', async route => {
+    logins++
+    await route.fulfill({ status: 401 })
+  })
+  await page.goto('/tests/password_generation/fixture.html')
+  await page.getByRole('button', { name: 'Создать аккаунт' }).click()
+  await expect(page.getByRole('heading')).toContainText('Создать аккаунт')
+  const login = page.getByLabel('Логин', { exact: true })
+  const password = page.getByLabel('Пароль', { exact: true })
+  await login.fill('!')
+  await password.fill('example-for-test')
+  await password.press('Enter')
+  await expect(login).toBeFocused()
+  await expect(login).toHaveAccessibleDescription(/Логин/)
+  await expect(password).toHaveAttribute('aria-invalid', 'false')
+  await login.fill('member')
+  await password.press('Enter')
+  await expect(page.getByRole('alert')).toContainText('Не удалось войти')
+  await expect(page.locator('[aria-invalid="true"]')).toHaveCount(0)
+  await expect(password).toHaveAttribute('autocomplete', 'current-password')
+  await page.getByRole('button', { name: 'Войти', exact: true }).click()
+  await expect.poll(() => logins).toBe(2)
+  expect(registrations).toBe(1)
 })

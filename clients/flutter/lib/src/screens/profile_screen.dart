@@ -8,6 +8,7 @@ import '../app_state.dart';
 import '../app/workspace_access/panel_exit.dart';
 import '../design/action_button.dart';
 import 'request_logout.dart';
+import 'profile_password_form.dart';
 import '../features/admin/confirmation/dialog.dart';
 import '../features/session/own_sessions/panel.dart';
 import '../features/updates/status_card.dart';
@@ -42,8 +43,8 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen> {
   final _titleFocus = FocusNode(debugLabel: 'profile-screen-title');
   final _displayName = TextEditingController();
-  final _currentPassword = TextEditingController();
-  final _newPassword = TextEditingController();
+  bool _passwordDirty = false;
+  late String? _profileAccountId;
   String? _status;
   String? _profileSaveStatus;
   late String _loadedName;
@@ -54,6 +55,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     super.initState();
     widget.state.workspace.panelExit.register(this, _canLeave);
     _selectedSection = widget.state.workspace.profileSection;
+    _profileAccountId = widget.state.profile?.accountId;
     _loadedName = widget.state.profile?.displayName ?? '';
     _displayName.text = _loadedName;
     _displayName.addListener(_onDisplayNameChanged);
@@ -78,6 +80,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
       widget.state.workspace.panelExit.register(this, _canLeave);
     }
     _selectedSection = widget.state.workspace.profileSection;
+    if (oldWidget.state != widget.state ||
+        _profileAccountId != widget.state.profile?.accountId ||
+        _selectedSection != ProfileSection.security) {
+      _passwordDirty = false;
+      _profileAccountId = widget.state.profile?.accountId;
+    }
     final value = widget.state.profile?.displayName ?? '';
     if (_displayName.text == _loadedName && value != _loadedName) {
       _displayName.text = value;
@@ -91,8 +99,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     _titleFocus.dispose();
     _displayName.removeListener(_onDisplayNameChanged);
     _displayName.dispose();
-    _currentPassword.dispose();
-    _newPassword.dispose();
     super.dispose();
   }
 
@@ -122,27 +128,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ? 'Есть несохранённые изменения'
       : _profileSaveStatus ?? 'Изменения не внесены';
 
-  Future<void> _savePassword() async {
-    if (widget.state.profileSaving) return;
-    final ticket = widget.state.session.scope.capture();
-    setState(() => _status = null);
-    final saved = await widget.state.updatePassword(
-      _currentPassword.text,
-      _newPassword.text,
-    );
-    if (mounted && ticket.isActive && saved) {
-      _currentPassword.clear();
-      _newPassword.clear();
-      setState(() => _status = 'Пароль изменён. Другие сессии завершены.');
-    }
-  }
-
-  bool get _hasUnsavedSecurityChanges {
-    final savedName = widget.state.profile?.displayName ?? '';
-    return _displayName.text != savedName ||
-        _currentPassword.text.isNotEmpty ||
-        _newPassword.text.isNotEmpty;
-  }
+  bool get _hasUnsavedSecurityChanges => _displayNameChanged || _passwordDirty;
 
   FutureOr<bool> _canLeave() {
     if (!mounted || widget.state.profileSaving) return false;
@@ -254,7 +240,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   void _selectSection(ProfileSection section) {
     if (_selectedSection == section) return;
+    if (_passwordDirty) {
+      unawaited(_requestLeave(() => _openSection(section)));
+      return;
+    }
+    _openSection(section);
+  }
+
+  void _openSection(ProfileSection section) {
     setState(() {
+      _passwordDirty = false;
       _selectedSection = section;
       widget.state.workspace.profileSection = section;
       _status = null;
@@ -503,25 +498,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
           style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: 16),
-        TextField(
-          controller: _currentPassword,
-          obscureText: true,
-          decoration: const InputDecoration(labelText: 'Текущий пароль'),
-        ),
-        const SizedBox(height: 16),
-        TextField(
-          controller: _newPassword,
-          obscureText: true,
-          decoration: const InputDecoration(labelText: 'Новый пароль'),
-        ),
-        const SizedBox(height: 16),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: ActionButton(
-            onPressed: _savePassword,
-            loading: widget.state.profileSaving,
-            label: 'Обновить пароль',
-          ),
+        ProfilePasswordForm(
+          key: ValueKey((widget.state, profile.accountId)),
+          owner: widget.state.profileOwner,
+          onDirtyChanged: (dirty) => _passwordDirty = dirty,
         ),
         const SizedBox(height: 32),
         const Divider(height: 1, color: GcColors.border),

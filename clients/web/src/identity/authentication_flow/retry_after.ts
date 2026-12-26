@@ -36,10 +36,14 @@ export async function capacityError(response: Response): Promise<AuthenticationC
     if (typeof body !== 'object' || body === null || !('error' in body)) return null
     const error = body.error
     if (typeof error !== 'object' || error === null || !('code' in error) || error.code !== 'AUTH_BUSY') return null
-    const date = Date.parse(response.headers.get('date') ?? '')
-    return new AuthenticationCapacityError(retryAfterSeconds(response.headers.get('retry-after'),
-      Number.isFinite(date) ? date : Date.now()))
+    return capacityFromHeaders(response)
   } catch {
     return null
   }
+}
+
+export function capacityFromHeaders(response: Response) {
+  const date = Date.parse(response.headers.get('date') ?? '')
+  return new AuthenticationCapacityError(retryAfterSeconds(response.headers.get('retry-after'),
+    Number.isFinite(date) ? date : Date.now()))
 }

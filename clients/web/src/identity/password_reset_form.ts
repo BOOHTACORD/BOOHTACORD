@@ -9,16 +9,23 @@ export function createPasswordResetForm(finish: (password: string) => Promise<vo
   const pending = ref(false)
   const completed = ref(false)
   const unusable = ref(false)
+  const invalidField = ref<'password' | 'confirmation' | null>(null)
+  function clearError() {
+    invalidField.value = null
+    error.value = null
+  }
   const error = ref<string | null>(null)
 
   async function submit(): Promise<void> {
     if (pending.value || completed.value || unusable.value) return
-    error.value = null
+    clearError()
     if (!validCodePointLength(password.value, 12, 128)) {
+      invalidField.value = 'password'
       error.value = 'Пароль должен содержать от 12 до 128 символов.'
       return
     }
     if (password.value !== confirmation.value) {
+      invalidField.value = 'confirmation'
       error.value = 'Пароли не совпадают.'
       return
     }
@@ -41,5 +48,5 @@ export function createPasswordResetForm(finish: (password: string) => Promise<vo
     }
   }
 
-  return { password, confirmation, pending, completed, unusable, error, submit }
+  return { password, confirmation, pending, completed, unusable, invalidField, clearError, error, submit }
 }

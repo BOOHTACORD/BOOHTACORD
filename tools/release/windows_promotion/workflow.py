@@ -10,6 +10,12 @@ PERMISSIONS={'push-candidate':{'contents':'write','pull-requests':'read'},
 def validate(documents):
     try:
         workflow=documents['promote-windows-client-update.yaml'];jobs=workflow['jobs']
+        field = workflow['on']['workflow_dispatch']['inputs']['install_artifact']
+        require(field['required'] == 'true' and field['type'] == 'string' and 'default' not in field)
+        prepare = [step for step in jobs['push-candidate']['steps'] if step.get('id') == 'candidate']
+        require(len(prepare) == 1 and prepare[0]['env']['INSTALL_ARTIFACT'] == '${{ inputs.install_artifact }}')
+        require(any('boohtacord_desktop-${RELEASE_TAG#windows-v}-stable-full.nupkg' in step.get('run','')
+                    and not step.get('if') for step in jobs['push-candidate']['steps']))
         require(set(jobs)==set(PERMISSIONS) and workflow['concurrency']=={'group':'windows-client-update-promotion','cancel-in-progress':'false'})
         for name,permissions in PERMISSIONS.items():
             job=jobs[name];require(job['permissions']==permissions and job['environment']=='production' and job['runs-on']==GITHUB_LINUX)

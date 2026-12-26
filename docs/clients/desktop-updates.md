@@ -20,11 +20,73 @@ The Windows build checks the exact installed packager version using
 CI retains the measured native directory even if later packaging/recovery fails,
 so a failed candidate can be diagnosed without presenting it as an approved release.
 
-The owner-held Ed25519 private key is outside the checkout, at
-`~/.config/boohtacord/desktop-updates/publisher-ed25519.pem` on the release Mac.
-Do not put its contents in source, logs, chat, artifacts or workflow configuration.
-The public root is `clients/flutter/assets/updates/publisher.pub`; macOS
-`SUPublicEDKey` must match it. Apple distribution `.p12` is separate.
+## Publisher custody and Windows promotion (#1020)
+
+Use an independent, owner-operated signing workstation with OpenSSL 3. It needs
+no active Mac session or production access. The owner must first make the
+existing Ed25519 identity available under the approved custody policy. Keep it
+outside the checkout with user-only permissions. Restrict signing to the owner
+after review of the exact source commit, release and package. Never send key
+material to a build or Actions machine, repository, log, artifact, chat or
+production host. `clients/flutter/assets/updates/publisher.pub` remains the sole
+publisher root. macOS `SUPublicEDKey` must match it. Apple distribution `.p12`
+is separate.
+
+If access is lost, stop promotion. The owner must restore access using the
+approved recovery procedure and compare the public identity with the existing
+embedded root. A different key requires the separate ADR-027 client migration.
+The workflow cannot provision or recover publisher access.
+
+1. Publish the exact Windows tag using the normal release workflow. The release
+   must include its full stable Velopack NUPKG, Setup, stable feed, ZIP,
+   manifest and SHA256SUMS. Export the GitHub release JSON to `release.json`
+   beside the ZIP, manifest, SHA256SUMS and full NUPKG. Use an empty directory
+   outside the checkout. Obtain files by explicit tag, never by latest. Check
+   the tag commit against `source_revision` in the manifest and the reviewed
+   release before authorizing a signature.
+2. On the independent signing host, prepare the bounded public request from
+   those files using the reviewed tooling. Use an approved future UTC expiry
+   in `YYYY-MM-DDTHH:MM:SSZ` form. The example uses the existing 1.0.62+98
+   release. No rebuild or tag move is needed.
+
+```sh
+python -m tools.release.windows_promotion.request \
+  --directory "$RELEASE_DIR" --tag windows-v1.0.62 \
+  --expires-at "$APPROVED_EXPIRY" --output "$RELEASE_DIR/request.json"
+```
+
+3. Review the request against the approved package. For 1.0.62+98 check
+   `windows-direct-stable-r77`, 46,660,069 bytes and SHA-256
+   `aa987edafa8f1f382b99d3600e529a7f94767795fede0b3d842df7910b850832`.
+   Confirm the full filename and fixed download URL. Run the existing owner
+   signer locally. `OWNER_KEY_PATH` names a protected file and contains only
+   its path. Only the public envelope can leave the signing host.
+
+```sh
+python -m tools.release.desktop_updates.sign \
+  --payload "$RELEASE_DIR/request.json" \
+  --package "$RELEASE_DIR/boohtacord_desktop-1.0.62-stable-full.nupkg" \
+  --public-key clients/flutter/assets/updates/publisher.pub \
+  --private-key "$OWNER_KEY_PATH" --output "$RELEASE_DIR/envelope.json"
+```
+
+4. Dispatch **Promote Windows client update** on master with `release_tag`,
+   the fresh `expected_catalog_revision` and the compact public JSON object
+   for `install_artifact`. The protected job checks the exact NUPKG against
+   release metadata, checksums, signed bytes, expiry and embedded publisher
+   root. Missing or invalid signatures stop publication. The older link action
+   stays in the target for legacy clients. Revision 50 can become 51 for r77
+   by adding only the envelope. Repeating the identical signed promotion at
+   the current revision leaves it unchanged.
+5. Require fresh CI on the exact candidate and review the catalog PR before
+   merge. Obtain separate rollout authorization. The read-only Windows
+   promotion workflow matches the deployment, reviewed target, signed package
+   and public selector. Confirm the installed N−1 client shows background
+   progress, remains usable, and installs only after restart consent. Verify
+   the running version, workspace restoration, refusal and failure handling.
+   Catalog readback alone cannot establish installed-client acceptance.
+
+## Shared desktop packaging
 
 Create a payload following `contracts/desktop-update-artifact.schema.json`, using
 only the exact newly built package identity. Run
@@ -35,7 +97,7 @@ The private key is never shipped to a self-hosted deployment.
 
 Publish the immutable package asset before promotion. Obtain the real GitHub
 release JSON including its uploaded asset digest. Run
-`python -m tools.release.desktop_updates.promote --help` to create a compare-and-
+`python -m tools.release.desktop_updates.promote --help` for the separate macOS compare-and-
 swap catalog candidate. Promotion authenticates metadata and the local package,
 requires the exact published tag/URL/size/SHA-256, and rejects draft/prerelease or
 unverifiable assets. Keep independent Windows/macOS selectors; a universal Mac

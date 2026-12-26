@@ -50,3 +50,17 @@ describe('registration followed by real login', () => {
     expect(login).not.toHaveBeenCalled()
   })
 })
+
+it('validates the first field and prevents a concurrent login', async () => {
+  const login = vi.fn(async () => {})
+  const flow = createAuthenticationFlow({ register: vi.fn(), login })
+  await flow.submit('login', { login: 'a!', password: 'demo' })
+  expect(flow.invalidField.value).toBe('login')
+  expect(login).not.toHaveBeenCalled()
+  const input = { login: 'member', password: 'demo' }
+  const first = flow.submit('login', input)
+  expect(await flow.submit('login', input)).toBe(false)
+  expect(await first).toBe(true)
+  expect(login).toHaveBeenCalledOnce()
+  expect(flow.invalidField.value).toBeNull()
+})

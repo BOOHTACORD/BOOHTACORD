@@ -18,6 +18,14 @@ class DelayedProfileApi extends ApiClient {
   final response = Completer<OwnProfile>();
   final uploaded = Completer<void>();
   int reads = 0;
+  int submissions = 0;
+  final passwordResponse = Completer<void>();
+  @override
+  Future<void> changePassword(String currentPassword, String newPassword) {
+    submissions++;
+    return passwordResponse.future;
+  }
+
   @override
   Future<OwnProfile> ownProfile() {
     reads++;
@@ -30,6 +38,30 @@ class DelayedProfileApi extends ApiClient {
 }
 
 void main() {
+  test(
+    'password save is single-flight and ignores a replaced session',
+    () async {
+      final api = DelayedProfileApi();
+      final scope = SessionScope();
+      final state = ProfileController(
+        api,
+        scope,
+        error: (error) => expect(error, isNull),
+        refreshMembers: () async {},
+      );
+      addTearDown(state.dispose);
+      final request = state.updatePassword('a' * 12, '😀' * 128);
+      expect(await state.updatePassword('a' * 12, 'b' * 12), isFalse);
+      expect(api.submissions, 1);
+      scope.close();
+      state.clear();
+      scope.begin();
+      api.passwordResponse.complete();
+      expect(await request, isFalse);
+      expect(state.profileSaving, isFalse);
+    },
+  );
+
   test('late profile cannot repopulate a closed account', () async {
     final api = DelayedProfileApi();
     final scope = SessionScope();
