@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../theme.dart';
+import '../../../../design/action_button.dart';
 import '../panel.dart';
 
 extension AdminMembersHeading on AdminMembersPanel {
@@ -23,10 +24,13 @@ extension AdminMembersHeading on AdminMembersPanel {
         ),
       ],
     );
-    final refresh = TextButton.icon(
-      onPressed: loading ? null : onRefresh,
-      icon: const Icon(Icons.refresh),
-      label: const Text('Обновить'),
+    final refresh = ActionButton(
+      variant: ActionButtonVariant.secondary,
+      onPressed: onRefresh,
+      loading: loading,
+      loadingLabel: 'Обновляем список участников…',
+      icon: Icons.refresh,
+      label: 'Обновить',
     );
     return Padding(
       padding: headerPadding,

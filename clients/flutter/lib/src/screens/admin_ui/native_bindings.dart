@@ -6,6 +6,7 @@ export 'package:boohtacord_desktop/src/app_state.dart';
 export 'package:boohtacord_desktop/src/models.dart';
 export 'package:boohtacord_desktop/src/services/api_client.dart';
 export 'package:boohtacord_desktop/src/theme.dart';
+export 'package:boohtacord_desktop/src/design/action_button.dart';
 export 'package:boohtacord_desktop/src/widgets/confirmation_dialog.dart';
 export 'package:boohtacord_desktop/src/features/admin/role_permissions/panel.dart';
 export 'package:boohtacord_desktop/src/features/admin/guild_settings/panel.dart';

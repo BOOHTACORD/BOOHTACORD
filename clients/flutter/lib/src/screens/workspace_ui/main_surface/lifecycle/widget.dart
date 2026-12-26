@@ -12,6 +12,7 @@ class WorkspaceMainSurface extends WorkspaceMainSurfaceContext
     required super.fullscreenSelection,
     required super.onFullscreenSelectionChanged,
     required super.pinnedScreenIdentity,
+    super.drawerOpen,
     super.onToggleNavigation,
     super.onOpenMembers,
     super.onSearch,

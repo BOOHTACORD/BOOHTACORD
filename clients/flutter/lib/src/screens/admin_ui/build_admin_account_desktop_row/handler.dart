@@ -1,3 +1,4 @@
+import '../account_draft/controls.dart';
 import 'member_identity/handler.dart';
 import 'member_controls/handler.dart';
 import '../native_bindings.dart';
@@ -31,15 +32,21 @@ extension AdminScreenStateAdminBuildAdminAccountDesktopRowBindingAction
       decoration: const BoxDecoration(
         border: Border(bottom: BorderSide(color: GcColors.borderSubtle)),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ...renderAdminMemberIdentity(avatarColor, initials, account),
-          ...renderAdminMemberControls(
-            account,
-            draft,
-            busy,
-            sameVoiceParticipant,
+          Row(
+            children: [
+              ...renderAdminMemberIdentity(avatarColor, initials, account),
+              ...renderAdminMemberControls(
+                account,
+                draft,
+                busy,
+                sameVoiceParticipant,
+              ),
+            ],
           ),
+          adminAccountChanges(account),
         ],
       ),
     );

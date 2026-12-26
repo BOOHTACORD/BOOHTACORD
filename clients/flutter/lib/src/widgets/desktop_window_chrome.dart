@@ -234,7 +234,7 @@ class _WindowControlButton extends StatelessWidget {
             child: Icon(
               icon,
               size: 15,
-              color: closeButton ? GcColors.textSecondary : GcColors.muted,
+              color: closeButton ? GcColors.onDanger : GcColors.muted,
             ),
           ),
         ),

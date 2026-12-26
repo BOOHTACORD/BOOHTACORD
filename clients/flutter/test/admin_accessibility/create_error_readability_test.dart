@@ -82,7 +82,7 @@ void main() {
           final paragraph = tester.renderObject<RenderParagraph>(rich);
           expect(paragraph.didExceedMaxLines, isFalse);
           expect(tester.takeException(), isNull);
-          await tester.tap(find.widgetWithText(TextButton, 'Отмена'));
+          await tester.tap(find.widgetWithText(FilledButton, 'Отмена'));
           await tester.pumpAndSettle();
           expect(find.byType(AlertDialog), findsNothing);
         } finally {

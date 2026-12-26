@@ -5,6 +5,8 @@ import '../../app_state.dart';
 import '../../core/http/api_failure.dart';
 import '../../features/authorization/permissions/model.dart';
 import '../../models.dart';
+import '../../theme.dart';
+import '../../design/action_button.dart';
 
 Future<void> showTopologyCreateDialog(
   BuildContext context,
@@ -65,8 +67,9 @@ class _TopologyCreateDialogState extends State<_TopologyCreateDialog> {
 
   void _closeWhenAccountChanges() {
     if (!mounted ||
-        widget.state.session.user?.accountId == _accountIdWhenOpened)
+        widget.state.session.user?.accountId == _accountIdWhenOpened) {
       return;
+    }
     Navigator.of(context).maybePop();
   }
 
@@ -106,22 +109,25 @@ class _TopologyCreateDialogState extends State<_TopologyCreateDialog> {
       error = null;
     });
     try {
-      if (kind == 'CATEGORY')
+      if (kind == 'CATEGORY') {
         await widget.state.api.createMemberCategory(name.text, requestId);
-      else
+      } else {
         await widget.state.api.createMemberChannel(
           categoryId!,
           name.text,
           kind == 'TEXT' ? ChannelKind.text : ChannelKind.voice,
           requestId,
         );
+      }
       await widget.state.refreshTopology();
       if (mounted) Navigator.pop(context);
     } catch (cause) {
-      if (cause is ApiFailure && cause.status == 403)
+      if (cause is ApiFailure && cause.status == 403) {
         await widget.state.permissions.refresh();
-      if (cause is ApiFailure && cause.status == 409)
+      }
+      if (cause is ApiFailure && cause.status == 409) {
         await widget.state.refreshTopology();
+      }
       if (mounted) setState(() => error = cause.toString());
     } finally {
       if (mounted) setState(() => busy = false);
@@ -204,19 +210,25 @@ class _TopologyCreateDialogState extends State<_TopologyCreateDialog> {
             if (error != null)
               Semantics(
                 liveRegion: true,
-                child: Text(error!, style: const TextStyle(color: Colors.red)),
+                child: Text(
+                  error!,
+                  style: const TextStyle(color: GcColors.dangerText),
+                ),
               ),
           ],
         ),
       ),
       actions: [
-        TextButton(
+        ActionButton(
+          variant: ActionButtonVariant.secondary,
           onPressed: busy ? null : () => Navigator.pop(context),
-          child: const Text('Отмена'),
+          label: 'Отмена',
         ),
-        FilledButton(
-          onPressed: busy || kinds.isEmpty ? null : submit,
-          child: Text(busy ? 'Создаём…' : 'Создать'),
+        ActionButton(
+          onPressed: kinds.isEmpty ? null : submit,
+          loading: busy,
+          loadingLabel: 'Создаём…',
+          label: 'Создать',
         ),
       ],
     );

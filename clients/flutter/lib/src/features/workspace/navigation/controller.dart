@@ -49,6 +49,8 @@ extension WorkspaceNavigation on WorkspaceController {
   Future<void> openDirectConversation(DirectConversation conversation) async {
     if (!accepts(scope.capture())) return;
     effects.invalidateText();
+    workspacePanel = WorkspacePanel.none;
+    navigationSection = NavigationSection.directMessages;
     selectedDirectMessage = conversation;
     selectedChannel = null;
     await effects.openDirect(conversation);

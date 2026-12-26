@@ -9,6 +9,7 @@ import '../../direct/conversations/support_contact.dart';
 import 'effects.dart';
 import 'types.dart';
 import '../search/session.dart';
+import '../navigation/panel_exit.dart';
 export 'effects.dart';
 export 'types.dart';
 export '../navigation/controller.dart';
@@ -26,6 +27,7 @@ class WorkspaceController extends ChangeNotifier {
   final ApiClient api;
   final SessionScope scope;
   final WorkspaceEffects effects;
+  final panelExit = PanelExit();
   bool disposed = false;
   ChannelTopology? topology;
   List<GuildMember> members = const [];

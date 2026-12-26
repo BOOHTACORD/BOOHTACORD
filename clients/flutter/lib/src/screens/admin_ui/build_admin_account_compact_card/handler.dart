@@ -1,3 +1,4 @@
+import '../account_draft/controls.dart';
 import 'actions/handler.dart';
 import '../native_bindings.dart';
 import '../lifecycle/context.dart';
@@ -105,13 +106,22 @@ extension AdminScreenStateAdminBuildAdminAccountCompactCardBindingAction
               color: GcColors.surface,
               child: SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Заблокирован'),
+                focusNode: adminAccountSwitchFocusNodes.putIfAbsent(
+                  account.accountId,
+                  FocusNode.new,
+                ),
+                title: const Text('Заблокировать'),
+                subtitle: Align(
+                  alignment: Alignment.centerLeft,
+                  child: adminAccessBadge(account.blocked),
+                ),
                 value: draft?.blocked ?? account.blocked,
                 onChanged: busy || draft == null
                     ? null
                     : (value) => adminMutateView(() => draft.blocked = value),
               ),
             ),
+            adminAccountChanges(account),
             renderAdminCompactActions(account, busy, sameVoiceParticipant),
           ],
         ),

@@ -3,7 +3,7 @@ import '../account_draft/model.dart';
 
 abstract class AdminAccountsContract {
   List<AdminAccount> get adminVisibleAdminAccounts;
-  Future<void> adminLoadAccounts({String? cursor, bool acceptDrafts = false});
+  Future<void> adminLoadAccounts({String? cursor, String? acceptedId});
   Future<void> adminSaveAccount(AdminAccount account);
   Future<void> adminCreateResetLink(AdminAccount account);
   Future<void> adminKickVoiceParticipant(AdminAccount account);

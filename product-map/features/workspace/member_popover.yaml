@@ -1,5 +1,8 @@
 {
   "components": [
+    {"id": "cmp.flutter.member_kick_feedback", "paths": [
+      "clients/flutter/lib/src/screens/workspace_ui/member_profile_popover/kick/feedback.dart"
+    ]},
     {
       "id": "cmp.web.member_popover",
       "paths": [
@@ -71,6 +74,7 @@
       "behavior_revisions": [],
       "parity_ids": [],
       "components": [
+        "cmp.flutter.member_kick_feedback",
         "cmp.web.member_popover",
         "cmp.web.participant_menu_actions",
         "cmp.web.participant_menu_presentation",

@@ -10,6 +10,11 @@ mixin AdminScreenStateAdminCreateResetLinkBinding on AdminScreenStateContext {
 extension AdminScreenStateAdminCreateResetLinkBindingAction
     on AdminScreenStateContext {
   Future<void> executeAdminCreateResetLink(AdminAccount account) async {
+    if (!adminAccountsCurrent ||
+        adminBusyAccountIds.contains(account.accountId)) {
+      return;
+    }
+    final ticket = widget.state.workspace.scope.capture();
     adminMutateView(() {
       adminResetLink = null;
       adminResetLogin = null;
@@ -20,14 +25,16 @@ extension AdminScreenStateAdminCreateResetLinkBindingAction
       final result = await widget.state.api.createAdminPasswordResetLink(
         account.accountId,
       );
-      if (mounted) {
+      if (ticket.isActive && adminAccountsCurrent) {
         adminMutateView(() {
           adminResetLink = result;
           adminResetLogin = account.login;
         });
       }
     } catch (cause) {
-      if (mounted) adminMutateView(() => adminAccountsError = cause.toString());
+      if (ticket.isActive && adminAccountsCurrent) {
+        adminMutateView(() => adminAccountsError = cause.toString());
+      }
     } finally {
       if (mounted) {
         adminMutateView(() => adminBusyAccountIds.remove(account.accountId));

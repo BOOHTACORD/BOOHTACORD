@@ -22,14 +22,10 @@ extension RenderAdminChannelCreationAction on AdminScreenStateContext {
     const SizedBox(height: 12),
     Align(
       alignment: Alignment.centerLeft,
-      child: FilledButton(
-        onPressed: adminBusy || categories.isEmpty ? null : adminCreateChannel,
-        child: adminBusy
-            ? const SizedBox.square(
-                dimension: 16,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              )
-            : const Text('Создать канал'),
+      child: ActionButton(
+        onPressed: categories.isEmpty ? null : adminCreateChannel,
+        loading: adminBusy,
+        label: 'Создать канал',
       ),
     ),
   ];

@@ -1,4 +1,5 @@
 import 'colored_box/handler.dart';
+import '../../../../features/workspace/lifecycle/controller.dart';
 import '../../audio_settings_screen/component.dart';
 import '../../direct_conversation/component.dart';
 import '../../header/component.dart';
@@ -27,11 +28,15 @@ extension WorkspaceMainSurfaceBuildAction on WorkspaceMainSurfaceContext {
       return WorkspaceSearchMessageContext(state: state);
     }
     if (state.workspacePanel == WorkspacePanel.profile) {
+      void closeAfterConsent() =>
+          state.workspace.toggleWorkspacePanel(WorkspacePanel.none);
       return ProfileScreen(
+        key: ValueKey((state, state.user?.accountId)),
         state: state,
         onToggleNavigation: onToggleNavigation,
-        onBack: compact ? leaveWorkspacePanel : null,
-        onClose: leaveWorkspacePanel,
+        drawerOpen: drawerOpen,
+        onBack: compact ? closeAfterConsent : null,
+        onClose: closeAfterConsent,
       );
     }
     if (state.workspacePanel == WorkspacePanel.audio) {
@@ -50,9 +55,10 @@ extension WorkspaceMainSurfaceBuildAction on WorkspaceMainSurfaceContext {
       return PopScope<Object?>(
         canPop: false,
         onPopInvokedWithResult: (didPop, _) {
-          if (!didPop) leaveWorkspacePanel();
+          if (!didPop && !drawerOpen) leaveWorkspacePanel();
         },
         child: AdminScreen(
+          key: ValueKey((state, state.user?.accountId)),
           state: state,
           onToggleNavigation: onToggleNavigation,
           onClose: leaveWorkspacePanel,

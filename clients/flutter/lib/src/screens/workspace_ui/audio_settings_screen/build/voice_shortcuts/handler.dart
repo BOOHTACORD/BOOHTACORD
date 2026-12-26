@@ -1,3 +1,4 @@
+import '../../../../../design/action_button.dart';
 import '../../../audio_settings_card/component.dart';
 import '../../../native_bindings.dart';
 import '../../lifecycle/context.dart';
@@ -34,12 +35,13 @@ extension AudioSettingsScreenVoiceShortcutsRenderer
         ),
         Align(
           alignment: Alignment.centerLeft,
-          child: TextButton(
+          child: ActionButton(
+            variant: ActionButtonVariant.secondary,
             onPressed: () {
               onCaptureVoiceShortcut?.call('');
               unawaited(state.voice.resetVoiceShortcuts());
             },
-            child: const Text('Сбросить сочетания'),
+            label: 'Сбросить сочетания',
           ),
         ),
       ],

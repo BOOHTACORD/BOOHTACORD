@@ -18,6 +18,7 @@ ID: `workspace.member_popover`
 
 ## Компоненты
 
+- cmp.flutter.member\_kick\_feedback: [clients/flutter/lib/src/screens/workspace\_ui/member\_profile\_popover/kick/feedback.dart](../../../../clients/flutter/lib/src/screens/workspace_ui/member_profile_popover/kick/feedback.dart)
 - cmp.web.member\_popover: [clients/web/src/workspace/member\_popover\_kick.ts](../../../../clients/web/src/workspace/member_popover_kick.ts), [clients/web/src/workspace/member\_kick\_presentation.ts](../../../../clients/web/src/workspace/member_kick_presentation.ts)
 - cmp.web.participant\_menu\_actions: [clients/web/src/workspace/participant\_actions/command\_authority.ts](../../../../clients/web/src/workspace/participant_actions/command_authority.ts), [clients/web/src/workspace/participant\_actions/invoke.ts](../../../../clients/web/src/workspace/participant_actions/invoke.ts), [clients/web/src/workspace/participant\_actions/resolve.ts](../../../../clients/web/src/workspace/participant_actions/resolve.ts), [clients/web/src/workspace/participant\_actions/types.ts](../../../../clients/web/src/workspace/participant_actions/types.ts)
 - cmp.web.participant\_menu\_bindings: [clients/web/src/channel/VoiceMemberRow.vue](../../../../clients/web/src/channel/VoiceMemberRow.vue), [clients/web/src/voice/use\_conversation\_screen\_state\_support.ts](../../../../clients/web/src/voice/use_conversation_screen_state_support.ts), [clients/web/src/voice/viewer\_participant\_surface.ts](../../../../clients/web/src/voice/viewer_participant_surface.ts)

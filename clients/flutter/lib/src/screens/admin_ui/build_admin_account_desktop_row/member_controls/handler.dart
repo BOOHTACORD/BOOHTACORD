@@ -1,3 +1,4 @@
+import '../../account_draft/controls.dart';
 import '../actions/handler.dart';
 import '../../native_bindings.dart';
 import '../../lifecycle/context.dart';
@@ -35,38 +36,24 @@ extension RenderAdminMemberControlsAction on AdminScreenStateContext {
               },
       ),
     ),
-    Switch(
-      value: draft?.blocked ?? account.blocked,
-      onChanged: busy || draft == null
-          ? null
-          : (value) => adminMutateView(() => draft.blocked = value),
-    ),
-    adminAccessBadge(draft?.blocked ?? account.blocked),
-    const SizedBox(width: 4),
-    FilledButton.tonal(
-      key: ValueKey('save-account:${account.accountId}'),
-      focusNode: adminAccountSaveFocusNodes.putIfAbsent(
-        account.accountId,
-        FocusNode.new,
+    Semantics(
+      label: 'Заблокировать после сохранения',
+      child: Switch(
+        focusNode: adminAccountSwitchFocusNodes.putIfAbsent(
+          account.accountId,
+          FocusNode.new,
+        ),
+        value: draft?.blocked ?? account.blocked,
+        onChanged: busy || draft == null
+            ? null
+            : (value) => adminMutateView(() => draft.blocked = value),
       ),
-      onPressed: busy ? null : () => adminSaveAccount(account),
-      child: busy
-          ? Semantics(
-              liveRegion: true,
-              label: 'Сохраняем изменения участника',
-              child: const SizedBox.square(
-                dimension: 16,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              ),
-            )
-          : const Text('Сохранить'),
     ),
+    adminAccessBadge(account.blocked),
     const SizedBox(width: 4),
-    TextButton(
-      key: ValueKey('reset-account:${account.accountId}'),
-      onPressed: busy ? null : () => adminCreateResetLink(account),
-      child: const Text('Сбросить пароль'),
-    ),
+    adminApplyAccountButton(account),
+    const SizedBox(width: 4),
+    adminResetPasswordButton(account),
     renderAdminMemberActions(account, busy, draft, sameVoiceParticipant),
   ];
 }

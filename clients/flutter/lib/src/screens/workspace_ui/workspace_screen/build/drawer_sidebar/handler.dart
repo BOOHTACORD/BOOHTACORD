@@ -19,6 +19,8 @@ extension WorkspaceScreenDrawerSidebarRenderer on WorkspaceScreenStateContext {
           key: workspaceMainSurfaceKey,
           child: WorkspaceMainSurface(
             state: widget.state,
+            drawerOpen:
+                workspaceShowMobileSidebar || workspaceShowMembersDrawer,
             selectedScreenIdentity: workspaceVisibleVoiceScreenIdentity,
             onSelectScreen: workspaceSelectVoiceScreen,
             pinnedMiniVisible: pinnedMiniVisible,

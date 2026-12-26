@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../services/audio_device_check.dart';
 import '../theme.dart';
+import '../design/action_button.dart';
 
 class AudioDeviceCheck extends StatefulWidget {
   const AudioDeviceCheck({
@@ -208,24 +209,21 @@ class _AudioDeviceCheckState extends State<AudioDeviceCheck> {
           spacing: 8,
           runSpacing: 8,
           children: [
-            OutlinedButton.icon(
-              onPressed: _inputBusy ? null : _toggleMicrophone,
-              icon: Icon(_inputActive ? Icons.stop : Icons.mic_none),
-              label: Text(
-                _inputActive
-                    ? 'Остановить проверку микрофона'
-                    : 'Проверить микрофон',
-              ),
+            ActionButton(
+              variant: ActionButtonVariant.secondary,
+              onPressed: _toggleMicrophone,
+              loading: _inputBusy,
+              icon: _inputActive ? Icons.stop : Icons.mic_none,
+              label: _inputActive
+                  ? 'Остановить проверку микрофона'
+                  : 'Проверить микрофон',
             ),
-            OutlinedButton.icon(
-              onPressed: _outputBusy ? null : _checkSpeaker,
-              icon: _outputBusy
-                  ? const SizedBox.square(
-                      dimension: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.volume_up_outlined),
-              label: const Text('Тестовый звук'),
+            ActionButton(
+              variant: ActionButtonVariant.secondary,
+              onPressed: _checkSpeaker,
+              loading: _outputBusy,
+              icon: Icons.volume_up_outlined,
+              label: 'Тестовый звук',
             ),
           ],
         ),

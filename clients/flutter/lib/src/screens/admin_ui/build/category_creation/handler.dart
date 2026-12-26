@@ -42,9 +42,9 @@ extension RenderAdminCategoryCreationAction on AdminScreenStateContext {
     const SizedBox(height: 8),
     Align(
       alignment: Alignment.centerLeft,
-      child: FilledButton.tonal(
+      child: ActionButton(
         onPressed: adminBusy ? null : adminCreateCategory,
-        child: const Text('Создать раздел'),
+        label: 'Создать раздел',
       ),
     ),
     const Divider(height: 32),

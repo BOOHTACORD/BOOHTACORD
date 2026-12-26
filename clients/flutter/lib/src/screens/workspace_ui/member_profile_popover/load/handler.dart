@@ -1,30 +1,40 @@
 import '../../native_bindings.dart';
-
 import '../lifecycle/context.dart';
-import '../handler_bindings.dart';
 
 mixin WorkspaceMemberProfilePopoverStateWorkspaceLoadBinding
     on WorkspaceMemberProfilePopoverStateContext {
   @override
-  Future<void> workspaceLoad() {
-    return executeWorkspaceMemberProfilePopoverStateWorkspaceLoad();
-  }
-}
-
-extension WorkspaceMemberProfilePopoverStateWorkspaceLoadAction
-    on WorkspaceMemberProfilePopoverStateContext {
-  Future<void> executeWorkspaceMemberProfilePopoverStateWorkspaceLoad() async {
+  Future<void> workspaceLoad() async {
+    if (workspaceLoading) return;
+    final attempt = ++loadGeneration;
+    final state = widget.state;
+    final ticket = state.session.scope.capture();
+    final account = state.user?.accountId;
+    if (!ticket.isActive || account == null) return;
+    final target = widget.memberId;
+    bool current() =>
+        mounted &&
+        ticket.isActive &&
+        loadGeneration == attempt &&
+        account == state.user?.accountId &&
+        target == widget.memberId;
     workspaceMutateView(() {
       workspaceLoading = true;
       workspaceError = null;
     });
     try {
-      final member = await widget.state.api.memberProfile(widget.memberId);
-      if (mounted) workspaceMutateView(() => workspaceMember = member);
+      final member = await state.api.memberProfile(target);
+      if (!current()) return;
+      if (member.id != target) throw const ApiFailure('Участник недоступен.');
+      workspaceMember = member;
     } catch (cause) {
-      if (mounted) workspaceMutateView(() => workspaceError = cause.toString());
+      if (current()) {
+        workspaceError = cause is ApiFailure
+            ? cause.message
+            : 'Не удалось загрузить профиль.';
+      }
     } finally {
-      if (mounted) workspaceMutateView(() => workspaceLoading = false);
+      if (current()) workspaceMutateView(() => workspaceLoading = false);
     }
   }
 }

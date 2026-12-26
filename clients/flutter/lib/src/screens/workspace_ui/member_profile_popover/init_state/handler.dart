@@ -15,6 +15,8 @@ mixin WorkspaceMemberProfilePopoverStateInitStateBinding
 extension WorkspaceMemberProfilePopoverStateInitStateAction
     on WorkspaceMemberProfilePopoverStateContext {
   void executeWorkspaceMemberProfilePopoverStateInitState() {
+    trackVoice();
+    widget.state.addListener(trackVoice);
     unawaited(workspaceLoad());
   }
 }

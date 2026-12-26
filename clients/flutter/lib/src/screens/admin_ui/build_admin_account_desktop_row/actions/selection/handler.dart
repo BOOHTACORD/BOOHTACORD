@@ -9,6 +9,11 @@ extension AdminMemberActionSelection on AdminScreenStateContext {
     AdminAccountDraft? draft,
     String action,
   ) {
+    if (!adminAccountsCurrent ||
+        adminBusyAccountIds.contains(account.accountId) ||
+        draft != adminAccountDrafts[account.accountId]) {
+      return;
+    }
     switch (action) {
       case 'role':
         if (draft != null) {

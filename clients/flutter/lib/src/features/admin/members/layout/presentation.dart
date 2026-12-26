@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../theme.dart';
+import '../../../../design/action_button.dart';
 import '../panel.dart';
 import '../heading/presentation.dart';
 
@@ -21,9 +22,10 @@ extension AdminMembersLayout on AdminMembersPanel {
               ),
             ),
             if (filtersActive)
-              TextButton(
+              ActionButton(
+                variant: ActionButtonVariant.secondary,
                 onPressed: onResetFilters,
-                child: const Text('Сбросить фильтры'),
+                label: 'Сбросить фильтры',
               ),
           ],
         ),
@@ -62,7 +64,10 @@ extension AdminMembersLayout on AdminMembersPanel {
         padding: const EdgeInsets.only(top: 12),
         child: Semantics(
           liveRegion: true,
-          child: Text(error!, style: const TextStyle(color: GcColors.danger)),
+          child: Text(
+            error!,
+            style: const TextStyle(color: GcColors.dangerText),
+          ),
         ),
       ),
   ];
@@ -71,7 +76,10 @@ extension AdminMembersLayout on AdminMembersPanel {
     final key = PageStorageKey(
       'admin-member-list:$search:$roleFilter:$statusFilter',
     );
-    if (MediaQuery.textScalerOf(context).scale(14) > 21 ||
+    // On compact screens the filters stack. Keep the editor in one scroll
+    // view even when Scaffold has already consumed the keyboard insets.
+    final stacked = MediaQuery.sizeOf(context).width <= 720;
+    if (MediaQuery.textScalerOf(context).scale(14) > (stacked ? 14 : 21) ||
         MediaQuery.viewInsetsOf(context).bottom > 0) {
       return ListView(
         // This scroll view owns the editor as well as the results. Changing

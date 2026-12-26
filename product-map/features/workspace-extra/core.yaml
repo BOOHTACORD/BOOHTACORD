@@ -1,5 +1,13 @@
 {
   "components": [
+    {"id": "cmp.flutter.profile_load_failure", "paths": [
+      "clients/flutter/lib/src/widgets/profile_load_failure.dart"
+    ]},
+    {"id": "cmp.flutter.panel_exit", "paths": [
+      "clients/flutter/lib/src/app/workspace_access/panel_exit.dart",
+      "clients/flutter/lib/src/features/workspace/navigation/panel_exit.dart",
+      "clients/flutter/lib/src/screens/request_logout.dart"
+    ]},
     {"id": "cmp.flutter.profile", "source": {"parity_id": "settings.profile", "platform": "android"}},
     {"id": "cmp.web.profile_tabs", "paths": ["clients/web/src/identity/profile_tabs/navigation.ts"]},
     {"id": "cmp.flutter.workspace", "source": {"parity_id": "navigation.search", "platform": "android"}},
@@ -14,7 +22,7 @@
       "target_revision": null,
       "behavior_revisions": [],
       "parity_ids": ["settings.profile"],
-      "components": ["cmp.web.workspace", "cmp.web.profile_tabs", "cmp.flutter.profile"],
+      "components": ["cmp.flutter.profile_load_failure", "cmp.flutter.panel_exit", "cmp.web.workspace", "cmp.web.profile_tabs", "cmp.flutter.profile"],
       "platforms": {
         "web": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
         "windows": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
