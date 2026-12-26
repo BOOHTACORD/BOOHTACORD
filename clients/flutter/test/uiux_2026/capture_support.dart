@@ -16,10 +16,11 @@ bool get uiuxVisualCaptureEnabled =>
     (Platform.environment['BOOHTACORD_VISUAL_CAPTURE_DIR'] ?? '').isNotEmpty;
 
 Future<void> loadUiuxVisualCaptureFonts() async {
-  if (!uiuxVisualCaptureEnabled) return;
+  // Keep layout identical when CI runs scenarios without writing PNGs.
   await (FontLoader(
     'Inter',
   )..addFont(rootBundle.load('assets/fonts/InterVariable.ttf'))).load();
+  if (!uiuxVisualCaptureEnabled) return;
   final flutterRoot = Platform.environment['FLUTTER_ROOT'];
   expect(flutterRoot, isNotNull);
   final icons = File(
