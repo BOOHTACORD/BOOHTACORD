@@ -34,7 +34,7 @@ const emit = defineEmits<{
   // The participant-menu/profile emits belong to the voice tree row leaf (VoiceMemberRow.vue,
   // issue #963 packet 6 split): the row builds and emits them, this component forwards them unchanged.
   participantMenu: [accountID: string, anchor: ParticipantMenuAnchor]
-  participantProfile: [accountID: string, initiator: HTMLElement]
+  participantProfile: [accountID: string, initiator: HTMLElement, previewChannel?: string]
 }>()
 const categoryContextMenu = ref<{ open: (event: MouseEvent, category: ChannelTopology['categories'][number]) => void; openFromKeyboard: (opener: HTMLElement, category: ChannelTopology['categories'][number]) => void } | null>(null)
 const disclosure = useCategoryDisclosure(() => props.accountId)
@@ -103,7 +103,8 @@ function channelRowKeydownGuarded(event: KeyboardEvent, channel: TopologyChannel
         <ul v-if="props.voicePresence && props.voicePresence.channelId === channel.id" class="voice-member-list" aria-label="Участники подключённого голосового канала" data-testid="voice-member-rows">
           <VoiceMemberRow v-for="member in props.voicePresence.members" :key="member.id" :member="member" @participant-menu="(accountID, anchor) => emit('participantMenu', accountID, anchor)" @participant-profile="(accountID, initiator) => emit('participantProfile', accountID, initiator)" />
         </ul>
-        <VoiceRoomRoster v-else-if="channel.kind === 'VOICE' && rosterFor(channel.id)?.participants.length" :roster="rosterFor(channel.id)!" compact />
+        <VoiceRoomRoster v-else-if="channel.kind === 'VOICE' && rosterFor(channel.id)?.participants.length" :roster="rosterFor(channel.id)!" compact
+          :navigation-account="accountId" @profile="(id, origin, room) => emit('participantProfile', id, origin, room)" />
         </template>
     </section>
     <CategoryContextMenu ref="categoryContextMenu" :account-id="props.accountId" :topology="props.topology" :permissions="props.permissions" @create-global="emit('createGlobal')" @create-in-category="createInCategory" @delete-category="deleteCategory" @changed="emit('changed')" />

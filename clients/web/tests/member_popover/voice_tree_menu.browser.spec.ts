@@ -78,7 +78,11 @@ test.describe('active voice-tree menu — opening entries and guards', () => {
 
   test('the self row stays entry-free, the account-less row keeps a disabled profile and no menu', async ({ page }) => {
     await setupTreeMenuTest(page)
-    await expect(page.locator('.sidebar').getByRole('button', { name: /^Профиль:/ })).toHaveCount(2)
+    const sidebar = page.locator('.sidebar')
+    // The connected room has two entries. Another channel has a separate preview profile.
+    await expect(sidebar.getByTestId('voice-member-rows').getByRole('button', { name: /^Профиль:/ })).toHaveCount(2)
+    await expect(sidebar.locator('.voice-roster-preview').getByRole('button', { name: 'Профиль: покойный', exact: true })).toBeEnabled()
+    await expect(sidebar.getByRole('button', { name: /^Профиль:/ })).toHaveCount(3)
     await expect(page.locator('.sidebar').getByRole('button', { name: 'Профиль: Вы' })).toHaveCount(0)
     await expect(page.locator('.sidebar').getByTestId('voice-tree-menu-trigger')).toHaveCount(1)
     await expect(treeName(page, 'гость')).toBeDisabled()

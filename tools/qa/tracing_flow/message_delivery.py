@@ -11,6 +11,7 @@ from tools.qa.client_lifecycle.stack import ready
 from .authenticated_kick import ORIGIN, run_stack
 from .kick_readback import GRAFANA, sql
 from .message_graph import verify
+from .message_privacy.probe import MessageStack, inspect_delivery
 
 ROWS = """SELECT json_build_object('kind', 'text', 'actor', author_id, 'id', id,
  'digest', encode(sha256(convert_to(body,'UTF8')), 'hex')) FROM messages WHERE kind='USER'
@@ -47,9 +48,12 @@ def exercise(stack):
     rows = [json.loads(line) for line in sql(stack, ROWS).splitlines()]
     verify_rows(rows, receipt, markers)
     print('PostgreSQL: two matching messages, sender and DM recipient verified', flush=True)
-    verify(receipt, markers, stack.password)
+    private = {**markers, **{key: receipt[key] for key in ('textID', 'dmID', 'threadID', 'channelID')}}
+    verify(receipt, private, stack.password)
     print('Grafana: two login requests and both message graphs verified', flush=True)
+    inspect_delivery(stack, receipt, private)
+    print('Privacy: API logs and Collector metric samples checked', flush=True)
 
 
 if __name__ == '__main__':
-    run_stack(exercise)
+    run_stack(exercise, stack_type=MessageStack)

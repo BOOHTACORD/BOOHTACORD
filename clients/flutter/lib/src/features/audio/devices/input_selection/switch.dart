@@ -9,7 +9,10 @@ import 'desktop_switch.dart';
 
 mixin AudioInputSwitch
     on AudioDeviceState, AudioInputTrackCapture, AudioInputDesktopSwitch {
-  Future<void> switchAudioInput(String deviceId) async {
+  Future<void> switchAudioInput(
+    String deviceId, {
+    required bool persist,
+  }) async {
     final ticket = scope.capture();
     final settings = preferences;
     final targetRoom = room;
@@ -60,7 +63,7 @@ mixin AudioInputSwitch
       }
       if (!current()) return;
       selectedAudioInputId = device.deviceId;
-      await settings?.setInputDevice(device.deviceId);
+      if (persist) await settings?.setInputDevice(device.deviceId);
       if (!current()) return;
       audioSettingsError = null;
       ClientTelemetry.audioInputSwitch(

@@ -1,5 +1,6 @@
 import 'channel_contents/handler.dart';
 import '../../native_bindings.dart';
+import '../../navigation_density/row.dart';
 
 import '../lifecycle/context.dart';
 import '../handler_bindings.dart';
@@ -49,30 +50,38 @@ extension WorkspaceChannelRowStateBuildAction
                     ? () => deleteTopologyTarget(context, state, channel)
                     : null,
                 borderRadius: BorderRadius.circular(7),
-                child: SizedBox(
-                  key: ValueKey(
-                    widget.favoriteShortcut
-                        ? 'workspace-channel-row:${channel.id}:favorite'
-                        : 'workspace-channel-row:${channel.id}',
-                  ),
-                  height:
-                      MediaQuery.sizeOf(context).width <
-                          GcLayout.mobileBreakpoint
-                      ? GcLayout.touchTargetSize
-                      : GcLayout.channelRowHeight,
-                  child: renderChannelRowChannelContents(
-                    voiceConnected,
-                    channel,
-                    selected,
-                    state,
-                    showFavoriteButton:
-                        widget.onFavoriteChanged != null &&
-                        (widget.favorite ||
-                            workspaceHovered ||
-                            workspaceFocused ||
-                            Theme.of(context).platform ==
-                                TargetPlatform.android ||
-                            Theme.of(context).platform == TargetPlatform.iOS),
+                child: NavigationRow(
+                  state: state,
+                  builder: (density) => ConstrainedBox(
+                    key: ValueKey(
+                      widget.favoriteShortcut
+                          ? 'workspace-channel-row:${channel.id}:favorite'
+                          : 'workspace-channel-row:${channel.id}',
+                    ),
+                    constraints: density == null
+                        ? BoxConstraints.tightFor(
+                            height:
+                                MediaQuery.sizeOf(context).width <
+                                    GcLayout.mobileBreakpoint
+                                ? GcLayout.touchTargetSize
+                                : GcLayout.channelRowHeight,
+                          )
+                        : BoxConstraints(minHeight: density.minimum),
+                    child: renderChannelRowChannelContents(
+                      voiceConnected,
+                      channel,
+                      selected,
+                      state,
+                      density: density,
+                      showFavoriteButton:
+                          widget.onFavoriteChanged != null &&
+                          (widget.favorite ||
+                              workspaceHovered ||
+                              workspaceFocused ||
+                              Theme.of(context).platform ==
+                                  TargetPlatform.android ||
+                              Theme.of(context).platform == TargetPlatform.iOS),
+                    ),
                   ),
                 ),
               ),

@@ -1,0 +1,17 @@
+{
+  "kind": "source-only-livekit-network-revalidation",
+  "observed_at": "2026-12-27",
+  "tested_base_commit": "f930d62b2fb00f32879b22d79cbe5aba08c1d562",
+  "scope": "Web #648 queued voice entry and #966 personal settings routing. Supersedes only the two source hashes below.",
+  "static_review": "The voice owner rechecks disposal and terminal generation after cancellation and settlement of the pending recovery. A deliberate manual join still runs when the generation is unchanged. The workspace composition binds the personal settings navigation to existing panel and draft guards. No new connection owner, credentials, transfer permission or SFU routing. No change to network peers, Compose, transport ports, ACL, metric labels or alerts.",
+  "checks": {
+    "recovery": "clients/web/src/voice/connection_recovery_stale_event.spec.ts covers leave, account change and the uncancelled case.",
+    "settings": "clients/web/tests/navigation_density/personal_settings.browser.spec.ts covers settings entry, draft protection and return.",
+    "comparison": "Both prior source pins match the LF-normalized files at the tested base. Updated pins cover the complete changed files."
+  },
+  "physical_acceptance": "NOT_RUN. This review does not certify media quality, production restart or device acceptance.",
+  "repository_artifacts": {
+    "clients/web/src/voice/attempt_owner/controller.ts": "sha256:11e24aa46720436ae573b5789e3d09a7f0af757b8ae686190e4e2926f321abe6",
+    "clients/web/src/workspace/composition/setup.ts": "sha256:e230a2a740757d30ab75cfaaa8928c1cb0ef015cf89ee7987d8e4db4feb63aa9"
+  }
+}

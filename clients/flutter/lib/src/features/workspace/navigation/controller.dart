@@ -6,7 +6,10 @@ extension WorkspaceNavigation on WorkspaceController {
     workspacePanel = workspacePanel == panel ? WorkspacePanel.none : panel;
     effects.error(null);
     if (workspacePanel == WorkspacePanel.audio) {
+      lastSettingsAudio = true;
       effects.audioPanelOpened?.call();
+    } else if (workspacePanel == WorkspacePanel.profile) {
+      lastSettingsAudio = false;
     }
     changed();
   }

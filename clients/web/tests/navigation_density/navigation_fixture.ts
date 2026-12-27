@@ -2,9 +2,9 @@
 import { expect, type Page } from '@playwright/test'
 
 export const longName = 'Обсуждение очень длинного названия канала для совместной работы'
-export async function open(page: Page, member = false) {
+export async function open(page: Page, member = false, density = false) {
   await page.route('**/api/v1/**', route => route.fulfill({ json: { members: [] } }))
-  await page.goto(`/tests/navigation_density/fixture.html?member=${member ? 1 : 0}`)
+  await page.goto(`/tests/navigation_density/fixture.html?member=${member ? 1 : 0}${density ? '&density' : ''}`)
   await expect(page.locator('.channel-row')).toHaveCount(36)
   await page.evaluate(() => document.fonts.ready)
 }

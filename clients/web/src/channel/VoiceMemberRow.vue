@@ -20,8 +20,8 @@ const emit = defineEmits<{
   participantProfile: [accountID: string, initiator: HTMLElement]
 }>()
 const authors = useAuthorDirectory()
-watch(() => [props.member.id], (ids) => {
-  ids.filter((id) => id !== 'self').forEach((id) => { void authors.ensure(id) })
+watch(() => props.member.accountId, id => {
+  if (id) void authors.ensure(id)
 }, { immediate: true })
 
 // The active voice-tree entries of the accepted participant menu (issue #963 U09 B, Web packet 6):
@@ -72,9 +72,9 @@ function treeTriggerClick(member: VoiceNavigationMember, event: MouseEvent): voi
 </script>
 
 <template>
-  <li class="voice-member-row" :class="{ 'is-speaking': member.isSpeaking }" @contextmenu="treeContextmenu(member, $event)" @keydown="treeKeydown(member, $event)">
-    <span class="voice-member-avatar" :style="{ backgroundColor: avatarBackground(member.id), color: avatarForeground(member.id) }" aria-hidden="true" @click="treeProfile(member, $event.currentTarget as HTMLElement)"><img v-if="authors.avatarUrl(member.id)" :src="authors.avatarUrl(member.id)" alt=""><template v-else>{{ avatarInitials(member.name) }}</template></span>
-    <button v-if="!member.self" type="button" class="voice-member-name voice-member-profile" :disabled="!member.accountId" :aria-label="`Профиль: ${member.name}`" @click="treeProfile(member, $event.currentTarget as HTMLElement)">{{ member.name }}</button>
+  <li class="voice-member-row" :class="{ 'is-speaking': member.isSpeaking }" @click="treeProfile(member, $event.currentTarget as HTMLElement)" @contextmenu="treeContextmenu(member, $event)" @keydown="treeKeydown(member, $event)">
+    <span class="voice-member-avatar" :style="{ backgroundColor: avatarBackground(member.id), color: avatarForeground(member.id) }" aria-hidden="true"><img v-if="member.accountId && authors.avatarUrl(member.accountId)" :src="authors.avatarUrl(member.accountId)" alt=""><template v-else>{{ avatarInitials(member.name) }}</template></span>
+    <button v-if="!member.self" type="button" v-action-hint="member.name" class="voice-member-name voice-member-profile" :disabled="!member.accountId" :aria-label="`Профиль: ${member.name}`">{{ member.name }}</button>
     <span v-else class="voice-member-name">{{ member.name }}</span>
     <span v-if="member.screenSharing" class="voice-member-share" role="img" aria-label="Показывает экран" title="Показывает экран"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H4zM9 20h6m-3-4v4" /></svg></span>
     <VoiceParticipantStatus compact :deafened="member.deafened" :microphone-muted="member.microphoneMuted" :microphone-unavailable="member.microphoneUnavailable" :speaking="member.speaking" />

@@ -1,8 +1,11 @@
 import { onBeforeUnmount, onMounted, nextTick, ref, watch, type Ref } from 'vue'
 import { useWorkspaceDrawerFocus } from './workspace_drawer_focus'
-import { clearWorkspaceDrawerHistory, restoreWorkspaceDrawerState, syncWorkspaceDrawerHistory, type WorkspaceHistoryView } from './workspace_drawer_history'
+import { clearWorkspaceDrawerHistory, restoreWorkspaceDrawerState, syncWorkspaceDrawerHistory, workspaceHistoryViewFromState, type WorkspaceHistoryView } from './workspace_drawer_history'
 
-export function useWorkspaceDrawers(activePanel: Ref<string>) {
+export function useWorkspaceDrawers(
+  activePanel: Ref<string>,
+  guardBack?: (apply: () => void, cancelled: () => void) => void,
+) {
   const navOpen = ref(false)
   const membersOpen = ref(false)
   function closeDrawers(): void { navOpen.value = false; membersOpen.value = false }
@@ -23,7 +26,11 @@ export function useWorkspaceDrawers(activePanel: Ref<string>) {
     if (typeof window !== 'undefined') syncWorkspaceDrawerHistory(window.history, activeDrawer())
   }
   function onPopState(event: PopStateEvent): void {
-    restoreWorkspaceDrawerState({ navOpen, membersOpen, activePanel }, event.state)
+    const restore = () => restoreWorkspaceDrawerState({ navOpen, membersOpen, activePanel }, event.state)
+    const view = workspaceHistoryViewFromState(event.state)
+    if (guardBack && activePanel.value === 'profile' && view !== 'profile' && view !== 'nav' && view !== 'members') {
+      guardBack(restore, syncHistory)
+    } else restore()
   }
   watch([navOpen, membersOpen, activePanel], syncHistory, { flush: 'post' })
   onMounted(() => {

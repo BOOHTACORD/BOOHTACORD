@@ -51,6 +51,13 @@ export interface ReceivedScreenTelemetry extends ScreenTelemetryEventV1 {
 
 export const screenTelemetryFreshnessMs = 15_000
 
+/** Sender age is a duration, so it can be added without synchronizing clocks. */
+export function freshSenderAgeMs(sample: ReceivedScreenTelemetry, now: number): number | null {
+  const elapsed = now - sample.receivedAtMonotonicMs
+  const age = elapsed + (sample.envelope.sender_sample_age_ms ?? 0)
+  return elapsed >= 0 && age <= screenTelemetryFreshnessMs ? age : null
+}
+
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 const sessionPattern = /^[A-Za-z0-9_-]{1,256}$/
 const dateTimePattern = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?(?:Z|[+-]\d{2}:\d{2})$/
@@ -192,8 +199,7 @@ export class SelectedScreenTelemetry {
 
   current(nowMonotonicMs = performance.now()): ReceivedScreenTelemetry | undefined {
     if (!this.latest) return undefined
-    const ageMs = nowMonotonicMs - this.latest.receivedAtMonotonicMs
-    return ageMs >= 0 && ageMs <= screenTelemetryFreshnessMs ? this.latest : undefined
+    return freshSenderAgeMs(this.latest, nowMonotonicMs) === null ? undefined : this.latest
   }
 
   clear(): void {

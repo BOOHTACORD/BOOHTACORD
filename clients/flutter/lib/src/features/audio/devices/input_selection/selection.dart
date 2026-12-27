@@ -2,7 +2,7 @@ import '../state.dart';
 import 'switch.dart';
 
 mixin AudioInputSelection on AudioDeviceState, AudioInputSwitch {
-  Future<void> selectAudioInput(String deviceId) {
+  Future<void> selectAudioInput(String deviceId, {bool persist = true}) {
     final ticket = scope.capture();
     final settings = preferences;
     final targetRoom = room;
@@ -33,7 +33,7 @@ mixin AudioInputSelection on AudioDeviceState, AudioInputSwitch {
             revision != audioInputSwitchRevision) {
           return;
         }
-        await switchAudioInput(deviceId);
+        await switchAudioInput(deviceId, persist: persist);
       } finally {
         if (!isDisposed && revision == audioInputSwitchRevision) {
           audioInputSwitching = false;

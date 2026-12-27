@@ -17,12 +17,12 @@ import {
 
 type Panel = 'none' | 'admin' | 'audio' | 'profile' | 'search'
 
-export function useWorkspaceNavigation(role: 'MEMBER' | 'ADMINISTRATOR', selectedChannel: Readonly<Ref<TopologyChannel | null>>, topologyStore: ReturnType<typeof useTopologyStore>, selectWorkspaceChannel: (channel: TopologyChannel) => void, selectWorkspaceDirectMessage: (id: string) => void) {
+export function useWorkspaceNavigation(role: 'MEMBER' | 'ADMINISTRATOR', selectedChannel: Readonly<Ref<TopologyChannel | null>>, topologyStore: ReturnType<typeof useTopologyStore>, selectWorkspaceChannel: (channel: TopologyChannel) => void, selectWorkspaceDirectMessage: (id: string) => void, guardBack?: (apply: () => void, cancelled: () => void) => void) {
   const directMessageStore = useDirectMessageStore()
   const directMessageCandidateStore = useDirectMessageCandidateStore()
   const sidebarSection = ref<'channels' | 'messages'>('channels')
   const activePanel = ref<Panel>('none')
-  const { navOpen, membersOpen, modalDrawer, closeDrawers, closeDrawersForNavigation, toggleNavigation, toggleMembers, rememberDrawerHandoff, restoreDrawerHandoff } = useWorkspaceDrawers(activePanel)
+  const { navOpen, membersOpen, modalDrawer, closeDrawers, closeDrawersForNavigation, toggleNavigation, toggleMembers, rememberDrawerHandoff, restoreDrawerHandoff } = useWorkspaceDrawers(activePanel, guardBack)
   const selectedDirectMessage = computed(() => {
    const item=directMessageStore.directMessages.find(item=>item.id===directMessageStore.directMessageId)
    return item && isSupportPeer(item.otherParticipantId,directMessageStore.supportContact) ? {...item,otherParticipantDisplayName:'Поддержка'} : item??null
@@ -116,7 +116,12 @@ export function useWorkspaceNavigation(role: 'MEMBER' | 'ADMINISTRATOR', selecte
   onMounted(() => window.addEventListener('popstate', restoreChannelFromLocation))
   onBeforeUnmount(() => window.removeEventListener('popstate', restoreChannelFromLocation))
 
-  function togglePanel(panel: Exclude<Panel, 'none'>): void { navigationRevision++; closeDrawersForNavigation(); activePanel.value = activePanel.value === panel ? 'none' : panel }
+  function togglePanel(panel: Exclude<Panel, 'none'>, explicit = false): void {
+    navigationRevision++
+    if (activePanel.value !== panel || !explicit) closeDrawersForNavigation()
+    else closeDrawers()
+    activePanel.value = activePanel.value === panel && !explicit ? 'none' : panel
+  }
   function openGuildPanel(): void { if (role === 'ADMINISTRATOR') togglePanel('admin') }
   return { openSupport, activePanel, closeDrawers, directMessageStore, memberHeaderExpandedState, membersOpen, modalDrawer, navOpen, openDirectMessageFromMember, openGuildPanel, rememberDrawerHandoff, restoreDrawerHandoff, returnToVoice, selectedDirectMessage, selectChannel, selectDirectMessage, selectOpenedDirectMessage, sidebarSection, toggleMembers, toggleNavigation, togglePanel, voiceStageWide }
 }

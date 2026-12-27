@@ -70,6 +70,9 @@ void main() {
         );
         expect(find.textContaining('Текущая версия сохранена'), findsNothing);
         expect(find.text('Открыть официальные выпуски'), findsOneWidget);
+        expect(find.textContaining('Код ошибки:'), findsNothing);
+        await tester.tap(find.text('Подробности'));
+        await tester.pumpAndSettle();
         expect(
           find.text(
             'Код ошибки: ${manualRecovery ? 'manual_recovery' : 'native_apply'}',

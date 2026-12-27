@@ -3,6 +3,8 @@
 Откройте [BOOHTACORD | Traces](https://grafana.fa.shaneque.ru/d/boohtacord-traces/boohtacord-7c-traces?orgId=1).
 UID остаётся `boohtacord-traces`, org=1. Фильтры помогают искать, но не заменяют ACL Grafana/Tempo. Не публикуйте snapshots, имена или диагностические ID.
 
+[Десять сценариев диагностики и проверка приватности](trace-journeys.md)
+
 ## Найти действие и причину
 
 1. Выберите время, пользователя, затем session → visit → flow/media. Старые ссылки

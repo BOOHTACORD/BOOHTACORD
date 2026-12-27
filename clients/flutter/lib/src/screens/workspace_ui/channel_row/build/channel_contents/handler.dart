@@ -1,5 +1,6 @@
 import '../../../channel_state_badge/component.dart';
 import '../../../native_bindings.dart';
+import '../../../../../features/workspace/navigation/density/owner.dart';
 import '../../lifecycle/context.dart';
 
 extension ChannelRowChannelContentsRenderer on WorkspaceChannelRowStateContext {
@@ -8,6 +9,7 @@ extension ChannelRowChannelContentsRenderer on WorkspaceChannelRowStateContext {
     GuildChannel channel,
     bool selected,
     AppState state, {
+    required NavigationDensity? density,
     required bool showFavoriteButton,
   }) => Row(
     children: [
@@ -30,19 +32,22 @@ extension ChannelRowChannelContentsRenderer on WorkspaceChannelRowStateContext {
         size: 20,
         color: voiceConnected ? GcColors.success : GcColors.muted,
       ),
-      const SizedBox(width: 10),
+      SizedBox(width: density?.gap ?? 10),
       Expanded(
         child: Tooltip(
           message: channel.name,
-          child: Text(
-            channel.name,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: selected || voiceConnected
-                  ? GcColors.text
-                  : GcColors.textSecondary,
-              fontSize: 14,
+          child: Padding(
+            padding: EdgeInsets.symmetric(vertical: density?.padding ?? 0),
+            child: Text(
+              channel.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: selected || voiceConnected
+                    ? GcColors.text
+                    : GcColors.textSecondary,
+                fontSize: 14,
+              ),
             ),
           ),
         ),
@@ -83,10 +88,13 @@ extension ChannelRowChannelContentsRenderer on WorkspaceChannelRowStateContext {
           ),
         ),
       if (widget.showObjectMenu)
-        TopologyObjectMenu(
-          state: state,
-          target: channel,
-          visible: workspaceShowObjectMenu,
+        SizedBox(
+          height: density?.minimum,
+          child: TopologyObjectMenu(
+            state: state,
+            target: channel,
+            visible: workspaceShowObjectMenu,
+          ),
         ),
     ],
   );

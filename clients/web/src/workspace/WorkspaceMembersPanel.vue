@@ -129,6 +129,7 @@ onMounted(() => { if (!props.selectedVoiceChannel) void loadRoster() })
 // menu, the profile popover and the kick feedback, and the card only carries target + opening anchor.
 defineExpose({
   openParticipantMenuFromAnchor: (participant: VoiceVolumeParticipant, anchor: ParticipantMenuAnchor): void => rosterOpenFromAnchor(participant, anchor),
+  openGuildProfile: openProfileFor,
   openVoiceProfileFromCard: (accountID: string, initiator: HTMLElement | null): void => { openProfileFor(accountID, initiator); openedFromVoiceRoster.value = true },
 })
 </script>

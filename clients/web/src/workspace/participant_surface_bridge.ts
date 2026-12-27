@@ -1,13 +1,6 @@
-// The single view-to-action bridge for the participant surface (issue #963 U09 B): entries remember
-// their trigger, reveal the members drawer, wait for the switch to settle, then re-admit the entry's
-// captured world — the actor account, the active room endpoint and the connection phase — and its
-// session stamp against the live world and roster before handing over. A refused hand-off rolls back
-// only the drawer session the bridge still owns — never a wrong target, an empty modal scrim or focus theft.
-// While the view unmounts the persistent surface (a direct message or an open panel), the entry first
-// resolves its captured row against the live roster — a row the roster no longer carries refuses
-// before any side effect, never stranding the presentation — and only then asks the composition
-// boundary for its single temporary presentation of the very same surface; with no presentation
-// available the entry still refuses before any side effect.
+// Admit only a current roster member, then check again after revealing the shared members drawer.
+// A connected participant also needs the same room and session stamp. A guild preview can open
+// a public member profile without joining that room. Refused entries unwind only their own drawer.
 import type { VoiceConnectionState } from '../voice/connection_state/types'
 import type { ParticipantVolumeTarget, VoiceVolumeParticipant } from '../voice/participant_volume/types'
 import type { ParticipantMenuAnchor } from './participant_menu/menu_surface'
@@ -26,11 +19,13 @@ export function isParticipantSurfaceMounted(selectedDirectMessage: { id: string 
 /** The panel's exposed single-owner entry points; the bridge never opens a surface any other way. */
 export interface ParticipantSurfacePanel {
   openParticipantMenuFromAnchor(participant: VoiceVolumeParticipant, anchor: ParticipantMenuAnchor): void
+  openGuildProfile?(accountID: string, initiator: HTMLElement): void
   openVoiceProfileFromCard(accountID: string, initiator: HTMLElement | null): void
 }
 
 export interface ParticipantSurfaceBridgeDeps extends SurfaceDrawerSessionDeps {
   panel: () => ParticipantSurfacePanel | null
+  hasRosterMember?: (channel: string, accountId: string) => boolean
   roster: () => VoiceVolumeParticipant[]
   surfaceMounted: () => boolean
   /** The root's temporary presentation request (issue #963 U09 B packet 6 views): while the view
@@ -79,7 +74,22 @@ export function createParticipantSurfaceBridge(deps: ParticipantSurfaceBridgeDep
     const current = drawer.begin(anchor.initiator)
     void drawer.reveal().then(() => open(current, accountID, stamp, admission, (panel, live) => panel.openParticipantMenuFromAnchor(live, anchor)))
   }
-  function treeProfile(accountID: string, initiator: HTMLElement): void {
+  function treeProfile(accountID: string, initiator: HTMLElement, previewChannel?: string): void {
+    if (previewChannel !== undefined) {
+      const actor = deps.actor()
+      const valid = () => actor && actor === deps.actor() && actor !== accountID && accountID &&
+        deps.hasRosterMember?.(previewChannel, accountID)
+      if (!valid() || (!deps.surfaceMounted() && !deps.requestSurface())) return
+      const current = drawer.begin(initiator)
+      void drawer.reveal().then(() => {
+        const panel = deps.panel()
+        if (!drawer.isCurrent(current) || !deps.surfaceMounted() || !deps.membersOpen.value ||
+            !valid() || !panel?.openGuildProfile) return drawer.abandon(current)
+        drawer.delivered()
+        panel.openGuildProfile(accountID, initiator)
+      })
+      return
+    }
     const captured = deps.roster().find((candidate) => candidate.accountId === accountID)
     if (!captured) return
     if (!deps.surfaceMounted() && !deps.requestSurface()) return

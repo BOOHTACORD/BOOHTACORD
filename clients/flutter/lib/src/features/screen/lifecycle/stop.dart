@@ -27,26 +27,44 @@ extension ScreenShareStop on ScreenShareController {
     activeTrack = null;
     sourceDimensions = null;
     capturedContentVisibility.track(null);
-    await stopSampling();
+    // A failed unpublish must not keep the local capture or Android service alive.
+    // Finish each independent release and report the first failure to the caller.
+    Object? firstFailure;
+    Future<void> release(Future<void> Function() action) async {
+      try {
+        await action();
+      } catch (cause) {
+        firstFailure ??= cause;
+      }
+    }
+
     phase = ScreenSharePhase.stopping;
+    await release(stopSampling);
     changed();
-    try {
-      await pending;
-      if (room != null && !wasIdle) await driver.stop(room);
-      await track?.stop();
-      await driver.disableBackground();
+    if (pending != null) await release(() => pending);
+    if (room != null && !wasIdle) await release(() => driver.stop(room));
+    if (track != null) {
+      await release(() async {
+        try {
+          await track.stop();
+        } catch (cause) {
+          firstFailure ??= cause;
+          await track.stop();
+        }
+      });
+    }
+    await release(driver.disableBackground);
+    final cause = firstFailure;
+    if (cause == null) {
       if (expected != revision) return;
       phase = ScreenSharePhase.idle;
       error = null;
-    } catch (cause) {
+    } else {
       final failure = failureOutcome(cause);
       ActionScope.current?.finish(
         failure.outcome,
         reason: failure.reason == 'network' ? 'dependency' : failure.reason,
       );
-      try {
-        await track?.stop();
-      } catch (_) {}
       if (expected != revision) return;
       phase = ScreenSharePhase.error;
       error =

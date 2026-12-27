@@ -18,6 +18,7 @@ import { createSurfaceOverlay } from './participant_surface_overlay'
  * mount predicate reads, the connection's live room and phase, the presented actor and the two
  * panel instance refs the root's template binds to the very same panel element. */
 export interface ParticipantSurfaceBoundaryDeps {
+  hasRosterMember?: (channel: string, accountId: string) => boolean
   membersOpen: Ref<boolean>
   navOpen: Ref<boolean>
   toggleMembers: () => void
@@ -53,6 +54,7 @@ export function createParticipantSurfaceBoundary(deps: ParticipantSurfaceBoundar
     roster: () => deps.voiceConnection.voiceVolumeParticipants,
     surfaceMounted: () => participantSurfaceMounted.value || surfaceOverlayActive.value,
     requestSurface: requestSurfaceOverlay,
+    hasRosterMember: deps.hasRosterMember,
     actor: () => deps.profile.value?.account_id ?? null,
     activeRoom: () => deps.voiceConnection.active?.channelId ?? null,
     phase: () => deps.voiceConnection.state,

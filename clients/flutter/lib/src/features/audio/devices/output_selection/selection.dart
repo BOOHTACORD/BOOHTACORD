@@ -4,7 +4,7 @@ import '../../../../services/android_audio_devices.dart';
 import '../state.dart';
 
 mixin AudioOutputSelection on AudioDeviceState {
-  Future<void> selectAudioOutput(String deviceId) async {
+  Future<void> selectAudioOutput(String deviceId, {bool persist = true}) async {
     final ticket = scope.capture();
     final settings = preferences;
     final targetRoom = room;
@@ -51,7 +51,7 @@ mixin AudioOutputSelection on AudioDeviceState {
       }
       if (!current()) return;
       selectedAudioOutputId = device.deviceId;
-      await settings?.setOutputDevice(device.deviceId);
+      if (persist) await settings?.setOutputDevice(device.deviceId);
       if (!current()) return;
       audioSettingsError = null;
     } catch (cause) {

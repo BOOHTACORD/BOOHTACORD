@@ -15,6 +15,7 @@ vi.mock('./voice_session', () => ({
     audioProcessing = { diagnostics: { supported: false } }
     screen = {}
     join = fixture.join
+    leave = vi.fn()
     get active() { return null }
     participantCards = () => fixture.source
     remoteVoices = () => null
@@ -48,5 +49,43 @@ it.each(['KICK', 'VOLUNTARY_LEAVE', 'TRANSFER', 'CHANNEL_CLOSED'] as const)(
     await vi.advanceTimersByTimeAsync(2000)
     expect(fixture.join.mock.calls.length).toBeGreaterThan(2)
     await store.leave()
+  },
+)
+
+it.each(['leave', 'account-switch', 'continue'] as const)(
+  'rechecks a queued manual join after recovery drains (%s)', async boundary => {
+    vi.useFakeTimers()
+    setActivePinia(createPinia())
+    let finish!: () => void
+    const blocked = new Promise<void>(resolve => { finish = resolve })
+    fixture.join.mockReset()
+      .mockResolvedValueOnce({ channelId: 'original', leaseId: 'old', microphone: 'PUBLISHED', room: {} })
+      .mockImplementationOnce(async () => { await blocked; throw new Error('stale attempt') })
+      .mockResolvedValueOnce({ channelId: 'selected', leaseId: 'new', microphone: 'PUBLISHED', room: {} })
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status: 204 }))
+    const store = useVoiceConnectionStore()
+    await store.bindControllerAccount('first')
+    await store.join('original')
+    fixture.observer?.disconnected(3)
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(fixture.join.mock.calls[1].slice(0, 3)).toEqual(['original', false, 'with-microphone'])
+    expect(store.recovering).toBe(true)
+
+    const queued = store.join('selected')
+    const cancel = boundary === 'account-switch' ? store.bindControllerAccount('second')
+      : boundary === 'leave' ? store.leave() : Promise.resolve()
+    finish()
+    await Promise.all([queued, cancel])
+    await vi.advanceTimersByTimeAsync(5000)
+
+    if (boundary === 'continue') {
+      expect(fixture.join).toHaveBeenCalledTimes(3)
+      expect(store.active?.channelId).toBe('selected')
+    } else {
+      expect(fixture.join).toHaveBeenCalledTimes(2)
+      expect(store.active).toBeNull()
+      expect(store.state).toBe('IDLE')
+    }
+    store.$dispose()
   },
 )

@@ -41,6 +41,11 @@ extension WorkspaceMainSurfaceBuildAction on WorkspaceMainSurfaceContext {
     }
     if (state.workspacePanel == WorkspacePanel.audio) {
       return WorkspaceAudioSettingsScreen(
+        key: PageStorageKey((
+          state.workspace.settingsSession,
+          state.user?.accountId,
+          WorkspacePanel.audio,
+        )),
         state: state,
         onBack: leaveWorkspacePanel,
         onCapturePttKey: onCapturePttKey,

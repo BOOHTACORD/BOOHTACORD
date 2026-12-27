@@ -1,13 +1,34 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { ParticipantVolumeTarget } from '../voice/participant_volume/types'
 import { ANCHOR, ORIGIN, flushTicks, harness } from './participant_surface_bridge_support'
 // Focused regressions for the bridge's hand-off and rollback contract (issue #963 U09 B): entries
 // hand the captured row to the panel after the drawer settles, re-admit the stamp at hand-off, and
 // roll back only what the bridge owns. The shared row/anchor/origin/tick/harness scaffolding lives
 // in the pure support module (split for the 120-line bound); the mount-boundary and temporary-
-// presentation cases live in participant_surface_bridge_presentation.spec.ts. Every case and
-// assertion is unchanged.
+// presentation cases live in participant_surface_bridge_presentation.spec.ts.
 describe('participant surface bridge', () => {
+  it('opens only a known guild member in a fresh preview without requiring an active call', async () => {
+    const h = harness({ activeRoom: () => null, hasRosterMember: (channel, id) => channel === 'other' && id === 'guest' })
+    h.panel.openGuildProfile = vi.fn()
+    h.bridge.treeParticipantProfile('unknown', ORIGIN, 'other')
+    expect(h.membersOpen.value).toBe(false)
+    h.bridge.treeParticipantProfile('guest', ORIGIN, 'other')
+    await flushTicks()
+    expect(h.panel.openGuildProfile).toHaveBeenCalledWith('guest', ORIGIN)
+    expect(h.panel.openVoiceProfileFromCard).not.toHaveBeenCalled()
+  })
+
+  it('drops a preview handoff when the actor changes before the drawer is ready', async () => {
+    let actor = 'first'
+    const h = harness({ actor: () => actor, hasRosterMember: () => true })
+    h.panel.openGuildProfile = vi.fn()
+    h.bridge.treeParticipantProfile('guest', ORIGIN, 'other')
+    actor = 'next'
+    await flushTicks()
+    expect(h.panel.openGuildProfile).not.toHaveBeenCalled()
+    expect(h.membersOpen.value).toBe(false)
+  })
+
   it('hands the very captured row to the panel after the drawer switch settles', async () => {
     const h = harness()
     const captured = h.roster.value[0]

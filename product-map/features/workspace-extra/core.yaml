@@ -1,5 +1,24 @@
 {
   "components": [
+    {"id": "cmp.web.personal_settings", "paths": [
+      "clients/web/src/shared/personal_settings/menu.ts",
+      "clients/web/src/workspace/personal_settings/navigation.ts",
+      "clients/web/src/shared/personal_settings/scroll.ts"
+    ]},
+    {"id": "cmp.flutter.personal_settings", "paths": [
+      "clients/flutter/lib/src/screens/workspace_ui/user_footer/build/account_menu/personal.dart"
+    ]},
+    {"id": "cmp.web.navigation_density", "paths": [
+      "clients/web/src/channel/navigation_density/DensityControl.vue",
+      "clients/web/src/channel/navigation_density/preferences.ts",
+      "clients/web/src/channel/navigation_density/rows.css"
+    ]},
+    {"id": "cmp.flutter.navigation_density", "paths": [
+      "clients/flutter/lib/src/features/workspace/navigation/density/owner.dart",
+      "clients/flutter/lib/src/screens/workspace_ui/navigation_density/preference.dart",
+      "clients/flutter/lib/src/screens/workspace_ui/navigation_density/row.dart",
+      "clients/flutter/lib/src/screens/workspace_ui/voice_navigation_member_row/indicators.dart"
+    ]},
     {"id": "cmp.flutter.search_tabs", "paths": [
       "clients/flutter/lib/src/screens/workspace_ui/workspace_search_panel/build/header_controls/tab_keys.dart",
       "clients/flutter/lib/src/screens/workspace_ui/workspace_search_panel/build/header_controls/tabs.dart",
@@ -33,7 +52,7 @@
       "target_revision": null,
       "behavior_revisions": [],
       "parity_ids": ["settings.profile"],
-      "components": ["cmp.flutter.profile_password", "cmp.flutter.profile_load_failure", "cmp.flutter.panel_exit", "cmp.web.workspace", "cmp.web.profile_tabs", "cmp.flutter.profile"],
+      "components": ["cmp.flutter.profile_password", "cmp.flutter.profile_load_failure", "cmp.flutter.panel_exit", "cmp.web.workspace", "cmp.web.personal_settings", "cmp.flutter.personal_settings", "cmp.web.navigation_density", "cmp.flutter.navigation_density", "cmp.web.profile_tabs", "cmp.flutter.profile"],
       "platforms": {
         "web": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
         "windows": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},

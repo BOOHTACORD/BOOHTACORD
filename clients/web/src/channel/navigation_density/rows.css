@@ -1,0 +1,51 @@
+/* Navigation rows only. Growing text or a larger touch target can exceed the lower bound. */
+[data-navigation-density] .sidebar {
+  --nav-row-min: 40px;
+  --nav-row-gap: 8px;
+  --nav-row-padding: 8px;
+}
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  [data-navigation-density="compact"] .sidebar {
+    --nav-row-min: 32px;
+    --nav-row-gap: 4px;
+    --nav-row-padding: 4px;
+  }
+}
+@media (max-width: 1023px), (hover: none), (pointer: coarse) {
+  [data-navigation-density] .sidebar { --nav-row-min: 44px; }
+}
+[data-navigation-density] .sidebar .nav-content .channel-navigation .channel-button,
+[data-navigation-density] .sidebar .nav-content .voice-member-row,
+[data-navigation-density] .sidebar .nav-content .voice-roster-member {
+  box-sizing: border-box;
+  min-height: var(--nav-row-min);
+  height: auto;
+  gap: var(--nav-row-gap);
+}
+[data-navigation-density] .sidebar .nav-content .channel-navigation .channel-button,
+[data-navigation-density] .sidebar .nav-content .voice-member-name {
+  padding-block: var(--nav-row-padding);
+  line-height: 1.25;
+}
+[data-navigation-density] .sidebar .channel-navigation .voice-member-row .voice-member-profile {
+  padding-block: var(--nav-row-padding);
+}
+.channel-navigation .voice-member-row:has(.voice-member-profile:enabled),
+.channel-navigation .voice-roster-member:has(.voice-member-profile:enabled) { cursor: pointer; }
+.channel-navigation .voice-roster-member .voice-member-profile {
+  padding: 0;
+  align-self: stretch;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.channel-navigation .voice-roster-member .voice-member-profile:disabled { cursor: default; }
+.channel-navigation .voice-member-row:has(.voice-member-profile:focus-visible),
+.channel-navigation .voice-roster-member:has(.voice-member-profile:focus-visible) {
+  outline: 2px solid var(--gc-focus);
+  outline-offset: -2px;
+  border-radius: var(--gc-radius-sm);
+}

@@ -13,7 +13,9 @@ describe('self account presence', () => {
     expect(html).toContain('class="user-footer-presence"')
     expect(html).toContain('aria-label="В сети"')
     expect(html).toContain('Открыть настройки профиля')
-    expect(html).toContain('Настройки аудио')
+    expect(html).toContain('aria-label="Личные настройки"')
+    expect(html).toContain('aria-haspopup="menu"')
+    expect(html).toContain('aria-expanded="false"')
   })
   it('keeps the same presence marker for uploaded avatars', async () => {
     const html = await render(true, '/avatar/self')
