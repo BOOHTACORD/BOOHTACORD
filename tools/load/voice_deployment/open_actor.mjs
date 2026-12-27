@@ -3,6 +3,7 @@ import { setTimeout as delay } from 'node:timers/promises'
 import { channel, expect, login } from '../../qa/client_lifecycle/request.mjs'
 import { connected } from '../../qa/critical_client_acceptance/media_connected.mjs'
 import { watchActor } from './actor_diagnostics.mjs'
+import { watchDelivery } from './delivery.mjs'
 import { sampleVoice } from './audio.mjs'
 
 const observePeers = () => {
@@ -26,6 +27,7 @@ export async function openActor(browser, actor, roomName, roomId, sender, ordina
       permissions: sender ? ['microphone'] : [],
     })
     const page = await context.newPage()
+    if (!sender) watchDelivery(page)
     diagnostic = watchActor(page)
     await page.addInitScript(observePeers)
     if (installWatch) await installWatch(page)
@@ -38,9 +40,11 @@ export async function openActor(browser, actor, roomName, roomId, sender, ordina
     phase = 'room-navigation'
     await channel(page, roomName, roomId)
     phase = 'voice-admission'
+    const joinStart = performance.now()
     await page.getByRole('button', { name: sender ? 'Войти' : 'Без микрофона', exact: true }).click()
     phase = 'voice-ready'
     await connected(page)
+    const joinMs = Math.round(performance.now() - joinStart)
     if (sender) {
       phase = 'unmute'
       const dock = page.getByTestId('voice-dock')
@@ -50,7 +54,7 @@ export async function openActor(browser, actor, roomName, roomId, sender, ordina
       phase = 'media-outbound'
       await expect.poll(async () => (await sampleVoice(page)).packetsSent).toBeGreaterThan(0)
     }
-    return page
+    return { page, joinMs }
   } catch (error) {
     const measured = diagnostic && await Promise.race([
       diagnostic.read(error).catch(() => undefined), delay(3000, undefined, { ref: false }),

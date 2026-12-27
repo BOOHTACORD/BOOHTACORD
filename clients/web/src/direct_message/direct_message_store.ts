@@ -28,6 +28,7 @@ export const useDirectMessageStore = defineStore('direct-messages', () => {
   const deletedMessageIds = ref<string[]>([])
   watch(directMessageId, () => { deletedMessageIds.value = [] })
   const loadingNavigation = ref(false)
+  const navigationError = ref<string | null>(null)
   const sending = ref(false)
   let navigationSequence = 0
   const actions = createDirectMessageMessageActions({ directMessageId, error, messages, sending, pending, retries, acknowledge })
@@ -46,10 +47,13 @@ export const useDirectMessageStore = defineStore('direct-messages', () => {
     return removed
   }
 
-  async function refreshNavigation(request?: DirectMessageRequest): Promise<void> {
+  async function refreshNavigation(
+    request?: DirectMessageRequest, audience: 'shared' | 'sidebar' = 'shared',
+  ): Promise<void> {
     const sequence = ++navigationSequence
     loadingNavigation.value = true
-    error.value = null
+    if (audience === 'shared' || error.value === navigationError.value) error.value = null
+    navigationError.value = null
     try {
       const loaded = await loadDirectNavigation(request)
       if (sequence === navigationSequence) {
@@ -57,14 +61,28 @@ export const useDirectMessageStore = defineStore('direct-messages', () => {
        directMessages.value = loaded.items;supportContact.value=loaded.supportContact
       }
     } catch (cause) {
-      if (sequence === navigationSequence) { supportContact.value=supportContact.value.mode==='product'?{...supportContact.value,state:'unavailable'}:{state:'unavailable',revision:0};error.value = requestFailureMessage(cause, 'Не удалось загрузить список личных сообщений.') }
+      if (sequence !== navigationSequence) return
+      supportContact.value = supportContact.value.mode === 'product'
+        ? { ...supportContact.value, state: 'unavailable' }
+        : { state: 'unavailable', revision: 0 }
+      navigationError.value = requestFailureMessage(cause, 'Не удалось загрузить список личных сообщений.')
+      // Existing realtime and ACL refresh callers check the shared failure flag.
+      if (audience === 'shared') error.value = navigationError.value
     } finally {
       if (sequence === navigationSequence) loadingNavigation.value = false
     }
   }
 
   const support=createSupportOpener({refresh:refreshNavigation,contact:()=>supportContact.value,has:(id)=>directMessages.value.some(item=>item.id===id)})
-  onScopeDispose(telemetrySession.onReset(()=>{navigationSequence++;supportContact.value={...noSupport};supportChanged.value=false;directMessages.value=[];support.invalidate()}))
+  onScopeDispose(telemetrySession.onReset(() => {
+    navigationSequence++
+    navigationError.value = null
+    loadingNavigation.value = false
+    supportContact.value = { ...noSupport }
+    supportChanged.value = false
+    directMessages.value = []
+    support.invalidate()
+  }))
   return {
     supportContact,supportChanged,supportOpening:support.supportOpening,supportNotice:support.supportNotice,openSupport:support.openSupport,
     close,
@@ -82,7 +100,7 @@ export const useDirectMessageStore = defineStore('direct-messages', () => {
     newerError,
     loadOlder,
     loadNewer,
-    loadingNavigation,
+    loadingNavigation, navigationError,
     messages,
     nextCursor,
     newerCursor,

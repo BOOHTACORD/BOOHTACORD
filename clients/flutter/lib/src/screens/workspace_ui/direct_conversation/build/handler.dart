@@ -80,14 +80,20 @@ extension WorkspaceDirectConversationStateBuildAction
                           SizedBox(
                             height: MediaQuery.sizeOf(context).height * 0.45,
                             child: Center(
-                              child: Text(
-                                widget.state.isSupportConversation(
-                                      widget.conversation,
+                              child: widget.state.isSupportConversation(
+                                    widget.conversation,
+                                  )
+                                  ? const Padding(
+                                      padding: EdgeInsets.symmetric(horizontal: 16),
+                                      child: Text(
+                                        supportPrompt,
+                                        style: TextStyle(color: GcColors.muted),
+                                      ),
                                     )
-                                    ? supportPrompt
-                                    : 'Начните диалог с ${widget.conversation.displayName}',
-                                style: const TextStyle(color: GcColors.muted),
-                              ),
+                                  : Text(
+                                      'Начните диалог с ${widget.conversation.displayName}',
+                                      style: const TextStyle(color: GcColors.muted),
+                                    ),
                             ),
                           ),
                         ],

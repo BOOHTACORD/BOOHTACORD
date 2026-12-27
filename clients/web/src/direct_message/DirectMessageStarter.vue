@@ -46,7 +46,7 @@ function dismissOutside(event: MouseEvent): void {
 function refresh(): void { void store.refresh() }
 async function choose(participantId: string): Promise<void> {
   const ticket = generation
-  const directMessageId = await store.open(participantId)
+  const directMessageId = await store.open(participantId, undefined, () => visible.value && ticket === generation)
   if (!directMessageId || !visible.value || ticket !== generation) return
   hide()
   emit('open', directMessageId)

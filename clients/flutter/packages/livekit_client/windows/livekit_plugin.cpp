@@ -36,6 +36,10 @@
 #include "audio_visualizer.h"
 #include "task_runner_windows.h"
 
+#ifdef BOOHTA_MICROPHONE_PROBE
+#include "microphone_probe/session.h"
+#endif
+
 namespace livekit_client_plugin {
 
 class VisualizerSink : public libwebrtc::AudioTrackSink {
@@ -254,6 +258,9 @@ private:
   std::unordered_map<std::string, std::unique_ptr<VisualizerSink>> visualizers_;
   std::unordered_map<std::string, std::unique_ptr<AudioRendererSink>>
       renderers_;
+#ifdef BOOHTA_MICROPHONE_PROBE
+  MicrophoneProbe microphone_probe_;
+#endif
   BinaryMessenger *messenger_ = nullptr;
   mutable std::mutex mutex_;
 };
@@ -286,6 +293,10 @@ LiveKitPlugin::~LiveKitPlugin() {}
 void LiveKitPlugin::HandleMethodCall(
     const flutter::MethodCall<flutter::EncodableValue> &method_call,
     std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>> result) {
+#ifdef BOOHTA_MICROPHONE_PROBE
+  if (microphone_probe_.Handles(method_call.method_name()))
+    return microphone_probe_.Handle(webrtc_instance_, method_call, *result);
+#endif
   if (method_call.method_name().compare("startVisualizer") == 0) {
     if (!method_call.arguments()) {
       result->Error("Bad Arguments", "Null arguments received");

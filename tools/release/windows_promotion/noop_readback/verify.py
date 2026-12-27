@@ -14,13 +14,17 @@ def probe(api,run,jobs):
         and run.get('head_repository',{}).get('full_name')==REPOSITORY
         and re.fullmatch('[0-9a-f]{40}',run.get('head_sha',''))
         and type(run.get('run_attempt')) is int and run['run_attempt']>0)
-    require(len(jobs)==2 and {row.get('name') for row in jobs}=={'route','install'}
-        and len({row.get('id') for row in jobs})==2
+    # Before the production browser probe was added the graph ended at install.
+    expected = {'route': 'success', 'install': 'skipped'}
+    if len(jobs) == 3:
+        expected['smoke'] = 'skipped'
+    require(len(jobs) == len(expected)
+        and {row.get('name'): row.get('conclusion') for row in jobs} == expected
+        and len({row.get('id') for row in jobs}) == len(expected)
         and all(type(row.get('id')) is int and row['id']>0 and type(row.get('run_id')) is int
                 and type(row.get('run_attempt')) is int
                 and row.get('run_id')==run['id'] and row.get('run_attempt')==run['run_attempt']
-                and row.get('status')=='completed' for row in jobs)
-        and next(row for row in jobs if row['name']=='route')['conclusion']=='success')
+                and row.get('status')=='completed' for row in jobs))
     route,route_artifact=document(api,run,f'trusted-route-{run["id"]}-{run["run_attempt"]}','route.json')
     require(type(route.get('schema_version')) is int and route.get('schema_version')==1
         and route.get('kind')=='trusted-producer-route'

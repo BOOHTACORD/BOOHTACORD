@@ -7,16 +7,45 @@ from dataclasses import asdict
 from pathlib import Path
 
 from .browser_failure import BrowserFailure
+from .observations import latency
+from .plan import ROOM_COUNT, SINGLE_ROOM_PROFILE, ACTORS_PER_ROOM
 
 ORIGIN = 'https://localhost:4810'
 
 
+def generator_usage(sample, continuous, elapsed):
+    required = {'interval_ms', 'node_cpu_ms', 'node_rss_end_bytes', 'chromium_processes_end',
+                'rtp_actors', 'rtp_tx_bytes', 'rtp_rx_bytes', 'chromium_processes_start',
+                'chromium_matched', 'chromium_matched_cpu_ms'}
+    optional = {'chromium_cpu_ms', 'chromium_rss_end_bytes', 'chromium_fds_end'}
+    if not isinstance(sample, dict) or set(sample) != required | optional:
+        raise RuntimeError('invalid-generator-shape')
+    for key, value in sample.items():
+        if key in optional and value is None:
+            continue
+        if type(value) is not int or value < 0 or (value == 0 and key != 'chromium_matched' and not key.endswith('_cpu_ms')):
+            raise RuntimeError('invalid-generator-sample')
+    start, end = sample['chromium_processes_start'], sample['chromium_processes_end']
+    matched = sample['chromium_matched']
+    total = sample['chromium_matched_cpu_ms'] if matched == start == end else None
+    if matched > min(start, end) or total != sample['chromium_cpu_ms']:
+        raise RuntimeError('invalid-generator-cpu')
+    if sample['rtp_actors'] != continuous or sample['interval_ms'] < elapsed:
+        raise RuntimeError('invalid-generator-window')
+    return sample
+
+
 def run_browser(directory, dataset, plan, with_activity, with_reconnect, stack):
     count = len(plan.actor_ordinals)
+    single_room = plan.profile == SINGLE_ROOM_PROFILE
+    rooms = 1 if single_room else ROOM_COUNT
+    if len(plan.rooms) != rooms or (single_room and count != ACTORS_PER_ROOM):
+        raise RuntimeError('invalid-room-profile')
     measure_resources = count > 10
     manifest = {
         'directory': directory,
         'actors': dataset['Accounts'],
+        'singleRoom': single_room,
         'roomIds': dataset['Voice'],
         'rooms': [asdict(room) for room in plan.rooms],
         'windowMs': 30000 if measure_resources else 5000,
@@ -40,10 +69,10 @@ def run_browser(directory, dataset, plan, with_activity, with_reconnect, stack):
     if proc.returncode:
         raise BrowserFailure(proc.stderr)
     data = json.loads(proc.stdout)
-    expected = dict(actors=count, rooms=5, sendersAdvancing=5,
-                    listenersAdvancing=count - 5 - int(with_reconnect))
+    expected = dict(actors=count, rooms=rooms, sendersAdvancing=rooms,
+                    listenersAdvancing=count - rooms - int(with_reconnect))
     if with_activity:
-        expected.update(textMessages=5, dmMessages=5)
+        expected.update(textMessages=rooms, dmMessages=rooms)
     if any(type(data.get(name)) is not int or data[name] != value for name, value in expected.items()):
         raise RuntimeError('invalid-media-count')
     if with_reconnect:
@@ -62,6 +91,8 @@ def run_browser(directory, dataset, plan, with_activity, with_reconnect, stack):
         if type(start) is not int or type(end) is not int or abs(end - start - elapsed) > 1000:
             raise RuntimeError('invalid-resource-window')
         expected.update(resource_samples=resources.measurements(start, end))
+    expected.update(latency(data, count, with_activity, rooms))
+    expected['generator'] = generator_usage(data.get('generator'), count - int(with_reconnect), elapsed)
     retries = []
     for line in proc.stderr.splitlines():
         if line.startswith('voice-login-backoff-ms='):

@@ -28,7 +28,7 @@ export function writeSyntheticMicrophone(directory) {
 export async function sampleVoice(page, replacementOnly = false) {
   return page.evaluate(async onlyReplacement => {
     if (!Array.isArray(window.__qaPeers)) throw new Error('__qaPeers unavailable')
-    const sample = { packetsSent: 0, packetsReceived: 0, samplesReceived: 0, audioEnergy: 0 }
+    const sample = { packetsSent: 0, packetsReceived: 0, samplesReceived: 0, audioEnergy: 0, txBytes: 0, rxBytes: 0 }
     const take = (report, field) => {
       const value = report[field]
       if (!Number.isFinite(value) || value < 0) throw new Error(`missing or invalid audio counter ${field}`)
@@ -41,8 +41,12 @@ export async function sampleVoice(page, replacementOnly = false) {
       if (peer.connectionState !== 'connected') continue
       for (const item of (await peer.getStats()).values()) {
         if (item.kind !== 'audio') continue
-        if (item.type === 'outbound-rtp') sample.packetsSent += take(item, 'packetsSent')
+        if (item.type === 'outbound-rtp') {
+          sample.packetsSent += take(item, 'packetsSent')
+          sample.txBytes += take(item, 'bytesSent')
+        }
         if (item.type === 'inbound-rtp') {
+          sample.rxBytes += take(item, 'bytesReceived')
           sample.packetsReceived += take(item, 'packetsReceived')
           sample.samplesReceived += take(item, 'totalSamplesReceived')
           sample.audioEnergy += take(item, 'totalAudioEnergy')
@@ -53,10 +57,10 @@ export async function sampleVoice(page, replacementOnly = false) {
   }, replacementOnly)
 }
 
-function plannedOrdinals(rooms) {
-  assert.ok(Array.isArray(rooms) && rooms.length === ROOM_COUNT, 'exactly 5 planned rooms required')
+function plannedOrdinals(rooms, singleRoom) {
+  assert.ok(Array.isArray(rooms) && rooms.length === (singleRoom ? 1 : ROOM_COUNT), 'unexpected room count')
   const planned = new Set()
-  let size = null
+  let size = singleRoom ? 20 : null
   for (const room of rooms) {
     const ordinals = [room?.sender_ordinal, ...(Array.isArray(room?.listener_ordinals) ? room.listener_ordinals : [])]
     assert.ok(ordinals.length >= 2 && ordinals.length <= 20 && (size === null || size === ordinals.length),
@@ -84,8 +88,8 @@ function readSnapshot(snapshot, planned, phase) {
   }
 }
 
-export function verifyVoiceWindow(rooms, before, after, recoveringListener) {
-  const planned = plannedOrdinals(rooms)
+export function verifyVoiceWindow(rooms, before, after, recoveringListener, singleRoom = false) {
+  const planned = plannedOrdinals(rooms, singleRoom)
   if (recoveringListener !== undefined) {
     assert.ok(rooms.some(room => room.listener_ordinals.includes(recoveringListener)),
       'the recovering actor must be a planned listener')
@@ -111,5 +115,6 @@ export function verifyVoiceWindow(rooms, before, after, recoveringListener) {
     }
   }
   // Every planned actor is validated above; each room contributes exactly one sender.
-  return { rooms: ROOM_COUNT, sendersAdvancing: ROOM_COUNT, listenersAdvancing: planned.size - ROOM_COUNT - Number(recoveringListener !== undefined) }
+  return { rooms: rooms.length, sendersAdvancing: rooms.length,
+    listenersAdvancing: planned.size - rooms.length - Number(recoveringListener !== undefined) }
 }

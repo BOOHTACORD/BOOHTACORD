@@ -167,6 +167,7 @@ NSArray<RTCDesktopSource*>* _captureSources;
   BOOL useDefaultScreen = NO;
   NSInteger fps = 30;
   NSInteger maximumResolution = 0;
+  NSInteger maximumShortEdge = 0;
   NSString *captureEngine = @"baseline";
   BOOL captureDiagnosticsEnabled = YES;
   id videoConstraints = constraints[@"video"];
@@ -182,6 +183,7 @@ NSArray<RTCDesktopSource*>* _captureSources;
                            ? [requestedHeight integerValue]
                            : 0;
     maximumResolution = MAX(width, height);
+    maximumShortEdge = MIN(width, height);
     NSDictionary* deviceId = videoConstraints[@"deviceId"];
     if (deviceId != nil && [deviceId isKindOfClass:[NSDictionary class]]) {
       if (deviceId[@"exact"] != nil) {
@@ -265,7 +267,8 @@ NSArray<RTCDesktopSource*>* _captureSources;
     // macOS Monterey. Use the legacy WebRTC capturer on macOS 12.x.
     if (@available(macOS 13.0, *)) {
       screenCaptureKitCapturer =
-          [[FlutterScreenCaptureKitCapturer alloc] initWithDelegate:videoProcessingAdapter];
+          [[FlutterScreenCaptureKitCapturer alloc] initWithDelegate:videoProcessingAdapter
+                                                  maximumShortEdge:maximumShortEdge];
       screenCaptureKitCapturer.captureDiagnostics = captureDiagnostics;
       screenCaptureKitCapturer.diagnosticsGeneration = captureGeneration;
       videoProcessingAdapter.captureRecordsSourceFrames = NO;

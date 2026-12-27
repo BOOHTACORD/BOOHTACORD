@@ -1,9 +1,9 @@
-// Voice deployment TEXT and DM activity: five independent rooms, concurrent TEXT and DM publish
+// Voice deployment TEXT and DM activity: one or five rooms, concurrent TEXT and DM publish
 // per pair over the isolated localhost api alias. Fixed errors; no credentials, IDs or bodies.
+import { measureDelivery } from './delivery.mjs'
 import { randomUUID } from 'node:crypto'
 import { api, origin, status } from '../../qa/client_lifecycle/request.mjs'
 
-const ROOM_COUNT = 5
 
 function fail(message) { throw new Error(message) }
 function usableId(value) { return typeof value === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(value) }
@@ -20,10 +20,10 @@ function prove(result, messageId, senderId) {
   if (matches.length !== 1 || matches[0].author_id !== senderId) fail('message not proven exactly once')
 }
 
-function plannedRooms(pages, actors, plan) {
+function plannedRooms(pages, actors, plan, count) {
   const { text_subjects: texts, dm_subjects: dms } = plan ?? {}
-  if (!Array.isArray(texts) || texts.length !== ROOM_COUNT) fail('five text subjects required')
-  if (!Array.isArray(dms) || dms.length !== ROOM_COUNT) fail('five dm subjects required')
+  if (!Array.isArray(texts) || texts.length !== count) fail('expected text subjects required')
+  if (!Array.isArray(dms) || dms.length !== count) fail('expected dm subjects required')
   const senderByRoom = new Map()
   for (const entry of texts) {
     if (!Array.isArray(entry) || entry.length < 2 || !positiveInteger(entry[0]) || !positiveInteger(entry[1])) fail('malformed text subject')
@@ -52,39 +52,41 @@ function plannedRooms(pages, actors, plan) {
     }
     rooms.push({ roomOrdinal, senderOrdinal, listenerOrdinal })
   }
-  if (rooms.length !== ROOM_COUNT) fail('five unique planned rooms required')
+  if (rooms.length !== count) fail('expected unique planned rooms required')
   return rooms
 }
 
-async function runRoom(pages, actors, textId, room) {
-  const senderPage = pages.get(room.senderOrdinal)
-  const listenerPage = pages.get(room.listenerOrdinal)
-  const senderId = actors[room.senderOrdinal - 1].ID
-  const textBody = `synthetic-text-${randomUUID()}`
-  const dmBody = `synthetic-dm-${randomUUID()}`
-  const [textResult, dmResult] = await Promise.all([
-    api(senderPage, `/channels/${textId}/messages`, 'POST', { client_message_id: randomUUID(), body: textBody }),
-    api(senderPage, `/direct-messages/${room.dmId}/messages`, 'POST', { client_message_id: randomUUID(), body: dmBody }),
-  ])
-  status(textResult, 201)
-  status(dmResult, 201)
-  if (!usableId(textResult.body?.id) || textResult.body.author_id !== senderId || textResult.body.body !== textBody) fail('text message invalid')
-  if (!usableId(dmResult.body?.id) || dmResult.body.author_id !== senderId || dmResult.body.body !== dmBody) fail('dm message invalid')
-  const [textList, dmList] = await Promise.all([
-    api(listenerPage, `/channels/${textId}/messages`),
-    api(listenerPage, `/direct-messages/${room.dmId}/messages`),
-  ])
-  status(textList, 200)
-  status(dmList, 200)
-  prove(textList, textResult.body.id, senderId)
-  prove(dmList, dmResult.body.id, senderId)
+async function publishAndRead(sender, listener, senderId, path, body) {
+  const request = { client_message_id: randomUUID(), body }
+  const start = performance.now()
+  const posted = await api(sender, path, 'POST', request)
+  status(posted, 201)
+  if (!usableId(posted.body?.id) || posted.body.author_id !== senderId || posted.body.body !== body) {
+    fail('message invalid')
+  }
+  const readback = await api(listener, path)
+  status(readback, 200)
+  prove(readback, posted.body.id, senderId)
+  return { id: posted.body.id, readbackMs: Math.round(performance.now() - start) }
 }
 
-export async function prepareActivity(pages, actors, textId, plan) {
+async function runRoom(pages, actors, textId, room) {
+  const sender = pages.get(room.senderOrdinal)
+  const listener = pages.get(room.listenerOrdinal)
+  const senderId = actors[room.senderOrdinal - 1].ID
+  return Promise.all([
+    measureDelivery(listener, 'text', textId, () =>
+      publishAndRead(sender, listener, senderId, `/channels/${textId}/messages`, `synthetic-text-${randomUUID()}`)),
+    measureDelivery(listener, 'dm', room.dmId, () =>
+      publishAndRead(sender, listener, senderId, `/direct-messages/${room.dmId}/messages`, `synthetic-dm-${randomUUID()}`)),
+  ])
+}
+
+export async function prepareActivity(pages, actors, textId, plan, singleRoom = false) {
   if (origin !== 'https://localhost:4810') fail('owned loopback required')
   if (!(pages instanceof Map) || !Array.isArray(actors)) fail('pages map and actors array required')
   if (!usableId(textId)) fail('text channel id required')
-  const rooms = plannedRooms(pages, actors, plan)
+  const rooms = plannedRooms(pages, actors, plan, singleRoom ? 1 : 5)
   for (const room of rooms) {
     const listenerActor = actors[room.listenerOrdinal - 1]
     const created = await api(pages.get(room.senderOrdinal), '/direct-messages', 'POST', { participant_id: listenerActor.ID })
@@ -93,7 +95,13 @@ export async function prepareActivity(pages, actors, textId, plan) {
     room.dmId = created.body.id
   }
   return async function runActivity() {
-    await Promise.all(rooms.map(room => runRoom(pages, actors, textId, room)))
-    return { textMessages: ROOM_COUNT, dmMessages: ROOM_COUNT }
+    const timings = await Promise.all(rooms.map(room => runRoom(pages, actors, textId, room)))
+    return {
+      textMessages: timings.length, dmMessages: timings.length,
+      textReadbackMs: timings.map(([text]) => text.readbackMs),
+      textWsMs: timings.map(([text]) => text.wsMs),
+      dmReadbackMs: timings.map(([, dm]) => dm.readbackMs),
+      dmWsMs: timings.map(([, dm]) => dm.wsMs),
+    }
   }
 }
