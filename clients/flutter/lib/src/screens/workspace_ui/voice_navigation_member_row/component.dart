@@ -1,5 +1,7 @@
+import 'indicators.dart';
 import '../voice_avatar_color/component.dart';
 import '../native_bindings.dart';
+import '../navigation_density/row.dart';
 import '../member_profile_trigger/component.dart';
 
 class WorkspaceVoiceNavigationMemberRow extends StatelessWidget {
@@ -34,76 +36,58 @@ class WorkspaceVoiceNavigationMemberRow extends StatelessWidget {
     final member = accountId == null
         ? null
         : state.members.where((item) => item.id == accountId).firstOrNull;
-    return SizedBox(
-      height: GcLayout.voiceMemberRowHeight,
-      child: Row(
-        children: [
-          AuthenticatedAvatar(
-            state: state,
-            name: name,
-            avatarUrl: member?.avatarUrl,
-            radius: 12,
-            backgroundColor: workspaceVoiceAvatarColor(accountId ?? name),
-            fallbackText: _voiceNavigationInitials(name),
+    return NavigationRow(
+      state: state,
+      builder: (density) => MemberProfileTrigger(
+        state: state,
+        memberId: accountId,
+        name: name,
+        navigation: density != null,
+        actionSize: density?.minimum ?? GcLayout.touchTargetSize,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: density?.minimum ?? GcLayout.touchTargetSize,
           ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: MemberProfileTrigger(
-              state: state,
-              memberId: accountId,
-              name: name,
-              child: Text(
-                name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: presentation.isSpeaking
-                      ? GcColors.success
-                      : GcColors.textSecondary,
-                  fontSize: 12,
-                  fontWeight: presentation.isSpeaking
-                      ? FontWeight.w600
-                      : FontWeight.w400,
+          child: Padding(
+            padding: EdgeInsets.symmetric(vertical: density?.padding ?? 4),
+            child: Row(
+              children: [
+                AuthenticatedAvatar(
+                  state: state,
+                  name: name,
+                  avatarUrl: member?.avatarUrl,
+                  radius: 12,
+                  backgroundColor: workspaceVoiceAvatarColor(accountId ?? name),
+                  fallbackText: _voiceNavigationInitials(name),
                 ),
-              ),
-            ),
-          ),
-          if (screenSharing)
-            const Padding(
-              padding: EdgeInsets.only(left: 4),
-              child: Tooltip(
-                message: 'Показывает экран',
-                child: Icon(
-                  Icons.desktop_windows_outlined,
-                  size: 16,
-                  color: GcColors.accentText,
+                SizedBox(width: density?.gap ?? 8),
+                Expanded(
+                  child: Text(
+                    name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: presentation.isSpeaking
+                          ? GcColors.success
+                          : GcColors.textSecondary,
+                      fontSize: 12,
+                      fontWeight: presentation.isSpeaking
+                          ? FontWeight.w600
+                          : FontWeight.w400,
+                    ),
+                  ),
                 ),
-              ),
-            ),
-          Padding(
-            padding: const EdgeInsets.only(left: 4),
-            child: Tooltip(
-              message: presentation.label,
-              child: Icon(
-                deafened
-                    ? Icons.headset_off
-                    : presentation.isSpeaking
-                    ? Icons.graphic_eq
-                    : muted || microphoneUnavailable
-                    ? Icons.mic_off_outlined
-                    : Icons.mic_none,
-                size: 16,
-                color: deafened
-                    ? GcColors.danger
-                    : microphoneUnavailable
-                    ? GcColors.warning
-                    : muted
-                    ? GcColors.muted
-                    : GcColors.textSecondary,
-              ),
+                NavigationIndicators(
+                  presentation: presentation,
+                  screenSharing: screenSharing,
+                  deafened: deafened,
+                  muted: muted,
+                  microphoneUnavailable: microphoneUnavailable,
+                ),
+              ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }

@@ -6,6 +6,50 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  testWidgets(
+    'roster supports a full profile hit area and separate actions at scale 2',
+    (tester) async {
+      const id = '11111111-1111-4111-8111-111111111111';
+      final state = AppState(ApiClient())
+        ..user = const SessionUser(accountId: 'self', role: 'MEMBER');
+      addTearDown(state.dispose);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(platform: TargetPlatform.windows),
+          home: Scaffold(
+            body: MediaQuery(
+              data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+              child: SizedBox(
+                width: 202,
+                child: VoiceRosterMemberRow(
+                  state: state,
+                  compact: true,
+                  participant: const VoiceRosterMember(
+                    accountId: id,
+                    displayName: 'Никнейм с очень длинным окончанием',
+                    screenSharing: true,
+                    microphoneMuted: true,
+                    deafened: true,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      final row = tester.getRect(
+        find.byKey(const ValueKey('member-profile-trigger:$id')),
+      );
+      final more = tester.getRect(
+        find.byKey(const ValueKey('member-actions:$id')),
+      );
+      expect(row.right, lessThanOrEqualTo(more.left));
+      expect(row.height, greaterThan(40));
+      expect(find.byTooltip('Не слышит участников'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('deafen status takes priority over microphone mute', (
     tester,
   ) async {

@@ -106,6 +106,7 @@ def main():
         "evidence/media/livekit-network-web-participant-volume-2026-12-24.json",
         "evidence/media/livekit-network-web-drawer-handoff-2026-12-25.json",
         "evidence/media/livekit-network-web-screen-notices-2026-12-25.json",
+        "evidence/media/livekit-network-web-settings-rejoin-2026-12-27.json",
     ):
         expected_artifacts |= read(root, supplement)["repository_artifacts"]
     for path, expected in expected_artifacts.items():

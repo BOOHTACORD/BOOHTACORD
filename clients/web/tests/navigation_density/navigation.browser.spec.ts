@@ -56,7 +56,8 @@ test('hovering a channel does not show a redundant tooltip', async ({ page }) =>
   await expect(next).toHaveAttribute('aria-current', 'page')
 })
 test('one scroll surface, compact desktop rhythm and reachable final row above dock', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 480 }); await open(page)
+  await page.setViewportSize({ width: 1440, height: 480 }); await open(page, false, true)
+  await page.getByLabel('Компактная', { exact: true }).check()
   const g = await geometry(page)
   expect(g.scrolls).toEqual(['nav-content'])
   expect(g.horizontal).toBe(false); expect(g.documentOverflow).toBe(false)

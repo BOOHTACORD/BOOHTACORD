@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onBeforeUnmount, ref } from 'vue'
+import { provideNavigationDensity } from '../channel/navigation_density/preferences'
+import '../channel/navigation_density/rows.css'
 import GuildName from '../guild/profile/GuildName.vue'
 import ChannelTopologyActions from '../channel/member_topology/ChannelTopologyActions.vue'
 import AdminConfirmation from '../channel/AdminConfirmation.vue'
@@ -33,6 +35,7 @@ import { createParticipantVolumeSurfaceActions } from '../voice/participant_volu
 import type { VoiceVolumeParticipant } from '../voice/participant_volume/types'
 const props = defineProps<{ role: 'MEMBER' | 'ADMINISTRATOR'; accountId: string;readiness?:ActionScope }>()
 const emit = defineEmits<{ sessionExpired: []; loggedOut: [] }>()
+const navigationDensity = provideNavigationDensity(() => props.accountId)
 const controls = useWorkspaceVoiceControls(props.accountId)
 const { voiceConnection, leaveVoice, refreshPending } = controls
 const volumeSurface = createParticipantVolumeSurfaceActions(() => voiceConnection)
@@ -75,7 +78,7 @@ onBeforeUnmount(() => {
 })
 const expireSession = () => expireWorkspaceSession(voiceConnection, () => emit('sessionExpired'))
 const { busy: logoutBusy, error: logoutError, signOut } = bindWorkspaceLogout(voiceConnection, leaveVoice, realtimeStore, () => emit('loggedOut'), props.accountId)
-const { activeVoiceChannel, audioSettings, loadAudioDevices, joinVoice, selectAudioDevice, selectedChannel, selectedChannelId, topologyStore, voiceActivation, adminSection, confirmScreenShare, openScreenShareSetup, screenShareSetupOpen, selectedScreenProfile, selectedScreenMode,
+const { personal, refreshProfile, activeVoiceChannel, audioSettings, loadAudioDevices, joinVoice, selectAudioDevice, selectedChannel, selectedChannelId, topologyStore, voiceActivation, adminSection, confirmScreenShare, openScreenShareSetup, screenShareSetupOpen, selectedScreenProfile, selectedScreenMode,
   activePanel, directMessageStore, memberHeaderExpandedState, membersOpen, modalDrawer, navOpen, rememberDrawerHandoff, restoreDrawerHandoff, selectedDirectMessage, selectChannel, selectDirectMessage, sidebarSection, toggleMembers, toggleNavigation, voiceStageWide, profileSettings, profileExitConfirmation,
   voiceRoster, guildVoicePresence, guildPresence, guildMemberCount, permissions, profile, profileError, profileLoading, setProfile, voiceNavigationPresence, requestSupport, requestPanel, requestGuildPanel, requestSelectChannel, requestSelectDirectMessage, remoteNotifications, notificationTap, requestOpenDirectMessage, requestReturnToVoice, requestOpenDirectMessageFromMember, requestWorkspaceScrimClose, refreshTopology } = useWorkspaceComposition(props, controls, realtimeStore, expireSession, systemActivityRestored)
 // Issue #963 U09 B: the surface's admission wiring — the persistent-mount predicate, the single
@@ -86,6 +89,8 @@ const overlayPanel = ref<InstanceType<typeof WorkspaceMembersPanel> | null>(null
 const { surfaceBridge, surfaceOverlayActive } = createParticipantSurfaceBoundary({
   membersOpen, navOpen, toggleMembers, rememberDrawerHandoff,
   selectedDirectMessage, activePanel, voiceConnection, profile, membersPanel, overlayPanel,
+  hasRosterMember: (channel, id) => voiceRoster.status.value === 'fresh' &&
+    Boolean(voiceRoster.channels.value?.find(room => room.channelId === channel)?.participants.some(user => user.accountId === id)),
 })
 // The temporary surface renders the very same bindings as the persistent panel element below; this
 // object keeps the two presentations identical, and both carry the same watch-owner readiness edge
@@ -116,7 +121,7 @@ const surfaceOverlayBindings = computed(() => ({
 }))
 </script>
 <template>
-  <div class="app-frame">
+  <div class="app-frame" :data-navigation-density="navigationDensity">
     <div v-if="remoteNotifications.hint" role="status" class="state notification-hint">{{ remoteNotifications.hint }} <button type="button" @click="notificationTap.accept(latestNotificationHint());remoteNotifications.hint=''">Открыть</button><button type="button" aria-label="Скрыть уведомление" @click="remoteNotifications.hint=''">Закрыть</button></div>
     <p v-if="notificationTap.error.value" role="status" class="state">{{ notificationTap.error.value }}</p>
     <a class="gc-sr-only" href="#main-region">Перейти к содержимому</a>
@@ -156,21 +161,21 @@ const surfaceOverlayBindings = computed(() => ({
         </button>
         <p v-else-if="voiceConnection.disconnectNotice && voiceConnection.disconnectNotice.reason !== 'VOLUNTARY_LEAVE'" class="state state-error" role="status">{{ voiceConnection.disconnectNotice.message }}</p>
         <p v-else-if="voiceConnection.error" class="state state-error" role="alert">{{ voiceConnection.error }}</p>
-        <WorkspaceUserFooter :online="realtimeStore.state === 'CONNECTED'" :role="props.role" :display-name="profile?.display_name" :avatar-u-r-l="profile?.avatar_url" :account-i-d="profile?.account_id" @open-support="requestSupport" :support-opening="directMessageStore.supportOpening" @open-profile="requestPanel('profile')" @open-settings="requestPanel('audio')" />
+        <WorkspaceUserFooter :online="realtimeStore.state === 'CONNECTED'" :role="props.role" :display-name="profile?.display_name" :avatar-u-r-l="profile?.avatar_url" :account-i-d="profile?.account_id" @open-support="requestSupport" :support-opening="directMessageStore.supportOpening" :last-setting="personal.last.value" @open-profile="personal.request('profile')" @open-settings="personal.request($event)" />
       </aside>
       <main id="main-region" class="main" data-testid="main-region">
         <WorkspaceMain ref="workspaceMain" :navigate-to-voice="requestReturnToVoice" :account-id="props.accountId" :active-voice-channel="activeVoiceChannel" :panel="activePanel === 'search' ? 'none' : activePanel" :channel="selectedChannel" :direct-message="selectedDirectMessage" :join-voice="joinVoice" :leave-voice="leaveVoice" :activation-mode="voiceActivation.mode" :start-screen="openScreenShareSetup" :selected-screen-profile="selectedScreenProfile"
           :self-display-name="profile?.display_name ?? null" :nav-open="navOpen" :members-open="memberHeaderExpandedState" :show-members="!selectedDirectMessage && activePanel === 'none'" :voice-connection="voiceConnection" :voice-roster="voiceRoster.channels.value?.find((room) => room.channelId === selectedChannel?.id) ?? null" :voice-roster-error="voiceRoster.error.value"
           @return-voice="requestReturnToVoice" @toggle-nav="toggleNavigation" @toggle-members="toggleMembers" @close-panel="requestPanel($event)" @open-participant-menu="surfaceBridge.cardParticipantMenu" @open-participant-profile="surfaceBridge.cardParticipantProfile">
           <template #voiceControls>
-        <VoiceDock :notice="voiceConnection.disconnectNotice" settings-available @settings="requestPanel('audio')" :activation-mode="voiceActivation.mode" :touch-ptt-enabled="voiceActivation.touchPttEnabled" :set-touch-ptt-pressed="voiceActivation.setTouchPttPressed" :channel="activeVoiceChannel" :participant-count="voiceConnection.voiceVolumeParticipants.length + 1" :active-session="voiceConnection.active !== null" :error="voiceConnection.error" :join-outcome="voiceConnection.joinOutcome" :deafen-changing="voiceConnection.deafenChanging" :deafened="voiceConnection.deafened" :audio-playback-blocked="voiceConnection.audioPlaybackBlocked" :microphone-allowed="voiceConnection.active?.microphoneAllowed !== false"
+        <VoiceDock :notice="voiceConnection.disconnectNotice" settings-available @settings="personal.request('audio')" :activation-mode="voiceActivation.mode" :touch-ptt-enabled="voiceActivation.touchPttEnabled" :set-touch-ptt-pressed="voiceActivation.setTouchPttPressed" :channel="activeVoiceChannel" :participant-count="voiceConnection.voiceVolumeParticipants.length + 1" :active-session="voiceConnection.active !== null" :error="voiceConnection.error" :join-outcome="voiceConnection.joinOutcome" :deafen-changing="voiceConnection.deafenChanging" :deafened="voiceConnection.deafened" :audio-playback-blocked="voiceConnection.audioPlaybackBlocked" :microphone-allowed="voiceConnection.active?.microphoneAllowed !== false"
           :microphone-muted="voiceConnection.microphoneMuted" :microphone-permission-denied="voiceConnection.microphonePermissionDenied" :screen-share-state="voiceConnection.screenState" :connection-quality="voiceConnection.connectionQuality" :ping-ms="voiceConnection.pingMs" :state="voiceConnection.recovering ? 'RECONNECTING' : voiceConnection.state" @leave="leaveVoice" @start-screen="openScreenShareSetup" @stop-screen="voiceConnection.stopScreen"
           @toggle-deafen="voiceConnection.toggleDeafen" @toggle-microphone="voiceConnection.toggleMicrophone" @resume-audio="voiceConnection.resumeAudioPlayback" />
           </template>
           <template #admin>
             <AdminPanel v-if="props.role === 'ADMINISTRATOR'" v-model:section="adminSection" :account-id="props.accountId" :categories="topologyStore.topology?.categories ?? []" :revision="topologyStore.topology?.revision ?? 0" :topology-refreshing="topologyStore.loading" @topology-changed="refreshTopology" />
           </template>
-          <template #profile><ProfileSettings ref="profileSettings" :profile="profile" :loading="profileLoading" :load-error="profileError" :logout-busy="logoutBusy" :logout-error="logoutError" :system-activity="systemActivity" @saved="setProfile" @logout="signOut" @session-expired="expireSession" /></template>
+          <template #profile><ProfileSettings ref="profileSettings" :section="personal.tab.value" @section="personal.request($event, true)" @retry="refreshProfile" :profile="profile" :loading="profileLoading" :load-error="profileError" :logout-busy="logoutBusy" :logout-error="logoutError" :system-activity="systemActivity" @saved="setProfile" @logout="signOut" @session-expired="expireSession" /></template>
           <template #audio>
             <AudioSettings :refreshing="refreshPending" :reset-audio-volumes="voiceConnection.resetAudioVolumes" :volume-warning="voiceConnection.voiceVolumeError" :activation-error="voiceActivation.error" :activation-mode="voiceActivation.mode" :touch-ptt-enabled="voiceActivation.touchPttEnabled" :connected="Boolean(voiceConnection.active)" :input-device-id="audioSettings.selectedInput" :input-warning="audioSettings.inputWarning" :input-switching="audioSettings.inputSwitching" :devices="audioSettings.devices" :error="audioSettings.error" :processing="audioSettings.processing"
               :actual-audio-diagnostics="voiceConnection.voiceAudioDiagnostics" :audio-profile-locked="!voiceConnection.canJoin" :processing-diagnostics="voiceConnection.audioProcessingDiagnostics" :microphone-track="voiceConnection.microphoneTrack" :ptt-key="voiceActivation.pttKey" :microphone-shortcut="voiceActivation.microphoneShortcut" :deafen-shortcut="voiceActivation.deafenShortcut" :state="audioSettings.state" @load="loadAudioDevices" @select="selectAudioDevice" @set-activation="voiceActivation.setMode"

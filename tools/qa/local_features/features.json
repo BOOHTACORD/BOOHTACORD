@@ -5,6 +5,9 @@
       "integration_test/startup_retry_test.dart"
     ],
     "paths": [
+      "clients/web/public/brand.png",
+      "clients/web/public/favicon.png",
+      "clients/web/public/social/boohtacord-og-1200x630.png",
       "clients/web/src/identity/*",
       "clients/flutter/lib/src/screens/auth*",
       "clients/flutter/lib/src/screens/password_reset_screen.dart",
@@ -49,6 +52,13 @@
       "test/session_lifecycle/startup_retry_test.dart"
     ],
     "acceptance": {
+      "issue1024_web_brand": {
+        "focused": [
+          "clients/web/src/guild/profile/authentication.spec.ts",
+          "clients/web/src/design/design_fidelity.spec.ts"
+        ],
+        "scope": "Web only. Use the same two-colour anchor and microphone on login, the guild header, the tab, notifications and the rendered social preview."
+      },
       "issue967_1022_auth_feedback": {
         "focused": [
           "clients/web/src/identity/authentication_flow/flow.spec.ts",
@@ -225,6 +235,7 @@
       }
     ],
     "parity_review": {
+      "settings_media_20261227": "Web brand and personal menu change. Preserve login, session checks and direct profile entry. Native login remains unchanged.",
       "issue967_1022_auth_feedback": "#967 and #1022 Web only. Distinguish invalid inputs from request failures, preserve manual retry and focus. A completed registration is never repeated on login retry. Flutter authentication is unchanged.",
       "flutter_desktop_949_956": "#950 routes explicit account logout through confirmation. Session expiry and revocation keep their existing lifecycle. #952 updates reset controls. Web implementation is unchanged. Shared Flutter code requires Android and iOS regression checks. Device acceptance remains open.",
       "issue835_event_validation_relocation": "Issue #835 moves existing Flutter realtime envelope validators into a child capability and rewires maintenance consumers without changing validation or session behavior. Realtime and maintenance unit suites passed locally; full auth real-stack and Android/iOS device acceptance remain separate required checks.",
@@ -703,6 +714,7 @@
       }
     ],
     "parity_review": {
+      "settings_media_20261227": "Web keeps the existing connection indicator and session boundary. Flutter controller remains independent of the Web menu.",
       "desktop_959_964_969_975": "Web derives the nearby status from the current voice session. The global realtime indicator and Flutter connection policy remain independent.",
       "desktop_958_960_961_970_973": "#958 uses the existing voice phase for the conversation and reports idle and failed states in the Flutter dock. Web realtime transport is unchanged. Android and iOS device acceptance remains unverified.",
       "issue965_join_outcome_actions": "Issue #965 Web. Shared workspace, room and voice owner bindings pass a channel-scoped join outcome to the voice presentation. The voice browser scenario checks denial and deadline states. The existing connection_status actions and native platform decisions retain their scope.",
@@ -751,6 +763,7 @@
       "integration_test/issue786_deafen_test.dart"
     ],
     "paths": [
+      "clients/flutter/test/audio_devices/prejoin_selection/fallback_test.dart",
       "clients/flutter/lib/src/widgets/participant_volume/**",
       "clients/flutter/test/voice_scope/afk_join_telemetry_test.dart",
       "clients/flutter/packages/livekit_client/lib/src/core/transport.dart",
@@ -920,6 +933,7 @@
       "tests/voice_disconnect_notice/playwright.config.ts"
     ],
     "flutter": [
+      "test/audio_devices/prejoin_selection/fallback_test.dart",
       "test/participant_volume_ui_test.dart",
       "test/near_voice_test.dart",
       "test/pinned_screen_mini_player_layout_test.dart",
@@ -976,6 +990,24 @@
       "test/voice_scope/attempt_corpus_test.dart"
     ],
     "acceptance": {
+      "issue648_cancel_queued_rejoin": {
+        "focused": [
+          "clients/web/src/voice/connection_recovery_stale_event.spec.ts"
+        ],
+        "scope": "Cancel the queued channel entry on leave or account change while a previous retry drains."
+      },
+      "issue687_failed_unmute": {
+        "focused": [
+          "clients/web/src/voice/noise_suppression/microphone_adapter/unmute_failure.spec.ts"
+        ],
+        "scope": "Keep microphone capture silent after processor failure during unmute, including queued fallback and explicit retry."
+      },
+      "issue663_temporary_route": {
+        "focused": [
+          "clients/flutter/test/audio_devices/prejoin_selection/fallback_test.dart"
+        ],
+        "scope": "Use an available device before joining without replacing the saved headset. Persist explicit choices only."
+      },
       "issue969": {
         "focused": [
           "clients/flutter/test/voice_room_large_text_layout_test.dart",
@@ -1855,6 +1887,7 @@
       }
     ],
     "parity_review": {
+      "settings_media_20261227": "Web rejects stale reconnect and failed unmute. Flutter keeps saved devices on temporary fallback. Shared desktop roster actions do not join a room. Acoustic and hotplug acceptance remain open.",
       "desktop_959_964_968_969_975": "Web and Flutter desktop use a status entry and a single conversation cluster. Flutter participant details wrap before the controls.",
       "desktop_958_960_961_970_973": "Flutter desktop shows one voice session beside the chat and keeps the existing viewer selection. Mobile voice and Web room layout unchanged. Android and iOS device acceptance remains unverified.",
       "flutter_desktop_949_956": "#949 delays voice selection until consent. #956 retains participant details and volume when voice removal fails. Media transport stays unchanged. Web implementation is unchanged. Shared Flutter code requires Android and iOS regression checks. Device acceptance remains open.",
@@ -1930,6 +1963,13 @@
   },
   "screen": {
     "paths": [
+      "clients/flutter/test/screen_scope/stop_failure_test.dart",
+      "clients/web/src/voice/screen_viewer_fps_freshness.spec.ts",
+      "clients/web/src/voice/screen_playback_fps.spec.ts",
+      "clients/web/src/voice/screen_receiver_telemetry.spec.ts",
+      "clients/web/src/voice/screen_playback_fps.ts",
+      "clients/web/src/voice/screen_receiver_telemetry.ts",
+      "clients/web/src/voice/screen_receiver_telemetry_presentation.ts",
       "clients/web/src/voice/screen_profile/apply.ts",
       "clients/web/src/voice/screen_profile/apply.spec.ts",
       "clients/flutter/packages/livekit_client/lib/src/core/transport.dart",
@@ -2100,6 +2140,7 @@
       "tests/mini_player/playwright.config.ts"
     ],
     "flutter": [
+      "test/screen_scope/stop_failure_test.dart",
       "test/screen_setup/desktop_picker_test.dart",
       "test/screen_setup/launcher_focus_test.dart",
       "test/screen_setup/inventory_test.dart",
@@ -2152,6 +2193,20 @@
       "test/features/screen/capture/update_notice_test.dart"
     ],
     "acceptance": {
+      "issue664_release_after_failure": {
+        "focused": [
+          "clients/flutter/test/screen_scope/stop_failure_test.dart"
+        ],
+        "scope": "Release capture and request background shutdown even when unpublishing or stopping a track fails."
+      },
+      "issue1012_visible_window": {
+        "focused": [
+          "clients/web/src/voice/screen_viewer_fps_freshness.spec.ts",
+          "clients/web/src/voice/screen_playback_fps.spec.ts",
+          "clients/web/src/voice/screen_receiver_telemetry.spec.ts"
+        ],
+        "scope": "Measure presented FPS over uninterrupted visible windows and expire delayed sender measurements."
+      },
       "issue964": {
         "focused": [
           "clients/flutter/test/voice_viewer_participants_panel_test.dart",
@@ -2536,6 +2591,7 @@
       }
     ],
     "parity_review": {
+      "settings_media_20261227": "Web restarts FPS windows across visibility and counter resets. Flutter releases the background service independently of track errors. Device-level capture remains unverified.",
       "desktop_959_964_968_969_975": "Web and Flutter show participant lists with explicit stream selection. Media quality and physical devices were not measured.",
       "desktop_958_960_961_970_973": "Flutter desktop source selection stays explicit, supports keyboard cancellation and survives source loss. Browser picker unchanged. Android and iOS device acceptance remains unverified.",
       "flutter_desktop_949_956": "#950 discloses a running screen share before logout. Screen capture and viewer policies stay unchanged. Web implementation is unchanged. Shared Flutter code requires Android and iOS regression checks. Device acceptance remains open.",
@@ -2763,6 +2819,9 @@
   },
   "settings": {
     "paths": [
+      "clients/web/src/workspace/personal_settings/*",
+      "clients/web/src/workspace/WorkspaceUserFooter.vue",
+      "clients/web/tests/navigation_density/personal_settings.browser.spec.ts",
       "clients/flutter/lib/src/design/action_button.dart",
       "clients/flutter/lib/src/widgets/profile_load_failure.dart",
       "clients/web/src/profile/*",
@@ -2814,6 +2873,7 @@
       "clients/flutter/test/audio_playback_device_resolution_test.dart"
     ],
     "web": [
+      "tests/navigation_density/playwright.config.ts",
       "tests/accessibility/playwright.config.ts",
       "tests/settings_hierarchy/playwright.config.ts",
       "tests/microcopy/playwright.config.ts"
@@ -2839,6 +2899,13 @@
       "test/audio_coexistence_guidance_test.dart"
     ],
     "acceptance": {
+      "issue966_personal_settings": {
+        "focused": [
+          "clients/web/tests/navigation_density/personal_settings.browser.spec.ts",
+          "clients/flutter/test/workspace_panel_exit_test.dart"
+        ],
+        "scope": "Open each personal destination from one keyboard menu. Preserve unsaved changes, scroll and voice ownership while switching sections. Reset navigation on account change."
+      },
       "issue971_password_change": {
         "focused": [
           "clients/flutter/test/profile_password_test.dart",
@@ -2941,6 +3008,7 @@
       }
     ],
     "parity_review": {
+      "settings_media_20261227": "Web and Flutter desktop use common profile, sound, notifications, security and about destinations. Preserve dirty guards. Check mobile shared settings separately.",
       "issue971_password_change": "#971 Flutter desktop password change. Independent reveal, autofill, Unicode validation and explicit retry with unsaved drafts. Shared Flutter mobile regression and OS password manager checks remain separate. Web behavior is unchanged.",
       "flutter_desktop_949_956": "#949 protects name and password drafts. #956 separates profile reload from action failure. #952 adds accessible action styles. Web implementation is unchanged. Shared Flutter code requires Android and iOS regression checks. Device acceptance remains open.",
       "issue790_wip": "Issue #790 WIP changes shared Web/Flutter realtime and workspace paths for system activity. Feature-specific behavior is preserved; existing regressions remain required. Android/iOS native acceptance and macOS system detection remain NOT_RUN; no full platform parity is claimed.",
@@ -4285,6 +4353,7 @@
       }
     ],
     "parity_review": {
+      "settings_media_20261227": "Registry coverage includes chat. Web and Flutter desktop navigation preserve text and DM drafts. Message policies and mobile composer are unchanged.",
       "desktop_959_964_968_969_975": "Web and Flutter share the same TEXT and DM action policy. Keyboard grid behavior is specific to the Web picker.",
       "desktop_958_960_961_970_973": "Shared Flutter TEXT and DM composers keep drafts separate from queued snapshots. Reconcile history and late acknowledgements per destination. Web delivery unchanged. Android and iOS device acceptance remains unverified.",
       "issue965_join_outcome_actions": "Issue #965 Web. Shared workspace, room and voice owner bindings pass a channel-scoped join outcome to the voice presentation. The voice browser scenario checks denial and deadline states. The existing chat actions and native platform decisions retain their scope.",
@@ -4345,12 +4414,21 @@
       "integration_test/update_required_test.dart"
     ],
     "acceptance": {
+      "issue972_desktop_card": {
+        "focused": [
+          "clients/flutter/test/updates/desktop/update_card_test.dart",
+          "clients/flutter/test/updates/desktop/update_presentation_test.dart",
+          "clients/flutter/test/updates/desktop/update_offer_test.dart"
+        ],
+        "scope": "Windows and macOS. Installed version, last successful check, pending package, unknown size, retry and explicit restart confirmation. Synthetic UI tests do not attest an installed update."
+      },
       "required_update_gate": {
         "scope": "A supported client below the configured minimum presents a non-snoozable update gate without discarding a mounted draft; real catalog and native runtime acceptance required.",
         "status": "NOT_RUN"
       }
     },
     "parity_review": {
+      "settings_media_20261227": "Flutter desktop displays stages, retry and unknown size without changing consent or signed release selection. Mobile and Web update gates are unchanged.",
       "issue": 689,
       "decisions": {
         "web": "implementation_and_regression",
@@ -4401,6 +4479,7 @@
   },
   "shell": {
     "paths": [
+      "clients/web/tests/navigation_density/personal_settings.browser.spec.ts",
       "clients/flutter/lib/src/widgets/desktop_window_chrome.dart",
       "clients/flutter/lib/src/app/workspace_access/panel_exit.dart",
       "clients/flutter/lib/src/features/workspace/navigation/panel_exit.dart",
@@ -4477,6 +4556,14 @@
       "test/features/voice/viewer_pending/presentation_test.dart"
     ],
     "acceptance": {
+      "issue974_navigation_density": {
+        "focused": [
+          "clients/web/tests/navigation_density/personal_settings.browser.spec.ts",
+          "clients/web/src/channel/navigation_density/preferences.spec.ts",
+          "clients/flutter/test/navigation_density_test.dart"
+        ],
+        "scope": "Change navigation density in Profile, preserve the current account and viewport anchor, and keep row and menu actions independent. Touch targets and the nearby participant list retain their own sizing."
+      },
       "issue973": {
         "focused": [
           "clients/flutter/test/search_tabs_test.dart",
@@ -5108,6 +5195,7 @@
       }
     ],
     "parity_review": {
+      "settings_media_20261227": "Regular and compact desktop navigation retain keyboard access and larger touch targets. Density is isolated per account and server. No change to device text scaling.",
       "desktop_959_964_969_975": "Web and Flutter desktop move active conversation commands out of the sidebar. Narrow layouts expose the same actions through a status trigger. Android and iOS retain their compact navigation.",
       "desktop_958_960_961_970_973": "Flutter desktop search retains the current conversation across tabs and sidebar changes. Preserve mobile search layout and the Web search session. Android and iOS device acceptance remains unverified.",
       "desktop_1_0_64": "Flutter desktop version 1.0.64+100 r79 is shared with the Android and iOS build definitions. Check package and version labels on native builds. No mobile rollout or device acceptance is asserted. Web shell and browser release identity are unchanged.",
@@ -5472,6 +5560,7 @@
       }
     ],
     "parity_review": {
+      "settings_media_20261227": "Web microphone failure retains the existing fallback reason without reopening capture. Native noise telemetry is unchanged.",
       "desktop_958_960_961_970_973": "#961 changes the surrounding admin layout. Preserve telemetry ACL and request behavior on Web and Flutter. Android and iOS device acceptance remains unverified.",
       "issue952_telemetry_refresh": "2026-12-22 (issue #952, packet-3m installation telemetry read refresh): Web-only presentation and admission decision for the actual installation telemetry read trigger in clients/web/src/admin/telemetry/AdminTelemetrySettings.vue — the refresh now renders through the accepted shared secondary ActionButton with the reserved busy-label pair, an explicit native disabled gate and a read-specific busy announcement that keeps a held unrelated setup write idle, while the endpoint, the consent precondition, the exact confirmed PATCH body, the abort/generation lifecycle and every telemetry policy are unchanged. The Flutter installation telemetry panel (clients/flutter/lib/src/features/admin/telemetry/panel.dart) and its Dart controller, API and panel tests are untouched, so iOS and Android keep their existing read, consent and delivery semantics and their focused Dart tests remain the regression gate; no physical device or deployed-client acceptance is inferred and native and real-stack acceptance stay NOT_RUN.",
       "issue835_http_client_attribution": "Shared Web/Dart traced HTTP request identity; focused tests and isolated HTTP/Tempo readback cover the current session boundary. Android/iOS device and deployed client acceptance are separate.",
@@ -5642,6 +5731,7 @@
       }
     ],
     "parity_review": {
+      "settings_media_20261227": "Check access to the existing support DM from the shared shell. No change to server ACL or mobile DM ownership.",
       "desktop_959_964_969_975": "TEXT and DM use one action surface per row. Reply, edits and reaction commands retain existing scope. No support transport or mobile routing changes.",
       "desktop_958_960_961_970_973": "#970 preserves recipient and session boundaries for Flutter support DMs. Existing Web support navigation remains unchanged. Android and iOS device acceptance remains unverified.",
       "flutter_desktop_949_956": "#949 requests consent before support navigation can replace an editor. Support publication consent remains separate. Web implementation is unchanged. Shared Flutter code requires Android and iOS regression checks. Device acceptance remains open.",
@@ -5707,6 +5797,7 @@
       }
     },
     "parity_review": {
+      "settings_media_20261227": "Web notification icon uses the new mark. Native notification assets, consent and routing are unchanged.",
       "issue": 676,
       "decisions": {
         "web": "implementation_and_regression",
@@ -5901,6 +5992,7 @@
       }
     },
     "parity_review": {
+      "settings_media_20261227": "Web cancels a stale join at session exit. Voice activity, mute rules and native AFK thresholds are unchanged.",
       "desktop_959_964_969_975": "Shared controls still use the existing permission and mute checks. No change to AFK routing or activity timeouts. Mobile device audio is unverified.",
       "desktop_958_960_961_970_973": "#958 keeps existing activity reporting, AFK restrictions and microphone ownership on resize. No change to Web AFK transitions. Android and iOS device acceptance remains unverified.",
       "flutter_desktop_949_956": "#949 checks editor consent before voice navigation. Idle detection and disconnect policy stay unchanged. Web implementation is unchanged. Shared Flutter code requires Android and iOS regression checks. Device acceptance remains open.",

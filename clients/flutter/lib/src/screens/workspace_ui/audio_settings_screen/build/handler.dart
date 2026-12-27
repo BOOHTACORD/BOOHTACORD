@@ -51,6 +51,7 @@ extension WorkspaceAudioSettingsScreenBuildAction
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     IconButton(
+                      autofocus: true,
                       tooltip: 'Обновить список устройств',
                       onPressed: state.audioDevicesLoading
                           ? null

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../app_state.dart';
+import '../workspace_ui/voice_navigation_member_row/component.dart';
+import '../workspace_ui/workspace_screen/near_voice/layout.dart';
 import '../../models.dart';
 import '../../theme.dart';
 import '../../widgets/authenticated_avatar.dart';
@@ -20,6 +22,17 @@ class VoiceRosterMemberRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (compact && desktopShell(context)) {
+      return WorkspaceVoiceNavigationMemberRow(
+        state: state,
+        name: participant.displayName,
+        accountId: participant.accountId,
+        muted: participant.microphoneMuted,
+        deafened: participant.deafened,
+        speaking: false,
+        screenSharing: participant.screenSharing,
+      );
+    }
     final member = state.members
         .where((item) => item.id == participant.accountId)
         .firstOrNull;

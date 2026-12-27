@@ -10,6 +10,7 @@ import 'effects.dart';
 import 'types.dart';
 import '../search/session.dart';
 import '../navigation/panel_exit.dart';
+import '../navigation/density/owner.dart';
 export 'effects.dart';
 export 'types.dart';
 export '../navigation/controller.dart';
@@ -28,6 +29,7 @@ class WorkspaceController extends ChangeNotifier {
   final SessionScope scope;
   final WorkspaceEffects effects;
   final panelExit = PanelExit();
+  final density = NavigationDensityOwner();
   bool disposed = false;
   ChannelTopology? topology;
   List<GuildMember> members = const [];
@@ -64,6 +66,8 @@ class WorkspaceController extends ChangeNotifier {
   WorkspacePanel workspacePanel = WorkspacePanel.none;
   AdminSection adminSection = AdminSection.members;
   ProfileSection profileSection = ProfileSection.profile;
+  bool lastSettingsAudio = false;
+  Object settingsSession = Object();
   SearchMessage? searchContextMessage;
   String searchContextHeading = 'Контекст найденного сообщения';
   List<ChatMessage> searchContextTextMessages = const [];
@@ -102,6 +106,9 @@ class WorkspaceController extends ChangeNotifier {
     workspacePanel = WorkspacePanel.none;
     adminSection = AdminSection.members;
     profileSection = ProfileSection.profile;
+    lastSettingsAudio = false;
+    settingsSession = Object();
+    density.clear();
     searchContextMessage = null;
     searchContextHeading = 'Контекст найденного сообщения';
     searchContextTextMessages = const [];
@@ -129,6 +136,7 @@ class WorkspaceController extends ChangeNotifier {
   void dispose() {
     disposed = true;
     clear();
+    density.dispose();
     super.dispose();
   }
 }

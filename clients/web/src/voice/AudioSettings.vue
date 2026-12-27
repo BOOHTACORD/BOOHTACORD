@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useSectionScroll } from '../workspace/personal_settings/scroll'
 import AudioVolumeReset from './participant_volume/Reset.vue'
 import type { AudioDevice, AudioDeviceKind } from './audio_devices'
 import type { AudioSettingsState } from './audio_settings_store'
@@ -52,10 +53,11 @@ const emit = defineEmits<{
 const recordingPttKey = ref(false)
 const windowsAudioGuidance = typeof navigator !== 'undefined' && /Windows/i.test(navigator.userAgent)
 const entry = ref<HTMLElement | null>(null)
+useSectionScroll(entry, () => 'audio', () => props.state !== 'LOADING')
 const { selectedInput, selectedOutput, selectedInputLabel, selectedOutputLabel, deviceWarning, choose } =
   useAudioDeviceSelection(props, (kind, id) => emit('select', kind, id))
 let focusFrame: number | null = null, refreshTicket = 0, refreshTicketGuard = false
-onMounted(() => { focusFrame = window.requestAnimationFrame(() => entry.value?.focus()); emit('load') })
+onMounted(() => { focusFrame = window.requestAnimationFrame(() => entry.value?.focus({ preventScroll: true })); emit('load') })
 // The rendered disabled gate drops the focus to the body while the refresh is held, so the real trigger and its focus state are captured before the first await; the owner confirms the whole admitted pipeline through the optional done callback, and focus returns only while this ticket is still the admitted one, the trigger is connected again and the focus actually fell to the body. A rejected intent never receives the callback and leaves no local flag behind: the owner-wide refreshing prop and the real store state are the only busy gates, so nothing can strand the control after the owner settles. A same-task duplicate would still see the stale props.refreshing before the Vue flush and would increment the very ticket the admitted callback checks, so a non-rendered guard admits exactly one ticket allocation per task burst and releases after the nextTick scheduled past the emit; it is never a busy flag and the owner pending/state alone drive aria-busy and disabled.
 function refreshClicked(event: MouseEvent): void {
   if (props.refreshing || refreshTicketGuard) return

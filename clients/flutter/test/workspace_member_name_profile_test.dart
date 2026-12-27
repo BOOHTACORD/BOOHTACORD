@@ -7,6 +7,7 @@ import 'package:boohtacord_desktop/src/screens/workspace_ui/message_row/componen
 import 'package:boohtacord_desktop/src/screens/workspace_ui/voice_navigation_member_row/component.dart';
 import 'package:boohtacord_desktop/src/screens/workspace_ui/voice_participant_card/component.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -95,11 +96,48 @@ void main() {
               screenSharing: false,
             )
           : WorkspaceMessageRow(state: state, message: message);
-      await tester.pumpWidget(MaterialApp(home: Scaffold(body: row)));
-      await tester.pumpAndSettle();
-      await tester.tap(
-        find.byKey(const ValueKey('member-profile-trigger:$memberId')),
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(platform: TargetPlatform.windows),
+          home: Scaffold(body: row),
+        ),
       );
+      await tester.pumpAndSettle();
+      final trigger = find.byKey(
+        const ValueKey('member-profile-trigger:$memberId'),
+      );
+      if (surface == 'voice sidebar') {
+        expect(tester.getSize(trigger).height, 40);
+        final more = find.byKey(const ValueKey('member-actions:$memberId'));
+        await tester.tap(more);
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const ValueKey('member-profile-popover')),
+          findsOneWidget,
+        );
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const ValueKey('member-profile-popover')),
+          findsNothing,
+        );
+        expect(opened, isFalse);
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pumpAndSettle();
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+        await tester.sendKeyEvent(LogicalKeyboardKey.f10);
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(const ValueKey('member-profile-popover')),
+          findsOneWidget,
+        );
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
+        await tester.tapAt(tester.getTopLeft(trigger) + const Offset(10, 20));
+      } else {
+        await tester.tap(trigger);
+      }
       await tester.pumpAndSettle();
       expect(
         find.byKey(const ValueKey('member-profile-popover')),

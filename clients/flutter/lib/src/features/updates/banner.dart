@@ -5,6 +5,7 @@ import 'action.dart';
 import 'controller.dart';
 import 'desktop/panel.dart';
 import 'desktop/coordinator.dart';
+import 'desktop/update_presentation.dart';
 
 class ClientUpdateBanner extends StatelessWidget {
   const ClientUpdateBanner({
@@ -48,13 +49,23 @@ class ClientUpdateBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const linkStyle = TextStyle(
+      color: Colors.white,
+      decoration: TextDecoration.none,
+    );
     final desktop = updates.desktop;
-    if (desktop != null && ![DesktopUpdatePhase.idle].contains(desktop.phase)) {
+    if (desktop != null && desktop.phase != DesktopUpdatePhase.idle) {
       return DesktopUpdatePanel(updates: updates, appBusy: appBusy);
     }
     if (!updates.visible) return const SizedBox.shrink();
-    final summary =
-        updates.policy?.target?.summary ?? 'Доступно обновление BOOHTACORD.';
+    final info = UpdatePresentation(updates);
+    final stale = desktop != null && info.checkFailed;
+    final checking = desktop != null && info.checking;
+    final summary = checking
+        ? info.stage
+        : stale
+        ? '${info.stage} · данные устарели'
+        : updates.policy?.target?.summary ?? 'Доступно обновление BOOHTACORD.';
     return Material(
       type: MaterialType.transparency,
       child: Semantics(
@@ -76,44 +87,27 @@ class ClientUpdateBanner extends StatelessWidget {
                   summary,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w600,
-                    decoration: TextDecoration.none,
-                  ),
+                  style: linkStyle.copyWith(fontWeight: FontWeight.w600),
                 ),
               ),
-              FilledButton(
-                onPressed: () =>
-                    performUpdateAction(context, updates, appBusy: appBusy),
-                child: Text(
-                  updates.policy?.target?.actionKind == 'open_store'
-                      ? 'Открыть магазин'
-                      : updates.desktop != null &&
-                            updates.policy?.target?.installArtifact != null
-                      ? 'Обновить'
-                      : 'Скачать обновление',
+              if (!checking)
+                FilledButton(
+                  onPressed: stale
+                      ? updates.manual
+                      : () => performUpdateAction(
+                          context,
+                          updates,
+                          appBusy: appBusy,
+                        ),
+                  child: Text(stale ? 'Повторить' : info.offerLabel),
                 ),
-              ),
               TextButton(
                 onPressed: () => _details(context),
-                child: const Text(
-                  'Что нового',
-                  style: TextStyle(
-                    color: Colors.white,
-                    decoration: TextDecoration.none,
-                  ),
-                ),
+                child: const Text('Что нового', style: linkStyle),
               ),
               TextButton(
                 onPressed: updates.later,
-                child: const Text(
-                  'Позже',
-                  style: TextStyle(
-                    color: Colors.white,
-                    decoration: TextDecoration.none,
-                  ),
-                ),
+                child: const Text('Позже', style: linkStyle),
               ),
             ],
           ),

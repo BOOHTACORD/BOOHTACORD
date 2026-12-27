@@ -12,12 +12,23 @@ class ClientUpdateStatusCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final updates = UpdateScope.maybeOf(context);
-    if (updates == null)
+    if (updates == null) {
       return const Text(
         appVersionLabel,
         key: ValueKey('app-version-label'),
         style: TextStyle(color: GcColors.muted, fontSize: 12),
       );
+    }
+    if (const {
+      'windows',
+      'macos',
+    }.contains(updates.identity.selector.platform)) {
+      return DesktopUpdatePanel(
+        updates: updates,
+        appBusy: true,
+        inSettings: true,
+      );
+    }
     const labels = {
       UpdateResult.upToDate: 'Установлена актуальная версия',
       UpdateResult.updateAvailable: 'Доступно обновление',
@@ -71,7 +82,6 @@ class ClientUpdateStatusCard extends StatelessWidget {
                   performUpdateAction(context, updates, appBusy: true),
               child: const Text('Обновить'),
             ),
-          DesktopUpdatePanel(updates: updates, appBusy: true, inSettings: true),
           if (updates.error != null) ...[
             const SizedBox(height: 8),
             Text(

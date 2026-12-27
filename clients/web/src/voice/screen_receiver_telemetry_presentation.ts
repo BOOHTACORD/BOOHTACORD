@@ -1,4 +1,4 @@
-import { screenTelemetryFreshnessMs, type ReceivedScreenTelemetry, type ScreenTelemetryMetricV1 } from './screen_receiver_telemetry'
+import { freshSenderAgeMs, type ReceivedScreenTelemetry, type ScreenTelemetryMetricV1 } from './screen_receiver_telemetry'
 
 export interface SenderTelemetryRow { label: string; value: string }
 export interface SenderTelemetryPresentation {
@@ -21,8 +21,8 @@ function metricRow(label: string, metric: ScreenTelemetryMetricV1, unit: string,
 
 export function presentSenderTelemetry(sample: ReceivedScreenTelemetry | undefined, now = performance.now()): SenderTelemetryPresentation {
   if (!sample) return { fresh: false, freshness: null, rows: [], platform: null }
-  const age = now - sample.receivedAtMonotonicMs
-  if (age < 0 || age > screenTelemetryFreshnessMs) return { fresh: false, freshness: null, rows: [], platform: sample.envelope.platform }
+  const age = freshSenderAgeMs(sample, now)
+  if (age === null) return { fresh: false, freshness: null, rows: [], platform: sample.envelope.platform }
   const envelope = sample.envelope
   const width = envelope.capture.width.value
   const height = envelope.capture.height.value

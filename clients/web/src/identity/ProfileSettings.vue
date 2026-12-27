@@ -11,16 +11,27 @@ import JoinSoundPanel from '../voice/join_sound/Panel.vue'
 import SoundSettingsPanel from '../voice/sound_preferences/Panel.vue'
 import { voiceSoundPreferences, soundOutput, soundsDeafened, legacySoundReview } from '../voice/sound_playback/runtime'
 import LegacySoundReview from '../voice/sound_preferences/LegacyReview.vue'
+import DensityControl from '../channel/navigation_density/DensityControl.vue'
 import SystemActivitySettings from '../realtime/system_activity/Settings.vue'
 import type { BrowserSystemActivity } from '../realtime/system_activity/browser'
 import { createProfileTabKeydown } from './profile_tabs/navigation'
-type ProfileTab = 'profile' | 'security' | 'notifications' | 'about'
+import type { ProfileTab } from '../workspace/personal_settings/menu'
+import { useSectionScroll } from '../workspace/personal_settings/scroll'
 
-const props = defineProps<{ profile: OwnProfile | null; loading: boolean; loadError: string | null; logoutBusy?: boolean; logoutError?: string | null; systemActivity?: BrowserSystemActivity }>()
-const emit = defineEmits<{ saved: [profile: OwnProfile]; logout: []; sessionExpired: [] }>()
+const props = defineProps<{ section?: ProfileTab; profile: OwnProfile | null; loading: boolean; loadError: string | null; logoutBusy?: boolean; logoutError?: string | null; systemActivity?: BrowserSystemActivity }>()
+const emit = defineEmits<{ section: [target: ProfileTab]; retry: []; saved: [profile: OwnProfile]; logout: []; sessionExpired: [] }>()
 const displayName = ref(''); const currentPassword = ref(''); const newPassword = ref('')
 const busy = ref(false); const busyAction = ref<'name' | 'avatar' | 'password' | null>(null); const error = ref<string | null>(null); const profileStatus = ref<string | null>(null); const passwordStatus = ref<string | null>(null)
-const activeTab = ref<ProfileTab>('profile')
+const localTab = ref<ProfileTab>('profile')
+const activeTab = computed({
+  get: () => props.section ?? localTab.value,
+  set: (target: ProfileTab) => {
+    if (props.section) emit('section', target)
+    else localTab.value = target
+  },
+})
+const settings = ref<HTMLElement | null>(null)
+useSectionScroll(settings, () => activeTab.value, () => Boolean(props.profile && !props.loading && !props.loadError))
 const profileTabs: readonly ProfileTab[] = ['profile', 'security', 'notifications', 'about']
 const nameChanged = computed(() => displayName.value !== (props.profile?.display_name ?? ''))
 const passwordChanged = computed(() => currentPassword.value.length > 0 || newPassword.value.length > 0)
@@ -29,7 +40,7 @@ const discardConfirmation = ref<{ ask: (message: string) => Promise<boolean> } |
 const logoutConfirmation = ref<{ ask: (message: string) => Promise<boolean> } | null>(null)
 const title = ref<HTMLElement | null>(null)
 let focusFrame: number | null = null
-onMounted(() => { focusFrame = window.requestAnimationFrame(() => title.value?.focus()) })
+onMounted(() => { focusFrame = window.requestAnimationFrame(() => title.value?.focus({ preventScroll: true })) })
 onBeforeUnmount(() => { if (focusFrame !== null) window.cancelAnimationFrame(focusFrame) })
 watch(() => props.profile, (profile) => { displayName.value = profile?.display_name ?? '' }, { immediate: true })
 watch(displayName, () => { if (!busy.value) { error.value = null; profileStatus.value = null } })
@@ -62,11 +73,17 @@ async function requestLogout(): Promise<void> {
   if (!await logoutConfirmation.value?.ask('Голосовое подключение завершится, а личные данные исчезнут с этого экрана. Выйти из аккаунта?')) return
   emit('logout')
 }
-defineExpose({ hasUnsavedChanges })
+function discardChanges() {
+  displayName.value = props.profile?.display_name ?? ''
+  currentPassword.value = ''
+  newPassword.value = ''
+  error.value = profileStatus.value = passwordStatus.value = null
+}
+defineExpose({ hasUnsavedChanges, discardChanges })
 </script>
 
 <template>
-  <section class="profile-settings" aria-labelledby="profile-settings-title" data-testid="profile-settings">
+  <section ref="settings" class="profile-settings" aria-labelledby="profile-settings-title" data-testid="profile-settings">
     <header><h1 id="profile-settings-title" ref="title" tabindex="-1">Настройки</h1></header>
     <nav class="profile-tabs" role="tablist" aria-label="Настройки аккаунта" @keydown="onProfileTabKeydown">
       <button id="profile-tab-profile" type="button" role="tab" aria-controls="profile-panel-profile" :aria-selected="activeTab === 'profile'" :tabindex="activeTab === 'profile' ? 0 : -1" @click="activeTab = 'profile'">Профиль</button>
@@ -75,7 +92,7 @@ defineExpose({ hasUnsavedChanges })
       <button id="profile-tab-about" type="button" role="tab" aria-controls="profile-panel-about" :aria-selected="activeTab === 'about'" :tabindex="activeTab === 'about' ? 0 : -1" @click="activeTab = 'about'">О приложении</button>
     </nav>
     <p v-if="props.loading" class="state" aria-live="polite">Загружаем профиль…</p>
-    <p v-else-if="props.loadError" class="state state-error" role="alert">{{ props.loadError }}</p>
+    <p v-else-if="props.loadError" class="state state-error" role="alert">{{ props.loadError }} <ActionButton variant="secondary" label="Повторить загрузку" @click="emit('retry')" /></p>
     <template v-else-if="props.profile && activeTab === 'profile'">
       <section id="profile-panel-profile" class="profile-panel" role="tabpanel" aria-labelledby="profile-tab-profile" tabindex="0">
       <div class="profile-avatar-row">
@@ -89,6 +106,7 @@ defineExpose({ hasUnsavedChanges })
         <label>Логин<input :value="props.profile.login" readonly aria-readonly="true"></label>
         <div class="profile-savebar"><span role="status" aria-live="polite">{{ profileStatus || (nameChanged ? 'Есть несохранённые изменения' : 'Изменения не внесены') }}</span><ActionButton variant="secondary" label="Отменить" :disabled="busy || !nameChanged" @click="displayName = props.profile?.display_name ?? ''; profileStatus = null; error = null" /><button type="submit" :disabled="busy || !nameChanged">{{ busyAction === 'name' ? 'Сохраняем…' : 'Сохранить профиль' }}</button></div>
       </form>
+      <DensityControl />
       <LegacySoundReview /><JoinSoundPanel :account-id="props.profile.account_id" :muted="legacySoundReview.blocked.value || soundsDeafened || !voiceSoundPreferences.settings.value.enabled || !voiceSoundPreferences.settings.value.joined" :volume="voiceSoundPreferences.settings.value.volume" :output="soundOutput" />
       </section>
       <SystemActivitySettings v-if="props.systemActivity" :activity="props.systemActivity" />

@@ -2,6 +2,7 @@ import { type NoiseSuppressionFallbackReason } from '../types'
 
 import { MicrophoneAdapterRecovery } from './recovery'
 export abstract class MicrophoneAdapterIntent extends MicrophoneAdapterRecovery {
+  protected enableRevision = 0
   protected silence(): void {
     this.processor?.mute()
     const source = this.processor?.sourceTrack ?? this.source
@@ -20,7 +21,18 @@ export abstract class MicrophoneAdapterIntent extends MicrophoneAdapterRecovery 
       // Intent can change while SDK unmute awaits.
       if (!this.desiredEnabled) { this.silence(); await this.track.mute() }
       else {
-        await this.processor?.unmute()
+        const revision = this.enableRevision
+        try {
+          await this.processor?.unmute()
+        } catch (cause) {
+          // The SDK already opened capture. A queued processor fallback must
+          // not turn a rejected unmute into a successful one behind the UI.
+          if (!this.closed && this.desiredEnabled && revision === this.enableRevision) {
+            this.failMuted(this.state.fallbackReason ?? 'processor-error')
+          } else this.silence()
+          if (!this.closed) await this.track.mute()
+          throw cause
+        }
         this.assertCurrent(generation)
         if (this.desiredEnabled) this.track.mediaStreamTrack.enabled = true
         else { this.silence(); await this.track.mute() }

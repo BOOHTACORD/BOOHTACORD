@@ -651,7 +651,7 @@ test('voice dock and audio settings icons expose keyboard names, focus and activ
       render: () => h('main', [
         h(WorkspaceUserFooter, {
           role: 'ADMINISTRATOR', displayName: 'Алексей',
-          onOpenSettings: () => Object.assign(window, { __uiuxSettingsActivated: true }),
+          onOpenSettings: (id: string) => Object.assign(window, { __uiuxSettingsActivated: id === 'audio' }),
           onOpenSupport: () => Object.assign(window, { __supportActivated: true }),
         }),
         h(VoiceDock, {
@@ -666,7 +666,7 @@ test('voice dock and audio settings icons expose keyboard names, focus and activ
   })
 
   const profileButton = page.getByRole('button', { name: 'Открыть настройки профиля' })
-  const settingsButton = page.getByRole('button', { name: 'Настройки аудио' })
+  const settingsButton = page.getByRole('button', { name: 'Личные настройки' })
   const muteButton = page.getByRole('button', { name: 'Выключить микрофон' })
   const deafenButton = page.getByRole('button', { name: 'Выключить удалённый звук' })
   const shareButton = page.locator('.voice-actions button').nth(2)
@@ -696,6 +696,11 @@ test('voice dock and audio settings icons expose keyboard names, focus and activ
   await expect(settingsButton).toHaveCSS('outline-style', 'solid')
   await expect(settingsButton).toHaveCSS('outline-width', '2px')
   await page.keyboard.press('Enter')
+  await expect(page.getByRole('menuitem', { name: 'Профиль', exact: true })).toBeFocused()
+  await page.keyboard.press('ArrowDown')
+  await expect(page.getByRole('menuitem', { name: 'Звук', exact: true })).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(settingsButton).toBeFocused()
   expect(await page.evaluate(() => Boolean((window as typeof window & { __uiuxSettingsActivated?: boolean }).__uiuxSettingsActivated))).toBe(true)
 
   await focusButton(muteButton)
@@ -744,7 +749,7 @@ test('voice and settings icon targets meet desktop and mobile minimum dimensions
     ]) }).mount('#mount')
   })
 
-  const settings = page.getByRole('button', { name: 'Настройки аудио' })
+  const settings = page.getByRole('button', { name: 'Личные настройки' })
   const dockButtons = page.locator('.mobile-voice-dock .voice-actions .voice-icon-button')
   await expect(settings).toBeVisible()
   await expect(dockButtons).toHaveCount(4)

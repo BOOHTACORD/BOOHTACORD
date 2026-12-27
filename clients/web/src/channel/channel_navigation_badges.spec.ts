@@ -7,18 +7,19 @@ import { useAuthorDirectory } from '../identity/author_directory'
 import ChannelNavigation from './ChannelNavigation.vue'
 
 describe('channel navigation counters', () => {
-  it('renders a known avatar for a connected voice participant', async () => {
+  it.each(['user-1', null])('renders a known avatar only for verified account %s', async accountId => {
     const pinia = createPinia()
     useAuthorDirectory(pinia).acceptOwnProfile({ account_id: 'user-1', login: 'mika', display_name: 'Мика', role: 'MEMBER', avatar_url: '/avatar' })
     const html = await renderToString(createSSRApp(ChannelNavigation, {
       accountId: 'user-1',
       activeVoiceChannelId: 'voice-1', selectedChannelId: 'voice-1',
-      voicePresence: { channelId: 'voice-1', memberCount: 1, members: [{ id: 'user-1', name: 'Мика', microphoneMuted: true, deafened: true, microphoneUnavailable: false, speaking: false, isSpeaking: false, screenSharing: false, self: false }] },
+      voicePresence: { channelId: 'voice-1', memberCount: 1, members: [{ id: 'user-1', accountId, name: 'Мика', microphoneMuted: true, deafened: true, microphoneUnavailable: false, speaking: false, isSpeaking: false, screenSharing: false, self: false }] },
       topology: { revision: 1, categories: [{ id: 'cat-1', name: 'Игры', position: 0, channels: [
         { id: 'voice-1', name: 'Команда', kind: 'VOICE', position: 0, admissionClosed: false },
       ] }] },
     }).use(pinia))
-    expect(html).toContain('<img src="/api/v1/members/user-1/avatar" alt=""')
+    if (accountId === null) expect(html).not.toContain('/api/v1/members/user-1/avatar')
+    else expect(html).toContain('<img src="/api/v1/members/user-1/avatar" alt=""')
     expect(html).toContain('aria-label="Не слышит участников"')
     expect(html).not.toContain('aria-label="Микрофон выключен"')
   })

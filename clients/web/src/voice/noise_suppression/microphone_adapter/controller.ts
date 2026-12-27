@@ -4,6 +4,7 @@ import { MicrophoneAdapterDevice } from './device'
 export class LiveKitMicrophoneAdapter extends MicrophoneAdapterDevice {
   setEnabled(enabled: boolean, options: AudioProcessingOptions): Promise<void> {
     if (this.closed) return Promise.reject(new Error('Голосовое подключение закрыто.'))
+    this.enableRevision++
     this.desiredEnabled = enabled
     if (!enabled) this.silence()
     return this.enqueue(async (generation) => {

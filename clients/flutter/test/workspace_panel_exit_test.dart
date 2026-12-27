@@ -46,7 +46,7 @@ class _State extends AppState {
   }
 }
 
-Future<_State> _mount(WidgetTester tester) async {
+Future<_State> _mount(WidgetTester tester, {TargetPlatform? platform}) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = const Size(1440, 900);
   addTearDown(tester.view.reset);
@@ -63,6 +63,7 @@ Future<_State> _mount(WidgetTester tester) async {
   addTearDown(state.dispose);
   await tester.pumpWidget(
     MaterialApp(
+      theme: ThemeData(platform: platform),
       home: Scaffold(
         body: ListenableBuilder(
           listenable: state,
@@ -89,6 +90,64 @@ Future<void> _menu(WidgetTester tester, String item) async {
 }
 
 void main() {
+  testWidgets(
+    'personal desktop menu selects destinations without closing profile',
+    (tester) async {
+      final state = await _mount(tester, platform: TargetPlatform.windows);
+      await tester.tap(find.byTooltip('Личные настройки'));
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('settings-item-profile')),
+        findsOneWidget,
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      for (final section in [
+        ProfileSection.notifications,
+        ProfileSection.security,
+        ProfileSection.about,
+        ProfileSection.profile,
+      ]) {
+        await tester.tap(find.byTooltip('Личные настройки'));
+        await tester.pumpAndSettle();
+        final labels = find
+            .byType(PopupMenuItem<String>)
+            .evaluate()
+            .map((entry) => (entry.widget as PopupMenuItem<String>).value);
+        expect(labels, [
+          'profile',
+          'audio',
+          'notifications',
+          'security',
+          'about',
+        ]);
+        await tester.tap(find.byKey(ValueKey('settings-item-${section.name}')));
+        await tester.pumpAndSettle();
+        expect(state.workspacePanel, WorkspacePanel.profile);
+        expect(state.workspace.profileSection, section);
+      }
+      await tester.enterText(find.byType(TextField).first, 'My draft');
+      await tester.tap(find.byTooltip('Личные настройки'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('settings-item-security')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Отмена'));
+      await tester.pumpAndSettle();
+      expect(find.text('My draft'), findsOneWidget);
+      await tester.tap(find.byTooltip('Личные настройки'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('settings-item-audio')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Выйти без сохранения'));
+      await tester.pumpAndSettle();
+      expect(state.workspacePanel, WorkspacePanel.audio);
+    },
+  );
+
   testWidgets(
     'dirty footer navigation retains the draft and locks the first destination',
     (tester) async {

@@ -1,4 +1,6 @@
 import 'account_menu/handler.dart';
+import 'account_menu/personal.dart';
+import '../../workspace_screen/near_voice/layout.dart';
 import '../../../request_logout.dart';
 import '../../native_bindings.dart';
 
@@ -40,6 +42,10 @@ extension WorkspaceUserFooterBuildAction on WorkspaceUserFooterContext {
               Expanded(
                 child: InkWell(
                   onTap: () {
+                    if (desktopShell(context)) {
+                      openPersonalSettings(state, 'profile', onNavigate);
+                      return;
+                    }
                     state.toggleWorkspacePanel(WorkspacePanel.profile);
                     onNavigate?.call();
                   },
@@ -100,7 +106,29 @@ extension WorkspaceUserFooterBuildAction on WorkspaceUserFooterContext {
                   color: GcColors.muted,
                 ),
               ),
-              renderUserFooterAccountMenu(context),
+              if (desktopShell(context)) ...[
+                if (state.user?.isAdmin == true)
+                  IconButton(
+                    tooltip: 'Администрирование',
+                    onPressed: () {
+                      state.toggleWorkspacePanel(WorkspacePanel.admin);
+                      onNavigate?.call();
+                    },
+                    icon: const Icon(
+                      Icons.admin_panel_settings_outlined,
+                      size: 20,
+                    ),
+                  ),
+                PersonalSettingsMenu(
+                  key: ValueKey((
+                    state.workspace.settingsSession,
+                    state.user?.accountId,
+                  )),
+                  state: state,
+                  onNavigate: onNavigate,
+                ),
+              ] else
+                renderUserFooterAccountMenu(context),
             ],
           ),
         ],

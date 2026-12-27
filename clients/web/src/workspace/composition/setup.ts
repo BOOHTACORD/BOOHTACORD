@@ -1,4 +1,4 @@
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import type { TopologyChannel } from '../../channel/topology_client'
 import { buildVoiceNavigationPresence } from '../../channel/voice_navigation_presence'
 import { createRosterSocketState } from '../../voice/roster_socket/state'
@@ -13,6 +13,7 @@ import type { AdminSection } from '../../admin/panel/admin_section'
 import { usePermissionStore } from '../../authorization/permission_store'
 import { useScreenShareSetup } from '../screen_share_setup'
 import { useWorkspaceNavigation } from '../workspace_navigation'
+import { usePersonalSettings, type ProfilePanel } from '../personal_settings/navigation'
 import { navigateWithSettingsGuard } from '../settings_exit_guard'
 import type { ActionScope } from '../../telemetry/action_scope/scope'
 import { bindWorkspaceReady } from '../ready_lifecycle/bind'
@@ -27,9 +28,9 @@ export function useWorkspaceComposition(props: Props, controls: ReturnType<typeo
   const { activeVoiceChannel, audioSettings, loadAudioDevices, joinVoice, selectAudioDevice, selectedChannel, selectedChannelId, selectChannel: selectWorkspaceChannel, selectDirectMessage: selectWorkspaceDirectMessage, startScreen, topologyStore, voiceActivation, voiceConnection } = controls
   const adminSection = ref<AdminSection>('members')
   const { confirmScreenShare, openScreenShareSetup, screenShareSetupOpen, selectedScreenProfile, selectedScreenMode } = useScreenShareSetup(() => voiceConnection.screenState, startScreen, props.accountId)
-  const { openSupport, activePanel, closeDrawers, directMessageStore, memberHeaderExpandedState, membersOpen, modalDrawer, navOpen, openDirectMessageFromMember, rememberDrawerHandoff, restoreDrawerHandoff, returnToVoice, selectedDirectMessage, selectChannel, selectDirectMessage, selectOpenedDirectMessage, sidebarSection, toggleMembers, toggleNavigation, togglePanel, voiceStageWide } = useWorkspaceNavigation(props.role, selectedChannel, topologyStore, selectWorkspaceChannel, selectWorkspaceDirectMessage)
-  const profileSettings = ref<{ hasUnsavedChanges: boolean } | null>(null)
-  const profileExitConfirmation = ref<{ ask: (message: string) => Promise<boolean> } | null>(null)
+  const { openSupport, activePanel, closeDrawers, directMessageStore, memberHeaderExpandedState, membersOpen, modalDrawer, navOpen, openDirectMessageFromMember, rememberDrawerHandoff, restoreDrawerHandoff, returnToVoice, selectedDirectMessage, selectChannel, selectDirectMessage, selectOpenedDirectMessage, sidebarSection, toggleMembers, toggleNavigation, togglePanel, voiceStageWide } = useWorkspaceNavigation(props.role, selectedChannel, topologyStore, selectWorkspaceChannel, selectWorkspaceDirectMessage, guardBack)
+  const profileSettings = ref<ProfilePanel | null>(null)
+  const profileExitConfirmation = ref<{ ask: (message: string) => Promise<boolean>; cancel: () => void } | null>(null)
   const messageStore = useMessageStore(), guildPresence = useGuildPresence(), permissions = usePermissionStore()
   const voiceRoster = createRosterSocketState(() => realtimeStore.reconnect())
   const guildVoicePresence = computed(() => buildGuildVoicePresence(voiceRoster.error.value ? null : voiceRoster.channels.value, topologyStore.topology?.categories.flatMap(({ channels }) => channels) ?? []))
@@ -39,9 +40,25 @@ export function useWorkspaceComposition(props: Props, controls: ReturnType<typeo
   const { profile, profileError, profileLoading, refreshProfile, setProfile } = useCurrentProfile()
   useAuthorDirectoryLifecycle(profile)
   const voiceNavigationPresence = computed(() => buildVoiceNavigationPresence(activeVoiceChannel.value?.id ?? null, profile.value, voiceConnection))
-  async function beforeWorkspaceNavigation(action: () => void | Promise<unknown>): Promise<void> {
+  let intent = 0
+  function invalidateIntent() {
+    intent++
+    profileExitConfirmation.value?.cancel()
+  }
+  watch(() => props.accountId, invalidateIntent, { flush: 'sync' })
+  onBeforeUnmount(invalidateIntent)
+  const personal = usePersonalSettings(() => props.accountId, activePanel, target => togglePanel(target, true), profileSettings, beforeWorkspaceNavigation)
+  function guardBack(apply: () => void, cancelled: () => void) {
+    void beforeWorkspaceNavigation(apply, cancelled)
+  }
+  async function beforeWorkspaceNavigation(action: () => void | Promise<unknown>, cancelled?: () => void): Promise<void> {
+    const ticket = ++intent
+    profileExitConfirmation.value?.cancel()
     const hasUnsavedProfileChanges = activePanel.value === 'profile' && Boolean(profileSettings.value?.hasUnsavedChanges)
-    await navigateWithSettingsGuard(hasUnsavedProfileChanges, async () => Boolean(await profileExitConfirmation.value?.ask('Введённое имя или пароль ещё не сохранены. Если уйти, эти данные будут потеряны. Продолжить?')), action)
+    const accepted = await navigateWithSettingsGuard(hasUnsavedProfileChanges, async () => Boolean(await profileExitConfirmation.value?.ask('Введённое имя или пароль ещё не сохранены. Если уйти, эти данные будут потеряны. Продолжить?')), () => {
+      if (ticket === intent) return action()
+    })
+    if (!accepted && ticket === intent) cancelled?.()
   }
   function requestSupport(): Promise<void> { return beforeWorkspaceNavigation(openSupport) }
   function requestPanel(panel: 'admin' | 'audio' | 'profile' | 'search'): Promise<void> { return beforeWorkspaceNavigation(() => togglePanel(panel)) }
@@ -74,7 +91,7 @@ export function useWorkspaceComposition(props: Props, controls: ReturnType<typeo
     failed: () => Boolean(topologyStore.error || directMessageStore.error || profileError.value),
     stop: () => { permissions.stop(); voiceRoster.stop(); workspaceRealtime.stop() },
   })
-  return { activeVoiceChannel, audioSettings, loadAudioDevices, joinVoice, selectAudioDevice, selectedChannel, selectedChannelId, topologyStore, voiceActivation, adminSection, confirmScreenShare, openScreenShareSetup, screenShareSetupOpen, selectedScreenProfile, selectedScreenMode,
+  return { personal, refreshProfile, activeVoiceChannel, audioSettings, loadAudioDevices, joinVoice, selectAudioDevice, selectedChannel, selectedChannelId, topologyStore, voiceActivation, adminSection, confirmScreenShare, openScreenShareSetup, screenShareSetupOpen, selectedScreenProfile, selectedScreenMode,
     activePanel, directMessageStore, memberHeaderExpandedState, membersOpen, modalDrawer, navOpen, rememberDrawerHandoff, restoreDrawerHandoff, selectedDirectMessage, selectChannel, selectDirectMessage, sidebarSection, toggleMembers, toggleNavigation, voiceStageWide, profileSettings, profileExitConfirmation,
     voiceRoster, guildVoicePresence, guildPresence, guildMemberCount, permissions, profile, profileError, profileLoading, setProfile, voiceNavigationPresence, requestSupport, requestPanel, requestGuildPanel, requestSelectChannel, requestSelectDirectMessage, remoteNotifications, notificationTap, requestOpenDirectMessage, requestReturnToVoice, requestOpenDirectMessageFromMember, requestWorkspaceScrimClose, refreshTopology }
 }

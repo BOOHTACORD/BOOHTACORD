@@ -1,3 +1,4 @@
+import { observeRelay } from './message_privacy/relay.mjs'
 import { readFileSync } from 'node:fs'
 import { chromium, expect, api, channel, login, openNavigation, origin, status } from '../client_lifecycle/request.mjs'
 
@@ -37,13 +38,8 @@ try {
     return traceparent(response)
   }
   const logins = [await signIn(admin, 'qa_admin'), await signIn(member, 'qa_member_01')]
-  const accepted = []
-  member.on('response', (r) => {
-    if (r.url() === origin + '/api/v1/telemetry/traces' && r.status() === 202 && accepted.length < 24) {
-      const body = r.request().postDataBuffer()
-      if (body) accepted.push(body)
-    }
-  })
+  const relay = observeRelay(member, origin)
+  let threadID
   stage = 'identities'
   const adminMe = await api(admin, '/me', 'GET')
   const memberMe = await api(member, '/me', 'GET')
@@ -71,6 +67,7 @@ try {
       member.getByRole('button', { name: 'Отправить сообщение', exact: true }).click(),
     ])
     expect(response.status()).toBe(201)
+    if (marker === dm) threadID = new URL(response.url()).pathname.split('/').at(-2)
     return [(await response.json()).id, traceparent(response)]
   }
   const [textID, textTrace] = await send(text, new RegExp('^/api/v1/channels/' + textChannel.body.id + '/messages$'))
@@ -105,11 +102,13 @@ try {
   await expect.poll(() => deliveries.has('direct_message.message_created:' + dmID)).toBe(true)
   stage = 'relay'
   for (const value of [textTrace, dmTrace]) {
-    const [, traceID, spanID] = value.split('-')
-    await expect.poll(() => accepted.some((body) => body.includes(Buffer.from(traceID, 'hex')) && body.includes(Buffer.from(spanID, 'hex'))), { timeout: 50000 }).toBe(true)
+    await expect.poll(() => relay.covers(value), { timeout: 50000 }).toBe(true)
   }
+  stage = 'export-privacy'
+  const channelID = textChannel.body.id
+  await relay.check([text, dm, textID, dmID, channelID, threadID, receiver, password])
   if (process.stdout.isTTY) throw new Error('private pipe required')
-  process.stdout.write(`${JSON.stringify({ actor, receiver, logins, textID, dmID, text: textTrace, dm: dmTrace })}\n`)
+  process.stdout.write(`${JSON.stringify({ actor, receiver, logins, textID, dmID, channelID, threadID, text: textTrace, dm: dmTrace })}\n`)
 } catch {
   process.stderr.write(`${stage}\n`)
   process.exitCode = 1

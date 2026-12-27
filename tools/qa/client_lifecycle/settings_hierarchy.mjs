@@ -52,7 +52,8 @@ export async function personalSettings(page, input, report) {
 // The caller captures and verifies RTCPeerConnection identity before/after this navigation.
 export async function liveAudioSettings(page, input, report) {
   await openNavigation(page)
-  await page.getByRole('button', { name: 'Настройки аудио', exact: true }).click()
+  await page.getByRole('button', { name: 'Личные настройки', exact: true }).click()
+  await page.getByRole('menuitem', { name: 'Звук', exact: true }).click()
   const advanced = page.locator('.audio-advanced'), summary = advanced.locator(':scope > summary')
   await expect(advanced).not.toHaveAttribute('open', '')
   // The owner refresh pipeline legitimately holds the control busy while it runs and the shared

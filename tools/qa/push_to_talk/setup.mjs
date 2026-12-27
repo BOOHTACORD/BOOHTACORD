@@ -36,7 +36,8 @@ export async function healthy(page) {
 }
 export async function configure(page,touch) {
   await openNavigation(page)
-  await page.getByRole('button',{name:'Настройки аудио',exact:true}).click()
+  await page.getByRole('button', { name: 'Личные настройки', exact: true }).click()
+  await page.getByRole('menuitem', { name: 'Звук', exact: true }).click()
   await page.getByRole('combobox',{name:'Режим шумоподавления',exact:true}).selectOption('off')
   for(const name of ['Автоматическая громкость','Подавление эха']){
     const control=page.getByRole('switch',{name:new RegExp(name)})

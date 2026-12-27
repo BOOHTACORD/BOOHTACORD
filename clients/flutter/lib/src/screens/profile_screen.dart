@@ -8,6 +8,8 @@ import '../app_state.dart';
 import '../app/workspace_access/panel_exit.dart';
 import '../design/action_button.dart';
 import 'request_logout.dart';
+import 'workspace_ui/workspace_screen/near_voice/layout.dart';
+import 'workspace_ui/navigation_density/preference.dart';
 import 'profile_password_form.dart';
 import '../features/admin/confirmation/dialog.dart';
 import '../features/session/own_sessions/panel.dart';
@@ -79,7 +81,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
       oldWidget.state.workspace.panelExit.unregister(this);
       widget.state.workspace.panelExit.register(this, _canLeave);
     }
-    _selectedSection = widget.state.workspace.profileSection;
+    final nextSection = widget.state.workspace.profileSection;
+    final switchedAccount =
+        oldWidget.state != widget.state ||
+        (_profileAccountId != null &&
+            _profileAccountId != widget.state.profile?.accountId);
+    if (switchedAccount || nextSection != _selectedSection) {
+      _status = null;
+      if (switchedAccount || desktopShell(context)) {
+        _displayName.text = widget.state.profile?.displayName ?? '';
+        _passwordDirty = false;
+      }
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _titleFocus.requestFocus();
+      });
+    }
+    _selectedSection = nextSection;
     if (oldWidget.state != widget.state ||
         _profileAccountId != widget.state.profile?.accountId ||
         _selectedSection != ProfileSection.security) {
@@ -240,7 +257,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   void _selectSection(ProfileSection section) {
     if (_selectedSection == section) return;
-    if (_passwordDirty) {
+    if (_passwordDirty || desktopShell(context) && _displayNameChanged) {
       unawaited(_requestLeave(() => _openSection(section)));
       return;
     }
@@ -248,6 +265,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   void _openSection(ProfileSection section) {
+    if (desktopShell(context) && _displayNameChanged) {
+      _displayName.text = widget.state.profile?.displayName ?? '';
+    }
     setState(() {
       _passwordDirty = false;
       _selectedSection = section;
@@ -480,7 +500,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
         const SizedBox(height: 20),
         _feedback(),
         const SizedBox(height: 24),
-        if (widget.state.voice.sounds.active)
+        if (desktopShell(context))
+          NavigationDensityPreference(state: widget.state),
+        if (!desktopShell(context) && widget.state.voice.sounds.active)
           JoinSoundPanel(
             key: ValueKey(profile.accountId),
             runtime: widget.state.voice.sounds,
@@ -540,6 +562,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
       children: [
         NotificationSettingsPanel(state: widget.state),
         VoiceSoundSettingsPanel(runtime: widget.state.voice.sounds),
+        if (desktopShell(context) && widget.state.voice.sounds.active)
+          JoinSoundPanel(
+            key: ValueKey(widget.state.profile?.accountId),
+            runtime: widget.state.voice.sounds,
+          ),
       ],
     ),
   );
@@ -565,7 +592,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
           KeyedSubtree(
             key: ValueKey(profile.accountId),
             child: _profileContent(profile),
-          ),
+          )
+        else if (_selectedSection == ProfileSection.about)
+          _aboutSection()
+        else if (_selectedSection == ProfileSection.notifications &&
+            widget.state.user != null)
+          _notificationsSection(),
       ],
     );
   }
@@ -592,6 +624,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
               .clamp(0.0, 720.0)
               .toDouble();
           return ListView(
+            key: PageStorageKey((
+              widget.state.workspace.settingsSession,
+              widget.state.user?.accountId,
+              _selectedSection,
+            )),
             padding: EdgeInsets.all(inset),
             children: [
               Center(

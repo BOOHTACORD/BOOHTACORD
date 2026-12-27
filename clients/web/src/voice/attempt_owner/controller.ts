@@ -167,8 +167,12 @@ export function createVoiceConnectionOwner() {
       recovery.cancel('user');
       terminal.reset();
       if (state.value === 'JOINING' && !active.value) {
+        const generation = terminal.generation;
         await ownership.cancelPending();
         await settled();
+        // Leave or an account switch may have cancelled this manual join while recovery drained.
+        if (disposed || generation !== terminal.generation)
+          return;
       }
       if (!active.value) {
         state.value = 'IDLE';
