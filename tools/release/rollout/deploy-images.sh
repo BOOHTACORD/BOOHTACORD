@@ -121,6 +121,10 @@ else
 fi
 python3 "$script_dir/align-existing-private-network.py" "$project_dir" --ensure-postgres-alias
 [[ "$admission_enabled" -eq 1 ]] || enable_maintenance_admission
+if [[ "${VOICE_PLATFORM_CHECK_IDLE:-}" == 1 ]]; then
+  # Close the race with a new join after preflight. EXIT restores admission on failure.
+  python3 -m tools.release.install.continuity.idle
+fi
 # Start LiveKit before probing its private RoomService endpoint. This lets a
 # deployment recover a stopped LiveKit service instead of having the preflight
 # reject the release before it can bring the service back up. Compose also

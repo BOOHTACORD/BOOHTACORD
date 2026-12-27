@@ -32,10 +32,33 @@ def parse(raw):
         raise ValueError('Observed rollout intervals are incomplete or inconsistent') from None
 
 
+LIVE_ORDER = ('rollout_started', 'services_started', 'health_started', 'rollout_completed')
+
+
+def continuous(stamps, voice):
+    if (len(stamps) != 4 or any(type(t) is not int or not 0 <= t < 10**10 for t in stamps)
+            or stamps != sorted(stamps) or stamps[-1] - stamps[0] > 3600
+            or not isinstance(voice, dict) or set(voice) != {'status', 'samples', 'participants'}
+            or type(voice['samples']) is not int or not 3 <= voice['samples'] <= 10000
+            or type(voice['participants']) is not int or not 0 <= voice['participants'] <= 10000
+            or voice['status'] != ('PASS' if voice['participants'] else 'IDLE')):
+        raise ValueError('Invalid continuity receipt')
+    return {'status': 'PASS', 'resolution_seconds': 1, 'voice': voice,
+            'events': [{'phase': name, 'unix_seconds': stamp} for name, stamp in zip(LIVE_ORDER, stamps)],
+            'durations': {'rollout_seconds': stamps[3] - stamps[0],
+                          'services_to_health_seconds': stamps[3] - stamps[1]}}
+
+
 def validate(value):
     try:
         if not isinstance(value,dict): raise ValueError
         if value=={'status':'NOT_AVAILABLE_LEGACY','events':[]}: return value
+        if 'voice' in value:
+            expected = continuous([row['unix_seconds'] for row in value['events']], value['voice'])
+            if (value != expected or type(value['resolution_seconds']) is not int
+                    or any(type(v) is not int for v in value['durations'].values())):
+                raise ValueError
+            return value
         if set(value)!={'status','resolution_seconds','events','durations'} or type(value['resolution_seconds']) is not int:
             raise ValueError
         if (not isinstance(value['events'],list) or len(value['events'])!=len(ORDER)
