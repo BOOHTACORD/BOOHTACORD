@@ -9,6 +9,7 @@ from .guards import installed_digests, writer_topology
 from .paths import compose_arguments, rollout_script
 from .rollout_control import prepare as prepare_rollout
 from .rollout_failure import classify as rollout_failure
+from .continuity import plan, switch, watch
 from tools.release.bundle.manifest import require
 
 
@@ -31,14 +32,21 @@ def load_images(directory, manifest):
         }, sort_keys=True) + "\n", encoding="utf-8")
 
 
-def deploy(directory, manifest, current=None, mark=None):
+def deploy(directory, manifest, current=None, mark=None, legacy_upgrade=False):
     mark = mark if mark is not None else lambda phase: None
     arguments = compose_arguments(directory)
     mark('deployment_configuration')
     configuration = json.loads(docker('compose', *arguments, 'config', '--format', 'json'))
     mark('deployment_writer_topology')
     writer_topology(configuration, docker('compose', *arguments, 'ps', '-q', 'api'))
+    if current is not None or legacy_upgrade:
+        mark('voice_preflight')
+        if plan.compatible(current, manifest, directory):
+            return switch.apply(directory, manifest, configuration, docker, mark)
+        watch.require_idle(plan.endpoint(docker))
     environment = {**os.environ, "VOICE_PLATFORM_DIR": str(directory)}
+    if current is not None or legacy_upgrade:
+        environment['VOICE_PLATFORM_CHECK_IDLE'] = '1'
     for service, component in manifest["components"].items():
         environment[service.upper().replace('-', '_') + "_IMAGE"] = f"voice-platform-{service}@{component['index_digest']}"
     with tempfile.TemporaryDirectory(prefix='voice-platform-rollout-') as temporary:
