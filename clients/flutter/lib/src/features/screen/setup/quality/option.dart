@@ -32,7 +32,10 @@ class QualityOption extends StatelessWidget {
         showSelectedIcon: !compact,
         style: ButtonStyle(
           textStyle: WidgetStatePropertyAll(
-            TextStyle(fontSize: compact ? 13 : 14),
+            TextStyle(
+              fontFamily: Theme.of(context).textTheme.labelLarge?.fontFamily,
+              fontSize: compact ? 13 : 14,
+            ),
           ),
           padding: WidgetStatePropertyAll(
             EdgeInsets.symmetric(horizontal: compact ? 6 : 12, vertical: 12),

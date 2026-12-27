@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
+import { onScopeDispose, ref } from 'vue'
+import { telemetrySession } from '../telemetry/action_scope/session'
 
 import {
   DirectMessageCandidateRequestError,
@@ -44,20 +45,56 @@ export const useDirectMessageCandidateStore = defineStore('direct-message-candid
     await load(nextAfter.value, false, request)
   }
 
-  async function open(participantId: string, request?: DirectMessageRequest): Promise<string | null> {
-    if (opening.value) return null
+  type Opening = { participantId: string; result: ReturnType<typeof openDirectMessage> }
+  let pending: Opening | undefined
+  let intent = 0
+
+  async function open(
+    participantId: string,
+    request?: DirectMessageRequest,
+    current: () => boolean = () => true,
+  ): Promise<string | null> {
+    const ticket = ++intent
     opening.value = true
     error.value = null
     try {
-      return (await openDirectMessage(participantId, request)).id
+      // Serialize pair creation. Reuse an identical POST, discard superseded
+      // choices and recheck the view before issuing a different POST.
+      if (pending && pending.participantId !== participantId) {
+        await pending.result.catch(() => undefined)
+        if (ticket !== intent || !current()) return null
+        pending = undefined
+      }
+      pending ??= { participantId, result: openDirectMessage(participantId, request) }
+      const { id } = await pending.result
+      return ticket === intent && current() ? id : null
     } catch (cause) {
+      if (ticket !== intent || !current()) return null
       error.value = cause instanceof DirectMessageCandidateRequestError && cause.status === 404 && cause.code === 'NOT_FOUND'
         ? unavailableParticipantMessage : openFailureMessage
       return null
     } finally {
-      opening.value = false
+      if (ticket === intent) {
+        pending = undefined
+        opening.value = false
+      }
     }
   }
+
+  function reset() {
+    intent++
+    sequence++
+    pending = undefined
+    opening.value = loading.value = false
+    error.value = null
+    nextAfter.value = undefined
+    candidates.value = []
+  }
+  const unsubscribe = telemetrySession.onReset(reset)
+  onScopeDispose(() => {
+    unsubscribe()
+    reset()
+  })
 
   return { candidates, error, loadNext, loading, nextAfter, open, opening, refresh }
 })

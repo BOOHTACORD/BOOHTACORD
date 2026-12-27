@@ -147,8 +147,8 @@ const surfaceOverlayBindings = computed(() => ({
             v-else
             :direct-messages="directMessageStore.directMessages"
             :support-contact="directMessageStore.supportContact" :support-opening="directMessageStore.supportOpening" :support-notice="directMessageStore.supportNotice" :support-changed="directMessageStore.supportChanged" @support="requestSupport"
-            :error="directMessageStore.error"
-            :loading="directMessageStore.loadingNavigation"
+            :error="directMessageStore.error" :refresh-error="directMessageStore.navigationError"
+            :loading="directMessageStore.loadingNavigation" @retry="directMessageStore.refreshNavigation(undefined, 'sidebar')"
             :selected-direct-message-id="directMessageStore.directMessageId ?? undefined"
             @open="requestOpenDirectMessage"
             @select="requestSelectDirectMessage"

@@ -1,4 +1,4 @@
-"""Run the five-room voice diagnostic in a disposable local stack."""
+"""Run the local voice diagnostic in a disposable local stack."""
 import argparse
 import json
 import os
@@ -16,8 +16,10 @@ from tools.qa.client_lifecycle.services import local_docker, ports_available, ru
 from tools.qa.local_features.stack import Stack as PortableStack
 
 from .browser_failure import BrowserFailure
+from .observations import released
 from .browser_run import ORIGIN, run_browser
-from .plan import DIAGNOSTIC_PROFILE, FULL_PROFILE, MIN_DIAGNOSTIC_ACTORS, ROOM_COUNT, TOTAL_ACTORS, build_plan
+from .plan import (ACTORS_PER_ROOM, DIAGNOSTIC_PROFILE, FULL_PROFILE, MIN_DIAGNOSTIC_ACTORS,
+                   ROOM_COUNT, SINGLE_ROOM_PROFILE, TOTAL_ACTORS, build_plan)
 
 
 
@@ -25,14 +27,16 @@ class DiagnosticStack(ProvisionStack, PortableStack):
     """Reuse the guarded dataset and loopback proxy on Windows and Linux."""
 
 
-def diagnostic(source, actors, with_activity=False, with_reconnect=False):
+def diagnostic(source, actors, with_activity=False, with_reconnect=False, *, single_room=False):
+    if single_room and (actors != ACTORS_PER_ROOM or not with_reconnect or not with_activity):
+        raise ValueError('single room requires 20 actors with activity and reconnect')
     source = source.resolve()
     revision, _ = source_identity(source)
     local_docker()
     ports_available((4810, 4812, 4820, 4880, 4881, 4882))
     run('npm', 'run', 'build', cwd=source / 'clients/web',
         env=dict(os.environ, VITE_PUBLIC_ORIGIN=ORIGIN), stdout=subprocess.DEVNULL)
-    profile = f'voice-diagnostic-{actors}'
+    profile = 'voice-room-20' if single_room else f'voice-diagnostic-{actors}'
     if with_activity:
         profile += '-activity'
     if with_reconnect:
@@ -44,11 +48,15 @@ def diagnostic(source, actors, with_activity=False, with_reconnect=False):
         try:
             stack.start()
             stage = 'seed'
-            dataset = provision(stack, secrets.token_hex(32), actors, rooms=ROOM_COUNT)
+            dataset = provision(stack, secrets.token_hex(32), actors, rooms=1 if single_room else ROOM_COUNT)
             topology = FULL_PROFILE if actors == TOTAL_ACTORS else DIAGNOSTIC_PROFILE
+            if single_room:
+                topology = SINGLE_ROOM_PROFILE
             plan = build_plan(dataset['Accounts'], dataset['Voice'], profile=topology)
             stage = 'browser'
             report.update(run_browser(directory, dataset, plan, with_activity, with_reconnect, stack))
+            stage = 'lease-release'
+            report['active_leases_after_leave'] = released(stack, actors)
             stage = 'source'
             if source_identity(source) != (revision, True):
                 raise RuntimeError('source-changed')
@@ -73,8 +81,13 @@ def main():
     parser.add_argument('--with-reconnect', action='store_true')
     parser.add_argument('--actors', type=int, default=MIN_DIAGNOSTIC_ACTORS,
                         choices=range(MIN_DIAGNOSTIC_ACTORS, TOTAL_ACTORS + 1, ROOM_COUNT))
+    parser.add_argument('--single-room', action='store_true', help='one packed room with activity and reconnect')
     args = parser.parse_args()
-    report = diagnostic(args.source, args.actors, args.with_activity or args.with_reconnect, args.with_reconnect)
+    if args.single_room and args.actors != ACTORS_PER_ROOM:
+        parser.error('--single-room requires --actors 20')
+    reconnect = args.with_reconnect or args.single_room
+    report = diagnostic(args.source, args.actors, args.with_activity or reconnect, reconnect,
+                        single_room=args.single_room)
     print(json.dumps(report, sort_keys=True), flush=True)
     return 0 if report['outcome'] == 'DIAGNOSTIC_PASS' else 1
 

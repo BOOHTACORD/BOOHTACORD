@@ -2,7 +2,7 @@ import { isSupportPeer } from '../support/contact'
 import { computed, onBeforeUnmount, onMounted, ref, watch, type Ref } from 'vue'
 
 import type { TopologyChannel } from '../channel/topology_client'
-import { useDirectMessageCandidateStore } from '../direct_message/direct_message_candidate_store'
+import { useDirectNavigation } from './direct_navigation'
 import { useDirectMessageStore } from '../direct_message/direct_message_store'
 import { useTopologyStore } from '../channel/topology_store'
 import { useMemberHeaderExpanded } from './member_header_expanded'
@@ -19,7 +19,6 @@ type Panel = 'none' | 'admin' | 'audio' | 'profile' | 'search'
 
 export function useWorkspaceNavigation(role: 'MEMBER' | 'ADMINISTRATOR', selectedChannel: Readonly<Ref<TopologyChannel | null>>, topologyStore: ReturnType<typeof useTopologyStore>, selectWorkspaceChannel: (channel: TopologyChannel) => void, selectWorkspaceDirectMessage: (id: string) => void, guardBack?: (apply: () => void, cancelled: () => void) => void) {
   const directMessageStore = useDirectMessageStore()
-  const directMessageCandidateStore = useDirectMessageCandidateStore()
   const sidebarSection = ref<'channels' | 'messages'>('channels')
   const activePanel = ref<Panel>('none')
   const { navOpen, membersOpen, modalDrawer, closeDrawers, closeDrawersForNavigation, toggleNavigation, toggleMembers, rememberDrawerHandoff, restoreDrawerHandoff } = useWorkspaceDrawers(activePanel, guardBack)
@@ -27,15 +26,8 @@ export function useWorkspaceNavigation(role: 'MEMBER' | 'ADMINISTRATOR', selecte
    const item=directMessageStore.directMessages.find(item=>item.id===directMessageStore.directMessageId)
    return item && isSupportPeer(item.otherParticipantId,directMessageStore.supportContact) ? {...item,otherParticipantDisplayName:'Поддержка'} : item??null
   })
-  let navigationRevision=0
-  let active=true
-  onBeforeUnmount(()=>{active=false})
-  async function openSupport(): Promise<void> {
-   activePanel.value='none';sidebarSection.value='messages'
-   const revision=++navigationRevision
-   const id=await directMessageStore.openSupport()
-   if(active && revision===navigationRevision && sidebarSection.value==='messages' && activePanel.value==='none' && id) selectDirectMessage(id)
-  }
+  const { invalidateNavigation, openSupport, openDirectMessageFromMember, selectOpenedDirectMessage } =
+    useDirectNavigation(activePanel, sidebarSection, directMessageStore, closeDrawersForNavigation, selectDirectMessage)
   const voiceStageWide = computed(() => selectedChannel.value?.kind === 'VOICE' && !selectedDirectMessage.value && activePanel.value === 'none')
   const memberHeaderExpandedState = useMemberHeaderExpanded(voiceStageWide, membersOpen, closeDrawers)
 
@@ -57,7 +49,7 @@ export function useWorkspaceNavigation(role: 'MEMBER' | 'ADMINISTRATOR', selecte
   }
 
   function selectChannel(channel: TopologyChannel, updateLocation = true): void {
-    navigationRevision++
+    invalidateNavigation()
     if (updateLocation) writeChannelLocation(channel.id)
     closeDrawersForNavigation()
     activePanel.value = 'none'
@@ -69,22 +61,13 @@ export function useWorkspaceNavigation(role: 'MEMBER' | 'ADMINISTRATOR', selecte
   function returnToVoice(channelId: string): void { const channel = topologyStore.topology?.categories.flatMap(({ channels }) => channels).find(({ id, kind }) => id === channelId && kind === 'VOICE'); if (channel) selectChannel(channel) }
 
   function selectDirectMessage(id: string): void {
-    navigationRevision++
+    invalidateNavigation()
     closeDrawersForNavigation()
     clearChannelLocation()
     activePanel.value = 'none'
     sidebarSection.value = 'messages'
     selectWorkspaceDirectMessage(id)
     void directMessageStore.open(id)
-  }
-
-  async function selectOpenedDirectMessage(id: string): Promise<void> { await directMessageStore.refreshNavigation(); selectDirectMessage(id) }
-  async function openDirectMessageFromMember(userID: string): Promise<void> {
-    navigationRevision++
-    closeDrawersForNavigation(); activePanel.value = 'none'; sidebarSection.value = 'messages'; directMessageStore.close()
-    const directMessageID = await directMessageCandidateStore.open(userID)
-    if (directMessageID) await selectOpenedDirectMessage(directMessageID)
-    else directMessageStore.error = directMessageCandidateStore.error ?? 'Не удалось открыть личное сообщение.'
   }
 
   function restoreChannelFromLocation(): void {
@@ -117,7 +100,7 @@ export function useWorkspaceNavigation(role: 'MEMBER' | 'ADMINISTRATOR', selecte
   onBeforeUnmount(() => window.removeEventListener('popstate', restoreChannelFromLocation))
 
   function togglePanel(panel: Exclude<Panel, 'none'>, explicit = false): void {
-    navigationRevision++
+    invalidateNavigation()
     if (activePanel.value !== panel || !explicit) closeDrawersForNavigation()
     else closeDrawers()
     activePanel.value = activePanel.value === panel && !explicit ? 'none' : panel

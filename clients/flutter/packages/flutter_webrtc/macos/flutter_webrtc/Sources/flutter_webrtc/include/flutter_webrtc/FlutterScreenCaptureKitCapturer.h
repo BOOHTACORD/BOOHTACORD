@@ -14,6 +14,8 @@ NS_ASSUME_NONNULL_BEGIN
 @property(nonatomic, copy, nullable) void (^onCaptureEnded)(void);
 
 - (instancetype)initWithDelegate:(id<RTCVideoCapturerDelegate>)delegate;
+- (instancetype)initWithDelegate:(id<RTCVideoCapturerDelegate>)delegate
+                maximumShortEdge:(NSInteger)maximumShortEdge;
 
 - (void)startCaptureWithFPS:(NSInteger)fps
          maximumResolution:(NSInteger)maximumResolution

@@ -1,4 +1,5 @@
 import { setTimeout as delay } from 'node:timers/promises'
+import { snapshot, summarize } from './generator/usage.mjs'
 import { sampleVoice, verifyVoiceWindow } from './audio.mjs'
 
 async function sampleAll(pages) {
@@ -7,7 +8,9 @@ async function sampleAll(pages) {
   ))
 }
 
-export async function observeWindow({ pages, rooms, windowMs, runActivity, reconnect, reconnectOrdinal }) {
+export async function observeWindow({ pages, rooms, singleRoom, windowMs, runActivity, reconnect, reconnectOrdinal }) {
+  const browser = pages.values().next().value.context().browser()
+  const first = await snapshot(browser)
   const before = await sampleAll(pages)
   const start = performance.now()
   const windowStartMs = Date.now()
@@ -26,6 +29,7 @@ export async function observeWindow({ pages, rooms, windowMs, runActivity, recon
   const after = await sampleAll(pages)
   const windowEndMs = Date.now()
   const elapsedMs = Math.round(performance.now() - start)
-  const media = verifyVoiceWindow(rooms, before, after, reconnect ? reconnectOrdinal : undefined)
-  return { elapsedMs, windowStartMs, windowEndMs, ...media, ...messageCounts, recovery }
+  const media = verifyVoiceWindow(rooms, before, after, reconnect ? reconnectOrdinal : undefined, singleRoom)
+  const generator = summarize(first, await snapshot(browser), before, after, reconnectOrdinal)
+  return { generator, elapsedMs, windowStartMs, windowEndMs, ...media, ...messageCounts, recovery }
 }

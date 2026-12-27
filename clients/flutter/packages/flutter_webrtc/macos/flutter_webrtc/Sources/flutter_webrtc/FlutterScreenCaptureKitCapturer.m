@@ -1,4 +1,5 @@
 #import "FlutterScreenCaptureKitCapturer.h"
+#import "FlutterScreenCaptureSize.h"
 #import "FlutterScreenCaptureDiagnostics.h"
 #import "ScreenAudioTrackCapturer.h"
 #import <CoreGraphics/CoreGraphics.h>
@@ -30,13 +31,19 @@
 @property(nonatomic, copy) NSString *selectedId;
 @property(nonatomic, copy) NSString *sourceClass;
 @property(nonatomic) NSInteger maximumResolution;
+@property(nonatomic, readonly) NSInteger maximumShortEdge;
 @property(nonatomic) NSInteger fps;
 @property(nonatomic) CGSize configuredSize;
 @end
 
 @implementation FlutterScreenCaptureKitCapturer
 - (instancetype)initWithDelegate:(id<RTCVideoCapturerDelegate>)delegate {
+  return [self initWithDelegate:delegate maximumShortEdge:0];
+}
+- (instancetype)initWithDelegate:(id<RTCVideoCapturerDelegate>)delegate
+                maximumShortEdge:(NSInteger)maximumShortEdge {
   if ((self = [super init])) {
+    _maximumShortEdge = maximumShortEdge;
     _delegate = delegate;
     _capturer = [[RTCVideoCapturer alloc] initWithDelegate:delegate];
     _captureQueue = dispatch_queue_create("boohtacord.sck.video", DISPATCH_QUEUE_SERIAL);
@@ -55,9 +62,8 @@
   return FlutterScreenCaptureDiagnostics.monotonicTimeNs;
 }
 - (CGSize)outputSizeForWidth:(CGFloat)width height:(CGFloat)height maximumResolution:(NSInteger)maximum {
-  if (!isfinite(width) || !isfinite(height) || width < 2 || height < 2) return CGSizeZero;
-  CGFloat scale = maximum > 0 ? MIN(1.0, (CGFloat)maximum / MAX(width, height)) : 1.0;
-  return CGSizeMake(MAX(2, ((NSInteger)floor(width * scale)) & ~1), MAX(2, ((NSInteger)floor(height * scale)) & ~1));
+  FlutterScreenSize size = FlutterScreenCaptureSize(width, height, maximum, self.maximumShortEdge);
+  return CGSizeMake(size.width, size.height);
 }
 - (SCDisplay *)selectDisplayFromContent:(SCShareableContent *)content sourceId:(NSString *)sourceId API_AVAILABLE(macos(12.3)) {
   if (sourceId.length > 0) {

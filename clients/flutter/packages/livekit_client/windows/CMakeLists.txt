@@ -41,6 +41,18 @@ target_compile_options(${PLUGIN_NAME} PRIVATE /wd4456)
 target_compile_options(${PLUGIN_NAME} PRIVATE /wd4244)
 target_compile_options(${PLUGIN_NAME} PRIVATE /wd4305)
 
+# Explicit development opt-in. Never compile this channel in shipped builds.
+if("$ENV{BOOHTA_MICROPHONE_PROBE}" STREQUAL "1")
+  target_compile_definitions(${PLUGIN_NAME} PRIVATE "$<$<CONFIG:Debug>:BOOHTA_MICROPHONE_PROBE>")
+  # RTCMediaTrack::kind() returns a portable string owned by the pinned SDK.
+  get_target_property(_probe_sdk flutter_webrtc_plugin LINK_LIBRARIES)
+  list(FILTER _probe_sdk INCLUDE REGEX "/libwebrtc[.]dll[.]lib$")
+  if(NOT _probe_sdk)
+    message(FATAL_ERROR "Microphone probe requires the same Windows WebRTC SDK")
+  endif()
+  target_link_libraries(${PLUGIN_NAME} PRIVATE "$<$<CONFIG:Debug>:${_probe_sdk}>")
+endif()
+
 apply_standard_settings(${PLUGIN_NAME})
 set_target_properties(${PLUGIN_NAME} PROPERTIES
   CXX_VISIBILITY_PRESET hidden)

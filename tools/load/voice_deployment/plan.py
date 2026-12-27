@@ -1,13 +1,10 @@
-"""Plan the five-room voice deployment from a disposable fixture.
-
-The immutable result contains only ordinals and profile labels. Actor identities,
-credentials and room IDs remain in the owned fixture for use by the actual runner.
-"""
+"""Plan the voice deployment from a disposable fixture."""
 
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 
 FULL_PROFILE = "full"
+SINGLE_ROOM_PROFILE = "room-20"
 DIAGNOSTIC_PROFILE = "diagnostic"
 ROOM_COUNT = 5
 ACTORS_PER_ROOM = 20
@@ -44,13 +41,13 @@ class Plan:
     reconnect_viewer_ordinal: int
 
 
-def _validate_inputs(accounts, rooms) -> None:
+def _validate_inputs(accounts, rooms, expected_rooms) -> None:
     if isinstance(accounts, (str, bytes)) or not isinstance(accounts, Sequence):
         raise PlanError("accounts must be an ordered sequence of account records")
     if isinstance(rooms, (str, bytes)) or not isinstance(rooms, Sequence):
         raise PlanError("rooms must be an ordered sequence of room IDs")
-    if len(rooms) != ROOM_COUNT:
-        raise PlanError(f"expected exactly {ROOM_COUNT} rooms")
+    if len(rooms) != expected_rooms:
+        raise PlanError(f"expected exactly {expected_rooms} rooms")
     account_ids, logins, room_ids = set(), set(), set()
     fields = ("ID", "Login", "Password")
     for account in accounts:
@@ -89,19 +86,22 @@ def _reject_cross_room(dependencies: Iterable, room_of: Mapping) -> None:
 
 
 def build_plan(accounts, rooms, *, profile=FULL_PROFILE, dependencies=()):
-    if profile not in (FULL_PROFILE, DIAGNOSTIC_PROFILE):
+    if profile not in (FULL_PROFILE, DIAGNOSTIC_PROFILE, SINGLE_ROOM_PROFILE):
         raise PlanError("unknown deployment profile")
-    _validate_inputs(accounts, rooms)
+    room_count = 1 if profile == SINGLE_ROOM_PROFILE else ROOM_COUNT
+    _validate_inputs(accounts, rooms, room_count)
+    if profile == SINGLE_ROOM_PROFILE and len(accounts) != ACTORS_PER_ROOM:
+        raise PlanError("single room requires exactly 20 admitted actors")
     admitted = len(accounts)
     if profile == FULL_PROFILE and admitted != TOTAL_ACTORS:
         raise PlanError("full profile requires exactly 100 admitted actors")
     if profile == DIAGNOSTIC_PROFILE and not MIN_DIAGNOSTIC_ACTORS <= admitted <= TOTAL_ACTORS:
         raise PlanError("diagnostic requires 10..100 admitted actors")
-    if admitted % ROOM_COUNT:
+    if admitted % room_count:
         raise PlanError("admitted actors do not divide evenly across the rooms")
-    per_room = admitted // ROOM_COUNT
+    per_room = admitted // room_count
     room_of, room_plans = {}, []
-    for index in range(ROOM_COUNT):
+    for index in range(room_count):
         ordinals = tuple(range(index * per_room + 1, (index + 1) * per_room + 1))
         room_of.update((ordinal, index + 1) for ordinal in ordinals)
         room_plans.append(RoomPlan(index + 1, ordinals, ordinals[0], ordinals[1:]))

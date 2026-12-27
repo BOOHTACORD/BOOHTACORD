@@ -2,7 +2,7 @@
 import { noSupport, isCurrentSupportPeer, type SupportContact } from '../support/contact'
 import SupportRow from '../support/SupportRow.vue'
 import { vActionHint } from '../shared/action_hint/directive'
-import { computed, onMounted, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useMemberDirectory } from '../identity/member_directory'
 import { useAuthorDirectory } from '../identity/author_directory'
 import type { DirectMessageListItem } from './direct_message_client'
@@ -11,6 +11,7 @@ import DirectMessageStarter from './DirectMessageStarter.vue'
 const props = defineProps<{
   directMessages: DirectMessageListItem[]
   error: string | null
+  refreshError?: string | null
   loading: boolean
   selectedDirectMessageId?: string
   supportContact?: SupportContact
@@ -19,7 +20,13 @@ const props = defineProps<{
   supportChanged?: boolean
 }>()
 
-const emit = defineEmits<{ select: [directMessageId: string]; open: [directMessageId: string]; support: [] }>()
+const emit = defineEmits<{ select: [directMessageId: string]; open: [directMessageId: string]; support: []; retry: [] }>()
+const heading = ref<HTMLElement | null>(null)
+function retry() {
+  // Loading replaces the retry control. Keep keyboard focus in this list.
+  heading.value?.focus({ preventScroll: true })
+  emit('retry')
+}
 const memberDirectory = useMemberDirectory()
 const authorDirectory = useAuthorDirectory()
 const contact = computed(()=>props.supportContact??noSupport)
@@ -34,10 +41,10 @@ watch(() => ordinary.value.map(item => item.otherParticipantId), ids => {
 
 <template>
   <nav class="direct-message-navigation" aria-label="Личные сообщения">
-    <h2>
+    <h2 ref="heading" tabindex="-1">
       СООБЩЕНИЯ
       <DirectMessageStarter
-        v-if="props.loading || props.error || props.directMessages.length || contact.state === 'available'"
+        v-if="props.loading || props.refreshError || props.error || props.directMessages.length || contact.state === 'available'"
         @open="emit('open', $event)"
       />
     </h2>
@@ -45,6 +52,12 @@ watch(() => ordinary.value.map(item => item.otherParticipantId), ids => {
     <p v-if="props.supportNotice" class="empty-category" role="status">{{ props.supportNotice }}</p>
     <p v-if="props.supportChanged" class="empty-category" role="status">Оператор поддержки изменился. Старые диалоги сохраняют прежних участников и историю.</p>
     <p v-if="props.loading" class="empty-category" aria-live="polite">Загружаем диалоги…</p>
+    <div v-else-if="props.refreshError" class="empty-category">
+      <p class="state-error" role="alert">{{ props.refreshError }}</p>
+      <button type="button" class="channel-button" aria-label="Повторить загрузку диалогов" @click="retry">
+        Повторить
+      </button>
+    </div>
     <p v-else-if="props.error" class="empty-category state-error" role="alert">{{ props.error }}</p>
     <div v-else-if="!props.directMessages.length && contact.state !== 'available'" class="direct-message-empty">
       <p>Начните личный разговор с участником.</p>

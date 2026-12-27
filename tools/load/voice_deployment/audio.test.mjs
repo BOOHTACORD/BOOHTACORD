@@ -7,8 +7,8 @@ import { verifyVoiceWindow, writeSyntheticMicrophone } from './audio.mjs'
 
 const sample = { packetsSent: 0, packetsReceived: 0, samplesReceived: 0, audioEnergy: 0 }
 
-function fixture(size = 2) {
-  const rooms = Array.from({ length: 5 }, (_, room) => ({
+function fixture(size = 2, count = 5) {
+  const rooms = Array.from({ length: count }, (_, room) => ({
     sender_ordinal: room * size + 1,
     listener_ordinals: Array.from({ length: size - 1 }, (_, actor) => room * size + actor + 2),
   }))
@@ -24,6 +24,16 @@ function fixture(size = 2) {
   }
   return { rooms, before, after }
 }
+
+test('one packed room is explicit and requires exactly 20 actors', () => {
+  const { rooms, before, after } = fixture(20, 1)
+  assert.throws(() => verifyVoiceWindow(rooms, before, after, 20))
+  assert.deepEqual(verifyVoiceWindow(rooms, before, after, 20, true), {
+    rooms: 1, sendersAdvancing: 1, listenersAdvancing: 18,
+  })
+  const short = fixture(19, 1)
+  assert.throws(() => verifyVoiceWindow(short.rooms, short.before, short.after, 19, true))
+})
 
 for (const size of [2, 20]) {
   test('each planned participant has media progress in five rooms of ' + size, () => {

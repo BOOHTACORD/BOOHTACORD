@@ -27,21 +27,29 @@ class ContentModePicker extends StatelessWidget {
           spacing: 8,
           runSpacing: 8,
           children: [
-            ChoiceChip(
-              key: const ValueKey('screen-content-motion'),
-              label: const Text('Движение'),
-              selected: value == ScreenShareContentMode.motion,
-              onSelected: (_) => onChanged(ScreenShareContentMode.motion),
-            ),
-            ChoiceChip(
-              key: const ValueKey('screen-content-text'),
-              label: const Text('Текст'),
-              selected: value == ScreenShareContentMode.text,
-              onSelected: (_) => onChanged(ScreenShareContentMode.text),
-            ),
+            _choice(ScreenShareContentMode.motion, 'Движение'),
+            _choice(ScreenShareContentMode.text, 'Текст'),
           ],
         ),
       ],
+    ),
+  );
+
+  Widget _choice(ScreenShareContentMode mode, String label) => Builder(
+    builder: (context) => ChoiceChip(
+      key: ValueKey('screen-content-${mode.name}'),
+      label: Text(label),
+      selected: value == mode,
+      onSelected: (_) {
+        onChanged(mode);
+        // Reveal only the clipped edge. A fully visible choice stays in place.
+        for (final edge in [
+          ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+          ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+        ]) {
+          Scrollable.ensureVisible(context, alignmentPolicy: edge);
+        }
+      },
     ),
   );
 }

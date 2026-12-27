@@ -7,6 +7,16 @@ import { useAuthorDirectory } from '../identity/author_directory'
 import DirectMessageNavigation from './DirectMessageNavigation.vue'
 
 describe('DM navigation counters', () => {
+  it('distinguishes an unavailable list from an empty inbox and offers retry', async () => {
+    const app = createSSRApp(DirectMessageNavigation, {
+      directMessages: [], error: null, refreshError: 'Не удалось обновить диалоги', loading: false,
+    })
+    const html = await renderToString(app.use(createPinia()))
+    expect(html).toContain('Не удалось обновить диалоги')
+    expect(html).toContain('Повторить загрузку диалогов')
+    expect(html).not.toContain('Начните личный разговор')
+  })
+
   it('shows unread and mention counts separately with accessible labels', async () => {
     const app = createSSRApp(DirectMessageNavigation, {
       directMessages: [{ id: 'dm-1', otherParticipantId: 'user-2', otherParticipantDisplayName: 'Лера', createdAt: '2026-09-25T00:00:00Z', unreadCount: 4, mentionCount: 2 }],

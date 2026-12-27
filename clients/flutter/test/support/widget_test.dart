@@ -82,6 +82,13 @@ void main() {
     expect(find.byType(TextField), findsNothing);
     expect(find.text('Согласен на публикацию'), findsOneWidget);
     expect(find.textContaining('общедоступны'), findsOneWidget);
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.reset);
+    await tester.pumpAndSettle();
+    final hint = tester.getRect(find.text(supportPrompt));
+    expect(hint.left, greaterThanOrEqualTo(16));
+    expect(hint.right, lessThanOrEqualTo(390 - 16));
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });

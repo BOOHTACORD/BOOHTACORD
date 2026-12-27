@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.15)
+project(microphone_probe LANGUAGES CXX)
+enable_testing()
+add_executable(meter_test meter_test.cpp)
+target_compile_features(meter_test PRIVATE cxx_std_17)
+add_test(NAME signal_boundary COMMAND meter_test)
