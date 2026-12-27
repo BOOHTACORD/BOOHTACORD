@@ -1,7 +1,6 @@
-import { nextTick, onBeforeUnmount, provide, ref, watch, type InjectionKey, type Ref } from 'vue'
-import type { Destination, ProfileTab } from './menu'
-
-export const scrollMemory: InjectionKey<Map<Destination, number>> = Symbol('settings-scroll')
+import { nextTick, onBeforeUnmount, provide, ref, watch, type Ref } from 'vue'
+import type { Destination, ProfileTab } from '../../shared/personal_settings/menu'
+import { scrollMemory } from '../../shared/personal_settings/scroll'
 
 export interface ProfilePanel {
   hasUnsavedChanges: boolean

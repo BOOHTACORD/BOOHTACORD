@@ -15,8 +15,8 @@ import DensityControl from '../channel/navigation_density/DensityControl.vue'
 import SystemActivitySettings from '../realtime/system_activity/Settings.vue'
 import type { BrowserSystemActivity } from '../realtime/system_activity/browser'
 import { createProfileTabKeydown } from './profile_tabs/navigation'
-import type { ProfileTab } from '../workspace/personal_settings/menu'
-import { useSectionScroll } from '../workspace/personal_settings/scroll'
+import type { ProfileTab } from '../shared/personal_settings/menu'
+import { useSectionScroll } from '../shared/personal_settings/scroll'
 
 const props = defineProps<{ section?: ProfileTab; profile: OwnProfile | null; loading: boolean; loadError: string | null; logoutBusy?: boolean; logoutError?: string | null; systemActivity?: BrowserSystemActivity }>()
 const emit = defineEmits<{ section: [target: ProfileTab]; retry: []; saved: [profile: OwnProfile]; logout: []; sessionExpired: [] }>()

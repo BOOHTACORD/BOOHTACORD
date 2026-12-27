@@ -2820,6 +2820,7 @@
   "settings": {
     "paths": [
       "clients/web/src/workspace/personal_settings/*",
+      "clients/web/src/shared/personal_settings/*",
       "clients/web/src/workspace/WorkspaceUserFooter.vue",
       "clients/web/tests/navigation_density/personal_settings.browser.spec.ts",
       "clients/flutter/lib/src/design/action_button.dart",

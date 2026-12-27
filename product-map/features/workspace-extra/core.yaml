@@ -1,9 +1,9 @@
 {
   "components": [
     {"id": "cmp.web.personal_settings", "paths": [
-      "clients/web/src/workspace/personal_settings/menu.ts",
+      "clients/web/src/shared/personal_settings/menu.ts",
       "clients/web/src/workspace/personal_settings/navigation.ts",
-      "clients/web/src/workspace/personal_settings/scroll.ts"
+      "clients/web/src/shared/personal_settings/scroll.ts"
     ]},
     {"id": "cmp.flutter.personal_settings", "paths": [
       "clients/flutter/lib/src/screens/workspace_ui/user_footer/build/account_menu/personal.dart"

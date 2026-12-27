@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { avatarInitials } from '../design/avatar_initials'
 import { avatarBackground, avatarForeground } from '../design/avatar_color'
-import { sections, useSettingsMenu, type Destination } from './personal_settings/menu'
+import { sections, useSettingsMenu, type Destination } from '../shared/personal_settings/menu'
 const props = defineProps<{ lastSetting?: Destination; role: 'MEMBER' | 'ADMINISTRATOR'; displayName?: string; avatarURL?: string; accountID?: string; online?: boolean; supportOpening?: boolean }>()
 const emit = defineEmits<{ openSettings: [target: Destination]; openProfile: []; openSupport: [] }>()
 const settingsMenu = useSettingsMenu(() => props.lastSetting ?? 'profile', id => emit('openSettings', id))

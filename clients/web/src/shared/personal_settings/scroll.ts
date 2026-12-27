@@ -1,6 +1,7 @@
-import { inject, onBeforeUnmount, onMounted, watch, type Ref } from 'vue'
+import { inject, onBeforeUnmount, onMounted, watch, type InjectionKey, type Ref } from 'vue'
 import type { Destination } from './menu'
-import { scrollMemory } from './navigation'
+
+export const scrollMemory: InjectionKey<Map<Destination, number>> = Symbol('settings-scroll')
 
 export function useSectionScroll(
   root: Ref<HTMLElement | null>,

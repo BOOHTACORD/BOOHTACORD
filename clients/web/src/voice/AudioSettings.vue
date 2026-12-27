@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useSectionScroll } from '../workspace/personal_settings/scroll'
+import { useSectionScroll } from '../shared/personal_settings/scroll'
 import AudioVolumeReset from './participant_volume/Reset.vue'
 import type { AudioDevice, AudioDeviceKind } from './audio_devices'
 import type { AudioSettingsState } from './audio_settings_store'
