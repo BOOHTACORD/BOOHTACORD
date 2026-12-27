@@ -14,6 +14,7 @@ class _NoiseDetails extends StatelessWidget {
         ? _NoiseStatusText.reason(runtime.failureReason)
         : '';
     return ExpansionTile(
+      key: const PageStorageKey('audio-noise-details'),
       title: const Text('Сведения об обработке'),
       tilePadding: EdgeInsets.zero,
       childrenPadding: const EdgeInsets.only(left: 12, right: 12, bottom: 12),

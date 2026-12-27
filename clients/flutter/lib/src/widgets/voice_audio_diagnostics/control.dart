@@ -20,6 +20,7 @@ class _VoiceAudioDiagnosticsControlState extends State<VoiceAudioDiagnosticsCont
   Widget build(BuildContext context) {
     final snapshot = widget.diagnostics;
     return ExpansionTile(
+      key: const PageStorageKey('audio-diagnostics-details'),
       title: const Text('Диагностика качества голоса'),
       childrenPadding: const EdgeInsets.all(12),
       children: [

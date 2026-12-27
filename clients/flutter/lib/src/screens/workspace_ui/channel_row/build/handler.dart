@@ -58,9 +58,15 @@ extension WorkspaceChannelRowStateBuildAction
                           ? 'workspace-channel-row:${channel.id}:favorite'
                           : 'workspace-channel-row:${channel.id}',
                     ),
-                    constraints: BoxConstraints(
-                      minHeight: density?.minimum ?? GcLayout.touchTargetSize,
-                    ),
+                    constraints: density == null
+                        ? BoxConstraints.tightFor(
+                            height:
+                                MediaQuery.sizeOf(context).width <
+                                    GcLayout.mobileBreakpoint
+                                ? GcLayout.touchTargetSize
+                                : GcLayout.channelRowHeight,
+                          )
+                        : BoxConstraints(minHeight: density.minimum),
                     child: renderChannelRowChannelContents(
                       voiceConnected,
                       channel,

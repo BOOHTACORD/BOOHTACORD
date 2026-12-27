@@ -268,6 +268,7 @@ class _AudioDeviceCheckState extends State<AudioDeviceCheck> {
         Material(
           color: Colors.transparent,
           child: ExpansionTile(
+            key: const PageStorageKey('audio-devices-details'),
             title: const Text('О проверке устройств'),
             tilePadding: EdgeInsets.zero,
             childrenPadding: const EdgeInsets.only(bottom: 12),

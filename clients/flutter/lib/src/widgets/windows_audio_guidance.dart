@@ -6,6 +6,7 @@ class WindowsAudioGuidance extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ExpansionTile(
+    key: const PageStorageKey('audio-windows-details'),
     tilePadding: EdgeInsets.zero,
     childrenPadding: const EdgeInsets.only(bottom: 12),
     title: const Text('Музыка становится тише при входе в голосовой канал?'),
