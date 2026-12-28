@@ -1,0 +1,127 @@
+{
+  "delta": {
+    "api": {
+      "cpu_usec": 5700928,
+      "rx_bytes": 44454204,
+      "rx_drops": 0,
+      "throttled_usec": 0,
+      "tx_bytes": 12949470,
+      "tx_drops": 0
+    },
+    "db": {
+      "cpu_usec": 12138804,
+      "rx_bytes": 5687778,
+      "rx_drops": 0,
+      "throttled_usec": 26675989,
+      "tx_bytes": 29282463,
+      "tx_drops": 0
+    },
+    "egress": {
+      "cpu_usec": 189690,
+      "rx_bytes": 342,
+      "rx_drops": 0,
+      "throttled_usec": 0,
+      "tx_bytes": 0,
+      "tx_drops": 0
+    },
+    "sfu": {
+      "cpu_usec": 7007149,
+      "rx_bytes": 5714349,
+      "rx_drops": 0,
+      "throttled_usec": 0,
+      "tx_bytes": 84286412,
+      "tx_drops": 0
+    }
+  },
+  "driver_sha256": "ec69fbe7deb83b1ca94d858a81be9b173b7ca3e4534820b6cf462721153cf082",
+  "gaps": 0,
+  "images": {
+    "api": "sha256:653a303186ba180a7329231ac98c9aaf332e9d16cffa9535f3137c790612e18a",
+    "db": "sha256:ef257d85f76e48da1c64832459b59fcaba1a4dac97bf5d7450c77753542eee94",
+    "egress": "sha256:5900cca3897505ed264ad887a70dde4d26be9bea3f6a203f803e611772a09040",
+    "sfu": "sha256:6fd3b7088874c4d119160dd688798dfec852bc014786d392caad15f6f63912a3"
+  },
+  "intervals_ms": [
+    [
+      37354160,
+      37354217
+    ],
+    [
+      37357219,
+      37357282
+    ],
+    [
+      37360283,
+      37360318
+    ],
+    [
+      37363320,
+      37363353
+    ],
+    [
+      37366354,
+      37366397
+    ],
+    [
+      37369398,
+      37369459
+    ],
+    [
+      37372460,
+      37372498
+    ],
+    [
+      37375499,
+      37375547
+    ],
+    [
+      37378548,
+      37378599
+    ]
+  ],
+  "media_check_sha256": "5b9834ec831c12dccf194dbc58826f09f69fa2c3852fba2a8c8191627d779d1f",
+  "peak": {
+    "api": {
+      "fd_sum": 936,
+      "processes": 1,
+      "rss_sum_bytes": 98492416,
+      "tcp_receive_queue": 14227,
+      "tcp_send_queue": 8047,
+      "udp_open_socket_drops": 0,
+      "udp_receive_queue": 0,
+      "udp_send_queue": 0
+    },
+    "db": {
+      "fd_sum": 1671,
+      "processes": 26,
+      "rss_sum_bytes": 1574043648,
+      "tcp_receive_queue": 728,
+      "tcp_send_queue": 6551,
+      "udp_open_socket_drops": 0,
+      "udp_receive_queue": 0,
+      "udp_send_queue": 0
+    },
+    "egress": {
+      "fd_sum": 37,
+      "processes": 3,
+      "rss_sum_bytes": 77791232,
+      "tcp_receive_queue": 0,
+      "tcp_send_queue": 0,
+      "udp_open_socket_drops": 0,
+      "udp_receive_queue": 0,
+      "udp_send_queue": 0
+    },
+    "sfu": {
+      "fd_sum": 121,
+      "processes": 1,
+      "rss_sum_bytes": 279945216,
+      "tcp_receive_queue": 0,
+      "tcp_send_queue": 8,
+      "udp_open_socket_drops": 0,
+      "udp_receive_queue": 0,
+      "udp_send_queue": 0
+    }
+  },
+  "samples": 9,
+  "stream_sha256": "5fd39ec89c4b68787bd3aabb7044377eeb2ea2386ca5ce7af5232bd9034a1f5e"
+}

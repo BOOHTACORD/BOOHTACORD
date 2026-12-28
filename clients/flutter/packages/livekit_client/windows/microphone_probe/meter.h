@@ -2,6 +2,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include "fixture_tones.h"
 
 namespace livekit_client_plugin {
 // One callback owner per source. Only read the result after RemoveSink.
@@ -9,6 +10,7 @@ namespace livekit_client_plugin {
 struct Meter {
   int rate = 0, blocks = 0, audible = 0, invalid = 0, excess = 0;
   uint64_t energy = 0;
+  FixtureTones tones;
 
   void Add(const void* data, int bits, int hz, size_t channels, size_t count) {
     if (blocks == 1000) {
@@ -27,6 +29,7 @@ struct Meter {
       const int sample = samples[i];
       sum += static_cast<uint64_t>(sample * sample);
     }
+    if (tones.remote) tones.Observe(samples, count, hz, sum);
     rate = hz;
     energy += sum;
     if (sum) ++audible;

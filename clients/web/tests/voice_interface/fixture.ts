@@ -13,6 +13,7 @@ import type { VoiceDisconnectNotice } from '../../src/voice/disconnect_notice/mo
 import type { VoiceConnectionState, ScreenShareState } from '../../src/voice/connection_store'
 import type { VoiceActivationMode } from '../../src/voice/activation_store'
 import type { ScreenViewerCard } from '../../src/voice/screen_viewer_controller'
+import descriptors from '../../../../contracts/screen-share-profile-v1.fixtures.json'
 import '../../src/style.css'
 
 const params = new URLSearchParams(location.search)
@@ -58,6 +59,10 @@ function startScreen() { events.push('startScreen'); state.screen = 'STARTING' }
 function stopScreen() { events.push('stopScreen'); state.screen = 'STOPPING' }
 function resumeAudioPlayback() { events.push('resumeAudioPlayback') }
 const cards: ScreenViewerCard[] = [{ id: 'screen-peer', participantId: 'peer', participantName: 'Тестовый участник', isLocal: false, hasAudio: false }]
+if (params.get('preview') === 'full') {
+  cards[0].targetProfile = '1080p · 60 FPS'
+  cards[0].descriptor = { ...descriptors.validDescriptor, mode: 'motion' } as ScreenViewerCard['descriptor']
+}
 const pinia = createPinia()
 const authors = useAuthorDirectory(pinia)
 authors.acceptOwnProfile({ account_id: 'self', login: 'self', display_name: 'Тестовый клиент', role: 'MEMBER', avatar_url: '/avatar', profile_revision: 2 })

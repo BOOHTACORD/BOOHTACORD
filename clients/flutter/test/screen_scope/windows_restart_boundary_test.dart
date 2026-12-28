@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:boohtacord_desktop/src/features/screen/lifecycle/controller.dart';
 import 'package:boohtacord_desktop/src/features/screen/profile/quality.dart';
@@ -45,18 +46,32 @@ void main() {
       expect(owner.phase, ScreenSharePhase.sharing);
     },
   );
-  test(
-    'source loss during recapture leaves an honest retryable error',
-    () async {
-      final driver = WindowsRestartDriver()
-        ..captureFailure = StateError('owned source disappeared');
-      final owner = qualityOwner(driver, WindowsSourceTrack());
-      addTearDown(owner.dispose);
-      await owner.updateScreenShareQuality(high);
-      expect(driver.stopCalls, 1);
-      expect(owner.activeTrack, isNull);
-      expect(owner.phase, ScreenSharePhase.error);
-      expect(owner.error, contains('owned source disappeared'));
-    },
-  );
+  for (final (cause, detail) in [
+    (
+      StateError('owned source disappeared'),
+      'Проверьте источник и подключение к голосовому каналу.',
+    ),
+    (
+      PlatformException(
+        code: 'SOURCE_NOT_FOUND',
+        message: 'owned source disappeared',
+      ),
+      'Источник недоступен. Выберите другое окно или экран.',
+    ),
+  ]) {
+    test(
+      'source loss during recapture leaves an honest retryable error ${cause.runtimeType}',
+      () async {
+        final driver = WindowsRestartDriver()..captureFailure = cause;
+        final owner = qualityOwner(driver, WindowsSourceTrack());
+        addTearDown(owner.dispose);
+        await owner.updateScreenShareQuality(high);
+        expect(driver.stopCalls, 1);
+        expect(owner.activeTrack, isNull);
+        expect(owner.phase, ScreenSharePhase.error);
+        expect(owner.error, 'Не удалось начать демонстрацию экрана. $detail');
+        expect(owner.error, isNot(contains('owned source disappeared')));
+      },
+    );
+  }
 }

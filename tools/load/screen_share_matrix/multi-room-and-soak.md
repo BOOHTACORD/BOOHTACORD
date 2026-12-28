@@ -78,6 +78,17 @@ Use `--diagnostic` for the short local rehearsal. Omit both flags for the full 2
 the Web dependencies and Playwright Chromium already installed. Keep ports 4810, 4812, 4820 and 4880–4882 free.
 The runner builds the Web client and checks reconnect and preview failure during ongoing media.
 
+The default CPU limit is two cores per container. Set `--egress-cpus N` to
+apply a declared quota to the disposable preview worker alone. For example,
+`python -m tools.load.screen_share_matrix.probe_l10 --plan --egress-cpus 6`
+prints the requested budget without starting services. A real run rejects a
+quota above the Docker engine CPU count and checks the worker's actual CPU and
+2 GiB memory limits before provisioning. Review `egressCpusRequested`,
+`engineCpus` and `egressLimits` in the receipt alongside application and worker
+errors. An HTTP 201 only acknowledges generation startup. Confirm authenticated
+JPEG reads with a positive revision before attributing a preview outage.
+A higher limit in a diagnostic run is not an approved ten-publisher budget.
+
 Keep the original run directory under `.out/screen-matrix-l10/`. Check the phase and fault events, all
 media windows, the final empty roster, source stability, and removal of owned resources. Review every
 row of `resources.jsonl` against the seven expected services. The sampler uses a single additional

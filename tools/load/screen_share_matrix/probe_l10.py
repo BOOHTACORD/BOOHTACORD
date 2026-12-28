@@ -13,6 +13,7 @@ from tools.ci.native.process import run
 from tools.load.provision.dataset import provision
 from tools.load.screen_share_matrix.l09_runtime.resources import watch_resources
 from tools.load.screen_share_matrix.l10_runtime.stack import Stack
+from tools.load.screen_share_matrix.l10_runtime.profile import schedule_payload
 from tools.load.screen_share_matrix.l10_schedule import EXPECTED_PHASES, build_l10_schedule
 from tools.load.screen_share_matrix.planner import load_catalog, plan_profile
 from tools.qa.client_lifecycle.services import local_docker, local_origin, ports_available
@@ -27,26 +28,18 @@ DIAGNOSTIC_FAULT_SECONDS = {'single-reconnect': 15, 'preview-endpoint-unavailabl
 SOAK_MARGIN_SECONDS, DIAGNOSTIC_TIMEOUT_SECONDS = 1800, 600
 SCOPE = 'Local synthetic media only; device and production acceptance pending'
 
-def schedule_payload(schedule, phases, fault_offsets):
-    return {'profileId': schedule.profile_id, 'rooms': schedule.room_count,
-            'participants': schedule.participants, 'publishers': schedule.publishers,
-            'repeats': schedule.repeats, 'phasesSeconds': phases,
-            'faultActors': {'reconnectTarget': schedule.actors.reconnect_target,
-                            'reconnectPublisher': schedule.actors.reconnect_publisher,
-                            'controlActor': schedule.actors.control_actor},
-            'faults': [{'kind': fault.kind, 'atSeconds': fault_offsets[fault.kind],
-                        'maxEvents': fault.max_events} for fault in schedule.faults],
-            'subscriptions': [list(edge) for edge in schedule.subscriptions]}
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--plan', action='store_true', help='validate the catalog and print the numeric schedule')
     parser.add_argument('--diagnostic', action='store_true', help='explicitly short diagnostic run; never a soak receipt')
+    parser.add_argument('--egress-cpus', type=int, default=2, help='local preview worker CPU quota (default 2)')
     args = parser.parse_args()
+    if args.egress_cpus < 1:
+        parser.error('Egress CPU quota must be a positive integer')
     plan = plan_profile(load_catalog(), 'L10')
     schedule = build_l10_schedule(plan)
     if args.plan:
-        print(json.dumps({'profile': schedule.profile_id, 'rooms': schedule.room_count,
+        print(json.dumps({'profile': schedule.profile_id, 'rooms': schedule.room_count, 'egressCpusRequested': args.egress_cpus,
                           'participants': schedule.participants, 'publishers': schedule.publishers,
                           'repeats': schedule.repeats, 'subscriptions': len(schedule.subscriptions),
                           'phasesSeconds': EXPECTED_PHASES, 'totalSeconds': sum(EXPECTED_PHASES.values()),
@@ -64,15 +57,20 @@ def main():
     executed = DIAGNOSTIC_PHASES if diagnostic else EXPECTED_PHASES
     receipt = {'profile': 'L10', 'runId': run_id, 'mode': 'diagnostic' if diagnostic else 'soak', 'requestedFullSoak': not diagnostic,
                'source': before, 'outcome': 'FAIL', 'scope': SCOPE, 'executedPhaseSeconds': executed, 'cleanupObserved': True}
+    receipt['egressCpusRequested'] = args.egress_cpus
     try:
         local_docker()
         ports_available(PORTS)
         run('npm', 'run', 'build', cwd=WEB_ROOT, env={**os.environ, 'VITE_PUBLIC_ORIGIN': PUBLIC_ORIGIN})
         with tempfile.TemporaryDirectory(prefix='l10-owned-', dir=ROOT / '.out') as work:
-            stack = Stack(ROOT, Path(work))
+            stack = Stack(ROOT, Path(work), egress_cpus=args.egress_cpus)
+            receipt['engineCpus'] = stack.verify_budget()
             try:
                 stack.start()
-                services = stack.owned_services()
+                try:
+                    services = stack.owned_services()
+                finally:
+                    receipt['egressLimits'] = stack.egress_limits
                 dataset = provision(stack, secrets.token_hex(32), 20, rooms=1)
                 if len(dataset['Voice']) != 1 or len(dataset['Accounts']) != 20: raise RuntimeError('Owned L10 dataset shape mismatch')
                 fault_offsets = DIAGNOSTIC_FAULT_SECONDS if diagnostic else {fault.kind: fault.offset_seconds for fault in schedule.faults}

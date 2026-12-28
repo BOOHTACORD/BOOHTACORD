@@ -1,5 +1,19 @@
 {
   "components": [
+    {"id": "cmp.web.dm_navigation_fixture", "paths": [
+      "clients/web/src/workspace/workspace_dm_navigation.fixture.ts"
+    ]},
+    {"id": "cmp.flutter.screen_capture_lifecycle", "paths": [
+      "clients/flutter/lib/src/features/screen/lifecycle/capture_state.dart",
+      "clients/flutter/lib/src/features/screen/lifecycle/failure.dart"
+    ]},
+    {"id": "cmp.flutter.participant_presentation", "paths": [
+      "clients/flutter/lib/src/screens/workspace_ui/voice_participant_card/build/participant_details/identity.dart",
+      "clients/flutter/lib/src/screens/workspace_ui/voice_participant_room/build/status.dart"
+    ]},
+    {"id": "cmp.web.screen_preview_badges", "paths": [
+      "clients/web/src/design/voice_preview_badges.css"
+    ]},
     {"id": "cmp.flutter.voice_roster", "paths": [
       "clients/flutter/lib/src/screens/workspace_ui/voice_participant_room/build/participants/handler.dart"
     ]},
@@ -76,7 +90,7 @@
     {
       "id":"chat.text-dm", "title":"Текстовые каналы и личные сообщения", "domain":"chat", "target_revision":null,
       "behavior_revisions":[], "parity_ids":["chat.text-dm"],
-      "components":["cmp.web.workspace","cmp.web.history_measurements","cmp.web.protected_image_viewer","cmp.web.attachment_upload_queue","cmp.web.dm_attachment_upload","cmp.backend.upload_commit_session","cmp.backend.message_write_budget","cmp.backend.read_cursor_telemetry","cmp.web.conversation_navigation","cmp.flutter.conversation","cmp.backend.dm_history_transport","cmp.web.dm_history_transport","cmp.flutter.dm_history_transport","cmp.web.chat_social_hints","cmp.flutter.conversation_queue","cmp.web.emoji_navigation","cmp.flutter.message_toolbar"],
+      "components":["cmp.web.dm_navigation_fixture", "cmp.web.workspace","cmp.web.history_measurements","cmp.web.protected_image_viewer","cmp.web.attachment_upload_queue","cmp.web.dm_attachment_upload","cmp.backend.upload_commit_session","cmp.backend.message_write_budget","cmp.backend.read_cursor_telemetry","cmp.web.conversation_navigation","cmp.flutter.conversation","cmp.backend.dm_history_transport","cmp.web.dm_history_transport","cmp.flutter.dm_history_transport","cmp.web.chat_social_hints","cmp.flutter.conversation_queue","cmp.web.emoji_navigation","cmp.flutter.message_toolbar"],
       "platforms": {
         "web":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null},
         "windows":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null},
@@ -88,7 +102,7 @@
     {
       "id":"screen.viewer.commands", "title":"Просмотр демонстрации", "domain":"screen", "target_revision":null,
       "behavior_revisions":[], "parity_ids":["screen.viewer.commands"],
-      "components":["cmp.web.workspace","cmp.web.screen_viewer","cmp.flutter.screen_viewer","cmp.flutter.screen_share_setup"],
+      "components":["cmp.flutter.screen_capture_lifecycle", "cmp.web.workspace","cmp.web.screen_viewer","cmp.flutter.screen_viewer","cmp.flutter.screen_share_setup"],
       "platforms": {
         "web":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null},
         "windows":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null},
@@ -100,7 +114,7 @@
     {
       "id":"screen.viewer.compact_participants", "title":"Участники демонстрации", "domain":"screen", "target_revision":null,
       "behavior_revisions":[], "parity_ids":["screen.viewer.compact_participants"],
-      "components":["cmp.web.screen_participants","cmp.flutter.screen_participants","cmp.backend.screen_preview_egress","cmp.flutter.voice_roster"],
+      "components":["cmp.flutter.participant_presentation", "cmp.web.screen_preview_badges", "cmp.web.screen_participants","cmp.flutter.screen_participants","cmp.backend.screen_preview_egress","cmp.flutter.voice_roster"],
       "platforms": {
         "web":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null},
         "windows":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null},

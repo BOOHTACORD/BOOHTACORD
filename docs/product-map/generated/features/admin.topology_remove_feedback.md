@@ -18,5 +18,6 @@ ID: `admin.topology_remove_feedback`
 
 ## Компоненты
 
+- cmp.flutter.voice\_closure\_feedback: [clients/flutter/lib/src/features/admin/topology/voice\_feedback.dart](../../../../clients/flutter/lib/src/features/admin/topology/voice_feedback.dart), [clients/flutter/lib/src/features/admin/voice\_admission/closure.dart](../../../../clients/flutter/lib/src/features/admin/voice_admission/closure.dart), [clients/flutter/lib/src/screens/admin\_ui/build/channel\_feedback.dart](../../../../clients/flutter/lib/src/screens/admin_ui/build/channel_feedback.dart), [clients/flutter/lib/src/widgets/topology\_actions/confirm\_delete.dart](../../../../clients/flutter/lib/src/widgets/topology_actions/confirm_delete.dart)
 - cmp.web.topology\_remove\_feedback: [clients/web/src/channel/member\_topology/topology\_remove\_feedback.ts](../../../../clients/web/src/channel/member_topology/topology_remove_feedback.ts)
 - cmp.web.voice\_closure\_feedback: [clients/web/src/channel/voice\_close\_proof\_fence.ts](../../../../clients/web/src/channel/voice_close_proof_fence.ts), [clients/web/src/channel/voice\_closure/outcome.ts](../../../../clients/web/src/channel/voice_closure/outcome.ts)

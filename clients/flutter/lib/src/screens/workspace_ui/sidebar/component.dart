@@ -1,9 +1,8 @@
 import '../channel_navigation/component.dart';
-import '../connection_status/component.dart';
+import '../connection_status/sidebar_status.dart';
 import '../direct_message_navigation/component.dart';
 import '../user_footer/component.dart';
 import '../voice_dock/component.dart';
-import '../../../features/realtime/lifecycle/controller.dart';
 import '../native_bindings.dart';
 
 class WorkspaceSidebar extends StatelessWidget {
@@ -53,32 +52,7 @@ class WorkspaceSidebar extends StatelessWidget {
                   padding: EdgeInsets.zero,
                   physics: const AlwaysScrollableScrollPhysics(),
                   children: [
-                    AnimatedBuilder(
-                      animation: Listenable.merge([
-                        state,
-                        state.realtime,
-                        state.voiceRoster,
-                      ]),
-                      builder: (context, _) => Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        child: WorkspaceConnectionStatus(
-                          chatConnected: state.realtime.connected,
-                          chatConnecting:
-                              state.realtime.connecting ||
-                              state.realtime.socket != null,
-                          voicePhase: state.voicePhase,
-                          voiceStatusDismissedAfterLeave:
-                              state.voice.voiceStatusDismissedAfterLeave,
-                          rosterPhase: state.voiceRoster.phase,
-                          rosterRetained:
-                              state.voiceRoster.voiceRosters != null,
-                          lastUpdatedAt: state.voiceRoster.lastUpdatedAt,
-                          rosterCanRetry: state.voiceRoster.canRetry,
-                          onRetryChat: state.realtime.retryNow,
-                          onRetryRoster: () => state.refreshVoiceRosters(),
-                        ),
-                      ),
-                    ),
+                    SidebarStatus(state: state),
                     if (state.topology == null)
                       const SizedBox(
                         height: 160,

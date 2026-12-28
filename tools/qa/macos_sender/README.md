@@ -63,6 +63,15 @@ and fault cases separately. The co-hosted headless viewer reports browser
 callbacks and decoding; physical paired presentation and audio require their
 own runs with independent viewers.
 
+In each native minute, `capture_snapshots` counts all polls. The usable count and
+`capture_max_gap_ms` use active snapshots with an accepted-frame counter. Legacy
+counter-only observations lack generation checks. New captures start a fresh rate
+interval after a generation, engine, source class, source size or profile change.
+A zero rate is measured. A missing interval is unknown. If `multiple_active_layers`
+is true, compare `native_stage_windows[].layers` by reported slot. The overall
+encoded and sent rates, encode time and QP are null to avoid pooling layers.
+A slot is not a persistent track identifier across reconnects.
+
 For the explicit moving-scene matrix use `--profile 720p30`, `720p60`,
 `1080p30`, or `1080p60`. Use a free owned case index for each run and include
 `--display` for the reviewed fullscreen monitor case. Omitting `--profile`
@@ -87,6 +96,15 @@ QA_STAGE_INPUT=<owned-work>/browser-private.json QA_DESCRIPTOR_ACL_OUT=<ignored-
 The test creates exactly two disposable fixture accounts, authenticates each through the secure-cookie API and joins the real SFU. It checks Origin, missing authentication, cross-account ownership, identical retries, revision conflicts/staleness, explicit Text60, revoked lease/session and server-canonical scope in real attributes. It creates no video subscriptions. The small acceptance scope parser is identified separately from the production Web reader round-trip.
 
 For a retry in the same owned stack after these two accounts have already been created by this test, set `QA_DESCRIPTOR_ACL_EXISTING_FIXTURE=1`; it reuses exactly those accounts and authenticates normally. Respect `429/Retry-After`; do not reset limits or rotate identities. Fresh setup requires successful creation rather than silently adopting an arbitrary existing account. Reports include only fixed case names, numeric status/revision checks and cleanup outcomes. Raw attributes, account/lease IDs and credentials remain in memory. The headless browser certificate-error exemption is explicit and does not claim browser trust-chain acceptance.
+
+The reverse Web source writes `motion_intervals` and `text_intervals` in
+`web-sender.json`. Both start with an independent WebRTC baseline. Per-second
+entries use the browser's own elapsed time. Inspect `captureFps` from
+`media-source.frames`, `encodedFps` from `framesEncoded`, `sentFps` from
+`framesSent` and the selected local ICE protocol separately. A null value means
+the counter or a comparable interval was unavailable. A zero rate means the
+counter did not advance. These intervals cannot prove SFU forwarding, physical
+capture or remote presentation. The mode names describe the metadata sent.
 
 For the reverse reader check, serve `tests/screen_profile/descriptor_sender.html` with its current production metadata modules in the owned Vite copy, then run:
 

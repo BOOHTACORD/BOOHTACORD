@@ -3,6 +3,8 @@ import '../../native_bindings.dart';
 import '../../navigation_density/row.dart';
 
 import '../lifecycle/context.dart';
+import '../../workspace_screen/near_voice/layout.dart';
+import '../commands/open.dart';
 import '../handler_bindings.dart';
 
 mixin WorkspaceChannelRowStateBuildBinding on WorkspaceChannelRowStateContext {
@@ -19,7 +21,7 @@ extension WorkspaceChannelRowStateBuildAction
     final channel = widget.channel;
     final selected = widget.selected;
     final voiceConnected = widget.voiceConnected;
-    final canManage = canDeleteChannel(state, channel);
+    final desktop = desktopShell(context);
     return MouseRegion(
       onEnter: (_) => workspaceMutateView(() => workspaceHovered = true),
       onExit: (_) => workspaceMutateView(() => workspaceHovered = false),
@@ -29,12 +31,13 @@ extension WorkspaceChannelRowStateBuildAction
               ? 'workspace-channel-focus:${channel.id}:favorite'
               : 'workspace-channel-focus:${channel.id}',
         ),
-        enabled: canManage,
+        enabled: desktop || canDeleteChannel(state, channel),
         onShowHoverHighlight: (value) =>
             workspaceMutateView(() => workspaceHovered = value),
         onShowFocusHighlight: (value) =>
             workspaceMutateView(() => workspaceFocused = value),
         child: Focus(
+          onKeyEvent: desktop ? channelMenuKey : null,
           canRequestFocus: false,
           skipTraversal: true,
           onFocusChange: (value) =>
@@ -46,7 +49,10 @@ extension WorkspaceChannelRowStateBuildAction
               borderRadius: BorderRadius.circular(7),
               child: InkWell(
                 onTap: widget.onTap,
-                onSecondaryTap: canManage
+                focusNode: channelFocus,
+                onSecondaryTap: desktop
+                    ? openChannelMenu
+                    : canDeleteChannel(state, channel)
                     ? () => deleteTopologyTarget(context, state, channel)
                     : null,
                 borderRadius: BorderRadius.circular(7),
@@ -74,6 +80,7 @@ extension WorkspaceChannelRowStateBuildAction
                       state,
                       density: density,
                       showFavoriteButton:
+                          !widget.favoriteShortcut &&
                           widget.onFavoriteChanged != null &&
                           (widget.favorite ||
                               workspaceHovered ||

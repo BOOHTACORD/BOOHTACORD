@@ -45,17 +45,16 @@ extension ScreenShareQualityDrain on ScreenShareController {
       } catch (cause) {
         if (current()) {
           if (cause is! ScreenShareProfileUpdateException || !cause.restored) {
-            final reason = screenShareFailureDetail(cause);
-            final detail =
-                'Профиль не подтверждён; демонстрация остановлена: $reason';
-            await stopScreenShare();
-            if (!disposed) {
+            final stopping = stopScreenShare();
+            final expected = revision;
+            await stopping;
+            if (this.current(ticket, expected, room) &&
+                phase == ScreenSharePhase.idle) {
               phase = ScreenSharePhase.error;
-              error = detail;
+              error = 'Профиль не подтверждён. Демонстрация остановлена. Выберите источник снова.';
             }
           } else {
-            error =
-                'Не удалось изменить качество: ${screenShareFailureDetail(cause)}';
+            error = 'Не удалось изменить качество. Сохранён прежний профиль.';
           }
         }
       }

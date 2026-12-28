@@ -48,6 +48,7 @@ extension AdminScreenStateAdminBuildMembersPanelBindingAction
       adminAccountStatusFilter = 'ALL';
     }),
     cursor: adminAccountCursor,
+    statusPending: adminBusyAccountIds.isNotEmpty,
     status: adminAccountsStatus,
     loadingState: adminLoadingState(
       'Загружаем список участников…',

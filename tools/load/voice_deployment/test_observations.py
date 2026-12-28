@@ -5,6 +5,17 @@ from . import observations
 
 
 class DeploymentObservations(unittest.TestCase):
+    def test_audio_confirmation_must_follow_replacement_inside_window(self):
+        proof = dict(audioResumed=True, reconnectMs=3040, audioConfirmedMs=3390)
+        self.assertEqual(observations.reconnect(proof, 5000), {
+            'reconnect_ms': 3040, 'audio_confirmed_ms': 3390, 'reconnect_clock': 'monotonic',
+        })
+        for changes in (dict(audioConfirmedMs=None), dict(audioConfirmedMs=True),
+                        dict(audioConfirmedMs=3039), dict(audioConfirmedMs=5100),
+                        dict(reconnectMs=False), dict(audioResumed=False)):
+            with self.assertRaises(RuntimeError):
+                observations.reconnect({**proof, **changes}, 5000)
+
     def test_one_full_room_is_explicit_and_never_full_deployment(self):
         from .plan import build_plan, PlanError, DIAGNOSTIC_ACCEPTANCE_MARKER
         from .test_plan import accounts, rooms

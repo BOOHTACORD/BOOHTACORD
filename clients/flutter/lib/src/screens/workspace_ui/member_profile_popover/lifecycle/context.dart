@@ -4,6 +4,7 @@ import '../../native_bindings.dart';
 
 import 'widget.dart';
 import '../kick/feedback.dart';
+import '../kick/request.dart';
 
 abstract class WorkspaceMemberProfilePopoverStateContext
     extends State<WorkspaceMemberProfilePopover> {
@@ -42,19 +43,24 @@ abstract class WorkspaceMemberProfilePopoverStateContext
     workspaceMember = null;
     workspaceLoading = false;
     resetKick();
+    voiceParticipantLeft = false;
+    _voice = null;
     trackVoice();
     unawaited(workspaceLoad());
   }
 
+  bool voiceParticipantLeft = false;
   SessionTicket? _session;
-  (String?, String?, String?, bool)? _voice;
+  (String?, String?, String?, bool, ObjectKey?)? _voice;
   void trackVoice() {
     final state = widget.state;
+    final peer = state.voiceParticipantForAccount(widget.memberId);
     final next = (
       state.user?.accountId,
       state.voiceChannel?.id,
-      state.voiceParticipantForAccount(widget.memberId)?.sid,
+      peer?.sid,
       state.user?.isAdmin == true,
+      peer == null ? null : ObjectKey(peer),
     );
     final replaced =
         _session != null && (!_session!.isCurrent || _voice?.$1 != next.$1);
@@ -66,8 +72,34 @@ abstract class WorkspaceMemberProfilePopoverStateContext
       workspaceError = 'Сессия изменилась. Загрузите профиль заново.';
     }
     if (replaced || _voice != next) {
+      voiceParticipantLeft =
+          !replaced &&
+          next.$3 == null &&
+          (voiceParticipantLeft || _voice?.$3 != null);
       _voice = next;
       resetKick();
+      if (peer == null) return;
+      final request = KickRequest.pending(state, peer, widget.memberId);
+      if (request == null) return;
+      workspaceKicking = true;
+      final generation = kickGeneration;
+      unawaited(
+        request.response.then((result) {
+          if (!mounted ||
+              generation != kickGeneration ||
+              !request.ticket.isActive ||
+              !identical(
+                peer,
+                state.voiceParticipantForAccount(widget.memberId),
+              )) {
+            return;
+          }
+          workspaceMutateView(() {
+            workspaceKicking = false;
+            kickFeedback = result;
+          });
+        }),
+      );
     }
   }
 

@@ -354,7 +354,7 @@
   dispatch_async(self.processingQueue, ^{ [self drainFrames:generation]; });
 }
 - (void)drainFrames:(NSUInteger)generation {
-  while (YES) {
+  while (YES) @autoreleasepool {
     CMSampleBufferRef sample;
     uint64_t received;
     @synchronized(self) {

@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { FrameSubmissionCounter, summarizePresentation } from './frame_submission'
+import { viewerWindows } from './viewer_windows'
 
 const sample = (ms: number, count: number | null, revision = 1, visibilityState = 'visible', visibilityRevision = 0) => ({
   monotonicMs: ms,
@@ -7,6 +8,21 @@ const sample = (ms: number, count: number | null, revision = 1, visibilityState 
   visibilityRevision,
   presentationTimestamps: [] as number[],
   frameSubmission: { monotonicMs: ms, count, revision },
+})
+
+test('viewer intervals keep decode, compositor and transport evidence separate', () => {
+  const samples = Array.from({ length: 121 }, (_, second) => ({
+    ...sample(second * 1000, Math.min(second, 60) * 60),
+    outbound: { layers: [] },
+    inbound: { candidateProtocol: second < 61 ? 'udp' : 'tcp',
+      layers: [{ streamRevision: 1, framesDecoded: second * 60 }] },
+  }))
+  const windows = viewerWindows(samples, 120000)
+  expect(windows).toHaveLength(2)
+  expect(windows[0]).toMatchObject({ decodedP05Fps: 60, compositorP05Fps: 60, protocols: ['udp'] })
+  expect(windows[1]).toMatchObject({ decodedP05Fps: 60, compositorP05Fps: 0, protocols: ['udp', 'tcp'] })
+  samples[80].visibilityState = 'hidden'
+  expect(viewerWindows(samples, 120000)[1].visibleIntervals).toBe(58)
 })
 
 test('one frame callback can account for multiple compositor submissions', () => {

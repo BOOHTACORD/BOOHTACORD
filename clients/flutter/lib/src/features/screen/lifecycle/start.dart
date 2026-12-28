@@ -19,6 +19,7 @@ extension ScreenShareStart on ScreenShareController {
     final admitted = revision;
     await closing;
     if (disposed || !ticket.isActive || admitted != revision) return;
+    notice = null;
     final room = readRoom();
     if (room == null || room.localParticipant == null || !voiceReady()) {
       error = 'Подключитесь к голосовому каналу перед демонстрацией.';

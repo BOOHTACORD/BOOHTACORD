@@ -3,17 +3,23 @@ import 'package:flutter/services.dart';
 enum ScreenSharePhase { idle, starting, sharing, stopping, error }
 
 String screenShareFailureDetail(Object cause) {
-  if (cause is String && cause.trim().isNotEmpty) return cause.trim();
-  if (cause is StateError) return cause.message;
+  if (cause is UnsupportedError) {
+    return 'Захват экрана не поддерживается на этом устройстве.';
+  }
   if (cause is PlatformException) {
-    final message = cause.message?.trim();
-    if (message != null && message.isNotEmpty) return message;
-    final code = cause.code.trim();
-    if (code.isNotEmpty) return code;
+    return switch (cause.code) {
+      'PERMISSION_DENIED' ||
+      'permission_denied' ||
+      'NotAllowedError' ||
+      'SecurityError' =>
+        'Разрешите показ экрана в настройках системы и повторите попытку.',
+      'NotSupportedError' ||
+      'UNSUPPORTED' ||
+      'unsupported' => 'Захват экрана не поддерживается на этом устройстве.',
+      'NotFoundError' || 'SOURCE_NOT_FOUND' =>
+        'Источник недоступен. Выберите другое окно или экран.',
+      _ => 'Проверьте источник и подключение к голосовому каналу.',
+    };
   }
-  final detail = cause.toString().trim();
-  if (detail.isNotEmpty && detail != cause.runtimeType.toString()) {
-    return detail;
-  }
-  return cause.runtimeType.toString();
+  return 'Проверьте источник и подключение к голосовому каналу.';
 }

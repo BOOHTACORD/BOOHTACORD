@@ -3,11 +3,19 @@ import 'package:flutter/material.dart';
 import '../../theme.dart';
 
 class VoicePrejoinHeading extends StatelessWidget {
-  const VoicePrejoinHeading({super.key, required this.joining});
-  final bool joining;
+  const VoicePrejoinHeading({
+    super.key,
+    required this.joining,
+    this.recovering = false,
+  });
+  final bool joining, recovering;
   @override
   Widget build(BuildContext context) {
-    final title = joining ? 'Входим в голос…' : 'Войти в голос';
+    final title = recovering
+        ? 'Восстанавливаем голосовое соединение'
+        : joining
+        ? 'Входим в голос…'
+        : 'Войти в голос';
     return Column(
       children: [
         Container(

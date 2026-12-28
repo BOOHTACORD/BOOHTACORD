@@ -28,6 +28,7 @@ export const useDirectMessageStore = defineStore('direct-messages', () => {
   const deletedMessageIds = ref<string[]>([])
   watch(directMessageId, () => { deletedMessageIds.value = [] })
   const loadingNavigation = ref(false)
+  const memberOpenError = ref<string | null>(null)
   const navigationError = ref<string | null>(null)
   const sending = ref(false)
   let navigationSequence = 0
@@ -76,6 +77,7 @@ export const useDirectMessageStore = defineStore('direct-messages', () => {
   const support=createSupportOpener({refresh:refreshNavigation,contact:()=>supportContact.value,has:(id)=>directMessages.value.some(item=>item.id===id)})
   onScopeDispose(telemetrySession.onReset(() => {
     navigationSequence++
+    memberOpenError.value = null
     navigationError.value = null
     loadingNavigation.value = false
     supportContact.value = { ...noSupport }
@@ -100,7 +102,7 @@ export const useDirectMessageStore = defineStore('direct-messages', () => {
     newerError,
     loadOlder,
     loadNewer,
-    loadingNavigation, navigationError,
+    loadingNavigation, navigationError, memberOpenError,
     messages,
     nextCursor,
     newerCursor,

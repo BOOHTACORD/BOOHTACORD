@@ -1,5 +1,16 @@
 {
   "components": [
+    {"id": "cmp.flutter.profile_entry", "paths": [
+      "clients/flutter/lib/src/screens/workspace_ui/user_footer/build/profile_entry.dart"
+    ]},
+    {"id": "cmp.flutter.search_access", "paths": [
+      "clients/flutter/lib/src/features/workspace/search/access.dart"
+    ]},
+    {"id": "cmp.flutter.channel_navigation_actions", "paths": [
+      "clients/flutter/lib/src/screens/workspace_ui/channel_navigation/favorites.dart",
+      "clients/flutter/lib/src/screens/workspace_ui/channel_row/commands/open.dart",
+      "clients/flutter/lib/src/screens/workspace_ui/channel_row/commands/popup.dart"
+    ]},
     {"id": "cmp.web.personal_settings", "paths": [
       "clients/web/src/shared/personal_settings/menu.ts",
       "clients/web/src/workspace/personal_settings/navigation.ts",
@@ -52,7 +63,7 @@
       "target_revision": null,
       "behavior_revisions": [],
       "parity_ids": ["settings.profile"],
-      "components": ["cmp.flutter.profile_password", "cmp.flutter.profile_load_failure", "cmp.flutter.panel_exit", "cmp.web.workspace", "cmp.web.personal_settings", "cmp.flutter.personal_settings", "cmp.web.navigation_density", "cmp.flutter.navigation_density", "cmp.web.profile_tabs", "cmp.flutter.profile"],
+      "components": ["cmp.flutter.profile_entry", "cmp.flutter.profile_password", "cmp.flutter.profile_load_failure", "cmp.flutter.panel_exit", "cmp.web.workspace", "cmp.web.personal_settings", "cmp.flutter.personal_settings", "cmp.web.navigation_density", "cmp.flutter.navigation_density", "cmp.web.profile_tabs", "cmp.flutter.profile"],
       "platforms": {
         "web": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
         "windows": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
@@ -68,7 +79,7 @@
       "target_revision": null,
       "behavior_revisions": [],
       "parity_ids": ["navigation.search"],
-      "components": ["cmp.web.workspace", "cmp.flutter.workspace", "cmp.flutter.search_tabs"],
+      "components": ["cmp.flutter.search_access", "cmp.web.workspace", "cmp.flutter.workspace", "cmp.flutter.search_tabs"],
       "platforms": {
         "web": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
         "windows": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
@@ -84,7 +95,7 @@
       "target_revision": null,
       "behavior_revisions": [],
       "parity_ids": ["navigation.channel-favorites"],
-      "components": ["cmp.web.channel_navigation", "cmp.flutter.channel_navigation"],
+      "components": ["cmp.flutter.channel_navigation_actions", "cmp.web.channel_navigation", "cmp.flutter.channel_navigation"],
       "platforms": {
         "web": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
         "windows": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},

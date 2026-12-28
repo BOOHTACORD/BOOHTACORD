@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:http/http.dart' as http;
+
 import '../../../core/http/transport.dart';
 import 'session_processor.dart';
 
@@ -11,20 +13,25 @@ class TelemetryExportApi {
     transport.ensureCurrent();
     final session = transport.session.telemetry;
     final owner = session.snapshot();
+    if (owner.binding == null) return;
     final headers = await transport.headers();
-    if (owner.binding == null || !session.current(owner)) return;
-    final response = await transport.raw.post(
-      transport.uri('/telemetry/traces'),
-      headers: {
+    if (!session.current(owner) || (headers['cookie'] ?? '').trim().isEmpty) {
+      return;
+    }
+    // Session and installation headers belong only to the configured relay.
+    final request = http.Request('POST', transport.uri('/telemetry/traces'))
+      ..followRedirects = false
+      ..headers.addAll({
         ...headers,
         'x-telemetry-session': owner.binding!,
         if (owner.installation != null)
           'x-installation-id': owner.installation!,
         'content-type': 'application/x-protobuf',
         'x-client-platform': Platform.operatingSystem,
-      },
-      body: body,
-    );
+      })
+      ..bodyBytes = body;
+    final response = await transport.raw.send(request);
+    await response.stream.drain<void>();
     transport.ensureCurrent();
     if (!session.current(owner)) return;
     if (response.statusCode != 202) {

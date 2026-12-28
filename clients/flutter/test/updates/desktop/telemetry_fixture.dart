@@ -9,8 +9,9 @@ import 'package:dartastic_opentelemetry/dartastic_opentelemetry.dart';
 import 'package:dartastic_opentelemetry/proto/opentelemetry_proto_dart.dart'
     as proto;
 import 'package:flutter/foundation.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../features/telemetry/runtime_relay.dart';
 
 import 'telemetry_readback.dart';
 
@@ -30,12 +31,9 @@ Future<void> verifyCoordinatorTelemetry(Future<void> Function() perform) async {
     if (runtime) {
       expect(Platform.operatingSystem, 'windows');
       final relay = Uri.parse(environment['TRACE_QA_RELAY_URL']!);
-      expect(relay.scheme, 'http');
-      expect(relay.host, '127.0.0.1');
       HttpOverrides.global = null;
-      FlutterSecureStorage.setMockInitialValues({});
       api = ApiClient();
-      api.transport.session.baseUrl = '${relay.origin}/api/v1';
+      await bindTestRelay(api.transport.session, relay);
       api.transport.session.telemetry.bind(
         environment['TRACE_QA_SESSION'],
         '1',

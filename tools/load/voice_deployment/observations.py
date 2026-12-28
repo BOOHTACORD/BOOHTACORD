@@ -22,6 +22,18 @@ def latency(data, count, with_activity, room_count=ROOM_COUNT):
     return summary
 
 
+def reconnect(proof, elapsed):
+    if not isinstance(proof, dict) or proof.get('audioResumed') is not True:
+        raise RuntimeError('invalid-reconnect-proof')
+    transport = proof.get('reconnectMs')
+    audio = proof.get('audioConfirmedMs')
+    if type(transport) is not int or not 1 <= transport <= 60000:
+        raise RuntimeError('invalid-reconnect-duration')
+    if type(audio) is not int or not transport <= audio <= elapsed:
+        raise RuntimeError('invalid-audio-confirmation')
+    return dict(reconnect_ms=transport, audio_confirmed_ms=audio, reconnect_clock='monotonic')
+
+
 def released(stack, count):
     # Check all leases, including superseded transports after reconnect. A wiped
     # table is not proof of clean exits by every actor.

@@ -17,31 +17,46 @@ class WorkspaceNavigationTabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     key: const ValueKey('navigation-tabs'),
-    height: 40,
     padding: const EdgeInsets.all(4),
     decoration: BoxDecoration(
       color: GcColors.canvas,
       borderRadius: BorderRadius.circular(8),
     ),
-    child: Row(
-      children: [
-        Expanded(
-          child: _NavigationTab(
-            key: const ValueKey('navigation-tab-channels'),
-            label: 'Каналы',
-            selected: channelsSelected,
-            onTap: onChannels,
-          ),
-        ),
-        const SizedBox(width: 4),
-        Expanded(
-          child: _NavigationTab(
-            label: 'Личные',
-            selected: !channelsSelected,
-            onTap: onDirectMessages,
-          ),
-        ),
-      ],
+    child: LayoutBuilder(
+      builder: (context, bounds) {
+        final channels = _NavigationTab(
+          key: const ValueKey('navigation-tab-channels'),
+          label: 'Каналы',
+          selected: channelsSelected,
+          onTap: onChannels,
+        );
+        final direct = _NavigationTab(
+          label: 'Личные',
+          selected: !channelsSelected,
+          onTap: onDirectMessages,
+        );
+        const gap = 4.0;
+        final width = (bounds.maxWidth - gap) / 2;
+        if (channels.labelWidth(context) > width ||
+            direct.labelWidth(context) > width) {
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              channels,
+              const SizedBox(height: gap),
+              direct,
+            ],
+          );
+        }
+        return Row(
+          children: [
+            Expanded(child: channels),
+            const SizedBox(width: gap),
+            Expanded(child: direct),
+          ],
+        );
+      },
     ),
   );
 }
@@ -57,6 +72,17 @@ class _NavigationTab extends StatelessWidget {
   final String label;
   final bool selected;
   final VoidCallback onTap;
+  static const _style = TextStyle(fontSize: 14, fontWeight: FontWeight.w500);
+
+  double labelWidth(BuildContext context) => TextPainter.computeWidth(
+    text: TextSpan(
+      text: label,
+      style: DefaultTextStyle.of(context).style.merge(_style),
+    ),
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+    locale: Localizations.maybeLocaleOf(context),
+  ).ceilToDouble();
 
   @override
   Widget build(BuildContext context) => Material(
@@ -65,13 +91,15 @@ class _NavigationTab extends StatelessWidget {
     child: InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(6),
-      child: Center(
-        child: Text(
-          label,
-          style: TextStyle(
-            color: selected ? GcColors.text : GcColors.muted,
-            fontSize: 14,
-            fontWeight: FontWeight.w500,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 32),
+        child: Center(
+          heightFactor: 1,
+          child: Text(
+            label,
+            style: _style.copyWith(
+              color: selected ? GcColors.text : GcColors.muted,
+            ),
           ),
         ),
       ),

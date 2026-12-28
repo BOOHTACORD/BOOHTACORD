@@ -19,12 +19,14 @@ extension WorkspaceMemberProfilePopoverStateWorkspaceBuildPopoverAction
   Widget executeWorkspaceMemberProfilePopoverStateWorkspaceBuildPopover(
     BuildContext context,
   ) {
-    final participant = widget.state.voiceParticipantForAccount(
-      widget.memberId,
-    );
+    final actions = widget.actions;
+    final participant = actions == null
+        ? widget.state.voiceParticipantForAccount(widget.memberId)
+        : actions.participant;
     final canMessage = workspaceMember?.id != widget.state.user?.accountId;
     final canKick =
         canMessage &&
+        (actions?.canKick ?? true) &&
         participant != null &&
         participant.sid.isNotEmpty &&
         widget.state.voiceChannel != null &&

@@ -32,6 +32,7 @@ extension RealtimeRecovery on RealtimeController {
     readyTimeout?.cancel();
     readyTimeout = null;
     delivery.disconnected();
+    screenTelemetry.clear();
     final previous = socket;
     final previousSubscription = subscription;
     if (previousSubscription != null) unawaited(previousSubscription.cancel());

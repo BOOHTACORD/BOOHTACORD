@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:livekit_client/livekit_client.dart';
 
 import '../../features/voice/lifecycle/controller.dart';
@@ -13,6 +15,9 @@ mixin AppVoiceVolumesAccess on AppOwners {
   int? participantVolume(RemoteParticipant participant) =>
       voice.participantVolume(participant);
 
+  int participantRestoreLevel(String accountId) =>
+      voice.voiceVolumePreferences?.lastNonZero(accountId) ?? 100;
+
   int? screenShareVolume(RemoteParticipant participant) =>
       voice.screenShareVolume(participant);
 
@@ -26,6 +31,33 @@ mixin AppVoiceVolumesAccess on AppOwners {
     RemoteParticipant participant,
     bool muted,
   ) => voice.setScreenShareAudioMuted(participant, muted);
+
+  void Function(int) bindParticipantVolume(
+    RemoteParticipant participant,
+    String accountId,
+  ) {
+    final session = voice.scope.capture();
+    final room = voice.room;
+    final owner = voice.voiceVolumePreferences;
+    final listener = voice.readUser()?.accountId;
+    final server = voice.api.baseUrl;
+    return (level) {
+      if (!session.isActive ||
+          room == null ||
+          voice.readUser()?.accountId != listener ||
+          voice.api.baseUrl != server ||
+          !identical(room, voice.room) ||
+          !identical(owner, voice.voiceVolumePreferences) ||
+          !identical(
+            room.remoteParticipants[participant.identity],
+            participant,
+          ) ||
+          voice.voiceAccountId(participant) != accountId) {
+        return;
+      }
+      unawaited(setParticipantVolume(participant, level));
+    };
+  }
 
   Future<void> setParticipantVolume(
     RemoteParticipant participant,

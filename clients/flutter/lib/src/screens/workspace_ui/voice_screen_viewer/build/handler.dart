@@ -29,6 +29,7 @@ extension WorkspaceVoiceScreenViewerBuildAction
         isLocal: showingLocalScreen,
         hasAudio: screenAudioAvailable,
         selectedStreamId: selectedIdentity,
+        senderTelemetry: state.realtime.screenTelemetry,
         reportEnabled:
             !showingLocalScreen && selectedIdentity?.isNotEmpty == true,
         onReport: state.api.reportScreenShareMetrics,

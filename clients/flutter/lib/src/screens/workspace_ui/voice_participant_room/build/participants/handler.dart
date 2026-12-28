@@ -46,6 +46,7 @@ extension VoiceRosterRows on WorkspaceVoiceParticipantRoomContext {
     }
     final participant = participants[index - 1];
     final volume = state.participantVolume(participant);
+    final account = workspaceVoiceParticipantAccountId(participant);
     final screen = firstDiscoverableRemoteScreenPublication(participant);
     final hasScreen = screen != null;
     bool current() =>
@@ -56,7 +57,7 @@ extension VoiceRosterRows on WorkspaceVoiceParticipantRoomContext {
       key: ValueKey('voice-participant-card:${participant.sid}'),
       state: state,
       name: participant.name.trim().isEmpty ? 'Участник' : participant.name,
-      memberAccountId: workspaceVoiceParticipantAccountId(participant),
+      memberAccountId: account,
       avatarUrl: workspaceParticipantMember(state, participant)?.avatarUrl,
       avatarIdentity:
           workspaceVoiceParticipantAccountId(participant) ??
@@ -66,13 +67,9 @@ extension VoiceRosterRows on WorkspaceVoiceParticipantRoomContext {
       deafened: workspaceParticipantDeafened(participant),
       speaking: participant.isSpeaking,
       volume: volume,
-      onVolumeChanged: volume == null
+      onVolumeChanged: volume == null || account == null
           ? null
-          : (level) {
-              if (current()) {
-                unawaited(state.setParticipantVolume(participant, level));
-              }
-            },
+          : state.bindParticipantVolume(participant, account),
       hasScreen: hasScreen,
       watchingScreen: audience.any(
         (id) =>

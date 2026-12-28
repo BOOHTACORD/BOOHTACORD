@@ -2,6 +2,7 @@
 #include "gate.h"
 #include <array>
 #include <cmath>
+#include <thread>
 
 int main() {
   using namespace livekit_client_plugin;
@@ -40,5 +41,34 @@ int main() {
         meter.signal.audible != 1 || meter.signal.Rms() != 700) return 7;
   ProbeGate next(8);
   if (next.Open(7) || !next.Close(8) || next.Open(8)) return 8;
+  ProbeGate concurrent(9);
+  if (!concurrent.Open(9) || !concurrent.Open(9)) return 9;
+  std::atomic<bool> entered{false}, finished{false};
+  std::thread callback([&] {
+    concurrent.Sample([&]() noexcept {
+      entered.store(true);
+      while (concurrent.phase() != ProbeGate::Phase::Closed) std::this_thread::yield();
+      finished.store(true);
+    });
+  });
+  while (!entered.load()) std::this_thread::yield();
+  const bool drained = concurrent.Close(9) && finished.load();
+  callback.join();
+  bool late = false;
+  concurrent.Sample([&]() noexcept { late = true; });
+  if (!drained || late) return 10;
+  // Three valid counts alone must not qualify non-overlapping callbacks.
+  ProbeCoverage a, b, c;
+  a.Mark(0);
+  b.Mark(10);
+  c.Mark(20);
+  if ((a.slots & b.slots & c.slots).any()) return 11;
+  a.Mark(10000);
+  b.Mark(10000);
+  c.Mark(10000);
+  if ((a.slots & b.slots & c.slots).any()) return 12;
+  a.Mark(10);
+  c.Mark(19);
+  if ((a.slots & b.slots & c.slots).count() != 1) return 13;
   return 0;
 }

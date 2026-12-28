@@ -13,7 +13,8 @@ export async function observeWindow({ pages, rooms, singleRoom, windowMs, runAct
   const first = await snapshot(browser)
   const before = await sampleAll(pages)
   const start = performance.now()
-  const windowStartMs = Date.now()
+  const monotonicStartMs = Number(process.hrtime.bigint() / 1000000n)
+  const wallStartMs = Date.now()
   let messageCounts
   let recovery
   if (reconnect) {
@@ -27,9 +28,10 @@ export async function observeWindow({ pages, rooms, singleRoom, windowMs, runAct
     [, messageCounts] = await Promise.all([delay(windowMs), runActivity?.()])
   }
   const after = await sampleAll(pages)
-  const windowEndMs = Date.now()
+  const wallElapsedMs = Date.now() - wallStartMs
+  const monotonicEndMs = Number(process.hrtime.bigint() / 1000000n)
   const elapsedMs = Math.round(performance.now() - start)
   const media = verifyVoiceWindow(rooms, before, after, reconnect ? reconnectOrdinal : undefined, singleRoom)
   const generator = summarize(first, await snapshot(browser), before, after, reconnectOrdinal)
-  return { generator, elapsedMs, windowStartMs, windowEndMs, ...media, ...messageCounts, recovery }
+  return { generator, elapsedMs, monotonicStartMs, monotonicEndMs, wallElapsedMs, ...media, ...messageCounts, recovery }
 }

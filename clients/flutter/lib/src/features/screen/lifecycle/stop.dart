@@ -8,6 +8,7 @@ extension ScreenShareStop on ScreenShareController {
     pendingQualityUpdate = null;
     final previous = closing;
     if (previous != null) return previous;
+    notice = null;
     adaptation.invalidate();
     captureRestartRequired = false;
     final operation = closeCapture(++revision);
@@ -67,8 +68,7 @@ extension ScreenShareStop on ScreenShareController {
       );
       if (expected != revision) return;
       phase = ScreenSharePhase.error;
-      error =
-          'Не удалось остановить демонстрацию: ${screenShareFailureDetail(cause)}';
+      error = 'Не удалось подтвердить остановку демонстрации. Проверьте состояние показа перед новым запуском.';
     }
     changed();
   }

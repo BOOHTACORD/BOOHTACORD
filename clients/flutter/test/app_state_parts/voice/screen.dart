@@ -14,27 +14,25 @@ void _registerVoiceScreen() {
     );
   });
 
-  test('screen-share errors keep the native failure detail', () {
+  test('screen-share errors expose only safe context', () {
+    for (final cause in [
+      'untrusted source',
+      StateError('untrusted capture service'),
+      Exception('untrusted encoder'),
+      PlatformException(code: 'untrusted', message: 'untrusted source'),
+    ]) {
+      expect(
+        screenShareFailureDetail(cause),
+        'Проверьте источник и подключение к голосовому каналу.',
+      );
+    }
     expect(
-      screenShareFailureDetail('permission was denied'),
-      'permission was denied',
+      screenShareFailureDetail(PlatformException(code: 'permission_denied')),
+      contains('Разрешите'),
     );
     expect(
-      screenShareFailureDetail(StateError('capture service unavailable')),
-      'capture service unavailable',
-    );
-    expect(
-      screenShareFailureDetail(
-        PlatformException(
-          code: 'Capture Failed',
-          message: 'Не удалось запустить захват выбранного источника.',
-        ),
-      ),
-      'Не удалось запустить захват выбранного источника.',
-    );
-    expect(
-      screenShareFailureDetail(Exception('encoder negotiation failed')),
-      contains('encoder negotiation failed'),
+      screenShareFailureDetail(UnsupportedError('untrusted')),
+      contains('не поддерживается'),
     );
   });
 }

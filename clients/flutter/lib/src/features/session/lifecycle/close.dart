@@ -44,9 +44,18 @@ extension SessionTermination on SessionController {
     phase = AppPhase.signedOut;
     user = null;
     await closeWith(() async {
-      await effects.expireAccount();
+      // Clear private views even if secure storage is unavailable.
+      String? failure;
+      await Future.wait([
+        effects.expireAccount(),
+        api.transport.session.clearCookie(ticket: ticket).catchError((
+          Object _,
+        ) {
+          failure = 'Не удалось удалить данные входа с устройства.';
+        }),
+      ]);
       if (!ticket.isCurrent) return;
-      effects.error(null);
+      effects.error(failure);
       changed();
     });
   }

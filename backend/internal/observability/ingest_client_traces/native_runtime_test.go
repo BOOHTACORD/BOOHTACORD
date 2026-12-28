@@ -54,6 +54,10 @@ func runNativeSDK(t *testing.T, testFile string) {
 	binding := correlatesession.Attributes(principal.AccountID, principal.SessionDigest)[1].Value.AsString()
 	relay := NewHandler(collector+"/v1/traces", "synthetic-QA-only", &http.Client{Timeout: 3 * time.Second, Transport: &http.Transport{Proxy: nil}})
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("Cookie") != "session=synthetic-native-qa" {
+			w.WriteHeader(http.StatusUnauthorized)
+			return
+		}
 		relay.ServeHTTP(w, r.WithContext(sessionapi.WithPrincipal(r.Context(), principal)))
 	}))
 	defer server.Close()

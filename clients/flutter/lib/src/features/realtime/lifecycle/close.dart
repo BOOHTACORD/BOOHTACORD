@@ -31,6 +31,7 @@ extension RealtimeCleanup on RealtimeController {
     connecting = false;
     checkingSession = false;
     delivery.reset();
+    screenTelemetry.clear(sessionEnded: true);
     deliveryTicket = null;
     deliveryServer = null;
     deliveryInstallation = null;

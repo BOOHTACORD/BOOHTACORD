@@ -18,7 +18,7 @@ class RealtimeConnectApi {
       path: '${httpUri.path}/realtime',
       queryParameters: {
         'capabilities': activityCapabilities(
-          'role_permissions_v1,flow_tracing_v1,screen_previews_v1,screen_viewers_v1,message_social_v1,notifications_v1,voice_roster_v2,maintenance_v1',
+          'role_permissions_v1,flow_tracing_v1,screen_previews_v1,screen_viewers_v1,screen_telemetry_v1,message_social_v1,notifications_v1,voice_roster_v2,maintenance_v1',
           isWindows: Platform.isWindows,
           initialIdle: _initialSystemIdle(),
         ),

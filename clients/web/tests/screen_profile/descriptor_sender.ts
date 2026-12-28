@@ -1,6 +1,7 @@
 import {LogLevel, Room, setLogLevel, type LocalVideoTrack} from 'livekit-client'
 import {createSyntheticCapture} from './baseline/capture'
 import {publishBaselineCapture} from './baseline/publish'
+import {collectReverseStage} from './reverse_stage/intervals'
 import {sampleSender} from './baseline/stats'
 import {SCREEN_DESCRIPTOR_ATTRIBUTE} from '../../src/voice/screen_profile_metadata/descriptor'
 import {ScreenProfileMetadataPublisher} from '../../src/voice/screen_profile_metadata/publisher'
@@ -56,6 +57,10 @@ async function stop() {
     return metadata('motion')
   },
   metadata,
+  collect(seconds: number) {
+    if (!track?.sender) throw new Error('Web sender unavailable')
+    return collectReverseStage(track.sender, seconds)
+  },
   sample: async () => ({generatedFrames, outbound: await sampleSender(track ?? null)}),
   stop,
 }

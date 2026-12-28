@@ -11,6 +11,23 @@ def row(name):
 
 
 class ResourceTests(unittest.TestCase):
+    def test_wall_adjustment_does_not_move_resource_window(self):
+        from .resource_window import ResourceWindow
+        sample = ResourceWindow(None, None)
+        sample.started, sample.finished = 900, 32000
+        sample.rows = [dict(start_ms=i, end_ms=i + 100) for i in (950, 1000, 11000, 21000, 30999)]
+        data = dict(monotonicStartMs=1000, monotonicEndMs=31000, wallElapsedMs=33164)
+        result = sample.measurements(data, 30000)
+        self.assertEqual(len(result['resource_samples']), 3)
+        self.assertEqual(result['wall_clock_delta_ms'], 3164)
+        for changes in (dict(monotonicStartMs=200), dict(monotonicEndMs=32400),
+                        dict(monotonicEndMs=29200), dict(monotonicStartMs=None)):
+            with self.assertRaisesRegex(RuntimeError, 'invalid-resource-window'):
+                sample.measurements(dict(data, **changes), 30000)
+        sample.rows.pop(2)
+        with self.assertRaisesRegex(RuntimeError, 'insufficient-resource-samples'):
+            sample.measurements(data, 30000)
+
     def sample(self, rows):
         with patch('tools.load.voice_deployment.resources.owned',
                    side_effect=lambda _stack, role: 'qa-' + role), \

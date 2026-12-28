@@ -45,10 +45,10 @@ extension VoiceConnectionCleanup on VoiceController {
     if (lease != null && ticket.isCurrent) {
       try {
         await api.releaseVoice(lease).timeout(const Duration(seconds: 5));
-      } catch (cause) {
+      } catch (_) {
         ActionScope.current?.finish('failed', reason: 'dependency');
         if (ticket.isCurrent && revision == operationRevision) {
-          error = formatError(cause);
+          error = 'Сервер не подтвердил выход из голосового канала. Проверьте состояние подключения.';
         }
       }
     }

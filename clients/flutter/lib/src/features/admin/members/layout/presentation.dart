@@ -56,7 +56,7 @@ extension AdminMembersLayout on AdminMembersPanel {
         padding: const EdgeInsets.only(top: 12),
         child: Semantics(
           liveRegion: true,
-          child: Text(status!, style: const TextStyle(color: GcColors.success)),
+          child: Text(status!, style: statusStyle),
         ),
       ),
     if (error != null)

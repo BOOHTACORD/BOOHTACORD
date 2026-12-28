@@ -11,7 +11,8 @@ void main() {
 
   setUp(
     () => FlutterSecureStorage.setMockInitialValues({
-      'boohtacord_session_cookie:https://v.bootybay.ru:443': 'session=private-test',
+      'boohtacord_session_cookie:https://v.bootybay.ru:443':
+          'session=private-test',
     }),
   );
 
@@ -61,6 +62,36 @@ void main() {
       expect(error.message, contains('HTTP 401'));
       expect(error.message, isNot(contains('private-upstream-detail')));
     }
+  });
+
+  test('native telemetry never follows a redirect with a session', () async {
+    late http.Request sent;
+    final api = ApiClient(
+      client: MockClient((request) async {
+        sent = request;
+        return http.Response('', 307, headers: {'location': '/other'});
+      }),
+    );
+    api.transport.session.telemetry.bind(
+      '11111111111111111111111111111111',
+      '1',
+    );
+    await expectLater(api.submitClientSpans([1]), throwsStateError);
+    expect(sent.followRedirects, isFalse);
+  });
+
+  test('a telemetry binding alone cannot authorize export', () async {
+    FlutterSecureStorage.setMockInitialValues({});
+    var calls = 0;
+    final api = ApiClient(
+      client: MockClient((_) async {
+        calls++;
+        return http.Response('', 202);
+      }),
+    );
+    api.transport.session.telemetry.bind('1' * 32, '1');
+    await api.submitClientSpans([1]);
+    expect(calls, 0);
   });
 
   test('does not export anonymous observations', () async {

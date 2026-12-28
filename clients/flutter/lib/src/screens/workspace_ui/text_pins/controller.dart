@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../core/http/api_failure.dart';
 import '../../../core/http/transport.dart';
 import '../../../core/session/scope.dart';
 import '../../../features/conversation/pins/api.dart';
@@ -34,16 +35,18 @@ class TextPinsController extends ChangeNotifier {
     if (!disposed) notifyListeners();
   }
 
+  void _clearPins() {
+    pins = [];
+    cursor = null;
+    canManage = false;
+  }
+
   Future<void> load({bool more = false, bool strict = false}) async {
     if (!active) return;
     final own = ++sequence, previous = cursor;
     loading = true;
     error = null;
-    if (!more) {
-      pins = [];
-      cursor = null;
-      canManage = false;
-    }
+    if (!more) _clearPins();
     changed();
     try {
       final page = await TextPinApi(transport)
@@ -53,13 +56,16 @@ class TextPinsController extends ChangeNotifier {
       cursor = page.nextCursor;
       canManage = page.canManage;
     } catch (cause) {
-      if (strict) rethrow;
       if (active && own == sequence) {
-        pins = [];
-        cursor = null;
-        canManage = false;
-        error = cause.toString();
+        _clearPins();
+        error = switch (cause) {
+          ApiFailure(status: 403) => 'Нет доступа к закреплениям (403).',
+          ApiFailure(status: 404) => 'Закрепления недоступны (404).',
+          ApiFailure(code: 'AUTH_BUSY') => cause.message,
+          _ => 'Не удалось загрузить закрепления. Повторите попытку.',
+        };
       }
+      if (strict) rethrow;
     } finally {
       if (active && own == sequence) {
         loading = false;

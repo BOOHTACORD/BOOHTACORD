@@ -3,7 +3,9 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
+import 'runtime_relay.dart';
+
 import 'package:http/http.dart' as http;
 import 'package:dartastic_opentelemetry/dartastic_opentelemetry.dart';
 import 'package:boohtacord_desktop/src/services/api_client.dart';
@@ -17,14 +19,11 @@ void main() {
     (tester) async {
       final env = Platform.environment;
       final relay = Uri.parse(env['TRACE_QA_RELAY_URL']!);
-      expect(relay.scheme, 'http');
-      expect(relay.host, '127.0.0.1');
       final previousHttp = HttpOverrides.current;
       HttpOverrides.global = null; // Opt-in private runtime: use real sockets.
       addTearDown(() => HttpOverrides.global = previousHttp);
-      FlutterSecureStorage.setMockInitialValues({});
       final api = ApiClient();
-      api.transport.session.baseUrl = '${relay.origin}/api/v1';
+      await bindTestRelay(api.transport.session, relay);
       final session = api.transport.session.telemetry;
       session.bind(env['TRACE_QA_SESSION'], '1');
       ClientTelemetry.session = session;
@@ -65,6 +64,7 @@ void main() {
                 response.body,
                 isNot(contains('private-synthetic-message')),
               );
+              expect(response.body, isNot(contains('synthetic-native-qa')));
               stdout.writeln(
                 'native synthetic stored trace=$traceID; mounted-frame terminal; host=${Platform.operatingSystem}',
               );

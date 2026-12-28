@@ -1,3 +1,6 @@
+import '../participant_actions/anchor.dart';
+import '../participant_actions/commands.dart';
+import '../workspace_screen/near_voice/layout.dart';
 import '../native_bindings.dart';
 import '../members_panel/profile_overlay.dart';
 
@@ -21,14 +24,7 @@ class MemberProfileTrigger extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final id = memberId;
-    if (id == null ||
-        !RegExp(
-          r'^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
-          caseSensitive: false,
-        ).hasMatch(id) ||
-        id == state.user?.accountId) {
-      return child;
-    }
+    if (id == null || !participantTarget(state, id)) return child;
     return Builder(
       builder: (anchorContext) {
         void open() => openMemberProfileOverlay(
@@ -50,34 +46,18 @@ class MemberProfileTrigger extends StatelessWidget {
           child: InkWell(
             key: ValueKey('member-profile-trigger:$id'),
             onTap: open,
-            onSecondaryTap: navigation ? open : null,
             child: child,
           ),
         );
-        if (!navigation) return profile;
-        // The existing popover owns the allowed DM and moderation actions.
-        return CallbackShortcuts(
-          bindings: {
-            const SingleActivator(LogicalKeyboardKey.contextMenu): open,
-            const SingleActivator(LogicalKeyboardKey.f10, shift: true): open,
-          },
-          child: Row(
-            children: [
-              Expanded(
-                child: Tooltip(message: name, child: profile),
-              ),
-              SizedBox.square(
-                dimension: actionSize,
-                child: IconButton(
-                  key: ValueKey('member-actions:$id'),
-                  tooltip: 'Действия участника: $name',
-                  onPressed: open,
-                  padding: EdgeInsets.zero,
-                  icon: const Icon(Icons.more_horiz, size: 18),
-                ),
-              ),
-            ],
-          ),
+        if (!desktopShell(context) || state.user == null) return profile;
+        return ParticipantAnchor(
+          key: ValueKey(id),
+          state: state,
+          id: id,
+          name: name,
+          size: actionSize,
+          profile: open,
+          child: navigation ? Tooltip(message: name, child: profile) : profile,
         );
       },
     );

@@ -1,4 +1,5 @@
 import 'support/voice_attempt_fixture.dart';
+
 import 'package:boohtacord_desktop/src/features/voice/lifecycle/controller.dart';
 import 'package:boohtacord_desktop/src/features/voice/admission/failure.dart';
 import 'package:boohtacord_desktop/src/models.dart';
@@ -63,7 +64,13 @@ void main() {
       );
       expect(harness.owner.voicePhase, VoicePhase.error);
       expect(harness.owner.voiceChannel, isNull);
-      expect(harness.error, 'terminal');
+      expect(harness.error, switch (status) {
+        401 => 'Сессия завершена. Войдите снова.',
+        403 => 'Вход в голос отклонён. Обратитесь к администратору.',
+        404 => 'Голосовой канал недоступен. Выберите другой канал.',
+        409 => 'Сервер отклонил запрос подключения к голосу. Проверьте доступ к каналу.',
+        _ => throw StateError('Unexpected test status'),
+      });
       harness.owner.cancelVoiceRecovery();
     });
   }

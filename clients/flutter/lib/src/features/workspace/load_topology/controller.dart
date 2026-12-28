@@ -1,5 +1,6 @@
 import '../../../models.dart';
 import '../lifecycle/controller.dart';
+import '../search/access.dart';
 import 'ownership.dart';
 
 extension WorkspaceTopology on WorkspaceController {
@@ -12,6 +13,7 @@ extension WorkspaceTopology on WorkspaceController {
     try {
       final result = await api.topology();
       if (!current()) return;
+      final removed = reconcileSearchChannels(result);
       topology = result;
       final all = result.categories.expand((category) => category.channels);
       if (selectedChannel != null &&
@@ -27,11 +29,17 @@ extension WorkspaceTopology on WorkspaceController {
             .where((channel) => channel.kind == ChannelKind.text)
             .firstOrNull;
       }
+      if (removed) {
+        changed();
+        if (!current()) return;
+      }
       if (previous == null && selectedChannel?.kind == ChannelKind.text) {
-        // Refresh the underlying history without navigating away from an editor.
+        // Refresh history without displacing an open editor or search.
         final select =
             workspacePanel == WorkspacePanel.profile ||
-                workspacePanel == WorkspacePanel.admin
+                workspacePanel == WorkspacePanel.admin ||
+                workspacePanel == WorkspacePanel.search ||
+                workspacePanel == WorkspacePanel.searchContext
             ? effects.selectChannel
             : selectChannel;
         await select(selectedChannel!, socketCurrent: strict ? current : null);

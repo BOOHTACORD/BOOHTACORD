@@ -16,6 +16,7 @@ export function useDirectNavigation(
   onBeforeUnmount(() => { active = false })
 
   function invalidateNavigation() {
+    directMessageStore.memberOpenError = null
     navigationRevision++
   }
 
@@ -23,7 +24,8 @@ export function useDirectNavigation(
   watch([activePanel, sidebarSection], invalidateNavigation, { flush: 'sync' })
 
   function beginNavigation() {
-    const revision = ++navigationRevision
+    invalidateNavigation()
+    const revision = navigationRevision
     const session = telemetrySession.snapshot().generation
     return () => active && revision === navigationRevision && session === telemetrySession.snapshot().generation
   }
@@ -46,12 +48,11 @@ export function useDirectNavigation(
     closeDrawersForNavigation()
     activePanel.value = 'none'
     sidebarSection.value = 'messages'
-    directMessageStore.close()
     const current = beginNavigation()
     const directMessageID = await directMessageCandidateStore.open(userID, undefined, current)
     if (!current()) return
     if (directMessageID) await selectOpenedDirectMessage(directMessageID)
-    else directMessageStore.error = directMessageCandidateStore.error ?? 'Не удалось открыть личное сообщение.'
+    else directMessageStore.memberOpenError = directMessageCandidateStore.error ?? 'Не удалось открыть личное сообщение.'
   }
 
   return { invalidateNavigation, openSupport, openDirectMessageFromMember, selectOpenedDirectMessage }
