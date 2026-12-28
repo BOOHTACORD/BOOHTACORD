@@ -12,7 +12,17 @@ class RecentBugCaptureTests(unittest.TestCase):
         } | {'search-scope-48dp.png', 'revoked-image-pending-false.png',
              'revoked-image-pending-true.png', 'dm-attachment-send-jpeg.png',
              'dm-attachment-send-gif.png'}
-        self.assertTrue(required <= set(VISUALS))
+        required.update(
+            f'status-{width}-{phase}.png'
+            for width in (1008, 1440)
+            for phase in ('joining', 'listener', 'reconnecting')
+        )
+        required.update({
+            'actions-tree.png', 'actions-card.png', 'actions-viewer.png',
+            'actions-members.png', 'actions-large.png', 'closure.png',
+            'volume-initial.png', 'volume-muted.png', 'volume-restored.png', 'volume-warning.png',
+        })
+        self.assertFalse(required - set(VISUALS))
         complete('flutter', dict.fromkeys(VISUALS))
         for name in required:
             with self.subTest(missing=name), self.assertRaises(ValueError):

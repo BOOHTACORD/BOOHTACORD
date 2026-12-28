@@ -9,7 +9,7 @@ from . import artifacts
 
 class ArtifactTests(unittest.TestCase):
     def test_mandatory_visual_inventory_keeps_all_uiux_capture_scenarios(self):
-        self.assertEqual(175 + 29 + 9, sum(name.endswith('.png') for name in artifacts.VISUALS))
+        self.assertEqual(175 + 29 + 9 + 16, sum(name.endswith('.png') for name in artifacts.VISUALS))
         self.assertEqual(53 * 3, sum(name.endswith('.json') for name in artifacts.VISUALS))
         self.assertEqual(len(artifacts.VISUALS), len(set(artifacts.VISUALS)))
         self.assertIn('flutter-listener-room-web-parity.png', artifacts.VISUALS)
