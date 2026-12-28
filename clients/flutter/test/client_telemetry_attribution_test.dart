@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:boohtacord_desktop/src/app_version.dart';
 import 'package:boohtacord_desktop/src/core/session/scope.dart';
+import 'package:boohtacord_desktop/src/features/telemetry/action_scope/action.dart';
 import 'package:boohtacord_desktop/src/features/telemetry/action_scope/session.dart';
 import 'package:boohtacord_desktop/src/features/telemetry/export/session_processor.dart';
 import 'package:boohtacord_desktop/src/services/client_telemetry.dart';
@@ -41,7 +42,11 @@ void main() {
       final seen = <Map<String, String>>[];
       final client = TracingHttpClient(
         MockClient((request) async {
-          seen.add(Map.of(request.headers));
+          seen.add(
+            request.headers.map(
+              (key, value) => MapEntry(key.toLowerCase(), value),
+            ),
+          );
           return http.Response('', 204);
         }),
         session,
@@ -82,6 +87,30 @@ void main() {
         expect(seen[index]['x-client-platform'], isNull);
         expect(seen[index]['x-client-version'], isNull);
         expect(seen[index]['x-telemetry-session'], isNull);
+      }
+      ClientTelemetry.enabled = true;
+      final other = TelemetrySession(SessionScope().capture, session.readOrigin)
+        ..bind('3' * 32, '1');
+      final foreign = ActionScope('voice.join', other, enabled: true);
+      final current = ActionScope('voice.join', session, enabled: true);
+      try {
+        await foreign.run(() => client.get(own));
+        await current.run(() async {
+          await client.get(own);
+          current.finish('success');
+          await client.get(own);
+        });
+      } finally {
+        foreign.finish('success');
+        current.finish('success');
+      }
+      expect(seen[9]['traceparent'], isNotEmpty);
+      expect(seen[9]['x-app-flow'], current.id);
+      expect(seen[9]['x-telemetry-session'], session.binding);
+      for (final index in [8, 10]) {
+        expect(seen[index]['x-app-flow'], isNull);
+        expect(seen[index]['x-telemetry-session'], isNot(other.binding));
+        expect(seen[index]['traceparent'], isNull);
       }
     },
   );

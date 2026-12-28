@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'slider.dart';
+import 'personal.dart';
 
 class ParticipantVolumeMenu extends StatefulWidget {
   const ParticipantVolumeMenu({
@@ -10,10 +11,12 @@ class ParticipantVolumeMenu extends StatefulWidget {
     required this.onChanged,
     required this.onChangeEnd,
     this.warning,
+    this.restoreLevel,
   });
   final String name;
   final String? warning;
   final int volume;
+  final int? restoreLevel;
   final ValueChanged<int> onChanged;
   final VoidCallback onChangeEnd;
   @override
@@ -35,19 +38,29 @@ class _ParticipantVolumeMenuState extends State<ParticipantVolumeMenu> {
     onClose: trigger.requestFocus,
     menuChildren: [
       SizedBox(
-        width: 240,
+        width: widget.restoreLevel == null ? 240 : 320,
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              ParticipantVolumeSlider(
-                name: widget.name,
-                volume: widget.volume,
-                onChanged: widget.onChanged,
-                onChangeEnd: widget.onChangeEnd,
-                autofocus: true,
-              ),
+              if (widget.restoreLevel case final level?)
+                PersonalVolume(
+                  name: widget.name,
+                  volume: widget.volume,
+                  restoreLevel: level,
+                  onChanged: widget.onChanged,
+                  onChangeEnd: widget.onChangeEnd,
+                  autofocus: true,
+                )
+              else
+                ParticipantVolumeSlider(
+                  name: widget.name,
+                  volume: widget.volume,
+                  onChanged: widget.onChanged,
+                  onChangeEnd: widget.onChangeEnd,
+                  autofocus: true,
+                ),
               if (widget.warning case final warning?)
                 Semantics(liveRegion: true, child: Text(warning)),
             ],

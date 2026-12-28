@@ -4,6 +4,7 @@ import '../../../models.dart';
 
 extension WorkspaceSearchNavigation on WorkspaceController {
   void openSearchPanel({bool currentConversation = false, bool pins = false}) {
+    cancelDirectOpen();
     searchSessionEpoch++;
     searchPinsRequested =
         pins &&
@@ -60,6 +61,7 @@ extension WorkspaceSearchNavigation on WorkspaceController {
     final epoch = searchSessionEpoch;
     final channel = searchOriginChannel;
     final directMessage = searchOriginDirectMessage;
+    loadingSearchContext = false;
     searchOriginChannel = null;
     searchOriginDirectMessage = null;
     searchContextMessage = null;
@@ -68,27 +70,35 @@ extension WorkspaceSearchNavigation on WorkspaceController {
     searchContextDirectMessages = const [];
     searchContextError = null;
     workspacePanel = WorkspacePanel.none;
-    if (channel != null &&
-        topology != null &&
-        !topology!.categories
-            .expand((c) => c.channels)
-            .any((c) => c.id == channel.id)) {
-      searchSessions.remove('channel:${channel.id}');
-      changed();
-      return;
-    }
-    if (directMessage != null &&
-        !directMessages.any((dm) => dm.id == directMessage.id)) {
-      searchSessions.remove('dm:${directMessage.id}');
-      changed();
-      return;
-    }
     if (channel != null) {
-      await selectChannel(channel);
+      final current = topology?.categories
+          .expand((c) => c.channels)
+          .where((c) => c.id == channel.id && c.kind == channel.kind)
+          .firstOrNull;
+      if (current == null) {
+        searchSessions.remove('channel:${channel.id}');
+        changed();
+        return;
+      }
+      await selectChannel(current);
     } else if (directMessage != null) {
-      await openDirectConversation(directMessage);
+      final current = directMessages
+          .where(
+            (dm) =>
+                dm.id == directMessage.id &&
+                dm.participantId == directMessage.participantId,
+          )
+          .firstOrNull;
+      if (current == null) {
+        searchSessions.remove('dm:${directMessage.id}');
+        changed();
+        return;
+      }
+      await openDirectConversation(current);
     } else {
+      // Escape must not reopen search after its origin was removed.
       changed();
+      return;
     }
     if (reopen &&
         accepts(ticket) &&
@@ -96,7 +106,8 @@ extension WorkspaceSearchNavigation on WorkspaceController {
         searchSessionEpoch == epoch &&
         workspacePanel == WorkspacePanel.none &&
         selectedChannel?.id == channel?.id &&
-        selectedDirectMessage?.id == directMessage?.id) {
+        selectedDirectMessage?.id == directMessage?.id &&
+        selectedDirectMessage?.participantId == directMessage?.participantId) {
       openSearchPanel();
     }
   }

@@ -33,6 +33,8 @@ void main() {
       expect(owner.activeTrack, isNull);
       expect(owner.phase, ScreenSharePhase.idle);
       expect(owner.error, isNull);
+      await Future<void>.delayed(Duration.zero);
+      expect(owner.notice, contains('Источник демонстрации завершён'));
       expect(owner.thumbnails, isEmpty);
       expect(driver.stopCalls, 0);
       expect(driver.backgroundDisableCalls, 1);

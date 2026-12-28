@@ -1,0 +1,72 @@
+{
+  "source": "c0e8ebcceb4e4cf6fa386d2afe05c695df4fabc6",
+  "stage": "complete",
+  "environment": {
+    "engine_cpus": 20,
+    "engine_memory_bytes": 67300356096,
+    "services": {
+      "api": {
+        "image": "sha256:4ed1067d18275a23326e789d222e344c88062c3221cef35bfd2416a803838112",
+        "nano_cpus": 2000000000,
+        "cpu_period_us": 0,
+        "cpu_quota_us": 0,
+        "memory_bytes": 1073741824,
+        "cpuset": "",
+        "pids_limit": null
+      },
+      "sfu": {
+        "image": "sha256:6fd3b7088874c4d119160dd688798dfec852bc014786d392caad15f6f63912a3",
+        "nano_cpus": 2000000000,
+        "cpu_period_us": 0,
+        "cpu_quota_us": 0,
+        "memory_bytes": 1073741824,
+        "cpuset": "",
+        "pids_limit": null
+      },
+      "db": {
+        "image": "sha256:ef257d85f76e48da1c64832459b59fcaba1a4dac97bf5d7450c77753542eee94",
+        "nano_cpus": 2000000000,
+        "cpu_period_us": 0,
+        "cpu_quota_us": 0,
+        "memory_bytes": 1073741824,
+        "cpuset": "",
+        "pids_limit": null
+      }
+    }
+  },
+  "observations": {
+    "starts": [[[201,8290]],[[503,20337]]],
+    "step": [["start0",7588],["start1",12165],["both",34771]],
+    "encoded": [324,120],
+    "phase": "done"
+  },
+  "rc": 0,
+  "active_after_leave": 0,
+  "egress": {
+    "cpus": 2000000000,
+    "memory": 2147483648,
+    "image": "sha256:5900cca3897505ed264ad887a70dde4d26be9bea3f6a203f803e611772a09040"
+  },
+  "worker_counts": {
+    "not enough cpu": 1,
+    "insufficient": 0,
+    "no available": 0,
+    "not available": 0,
+    "cannot accept": 0,
+    "failed to": 3,
+    "cpu cost": 0,
+    "service ready": 1,
+    "request received": 1,
+    "egress started": 0,
+    "egress active": 0,
+    "egress ended": 0,
+    "egress complete": 0,
+    "limit reached": 0,
+    "cpu exhausted": 0,
+    "capacity": 0
+  },
+  "owned_resources_removed": true,
+  "cleanup_failures": 0,
+  "remaining_owned_resource_count": 0,
+  "stable": true
+}

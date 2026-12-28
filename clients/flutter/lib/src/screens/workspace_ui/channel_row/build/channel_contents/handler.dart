@@ -2,6 +2,8 @@ import '../../../channel_state_badge/component.dart';
 import '../../../native_bindings.dart';
 import '../../../../../features/workspace/navigation/density/owner.dart';
 import '../../lifecycle/context.dart';
+import '../../commands/open.dart';
+import '../../../workspace_screen/near_voice/layout.dart';
 
 extension ChannelRowChannelContentsRenderer on WorkspaceChannelRowStateContext {
   Row renderChannelRowChannelContents(
@@ -90,11 +92,13 @@ extension ChannelRowChannelContentsRenderer on WorkspaceChannelRowStateContext {
       if (widget.showObjectMenu)
         SizedBox(
           height: density?.minimum,
-          child: TopologyObjectMenu(
-            state: state,
-            target: channel,
-            visible: workspaceShowObjectMenu,
-          ),
+          child: desktopShell(context)
+              ? channelMenuButton()
+              : TopologyObjectMenu(
+                  state: state,
+                  target: channel,
+                  visible: workspaceShowObjectMenu,
+                ),
         ),
     ],
   );

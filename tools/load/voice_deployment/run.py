@@ -16,6 +16,7 @@ from tools.qa.client_lifecycle.services import local_docker, ports_available, ru
 from tools.qa.local_features.stack import Stack as PortableStack
 
 from .browser_failure import BrowserFailure
+from .environment import describe
 from .observations import released
 from .browser_run import ORIGIN, run_browser
 from .plan import (ACTORS_PER_ROOM, DIAGNOSTIC_PROFILE, FULL_PROFILE, MIN_DIAGNOSTIC_ACTORS,
@@ -47,6 +48,8 @@ def diagnostic(source, actors, with_activity=False, with_reconnect=False, *, sin
         stage = 'stack-start'
         try:
             stack.start()
+            stage = 'environment'
+            report['environment'] = describe(stack)
             stage = 'seed'
             dataset = provision(stack, secrets.token_hex(32), actors, rooms=1 if single_room else ROOM_COUNT)
             topology = FULL_PROFILE if actors == TOTAL_ACTORS else DIAGNOSTIC_PROFILE

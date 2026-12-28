@@ -1,0 +1,77 @@
+{
+  "source": "c0e8ebcceb4e4cf6fa386d2afe05c695df4fabc6",
+  "stage": "complete",
+  "environment": {
+    "engine_cpus": 20,
+    "engine_memory_bytes": 67300356096,
+    "services": {
+      "api": {
+        "image": "sha256:d73e4f715a51c2638501f3299a858e4581c2848d044774b822e10898280782e2",
+        "nano_cpus": 2000000000,
+        "cpu_period_us": 0,
+        "cpu_quota_us": 0,
+        "memory_bytes": 1073741824,
+        "cpuset": "",
+        "pids_limit": null
+      },
+      "sfu": {
+        "image": "sha256:6fd3b7088874c4d119160dd688798dfec852bc014786d392caad15f6f63912a3",
+        "nano_cpus": 2000000000,
+        "cpu_period_us": 0,
+        "cpu_quota_us": 0,
+        "memory_bytes": 1073741824,
+        "cpuset": "",
+        "pids_limit": null
+      },
+      "db": {
+        "image": "sha256:ef257d85f76e48da1c64832459b59fcaba1a4dac97bf5d7450c77753542eee94",
+        "nano_cpus": 2000000000,
+        "cpu_period_us": 0,
+        "cpu_quota_us": 0,
+        "memory_bytes": 1073741824,
+        "cpuset": "",
+        "pids_limit": null
+      }
+    }
+  },
+  "observations": {
+    "starts": [[[201,5848]],[[201,9939]]],
+    "step": [["start0",5156],["start1",9717],["both",23482]],
+    "encoded": [217,163],
+    "phase": "done"
+  },
+  "rc": 0,
+  "active_after_leave": 0,
+  "egress": {
+    "cpus": 6000000000,
+    "memory": 2147483648,
+    "image": "sha256:5900cca3897505ed264ad887a70dde4d26be9bea3f6a203f803e611772a09040"
+  },
+  "worker_counts": {
+    "not enough cpu": 0,
+    "insufficient": 0,
+    "no available": 0,
+    "not available": 0,
+    "cannot accept": 0,
+    "failed to": 6,
+    "cpu cost": 0,
+    "service ready": 1,
+    "request received": 2,
+    "egress started": 0,
+    "egress active": 0,
+    "egress ended": 0,
+    "egress complete": 0,
+    "limit reached": 0,
+    "cpu exhausted": 0,
+    "capacity": 0
+  },
+  "cpu_fields": [
+    {},
+    {},
+    {}
+  ],
+  "owned_resources_removed": true,
+  "cleanup_failures": 0,
+  "remaining_owned_resource_count": 0,
+  "stable": true
+}

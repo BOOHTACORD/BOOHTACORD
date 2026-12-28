@@ -4,9 +4,8 @@ import 'package:uuid/uuid.dart';
 import '../../app_state.dart';
 import '../../core/http/api_failure.dart';
 import '../../features/authorization/permissions/model.dart';
-import '../../features/admin/confirmation/dialog.dart';
+import 'confirm_delete.dart';
 import '../../models.dart';
-import '../../design/action_button.dart';
 import 'confirmed_target.dart';
 
 final _retryKeys = <String, String>{};
@@ -29,59 +28,35 @@ Future<void> deleteTopologyTarget(
   final channel = target is GuildChannel ? target : null;
   final category = target is ChannelCategory ? target : null;
   if (channel == null && category == null) return;
-  final name = channel?.name ?? category!.name;
-  final verb = channel?.kind == ChannelKind.voice
-      ? 'Закрыть'
-      : channel != null
-      ? 'Архивировать'
-      : 'Удалить';
   final confirmationTopology = state.topology;
   if (confirmationTopology == null) return;
   final confirmedAccountId = state.session.user?.accountId;
   if (confirmedAccountId == null) return;
   final revision = confirmationTopology.revision;
   final id = channel?.id ?? category!.id;
+  final session = state.permissions.scope.capture();
+  final origin = state.serverUrl;
+  bool allowed() =>
+      session.isActive &&
+      state.serverUrl == origin &&
+      state.session.user?.accountId == confirmedAccountId &&
+      state.permissions.snapshot?.accountId == confirmedAccountId &&
+      (channel != null
+          ? canDeleteChannel(state, channel)
+          : canDeleteCategory(state, category!));
+  if (!allowed()) return;
   final pendingKey = '${target.runtimeType}:$id';
   if (!_pendingTargets.add(pendingKey)) return;
   try {
-    final confirmed =
-        await showConfirmationDialog<bool>(
-          context: context,
-          cancelOn: state,
-          shouldCancel: () =>
-              state.session.user?.accountId != confirmedAccountId ||
-              !confirmedTopologyTargetIsCurrent(
-                state.topology,
-                target,
-                revision,
-              ),
-          builder: (dialogContext) => AlertDialog(
-            title: Text('$verb «$name»?'),
-            content: Text(
-              channel?.kind == ChannelKind.text
-                  ? 'Канал исчезнет из списка, история сообщений сохранится. Это действие нельзя отменить.'
-                  : channel != null
-                  ? 'Вход закроется, участники будут отключены после завершения закрытия.'
-                  : 'Пустой раздел исчезнет из списка. Каналов в нём нет.',
-            ),
-            actions: [
-              ActionButton(
-                autofocus: true,
-                variant: ActionButtonVariant.secondary,
-                onPressed: () => Navigator.pop(dialogContext, false),
-                label: 'Отмена',
-              ),
-              ActionButton(
-                variant: ActionButtonVariant.destructive,
-                onPressed: () => Navigator.pop(dialogContext, true),
-                label: verb,
-              ),
-            ],
-          ),
-        ) ??
-        false;
+    final confirmed = await confirmDeletion(
+      context,
+      state,
+      target,
+      revision,
+      allowed,
+    );
     if (!context.mounted) return;
-    if (state.session.user?.accountId != confirmedAccountId) return;
+    if (!allowed()) return;
     final targetIsCurrent = confirmedTopologyTargetIsCurrent(
       state.topology,
       target,
@@ -99,7 +74,7 @@ Future<void> deleteTopologyTarget(
       return;
     }
     if (!confirmed) return;
-    final signature = '${target.runtimeType}:$id:$revision';
+    final signature = '$origin:$confirmedAccountId:$pendingKey:$revision';
     final requestId = _retryKeys.putIfAbsent(
       signature,
       () => const Uuid().v4(),

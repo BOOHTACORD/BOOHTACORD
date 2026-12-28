@@ -74,9 +74,7 @@ extension RealtimeEvents on RealtimeController {
         return;
       }
       if (kind == 'screen_viewers.changed' && payload.isNotEmpty) return;
-      if (kind == 'connection.ready') {
-        if (payload.isNotEmpty) return;
-      }
+      if (kind == 'connection.ready' && payload.isNotEmpty) return;
       if (kind == 'connection.resync_required' &&
           !validResyncPayload(payload)) {
         return;
@@ -86,6 +84,10 @@ extension RealtimeEvents on RealtimeController {
         return;
       }
       if (kind == 'connection.heartbeat') return;
+      if (kind == 'screen_telemetry.updated') {
+        if (connected) screenTelemetry.receive(source);
+        return;
+      }
       if (kind == 'connection.ready') {
         if (connected) return;
         connected = true;

@@ -84,12 +84,11 @@ extension VoiceAutomaticRecovery on VoiceController {
           completeVoiceRecovery();
           return;
         }
-        final terminalReason = recoveryAdmissionTerminalReason(
-          lastVoiceAdmissionFailure,
-        );
-        if (terminalReason != null) {
+        final cause = lastVoiceAdmissionFailure;
+        final terminalReason = recoveryAdmissionTerminalReason(cause);
+        if (terminalReason != null && cause != null) {
           stop(
-            'Автоматическое восстановление остановлено: канал или сессия недоступны.',
+            'Восстановление остановлено. ${_admissionText(cause)}',
             terminalReason,
           );
           return;

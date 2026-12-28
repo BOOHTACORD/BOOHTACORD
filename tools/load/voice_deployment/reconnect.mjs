@@ -52,7 +52,7 @@ export async function reconnectVoice(page, onCut) {
   if (state.failure === 'watch') fail('reconnect-watch-missing')
   if (state.failure === 'signal') fail('reconnect-old-signal')
   if (state.failure === 'peers') fail('reconnect-no-original-peer')
-  const cutAt = Date.now()
+  const cutAt = performance.now()
   await page.evaluate(() => {
     const stash = window.__qaReconnect
     stash.active.forEach(socket => socket.close(4000))
@@ -60,8 +60,8 @@ export async function reconnectVoice(page, onCut) {
   })
   onCut()
   let recovered = false
-  const deadline = Date.now() + RECOVERY_TIMEOUT_MS
-  while (Date.now() < deadline && !recovered) {
+  const deadline = performance.now() + RECOVERY_TIMEOUT_MS
+  while (performance.now() < deadline && !recovered) {
     recovered = await page.evaluate(expected => {
       const stash = window.__qaReconnect
       if (window.__qaVoiceSockets !== stash.socketLog || performance.timeOrigin !== stash.timeOrigin) return false
@@ -75,11 +75,11 @@ export async function reconnectVoice(page, onCut) {
     if (!recovered) await sleep(POLL_INTERVAL_MS)
   }
   if (!recovered) fail('reconnect-replacement-timeout')
-  const recoveryMs = Date.now() - cutAt
+  const recoveryMs = Math.round(performance.now() - cutAt)
   const first = await sampleVoice(page, true)
   let advanced = false
-  const advanceDeadline = Date.now() + ADVANCE_TIMEOUT_MS
-  while (Date.now() < advanceDeadline && !advanced) {
+  const advanceDeadline = performance.now() + ADVANCE_TIMEOUT_MS
+  while (performance.now() < advanceDeadline && !advanced) {
     await sleep(POLL_INTERVAL_MS)
     const second = await sampleVoice(page, true)
     if (second.packetsSent !== first.packetsSent) fail('reconnect-listener-publishing')
@@ -87,8 +87,10 @@ export async function reconnectVoice(page, onCut) {
       second.audioEnergy > first.audioEnergy
   }
   if (!advanced) fail('reconnect-audio-timeout')
+  // Upper bound at the first positive sample pair, including the polling interval.
+  const audioConfirmedMs = Math.round(performance.now() - cutAt)
   const continuity = await page.evaluate(expected => window.__qaReconnect.timeOrigin === performance.timeOrigin &&
     document.querySelector('.voice-status')?.textContent?.trim() === expected, DOCK_STATUS)
   if (!continuity) fail('reconnect-document-changed')
-  return { reconnectMs: recoveryMs, audioResumed: continuity }
+  return { reconnectMs: recoveryMs, audioConfirmedMs, audioResumed: continuity }
 }

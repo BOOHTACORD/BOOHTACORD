@@ -1,3 +1,4 @@
+import '../near_voice/pane.dart';
 import '../layout_policy/derive.dart';
 import 'editing_shell/handler.dart';
 import 'back_guard/handler.dart';
@@ -107,7 +108,7 @@ extension WorkspaceScreenStateBuildAction on WorkspaceScreenStateContext {
           final presentedContent = fullScreenSearch
               ? renderWorkspaceScreenSearchOverlay(swipeContent)
               : swipeContent;
-          return renderWorkspaceScreenBackGuard(presentedContent);
+          return renderWorkspaceScreenBackGuard(withScreenActions(presentedContent));
         },
         ),
       ),

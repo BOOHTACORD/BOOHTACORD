@@ -3,6 +3,7 @@ import 'package:boohtacord_desktop/src/design/action_button.dart';
 import '../../native_bindings.dart';
 import '../lifecycle/context.dart';
 import 'feedback.dart';
+import 'request.dart';
 
 mixin WorkspaceMemberProfilePopoverStateWorkspaceKickBinding
     on WorkspaceMemberProfilePopoverStateContext {
@@ -25,13 +26,15 @@ mixin WorkspaceMemberProfilePopoverStateWorkspaceKickBinding
         mounted &&
         generation == kickGeneration &&
         ticket.isActive &&
+        (widget.actions?.canKick ?? true) &&
         widget.state == state &&
         state.user?.accountId == actor &&
         state.user?.isAdmin == true &&
         widget.memberId == target &&
         workspaceMember?.id == target &&
         state.voiceChannel?.id == channel &&
-        state.voiceParticipantForAccount(target)?.sid == sid;
+        participant.sid == sid &&
+        identical(state.voiceParticipantForAccount(target), participant);
     if (!current()) return;
     final ownedFocus = kickFocus.hasFocus;
     final checking = step == KickStep.check;
@@ -80,24 +83,13 @@ mixin WorkspaceMemberProfilePopoverStateWorkspaceKickBinding
         });
       });
     }
-    late final KickFeedback result;
-    try {
-      result = checking
-          ? KickFeedback.verify(
-              await state.api.voiceParticipants(),
-              channel,
-              target,
-            )
-          : KickFeedback.result(
-              await state.api.kickAdminVoiceParticipant(target),
-            );
-    } catch (cause) {
-      result =
-          checking &&
-              !(cause is ApiFailure && [401, 403].contains(cause.status))
-          ? KickFeedback.unavailable
-          : KickFeedback.failure(cause);
-    }
+    final result = await KickRequest.send(
+      state,
+      participant,
+      target,
+      channel,
+      checking,
+    );
     if (!current()) return;
     workspaceMutateView(() {
       kickFeedback = result;

@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:math';
-
+import '../../screen/receiver_telemetry/feed.dart';
 import 'delivery.dart';
 import '../social_hints/hints.dart';
 import 'events.dart';
@@ -43,6 +43,7 @@ class RealtimeController extends ChangeNotifier {
 
   final ApiClient api;
   final SessionScope scope;
+  final screenTelemetry = ScreenTelemetryFeed();
   final bool Function() isReady;
   final Future<void> Function() expire;
   final void Function() invalidatePresence;

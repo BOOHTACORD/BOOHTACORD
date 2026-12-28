@@ -4,19 +4,12 @@ extension WorkspaceSupport on WorkspaceController {
   Future<bool> openSupport() async {
     if (supportOpening || !accepts(scope.capture())) return false;
     final ticket = scope.capture();
-    final owner = api.transport.session.telemetry.snapshot();
     final sequence = ++supportSequence;
     supportOpening = true;
     supportNotice = null;
     final loading = showDirectMessages();
-    final selection = selectionRevision;
-    bool current() =>
-        accepts(ticket) &&
-        sequence == supportSequence &&
-        api.transport.session.telemetry.current(owner) &&
-        selection == selectionRevision &&
-        workspacePanel == WorkspacePanel.none &&
-        navigationSection == NavigationSection.directMessages;
+    final selected = beginDirectOpen();
+    bool current() => sequence == supportSequence && selected();
     try {
       await loading;
       if (!current()) return false;
@@ -27,8 +20,7 @@ extension WorkspaceSupport on WorkspaceController {
       }
       final id = await api.openDirectMessage(contact.accountId!);
       if (!current()) return false;
-      await refreshDirectMessages();
-      if (!current()) return false;
+      if (!await refreshDirectsForOpen(current) || !current()) return false;
       if (!supportContact.available ||
           supportContact.accountId != contact.accountId ||
           supportContact.revision != contact.revision) {
@@ -36,7 +28,10 @@ extension WorkspaceSupport on WorkspaceController {
         return false;
       }
       final conversation = directMessages
-          .where((value) => value.id == id)
+          .where(
+            (value) =>
+                value.id == id && value.participantId == contact.accountId,
+          )
           .firstOrNull;
       if (conversation == null) {
         supportNotice =

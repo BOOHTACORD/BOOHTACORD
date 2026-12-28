@@ -1,6 +1,6 @@
 part of 'mutation_controller.dart';
 
-mixin _TopologyDangerActions on _AdminTopologyMutationBase {
+mixin _TopologyDangerActions on _AdminTopologyMutationBase, _VoiceFeedback {
   Future<void> archiveTextChannel(GuildChannel channel, int revision) async {
     if (!await validateRevision(revision)) return;
     final current = currentChannel(channel.id);
@@ -38,6 +38,10 @@ mixin _TopologyDangerActions on _AdminTopologyMutationBase {
   }
 
   Future<void> closeVoiceAdmission(GuildChannel channel, int revision) async {
+    if (busy ||
+        (voiceTarget == channel.id && (needsInspection || voiceDenied))) {
+      return;
+    }
     if (!await validateRevision(revision)) return;
     final current = currentChannel(channel.id);
     if (current == null ||
@@ -49,7 +53,7 @@ mixin _TopologyDangerActions on _AdminTopologyMutationBase {
       TopologyConfirmation(
         title: 'Подтверждение закрытия',
         content:
-            'Закрыть вход в голосовой канал «${current.name}»? Участникам будет отправлена причина; отзыв media-доступа в SFU может занять время.',
+            'Закрыть вход в голосовой канал «${current.name}»? Новые участники не смогут войти. Отключение участников может занять время.',
         confirmLabel: 'Закрыть вход',
         stillCurrent: () {
           final latest = currentChannel(channel.id);
@@ -68,13 +72,6 @@ mixin _TopologyDangerActions on _AdminTopologyMutationBase {
         latest.admissionClosed) {
       return recoverStaleTopology();
     }
-    await mutate(
-      'Вход закрыт. Отзыв media-доступа в SFU ещё подтверждается; число отозванных leases не подтверждает отключение участников.',
-      () => api.closeVoiceAdmission(
-        channelId: latest.id,
-        expectedRevision: revision,
-      ),
-      revisionBound: true,
-    );
+    await closeAndRefresh(latest, revision);
   }
 }

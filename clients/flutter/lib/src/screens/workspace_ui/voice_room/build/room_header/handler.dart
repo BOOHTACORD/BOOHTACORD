@@ -23,7 +23,9 @@ extension VoiceRoomRoomHeaderRenderer on WorkspaceVoiceRoomStateContext {
     subtitle: selectedName != null
         ? 'Демонстрация $selectedName'
         : active
-        ? state.voicePhase == VoicePhase.reconnecting
+        ? state.voicePhase == VoicePhase.reconnecting ||
+                  (state.voicePhase == VoicePhase.joining &&
+                      state.voice.voiceRecoveryActive)
               ? 'Восстанавливаем связь · состояние микрофона сохранено'
               : 'Голосовой канал · участников: $participantCount'
         : workspaceVoicePrejoinHeaderSubtitle(state, channel),

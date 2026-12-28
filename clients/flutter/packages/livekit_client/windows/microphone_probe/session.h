@@ -1,5 +1,6 @@
 #pragma once
 #include "sink.h"
+#include "summary.h"
 
 namespace livekit_client_plugin {
 class MicrophoneProbe {
@@ -41,7 +42,7 @@ class MicrophoneProbe {
     }
     gate_ = std::make_unique<ProbeGate>(++generation_);
     for (size_t i = 0; i < tracks.size(); ++i)
-      sinks_[i] = std::make_unique<ProbeSink>(tracks[i], findString(args, keys[i]), *gate_);
+      sinks_[i] = std::make_unique<ProbeSink>(tracks[i], findString(args, keys[i]), *gate_, i != 0);
     result.Success(EncodableValue(generation_));
   }
 
@@ -54,9 +55,9 @@ class MicrophoneProbe {
       gate_->Close(generation);
     } else {
       for (const auto& sink : sinks_) {
-        if (!sink->Current(rtc)) {
+        if (!sink->Current(rtc->MediaTrackForId(sink->id()).get())) {
           gate_->Close(generation);
-          return result.Error("REPLACED", "Source changed before measurement");
+          return result.Error("REPLACED", "Source changed before or during measurement");
         }
       }
       if (!gate_->Open(generation))
@@ -71,14 +72,18 @@ class MicrophoneProbe {
       return result.Error("STALE", "No matching probe");
     gate_->Close(generation_);
     bool valid = true;
+    ProbeCoverage shared;
+    shared.slots.set();
     EncodableList summary;
     for (auto& sink : sinks_) {
-      valid = valid && sink->Current(rtc);
-      summary.push_back(sink->Finish());
+      valid = valid && sink->Current(rtc->MediaTrackForId(sink->id()).get());
+      summary.push_back(ProbeSummary(sink->Finish(shared)));
       sink.reset();
     }
     gate_.reset();
     if (!valid) return result.Error("REPLACED", "Source changed during measurement");
+    if (shared.slots.none())
+      return result.Error("NO_OVERLAP", "No shared 10 ms callback interval");
     result.Success(EncodableValue(summary));
   }
 

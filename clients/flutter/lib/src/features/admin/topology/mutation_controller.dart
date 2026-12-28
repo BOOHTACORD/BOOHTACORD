@@ -3,11 +3,13 @@ import 'package:flutter/foundation.dart';
 import '../../../models.dart';
 import '../../../services/api_client.dart';
 import 'actions.dart';
+import '../voice_admission/closure.dart';
 
 part 'mutation_create.dart';
 part 'mutation_categories.dart';
 part 'mutation_channels.dart';
 part 'mutation_danger.dart';
+part 'voice_feedback.dart';
 part 'mutation_feedback.dart';
 
 abstract class _AdminTopologyMutationBase extends ChangeNotifier {
@@ -22,6 +24,10 @@ abstract class _AdminTopologyMutationBase extends ChangeNotifier {
   final Future<void> Function() refreshTopology;
   final TopologyConfirmationHandler confirm;
   bool busy = false;
+  String? voiceTarget;
+  VoiceClosure? inspection;
+  bool voiceDenied = false;
+  bool needsInspection = false;
   String? status;
   String? error;
   bool _disposed = false;
@@ -79,6 +85,7 @@ class AdminTopologyMutationController extends _AdminTopologyMutationBase
         _TopologyCreate,
         _TopologyCategories,
         _TopologyChannels,
+        _VoiceFeedback,
         _TopologyDangerActions {
   AdminTopologyMutationController({
     required super.api,

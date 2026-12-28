@@ -17,7 +17,12 @@ extension WorkspaceLayoutPolicy on WorkspaceScreenStateContext {
   })
   workspaceLayout(BoxConstraints constraints) {
     final width = constraints.maxWidth;
-    final desktop = desktopShell(context) && width >= 800;
+    // The Windows minimum is the outer window. Its frame reduces the usable
+    // width, so keep desktop navigation while a sidebar and chat still fit.
+    final minimum = Theme.of(context).platform == TargetPlatform.windows
+        ? GcLayout.navSmall + 480
+        : 800.0;
+    final desktop = desktopShell(context) && width >= minimum;
     final near = nearLayout(constraints, desktop);
     final compact = !desktop && width < GcLayout.mobileBreakpoint;
     if ((!near.expanded && workspaceNearFocus.hasFocus && !near.full) ||

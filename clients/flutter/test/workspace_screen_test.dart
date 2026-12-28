@@ -3188,7 +3188,7 @@ void main() {
     expect(find.text('Архивировать канал'), findsNothing);
     await tester.tap(find.text('Закрыть вход'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('отзыв media-доступа в SFU'), findsOneWidget);
+    expect(find.textContaining('Отключение участников может занять время.'), findsOneWidget);
     await tester.tap(find.text('Отмена').last);
     await tester.pumpAndSettle();
 

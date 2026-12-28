@@ -5,6 +5,7 @@ import '../../../request_logout.dart';
 import '../../native_bindings.dart';
 
 import '../lifecycle/context.dart';
+import 'profile_entry.dart';
 import '../handler_bindings.dart';
 
 mixin WorkspaceUserFooterBuildBinding on WorkspaceUserFooterContext {
@@ -37,99 +38,74 @@ extension WorkspaceUserFooterBuildAction on WorkspaceUserFooterContext {
                 ),
               ),
             ),
-          Row(
-            children: [
-              Expanded(
-                child: InkWell(
-                  onTap: () {
-                    if (desktopShell(context)) {
-                      openPersonalSettings(state, 'profile', onNavigate);
-                      return;
-                    }
-                    state.toggleWorkspacePanel(WorkspacePanel.profile);
-                    onNavigate?.call();
-                  },
-                  borderRadius: BorderRadius.circular(6),
-                  child: Row(
-                    children: [
-                      AuthenticatedAvatar(
-                        state: state,
-                        name: state.profile?.displayName ?? 'Вы',
-                        avatarUrl: state.profile?.avatarUrl,
-                        radius: 18,
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              state.profile?.displayName ?? 'Профиль',
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            if (!compact)
-                              Text(
-                                state.user!.isAdmin
-                                    ? 'Администратор'
-                                    : 'Участник',
-                                style: const TextStyle(
-                                  color: GcColors.muted,
-                                  fontSize: 11,
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                    ],
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final profile = profileEntry(context);
+              final actions = <Widget>[
+                IconButton(
+                  tooltip: 'Помощь и обратная связь',
+                  constraints: const BoxConstraints(
+                    minWidth: 44,
+                    minHeight: 44,
+                  ),
+                  onPressed: state.supportOpening
+                      ? null
+                      : () async {
+                          if (await state.openSupport() && context.mounted) {
+                            onNavigate?.call();
+                          }
+                        },
+                  icon: const Icon(
+                    Icons.help_outline,
+                    size: 20,
+                    color: GcColors.muted,
                   ),
                 ),
-              ),
-              IconButton(
-                tooltip: 'Помощь и обратная связь',
-                constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-                onPressed: state.supportOpening
-                    ? null
-                    : () async {
-                        if (await state.openSupport() && context.mounted) {
-                          onNavigate?.call();
-                        }
+                if (desktopShell(context)) ...[
+                  if (state.user?.isAdmin == true)
+                    IconButton(
+                      tooltip: 'Администрирование',
+                      onPressed: () {
+                        state.toggleWorkspacePanel(WorkspacePanel.admin);
+                        onNavigate?.call();
                       },
-                icon: const Icon(
-                  Icons.help_outline,
-                  size: 20,
-                  color: GcColors.muted,
-                ),
-              ),
-              if (desktopShell(context)) ...[
-                if (state.user?.isAdmin == true)
-                  IconButton(
-                    tooltip: 'Администрирование',
-                    onPressed: () {
-                      state.toggleWorkspacePanel(WorkspacePanel.admin);
-                      onNavigate?.call();
-                    },
-                    icon: const Icon(
-                      Icons.admin_panel_settings_outlined,
-                      size: 20,
+                      icon: const Icon(
+                        Icons.admin_panel_settings_outlined,
+                        size: 20,
+                      ),
                     ),
+                  PersonalSettingsMenu(
+                    key: ValueKey((
+                      state.workspace.settingsSession,
+                      state.user?.accountId,
+                    )),
+                    state: state,
+                    onNavigate: onNavigate,
                   ),
-                PersonalSettingsMenu(
-                  key: ValueKey((
-                    state.workspace.settingsSession,
-                    state.user?.accountId,
-                  )),
-                  state: state,
-                  onNavigate: onNavigate,
-                ),
-              ] else
-                renderUserFooterAccountMenu(context),
-            ],
+                ] else
+                  renderUserFooterAccountMenu(context),
+              ];
+              final scale = MediaQuery.textScalerOf(context).scale(11) / 11;
+              if (desktopShell(context) &&
+                  !compact &&
+                  (scale > 1.2 ||
+                      (state.user?.isAdmin == true &&
+                          constraints.maxWidth < 280))) {
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    profile,
+                    Wrap(alignment: WrapAlignment.center, children: actions),
+                  ],
+                );
+              }
+              return Row(
+                children: [
+                  Expanded(child: profile),
+                  ...actions,
+                ],
+              );
+            },
           ),
         ],
       ),

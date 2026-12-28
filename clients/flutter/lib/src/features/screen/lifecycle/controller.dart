@@ -6,7 +6,7 @@ import 'package:flutter_webrtc/flutter_webrtc.dart' as rtc;
 
 import '../../../core/session/scope.dart';
 import '../../../services/api_client.dart';
-import '../profile/quality.dart';
+import 'capture_state.dart';
 import '../profile/content_mode.dart';
 import '../../../services/screen_thumbnail.dart';
 import '../capture/driver.dart';
@@ -26,7 +26,7 @@ export 'stop.dart';
 export 'events.dart';
 export '../quality/update.dart';
 
-class ScreenShareController extends ChangeNotifier {
+class ScreenShareController extends ChangeNotifier with ScreenCaptureState {
   ScreenShareController(
     this.api,
     this.scope, {
@@ -56,14 +56,6 @@ class ScreenShareController extends ChangeNotifier {
   final ScreenShareDriver driver;
   late final ScreenShareMetricsController metrics;
   late final ScreenAdaptationRuntime adaptation;
-  ScreenShareQuality? userQualityCeiling;
-  ScreenShareQuality get selectedQuality => userQualityCeiling ?? quality;
-  String get selectedProfileId {
-    final selected = selectedQuality;
-    return 'P${selected.resolution}_${selected.frameRate}';
-  }
-
-  int manualQualityRevision = 0;
   late final ScreenThumbnailController thumbnail;
   final Map<String, Uint8List> thumbnails = {};
   final captureQueue = ScreenThumbnailCaptureQueue();
@@ -73,21 +65,7 @@ class ScreenShareController extends ChangeNotifier {
   _capturedContentVisibilitySubscription;
   ScreenSharePhase phase = ScreenSharePhase.idle;
   String? error;
-  bool captureRestartRequired = false;
-  ScreenShareContentMode contentMode = ScreenShareContentMode.motion;
-  ScreenShareQuality quality =
-      defaultTargetPlatform == TargetPlatform.android ||
-          defaultTargetPlatform == TargetPlatform.iOS
-      ? ScreenShareQuality.balanced
-      : ScreenShareQuality.desktopDefault;
-  int revision = 0;
-  int qualityIntentRevision = 0;
-  ScreenShareQuality? pendingQualityUpdate;
-  SessionTicket? pendingQualityTicket, pendingQualityTransportTicket;
-  int pendingQualityServer = 0;
-  Room? pendingQualityRoom;
-  int pendingQualityLifecycleRevision = 0;
-  Future<void>? qualityUpdateOperation;
+  String? notice;
   bool disposed = false;
   Future<void>? starting;
   Future<void>? closing;

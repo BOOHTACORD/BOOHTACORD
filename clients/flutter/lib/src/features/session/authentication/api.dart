@@ -32,13 +32,16 @@ class AuthSessionApi {
       );
     }
     if (isCurrent?.call() == false) throw http.RequestAbortedException(uri);
-    if (response.statusCode == 401) {
-      await transport.clearSessionCookie();
-      return null;
+    if (response.statusCode != 401) {
+      final data = await transport.checked(response) as Map<String, dynamic>;
+      if (data['authenticated'] != false) return SessionUser.fromJson(data);
     }
-    final data = await transport.checked(response) as Map<String, dynamic>;
-    if (data['authenticated'] == false) return null;
-    return SessionUser.fromJson(data);
+    // A realtime probe must let its owner verify the socket generation before
+    // expiration resets the installation identity used by that check.
+    if (abortTrigger == null && headers.containsKey('cookie')) {
+      await transport.clearSessionCookie();
+    }
+    return null;
   }
 
   Future<void> authenticate(

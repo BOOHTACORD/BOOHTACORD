@@ -26,9 +26,17 @@ class TracingHttpClient extends http.BaseClient {
         request.url.path.endsWith('/screen-metrics')) {
       return inner.send(request);
     }
+    // A callback can outlive its action or call another signed-in API.
+    // Forward the operation without propagating its ambient trace in that case.
+    final action = ActionScope.current;
+    if (action != null &&
+        (action.complete ||
+            !action.session.current(action.snapshot) ||
+            (session != null && !identical(session, action.session)))) {
+      return inner.send(request);
+    }
     _attachClientIdentity(request);
-    final routine =
-        ActionScope.current == null && routinePresenceRequest(request);
+    final routine = action == null && routinePresenceRequest(request);
     final span = OTel.tracer().startSpan('api.request', kind: SpanKind.client);
     final method = request.method.toUpperCase();
     span.setStringAttribute(
@@ -46,8 +54,7 @@ class TracingHttpClient extends http.BaseClient {
           : 'OTHER',
     );
     ClientTelemetry.injectTraceHeaders(request.headers, span.spanContext);
-    final action = ActionScope.current;
-    if (action != null && action.session.current(action.snapshot)) {
+    if (action != null) {
       action.decorate(span, 'checkpoint', 'unknown');
       request.headers.addAll(action.headers());
     }

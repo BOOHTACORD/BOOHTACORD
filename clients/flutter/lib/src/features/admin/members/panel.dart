@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'layout/presentation.dart';
+import '../../../theme.dart';
 
 /// Members presentation entry point. Account drafts and actions remain owned
 /// by the screen controller; this widget only arranges the responsive surface.
@@ -24,6 +25,7 @@ class AdminMembersPanel extends StatelessWidget {
     required this.filtersActive,
     required this.onResetFilters,
     required this.cursor,
+    this.statusPending = false,
     required this.status,
     required this.loadingState,
     required this.onRefresh,
@@ -47,6 +49,10 @@ class AdminMembersPanel extends StatelessWidget {
   final bool filtersActive;
   final VoidCallback onResetFilters;
   final String? cursor;
+  final bool statusPending;
+  TextStyle get statusStyle => TextStyle(
+    color: statusPending ? GcColors.textSecondary : GcColors.success,
+  );
   final String? status;
   final Widget loadingState;
   final VoidCallback onRefresh;

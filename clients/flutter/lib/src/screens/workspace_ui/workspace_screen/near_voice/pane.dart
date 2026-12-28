@@ -1,4 +1,5 @@
 import '../../native_bindings.dart';
+import '../../participant_actions/commands.dart';
 import '../../voice_dock/component.dart';
 import 'roster.dart';
 import '../lifecycle/context.dart';
@@ -15,6 +16,14 @@ extension NearVoicePanel on WorkspaceScreenStateContext {
     focusNode: workspaceCommandGroup,
     canRequestFocus: false,
     child: WorkspaceVoiceDock(state: widget.state),
+  );
+
+  Widget withScreenActions(Widget content) => ParticipantScreenAccess(
+    select: (identity) {
+      openVoiceView();
+      workspaceSelectVoiceScreen(identity);
+    },
+    child: content,
   );
 
   void openVoiceView() {

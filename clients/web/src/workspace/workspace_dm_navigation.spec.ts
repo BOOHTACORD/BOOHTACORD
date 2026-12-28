@@ -1,45 +1,5 @@
-import { createPinia, disposePinia } from 'pinia'
-import { createSSRApp, onServerPrefetch, ref } from 'vue'
-import { renderToString } from 'vue/server-renderer'
-import { describe, expect, it, onTestFinished, vi } from 'vitest'
-
-import { useTopologyStore } from '../channel/topology_store'
-import { useDirectMessageCandidateStore } from '../direct_message/direct_message_candidate_store'
-import { useWorkspaceNavigation } from './workspace_navigation'
-
-function deferred<T>() {
-  let resolve!: (value: T) => void
-  const promise = new Promise<T>(done => { resolve = done })
-  return { promise, resolve }
-}
-
-async function setup() {
-  const pinia = createPinia()
-  const finished = deferred<void>()
-  const selectChannel = vi.fn()
-  const selectMessage = vi.fn()
-  let navigation!: ReturnType<typeof useWorkspaceNavigation>
-  const app = createSSRApp({
-    setup() {
-      // Keep synchronous view watchers mounted until the request resolves.
-      onServerPrefetch(() => finished.promise)
-      navigation = useWorkspaceNavigation(
-        'MEMBER', ref(null), useTopologyStore(), selectChannel, selectMessage,
-      )
-      return () => null
-    },
-  })
-  const render = renderToString(app.use(pinia))
-  onTestFinished(async () => {
-    finished.resolve()
-    await render
-    disposePinia(pinia)
-  })
-  const openCandidate = vi.spyOn(useDirectMessageCandidateStore(pinia), 'open')
-  const refresh = vi.spyOn(navigation.directMessageStore, 'refreshNavigation').mockResolvedValue()
-  const openThread = vi.spyOn(navigation.directMessageStore, 'open').mockResolvedValue()
-  return { navigation, openCandidate, refresh, openThread, selectMessage, selectChannel }
-}
+import { describe, expect, it } from 'vitest'
+import { deferred, setup } from './workspace_dm_navigation.fixture'
 
 describe('workspace DM navigation', () => {
   it.each(['dm-id', null])('ignores a stale member response (%s) after opening settings', async id => {
@@ -52,6 +12,7 @@ describe('workspace DM navigation', () => {
     await pending
 
     expect(navigation.activePanel.value).toBe('profile')
+    expect(navigation.directMessageStore.memberOpenError).toBeNull()
     expect(navigation.directMessageStore.error).toBeNull()
     expect(refresh).not.toHaveBeenCalled()
     expect(openThread).not.toHaveBeenCalled()
@@ -103,6 +64,19 @@ describe('workspace DM navigation', () => {
 
     expect(navigation.sidebarSection.value).toBe('channels')
     expect(refresh).not.toHaveBeenCalled()
+    expect(openThread).not.toHaveBeenCalled()
+  })
+
+  it('keeps the previous history and its error when opening another member fails', async () => {
+    const { navigation, openCandidate, openThread } = await setup()
+    const store = navigation.directMessageStore
+    store.directMessageId = 'previous'
+    store.error = 'history'
+    openCandidate.mockResolvedValue(null)
+    await navigation.openDirectMessageFromMember('participant')
+    expect(store.directMessageId).toBe('previous')
+    expect(store.error).toBe('history')
+    expect(store.memberOpenError).toBeTruthy()
     expect(openThread).not.toHaveBeenCalled()
   })
 

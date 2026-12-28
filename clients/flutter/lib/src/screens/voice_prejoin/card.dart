@@ -23,7 +23,13 @@ class VoicePrejoinCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return VoicePrejoinSurface(
       children: [
-        VoicePrejoinHeading(joining: state.voicePhase == VoicePhase.joining),
+        VoicePrejoinHeading(
+          joining: state.voicePhase == VoicePhase.joining,
+          recovering:
+              state.voice.voiceRecoveryActive &&
+              (state.voicePhase == VoicePhase.joining ||
+                  state.voicePhase == VoicePhase.reconnecting),
+        ),
         const SizedBox(height: 16),
         VoiceRosterPreview(state: state, channelId: channel.id, compact: true),
         if (state.voiceDisconnectNotice != null) ...[

@@ -58,13 +58,16 @@ class NavigationDensityOwner extends ChangeNotifier {
     final key = _key;
     value = next;
     memoryOnly = key == null;
-    notifyListeners();
-    if (key == null) return Future.value();
-    return _writes = _writes.then((_) async {
+    if (key == null) {
+      notifyListeners();
+      return Future.value();
+    }
+    // Queue in selection order before a listener can start another session.
+    // The captured account key owns the write. Only feedback is session-bound.
+    final save = _writes = _writes.then((_) async {
       bool saved;
       try {
         final store = await _storage();
-        if (revision != _revision) return;
         saved = await store.setString(key, next.name);
       } catch (_) {
         saved = false;
@@ -74,6 +77,8 @@ class NavigationDensityOwner extends ChangeNotifier {
         notifyListeners();
       }
     });
+    notifyListeners();
+    return save;
   }
 
   void clear() {

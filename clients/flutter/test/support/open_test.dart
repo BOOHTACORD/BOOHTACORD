@@ -21,13 +21,14 @@ class SupportApi extends ApiClient {
     revision: 1,
     accountId: peer,
   );
+  DirectConversation result = pair;
   bool opened = false;
   int writes = 0;
   String? target;
   Completer<String>? pending;
   @override
   Future<List<DirectConversation>> directMessages() async =>
-      DirectNavigation(opened ? [pair] : [], support: contact);
+      DirectNavigation(opened ? [result] : [], support: contact);
   @override
   Future<List<DirectCandidate>> directMessageCandidates() async => [];
   @override
@@ -68,6 +69,21 @@ void main() {
     expect(selected, ['pair']);
     expect(await c.openSupport(), isTrue);
     expect(selected, ['pair', 'pair']);
+  });
+  test('support rejects a matching ID with the wrong peer', () async {
+    final api = SupportApi()
+      ..result = const DirectConversation(
+        id: 'pair',
+        participantId: 'other',
+        displayName: 'Other',
+        unreadCount: 0,
+      );
+    final selected = <String>[];
+    final c = controller(api, SessionScope(), selected);
+    addTearDown(c.dispose);
+    expect(await c.openSupport(), isFalse);
+    expect(selected, isEmpty);
+    expect(c.supportNotice, isNotNull);
   });
   test('self and unconfigured contacts do not send requests', () async {
     final api = SupportApi();

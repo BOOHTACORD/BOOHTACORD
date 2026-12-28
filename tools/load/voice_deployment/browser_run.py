@@ -7,7 +7,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from .browser_failure import BrowserFailure
-from .observations import latency
+from .observations import latency, reconnect
 from .plan import ROOM_COUNT, SINGLE_ROOM_PROFILE, ACTORS_PER_ROOM
 
 ORIGIN = 'https://localhost:4810'
@@ -75,22 +75,13 @@ def run_browser(directory, dataset, plan, with_activity, with_reconnect, stack):
         expected.update(textMessages=rooms, dmMessages=rooms)
     if any(type(data.get(name)) is not int or data[name] != value for name, value in expected.items()):
         raise RuntimeError('invalid-media-count')
-    if with_reconnect:
-        recovery = data.get('recovery')
-        if not isinstance(recovery, dict) or recovery.get('audioResumed') is not True:
-            raise RuntimeError('invalid-reconnect-proof')
-        reconnect_ms = recovery.get('reconnectMs')
-        if type(reconnect_ms) is not int or not 1 <= reconnect_ms <= 60000:
-            raise RuntimeError('invalid-reconnect-duration')
-        expected.update(reconnect_ms=reconnect_ms)
     elapsed = data.get('elapsedMs')
     if type(elapsed) is not int or not manifest['windowMs'] <= elapsed <= 65000:
         raise RuntimeError('invalid-media-window')
+    if with_reconnect:
+        expected.update(reconnect(data.get('recovery'), elapsed))
     if resources:
-        start, end = data.get('windowStartMs'), data.get('windowEndMs')
-        if type(start) is not int or type(end) is not int or abs(end - start - elapsed) > 1000:
-            raise RuntimeError('invalid-resource-window')
-        expected.update(resource_samples=resources.measurements(start, end))
+        expected.update(resources.measurements(data, elapsed))
     expected.update(latency(data, count, with_activity, rooms))
     expected['generator'] = generator_usage(data.get('generator'), count - int(with_reconnect), elapsed)
     retries = []

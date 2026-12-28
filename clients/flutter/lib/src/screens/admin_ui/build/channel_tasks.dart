@@ -1,4 +1,5 @@
 import '../lifecycle/context.dart';
+import 'channel_feedback.dart';
 import '../native_bindings.dart';
 import '../topology_state/fields.dart';
 import 'category_creation/handler.dart';
@@ -54,21 +55,7 @@ extension AdminChannelTasks on AdminScreenStateContext {
                         (adminBusy ||
                             adminError != null ||
                             adminStatus != null))
-                      Semantics(
-                        liveRegion: true,
-                        child: Text(
-                          adminBusy
-                              ? 'Выполняем действие…'
-                              : adminError ?? adminStatus!,
-                          style: TextStyle(
-                            color: adminBusy
-                                ? null
-                                : adminError != null
-                                ? GcColors.dangerText
-                                : GcColors.success,
-                          ),
-                        ),
-                      ),
+                      renderChannelFeedback(task, channel),
                     const SizedBox(height: 8),
                     if (task == AdminChannelTask.create) ...[
                       ...renderAdminCategoryCreation(),

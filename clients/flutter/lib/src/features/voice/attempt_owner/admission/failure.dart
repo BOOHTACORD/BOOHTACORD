@@ -1,6 +1,47 @@
 part of '../controller.dart';
 
 extension VoiceAdmissionFailure on VoiceController {
+  String _admissionText(Object cause) {
+    const timeout =
+        'Время ожидания истекло. Проверьте состояние подключения перед повторным входом.';
+    if (cause is CancelledVoiceAdmission) {
+      return 'Голосовое подключение отменено.';
+    }
+    if (cause is TimeoutException) return timeout;
+    if (cause is ConnectException) {
+      if (cause.reason == ConnectionErrorReason.Timeout) return timeout;
+      if (cause.reason == ConnectionErrorReason.NotAllowed) {
+        return 'Голосовое подключение отклонено. Проверьте доступ к каналу.';
+      }
+    }
+    if (cause is! ApiFailure) {
+      return 'Не удалось подключиться к голосовому каналу. Проверьте подключение к сети.';
+    }
+    if (cause.status == 401) return 'Сессия завершена. Войдите снова.';
+    if (cause.status == 403) {
+      return 'Вход в голос отклонён. Обратитесь к администратору.';
+    }
+    return switch (cause.code) {
+      'VOICE_ROOM_FULL' => 'В голосовом канале уже 20 участников.',
+      'ACTIVE_VOICE_LEASE' =>
+        'Голос уже подключён в другом окне или на другом устройстве.',
+      'VOICE_CHANNEL_UNAVAILABLE' => 'Вход в этот голосовой канал недоступен. Выберите другой голосовой канал.',
+      'VOICE_TIMEOUT' => 'Вход в голос временно ограничен администратором. Повторите попытку позже или обратитесь к администратору.',
+      'VOICE_INTENT_CANCELLED' =>
+        'Восстановление голосового подключения отменено.',
+      'MAINTENANCE' => 'Новые подключения к голосу приостановлены из-за обслуживания. Повторите попытку позже.',
+      'MAINTENANCE_UNAVAILABLE' => 'Новые подключения к голосу временно недоступны. Повторите попытку позже.',
+      'VALIDATION_FAILED' =>
+        'Сервер отклонил запрос подключения к голосу как некорректный.',
+      _ when cause.status == 404 =>
+        'Голосовой канал недоступен. Выберите другой канал.',
+      _ when cause.status == 408 => timeout,
+      _ when (cause.status ?? 0) >= 500 =>
+        'Сервис временно не отвечает. Попробуйте позже.',
+      _ => 'Сервер отклонил запрос подключения к голосу. Проверьте доступ к каналу.',
+    };
+  }
+
   Future<void> failVoiceAdmission(
     Object cause,
     String? admittedLease, {
@@ -47,7 +88,7 @@ extension VoiceAdmissionFailure on VoiceController {
                     ).message
                   : cause is VoiceLeaseRevocation
                   ? cause.message
-                  : formatError(cause));
+                  : _admissionText(cause));
     _voicePhase = retryableRecovery
         ? VoicePhase.reconnecting
         : presentCause

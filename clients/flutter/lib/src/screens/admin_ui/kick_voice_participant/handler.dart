@@ -1,4 +1,5 @@
 import '../native_bindings.dart';
+import '../../workspace_ui/member_profile_popover/kick/feedback.dart';
 import '../lifecycle/context.dart';
 
 mixin AdminScreenStateAdminKickVoiceParticipantBinding
@@ -22,7 +23,7 @@ extension AdminScreenStateAdminKickVoiceParticipantBindingAction
       shouldCancel: () => !ticket.isActive || !adminAccountsCurrent,
       builder: (context) => AlertDialog(
         title: const Text('Отключить от голоса?'),
-        content: const Text('Отключить участника от голосового канала?'),
+        content: Text('Отключить ${account.displayName} от голосового канала?'),
         actions: [
           ActionButton(
             variant: ActionButtonVariant.secondary,
@@ -40,7 +41,7 @@ extension AdminScreenStateAdminKickVoiceParticipantBindingAction
     if (confirmed != true || !ticket.isActive || !adminAccountsCurrent) return;
     adminMutateView(() {
       adminBusyAccountIds.add(account.accountId);
-      adminAccountsStatus = null;
+      adminAccountsStatus = 'Отключаем участника «${account.displayName}»…';
       adminAccountsError = null;
     });
     try {
@@ -49,14 +50,18 @@ extension AdminScreenStateAdminKickVoiceParticipantBindingAction
       );
       if (ticket.isActive && adminAccountsCurrent) {
         adminMutateView(
-          () => adminAccountsStatus = revoked > 0
-              ? 'Подключение отозвано.'
-              : 'Активное голосовое подключение не найдено.',
+          () => adminAccountsStatus = KickFeedback.result(revoked).message,
         );
       }
     } catch (cause) {
       if (ticket.isActive && adminAccountsCurrent) {
-        adminMutateView(() => adminAccountsError = cause.toString());
+        adminMutateView(() {
+          adminAccountsStatus = null;
+          final feedback = KickFeedback.failure(cause);
+          adminAccountsError = feedback.step == KickStep.check
+              ? 'Не удалось подтвердить отключение. Проверьте состав голосового канала.'
+              : feedback.message;
+        });
       }
     } finally {
       if (mounted) {

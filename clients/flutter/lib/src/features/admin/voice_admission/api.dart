@@ -3,10 +3,24 @@ import 'dart:convert';
 import '../../../core/http/api_failure.dart';
 import '../../../core/http/transport.dart';
 import 'result.dart';
+import 'closure.dart';
 
 class VoiceAdmissionApi {
   VoiceAdmissionApi(this.transport);
   final ApiTransport transport;
+
+  Future<VoiceClosure> inspect(String channelId) async {
+    if (channelId.isEmpty) throw const FormatException();
+    final data = await transport.checked(
+      await transport.client.get(
+        transport.uri(
+          '/admin/voice-channels/${Uri.encodeComponent(channelId)}/closure',
+        ),
+        headers: {...await transport.headers(), 'cache-control': 'no-store'},
+      ),
+    );
+    return VoiceClosure.read(data);
+  }
 
   Future<VoiceAdmissionCloseResult> closeVoiceAdmission({
     required String channelId,

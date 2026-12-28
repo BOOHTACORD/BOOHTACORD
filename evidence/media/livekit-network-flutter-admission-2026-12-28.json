@@ -1,0 +1,18 @@
+{
+  "kind": "source-only-livekit-network-revalidation",
+  "observed_at": "2026-12-28",
+  "tested_base_commit": "c05272a648e6fe19a8dea5086ce108c429fa7933",
+  "scope": "Flutter #946 participant admission, exit and reconnect messages. Supersedes only the three source hashes below.",
+  "static_review": "Known admission codes and HTTP statuses select local messages. A failed leave no longer echoes the server error. Recovery still relies on the terminal reason and the current account and attempt. This does not change lease transfer, retry scheduling, peer membership, Compose, transport ports, ACL, metric labels or alerts.",
+  "checks": {
+    "admission": "flutter test --no-pub test/app_state_test.dart --plain-name 'voice admission' (2 passed)",
+    "recovery": "flutter test --no-pub test/voice_connection_recovery_visible_test.dart (6 passed, including 401/403/404/409 and transient retry)",
+    "comparison": "Verified all three previous SHA-256 values against the LF-normalized sources in the tested base commit."
+  },
+  "limitations": "Local Flutter tests only. No live SFU, microphone, hardware, capacity or release acceptance inferred.",
+  "repository_artifacts": {
+    "clients/flutter/lib/src/features/voice/attempt_owner/admission/failure.dart": "sha256:b9ebe6e439caef0069649c5071b58f2cb6e1c0d3e60de363b501d2e19e63bac9",
+    "clients/flutter/lib/src/features/voice/attempt_owner/connection_close/cleanup.dart": "sha256:57b71c57b9592f1fd9a004218de284564f09a751cde9283dc9328738d5f31feb",
+    "clients/flutter/lib/src/features/voice/attempt_owner/connection_close/recovery.dart": "sha256:5822d451ebdcf73d786e3d43f56f5219de70581c3a6169c990d9728c21322dfa"
+  }
+}

@@ -38,6 +38,16 @@ extension VoiceRoomRoomContentRenderer on WorkspaceVoiceRoomStateContext {
         participantCount,
         context,
       ),
+      if (active &&
+          state.screenShareError == null &&
+          state.screen.notice != null)
+        Semantics(
+          liveRegion: true,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+            child: Text(state.screen.notice!),
+          ),
+        ),
       if (active && state.screenShareError != null)
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),

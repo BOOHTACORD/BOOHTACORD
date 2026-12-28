@@ -6,8 +6,10 @@ import 'package:boohtacord_desktop/src/features/realtime/lifecycle/controller.da
 import 'package:boohtacord_desktop/src/features/telemetry/action_scope/action.dart';
 import 'package:boohtacord_desktop/src/services/client_telemetry.dart';
 import 'package:dartastic_opentelemetry/dartastic_opentelemetry.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'runtime_relay.dart';
+
 import 'package:http/http.dart' as http;
 
 import '../../realtime_scope/fakes.dart';
@@ -18,14 +20,11 @@ void main() {
   ) async {
     final env = Platform.environment;
     final relay = Uri.parse(env['TRACE_QA_RELAY_URL']!);
-    expect(relay.scheme, 'http');
-    expect(relay.host, '127.0.0.1');
     final previousHttp = HttpOverrides.current;
     HttpOverrides.global = null;
     addTearDown(() => HttpOverrides.global = previousHttp);
-    FlutterSecureStorage.setMockInitialValues({});
     final api = RealtimeApiFake();
-    api.transport.session.baseUrl = '${relay.origin}/api/v1';
+    await bindTestRelay(api.transport.session, relay);
     final session = api.transport.session.telemetry;
     session.bind(env['TRACE_QA_SESSION'], '1');
     ClientTelemetry.session = session;

@@ -1,23 +1,38 @@
 import '../../../models.dart';
 import '../../direct/conversations/support_contact.dart';
 import '../lifecycle/controller.dart';
+import '../search/access.dart';
 
 final _realtimeLoads = Expando<int>();
 
 extension WorkspaceDirects on WorkspaceController {
   Future<void> refreshDirectMessages({bool strict = false}) async {
+    await _refreshDirects(strict: strict);
+  }
+
+  Future<bool> refreshDirectsForOpen(bool Function() current) =>
+      _refreshDirects(stillSelected: current);
+
+  Future<bool> _refreshDirects({
+    bool strict = false,
+    bool Function()? stillSelected,
+  }) async {
     final sequence = ++directNavigationSequence;
     _realtimeLoads[this] = strict ? sequence : null;
     final owner = api.transport.session.telemetry.snapshot();
     final ticket = scope.capture();
-    if (!accepts(ticket)) return;
+    bool current() =>
+        accepts(ticket) &&
+        sequence == directNavigationSequence &&
+        (stillSelected?.call() ?? true);
+    if (!current()) return false;
     try {
       final result = await api.directMessages();
-      if (!accepts(ticket) || sequence != directNavigationSequence) return;
+      if (!current()) return false;
       if (!api.transport.session.telemetry.current(owner)) {
         supportContact = const SupportContact(state: 'unavailable');
         changed();
-        return;
+        return false;
       }
       final contact = result is DirectNavigation
           ? result.support
@@ -28,24 +43,32 @@ extension WorkspaceDirects on WorkspaceController {
         supportChanged = true;
       }
       supportContact = contact;
+      final removed = reconcileSearchDirects(result);
       directMessages = result;
+      if (removed) {
+        changed();
+        if (!current()) return false;
+      }
       if (navigationSection == NavigationSection.directMessages) {
         final candidates = await api.directMessageCandidates();
-        if (!accepts(ticket) || sequence != directNavigationSequence) return;
+        if (!current() || !api.transport.session.telemetry.current(owner)) {
+          return false;
+        }
         directMessageCandidates = candidates;
       }
     } catch (cause) {
-      if (strict && accepts(ticket) && sequence == directNavigationSequence) {
-        rethrow;
-      }
-      if (accepts(ticket) && sequence == directNavigationSequence) {
-        supportContact = supportContact.unavailable;
-        effects.error(effects.message(cause));
-      }
+      if (!current()) return false;
+      if (strict) rethrow;
+      supportContact = supportContact.unavailable;
+      effects.error(effects.message(cause));
+      changed();
+      return false;
     } finally {
       if (_realtimeLoads[this] == sequence) _realtimeLoads[this] = null;
     }
-    if (accepts(ticket) && sequence == directNavigationSequence) changed();
+    if (!current()) return false;
+    changed();
+    return true;
   }
 
   void invalidateRealtimeDirects() {
@@ -63,23 +86,22 @@ extension WorkspaceDirects on WorkspaceController {
       // Consent was given for this editor only. A late reply must not replace a new draft.
       toggleWorkspacePanel(WorkspacePanel.none);
     }
-    final panel = workspacePanel;
-    final selection = selectionRevision;
-    final section = navigationSection;
-    bool current() =>
-        accepts(ticket) &&
-        panel == workspacePanel &&
-        section == navigationSection &&
-        selection == selectionRevision;
+    final current = beginDirectOpen();
     try {
       final id = await api.openDirectMessage(candidate.id);
       if (!current()) return;
-      await refreshDirectMessages();
-      if (!current()) return;
+      if (!await refreshDirectsForOpen(current) || !current()) return;
       final conversation = directMessages
-          .where((value) => value.id == id)
+          .where(
+            (value) => value.id == id && value.participantId == candidate.id,
+          )
           .firstOrNull;
-      if (conversation != null) await openDirectConversation(conversation);
+      if (conversation == null) {
+        effects.error('Не удалось открыть диалог. Повторите попытку.');
+        changed();
+        return;
+      }
+      await openDirectConversation(conversation);
     } catch (cause) {
       if (current()) {
         effects.error(effects.message(cause));

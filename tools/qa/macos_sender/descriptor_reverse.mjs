@@ -76,10 +76,11 @@ try {
   assert.ok(report.initial.fresh_encoder_limits.length === 1)
   writeFileSync(out + '/web-sender-ready.json', JSON.stringify({ready: true, mode: 'motion', profile: 'P1080_60'}) + '\n')
   phase = 'await_native_reader_and_mode_update'
-  await page.waitForTimeout(motionSeconds * 1000)
+  // Independent counter baselines before and after the descriptor change.
+  report.motion_intervals = await page.evaluate(n => window.descriptorSender.collect(n), motionSeconds)
   report.updated = await page.evaluate(() => window.descriptorSender.metadata('text'))
   assert.equal(report.updated.mode, 'text')
-  await page.waitForTimeout((seconds - motionSeconds) * 1000)
+  report.text_intervals = await page.evaluate(n => window.descriptorSender.collect(n), seconds - motionSeconds)
   report.last = await page.evaluate(() => window.descriptorSender.sample())
   assert.ok(report.last.generatedFrames > report.initial.generatedFrames, 'Current synthetic source did not advance')
   assert.ok(report.metadata_HTTP_statuses.length >= 2 && report.metadata_HTTP_statuses.every(value => value === 204))

@@ -8,6 +8,8 @@ import 'package:livekit_client/livekit_client.dart';
 
 import '../services/screen_share_metrics.dart';
 import '../features/screen/receiver_metrics/models.dart';
+import '../features/screen/receiver_telemetry/feed.dart';
+import '../features/screen/receiver_telemetry/selection.dart';
 import '../features/screen/receiver_metrics/compare.dart';
 import '../features/screen/receiver_metrics/read.dart';
 import '../features/screen/sender_metadata/descriptor.dart';
@@ -21,6 +23,8 @@ import 'screen_packet_loss.dart';
 export '../features/screen/receiver_metrics/models.dart';
 export '../features/screen/receiver_metrics/compare.dart';
 
+part 'screen_receiver_diagnostics/rows.dart';
+
 class ScreenReceiverDiagnostics extends StatefulWidget {
   const ScreenReceiverDiagnostics({
     super.key,
@@ -32,6 +36,7 @@ class ScreenReceiverDiagnostics extends StatefulWidget {
     this.onReport,
     this.sourceTrackName,
     this.senderReport,
+    this.senderTelemetry,
     this.senderSampledAt,
     this.senderDescriptorJson,
     this.expectedSenderOrigin,
@@ -53,6 +58,7 @@ class ScreenReceiverDiagnostics extends StatefulWidget {
   final Future<void> Function(Map<String, Object> report)? onReport;
   final String? sourceTrackName;
   final ScreenShareSenderReport? senderReport;
+  final ScreenTelemetryFeed? senderTelemetry;
   final DateTime? senderSampledAt;
   final String? senderDescriptorJson;
   final String? expectedSenderOrigin;
@@ -94,6 +100,16 @@ class _ScreenReceiverDiagnosticsState extends State<ScreenReceiverDiagnostics>
   ScreenShareSenderDescriptor? _publicationFloor;
   bool _floorRequiresNewGeneration = false;
   DateTime? _descriptorReceivedAt;
+  late final _measurements = SelectedSenderMeasurements(() {
+    if (mounted && _popoverOpen) setState(() {});
+  });
+
+  void _bindMeasurements() => _measurements.bind(
+    widget.isLocal || !_appVisible ? null : widget.senderTelemetry,
+    widget.selectedStreamId,
+    widget.publicationKey,
+    _senderDescriptor,
+  );
 
   @override
   void initState() {
@@ -101,6 +117,7 @@ class _ScreenReceiverDiagnosticsState extends State<ScreenReceiverDiagnostics>
     WidgetsBinding.instance.addObserver(this);
     _senderDescriptor = _parseSenderDescriptor();
     _descriptorReceivedAt = _senderDescriptor == null ? null : DateTime.now();
+    _bindMeasurements();
     _restartSampling();
   }
 
@@ -157,6 +174,7 @@ class _ScreenReceiverDiagnosticsState extends State<ScreenReceiverDiagnostics>
         _descriptorReceivedAt = DateTime.now();
       }
     }
+    _bindMeasurements();
     if (oldWidget.track != widget.track ||
         oldWidget.isLocal != widget.isLocal ||
         oldWidget.reportEnabled != widget.reportEnabled ||
@@ -185,6 +203,7 @@ class _ScreenReceiverDiagnosticsState extends State<ScreenReceiverDiagnostics>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _measurements.dispose();
     _timer?.cancel();
     _reportTimer?.cancel();
     final receiver = widget.track?.receiver;
@@ -197,6 +216,8 @@ class _ScreenReceiverDiagnosticsState extends State<ScreenReceiverDiagnostics>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _appVisible = state == AppLifecycleState.resumed;
+    _bindMeasurements();
+    if (_popoverOpen) setState(() {});
   }
 
   void _togglePopover() {
@@ -491,10 +512,8 @@ class _ScreenReceiverDiagnosticsState extends State<ScreenReceiverDiagnostics>
                                   DateTime.now(),
                                 ),
                               ),
-                              const _DiagnosticRow(
-                                label: 'Измерено у отправителя',
-                                value: 'Нет данных',
-                              ),
+                              for (final row in _measurements.rows.entries)
+                                _DiagnosticRow(label: row.key, value: row.value),
                             ],
                             if (widget.isLocal) ...[
                               for (final entry
@@ -678,99 +697,3 @@ String _screenShareTargetProfile(String? trackName) {
       ? 'Нет данных от источника'
       : '${match.group(1)}p · ${match.group(2)} FPS';
 }
-
-class _DiagnosticRow extends StatelessWidget {
-  const _DiagnosticRow({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 6),
-    child: Row(
-      children: [
-        Expanded(
-          child: Text(
-            label,
-            style: const TextStyle(
-              color: GcColors.muted,
-              fontSize: 12,
-              height: 1.3,
-            ),
-          ),
-        ),
-        const SizedBox(width: 12),
-        Flexible(
-          child: Text(
-            value,
-            textAlign: TextAlign.end,
-            style: const TextStyle(
-              color: GcColors.textSecondary,
-              fontSize: 12,
-              height: 1.3,
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
-}
-
-List<Widget> _senderRows(ScreenShareSenderReport? report) => [
-  _DiagnosticRow(
-    label: 'Отправляется',
-    value: report?.frameWidth == null || report?.frameHeight == null
-        ? 'Нет данных'
-        : '${report!.frameWidth} × ${report.frameHeight}',
-  ),
-  _DiagnosticRow(
-    label: 'Кодируется',
-    value: _formatMetric(report?.encodedFps, 'FPS'),
-  ),
-  _DiagnosticRow(
-    label: 'Отправлено',
-    value: _formatMetric(report?.bitrateKbps, 'кбит/с'),
-  ),
-  _DiagnosticRow(
-    label: 'RTT',
-    value: _formatMetric(report?.roundTripTimeMs, 'мс'),
-  ),
-];
-
-String _formatResolution(ScreenReceiverSnapshot? sample) {
-  if (sample == null ||
-      !_finiteNonNegative(sample.frameWidth) ||
-      !_finiteNonNegative(sample.frameHeight)) {
-    return 'Нет данных';
-  }
-  final fps = _finiteNonNegative(sample.framesPerSecond)
-      ? ' · ${sample.framesPerSecond!.round()} FPS'
-      : '';
-  return '${sample.frameWidth!.round()} × ${sample.frameHeight!.round()}$fps';
-}
-
-String _formatMetric(double? value, [String unit = '']) {
-  if (!_finiteNonNegative(value)) return 'Нет данных';
-  final rendered = value! % 1 == 0
-      ? value.toInt().toString()
-      : value.toStringAsFixed(1);
-  return unit.isEmpty ? rendered : '$rendered $unit';
-}
-
-String _formatTime(DateTime dateTime) =>
-    '${dateTime.hour.toString().padLeft(2, '0')}:${dateTime.minute.toString().padLeft(2, '0')}:${dateTime.second.toString().padLeft(2, '0')}';
-
-String? _boundedReceiverDetail(String? value) {
-  final normalized = value?.trim().replaceAll(
-    RegExp(r'[\u0000-\u001f\u007f]'),
-    '',
-  );
-  if (normalized == null || normalized.isEmpty) return null;
-  return normalized.length <= 64
-      ? normalized
-      : '${normalized.substring(0, 61)}…';
-}
-
-bool _finiteNonNegative(double? value) =>
-    value != null && value.isFinite && value >= 0;

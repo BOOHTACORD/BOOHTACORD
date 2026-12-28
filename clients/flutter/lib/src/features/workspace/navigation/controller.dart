@@ -1,9 +1,33 @@
 import '../../../models.dart';
 import '../lifecycle/controller.dart';
 
+final _directRequests = Expando<Object>();
+
 extension WorkspaceNavigation on WorkspaceController {
+  // A return to the same panel or conversation is still a new user choice.
+  void cancelDirectOpen() => _directRequests[this] = null;
+
+  bool Function() beginDirectOpen() {
+    final request = Object();
+    _directRequests[this] = request;
+    final owner = api.transport.session.telemetry.snapshot();
+    final ticket = scope.capture();
+    final panel = workspacePanel;
+    final selection = selectionRevision;
+    final section = navigationSection;
+    return () =>
+        accepts(ticket) &&
+        _directRequests[this] == request &&
+        api.transport.session.telemetry.current(owner) &&
+        panel == workspacePanel &&
+        section == navigationSection &&
+        selection == selectionRevision;
+  }
+
   void toggleWorkspacePanel(WorkspacePanel panel) {
-    workspacePanel = workspacePanel == panel ? WorkspacePanel.none : panel;
+    final next = workspacePanel == panel ? WorkspacePanel.none : panel;
+    if (workspacePanel != next) cancelDirectOpen();
+    workspacePanel = next;
     effects.error(null);
     if (workspacePanel == WorkspacePanel.audio) {
       lastSettingsAudio = true;
@@ -16,6 +40,7 @@ extension WorkspaceNavigation on WorkspaceController {
 
   Future<void> showDirectMessages() async {
     if (!accepts(scope.capture())) return;
+    cancelDirectOpen();
     effects.invalidateText();
     workspacePanel = WorkspacePanel.none;
     navigationSection = NavigationSection.directMessages;
@@ -26,6 +51,7 @@ extension WorkspaceNavigation on WorkspaceController {
   }
 
   void showChannels() {
+    cancelDirectOpen();
     workspacePanel = WorkspacePanel.none;
     navigationSection = NavigationSection.channels;
     selectedDirectMessage = null;
@@ -42,6 +68,7 @@ extension WorkspaceNavigation on WorkspaceController {
     bool Function()? socketCurrent,
   }) async {
     if (!accepts(scope.capture())) return;
+    if (socketCurrent == null) cancelDirectOpen();
     workspacePanel = WorkspacePanel.none;
     navigationSection = NavigationSection.channels;
     selectedDirectMessage = null;
@@ -51,6 +78,7 @@ extension WorkspaceNavigation on WorkspaceController {
 
   Future<void> openDirectConversation(DirectConversation conversation) async {
     if (!accepts(scope.capture())) return;
+    cancelDirectOpen();
     effects.invalidateText();
     workspacePanel = WorkspacePanel.none;
     navigationSection = NavigationSection.directMessages;

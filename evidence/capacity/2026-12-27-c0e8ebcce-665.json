@@ -1,0 +1,72 @@
+{
+  "active_leases_after_leave": 0,
+  "actors": 10,
+  "cleanup_failures": 0,
+  "dmMessages": 5,
+  "dm_readback_p95_ms": 175,
+  "dm_ws_p95_ms": 86,
+  "elapsed_ms": 5007,
+  "environment": {
+    "engine_cpus": 20,
+    "engine_memory_bytes": 67300356096,
+    "services": {
+      "api": {
+        "cpu_period_us": 0,
+        "cpu_quota_us": 0,
+        "cpuset": "",
+        "image": "sha256:505e57e3dc34ffe08207e018a6998fb9228eadde10fa6a0191cf562262aba744",
+        "memory_bytes": 1073741824,
+        "nano_cpus": 2000000000,
+        "pids_limit": null
+      },
+      "db": {
+        "cpu_period_us": 0,
+        "cpu_quota_us": 0,
+        "cpuset": "",
+        "image": "sha256:ef257d85f76e48da1c64832459b59fcaba1a4dac97bf5d7450c77753542eee94",
+        "memory_bytes": 1073741824,
+        "nano_cpus": 2000000000,
+        "pids_limit": null
+      },
+      "sfu": {
+        "cpu_period_us": 0,
+        "cpu_quota_us": 0,
+        "cpuset": "",
+        "image": "sha256:6fd3b7088874c4d119160dd688798dfec852bc014786d392caad15f6f63912a3",
+        "memory_bytes": 1073741824,
+        "nano_cpus": 2000000000,
+        "pids_limit": null
+      }
+    }
+  },
+  "full_capacity": "NOT_RUN",
+  "generator": {
+    "chromium_cpu_ms": null,
+    "chromium_fds_end": 996,
+    "chromium_matched": 14,
+    "chromium_matched_cpu_ms": 5830,
+    "chromium_processes_end": 14,
+    "chromium_processes_start": 15,
+    "chromium_rss_end_bytes": 2602340352,
+    "interval_ms": 5025,
+    "node_cpu_ms": 261,
+    "node_rss_end_bytes": 191385600,
+    "rtp_actors": 9,
+    "rtp_rx_bytes": 647854,
+    "rtp_tx_bytes": 811212
+  },
+  "join_p95_ms": 2325,
+  "listenersAdvancing": 4,
+  "login_backoffs_ms": [],
+  "outcome": "DIAGNOSTIC_PASS",
+  "owned_resources_removed": true,
+  "profile": "voice-diagnostic-10-activity-reconnect",
+  "reconnect_ms": 3036,
+  "remaining_owned_resource_count": 0,
+  "rooms": 5,
+  "sendersAdvancing": 5,
+  "source_revision": "c0e8ebcceb4e4cf6fa386d2afe05c695df4fabc6",
+  "textMessages": 5,
+  "text_readback_p95_ms": 166,
+  "text_ws_p95_ms": 87
+}

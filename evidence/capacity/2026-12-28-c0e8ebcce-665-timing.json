@@ -1,0 +1,74 @@
+{
+  "active_leases_after_leave": 0,
+  "actors": 10,
+  "audio_confirmed_ms": 3282,
+  "cleanup_failures": 0,
+  "dmMessages": 5,
+  "dm_readback_p95_ms": 79,
+  "dm_ws_p95_ms": 60,
+  "elapsed_ms": 5003,
+  "environment": {
+    "engine_cpus": 20,
+    "engine_memory_bytes": 67300356096,
+    "services": {
+      "api": {
+        "cpu_period_us": 0,
+        "cpu_quota_us": 0,
+        "cpuset": "",
+        "image": "sha256:36d6583ed48d8eef0dd03ece81496ccc54a679ba33800fda58e9e9dd46498d22",
+        "memory_bytes": 1073741824,
+        "nano_cpus": 2000000000,
+        "pids_limit": null
+      },
+      "db": {
+        "cpu_period_us": 0,
+        "cpu_quota_us": 0,
+        "cpuset": "",
+        "image": "sha256:ef257d85f76e48da1c64832459b59fcaba1a4dac97bf5d7450c77753542eee94",
+        "memory_bytes": 1073741824,
+        "nano_cpus": 2000000000,
+        "pids_limit": null
+      },
+      "sfu": {
+        "cpu_period_us": 0,
+        "cpu_quota_us": 0,
+        "cpuset": "",
+        "image": "sha256:6fd3b7088874c4d119160dd688798dfec852bc014786d392caad15f6f63912a3",
+        "memory_bytes": 1073741824,
+        "nano_cpus": 2000000000,
+        "pids_limit": null
+      }
+    }
+  },
+  "full_capacity": "NOT_RUN",
+  "generator": {
+    "chromium_cpu_ms": null,
+    "chromium_fds_end": 997,
+    "chromium_matched": 14,
+    "chromium_matched_cpu_ms": 3980,
+    "chromium_processes_end": 14,
+    "chromium_processes_start": 15,
+    "chromium_rss_end_bytes": 2613977088,
+    "interval_ms": 5010,
+    "node_cpu_ms": 167,
+    "node_rss_end_bytes": 191492096,
+    "rtp_actors": 9,
+    "rtp_rx_bytes": 643418,
+    "rtp_tx_bytes": 807727
+  },
+  "join_p95_ms": 386,
+  "listenersAdvancing": 4,
+  "login_backoffs_ms": [],
+  "outcome": "DIAGNOSTIC_PASS",
+  "owned_resources_removed": true,
+  "profile": "voice-diagnostic-10-activity-reconnect",
+  "reconnect_clock": "monotonic",
+  "reconnect_ms": 3030,
+  "remaining_owned_resource_count": 0,
+  "rooms": 5,
+  "sendersAdvancing": 5,
+  "source_revision": "c0e8ebcceb4e4cf6fa386d2afe05c695df4fabc6",
+  "textMessages": 5,
+  "text_readback_p95_ms": 80,
+  "text_ws_p95_ms": 60
+}

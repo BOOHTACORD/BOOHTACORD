@@ -12,7 +12,9 @@ import 'package:boohtacord_desktop/src/services/audio_preferences.dart';
 
 import '../issue689_support.dart';
 import '../local_qa_test.dart' show QaTls;
+import 'build_identity.dart';
 import 'observe.dart';
+import 'continuity.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -35,6 +37,9 @@ void main() {
         'Owned lab, synthetic peers and controlled microphone required',
       );
     }
+    final build = await tester.runAsync(probeBuild);
+    expect(build, isNotNull);
+    debugPrint(jsonEncode({'engine': engine, 'build': build}));
     final previous = HttpOverrides.current;
     HttpOverrides.global = QaTls(pin);
     addTearDown(() => HttpOverrides.global = previous);
@@ -77,18 +82,30 @@ void main() {
             app.microphoneControlsRuntime.status == 'active',
       );
       final room = app.room!;
-      for (final gain in [100.0, 0.0, 100.0]) {
-        final rows = await tester.runAsync(
-          () => observeGain(app, room, engine, gain),
-        );
-        expect(rows, isNotNull);
-        debugPrint(
-          jsonEncode({'engine': engine, 'gain': gain, 'meters': rows}),
-        );
-        expect(rows!.first['nonzero'], gain == 0 ? equals(0) : greaterThan(0));
-        for (final peer in rows.skip(1)) {
-          expect(peer['nonzero'], greaterThan(0));
+      final series = ProbeContinuity();
+      final listener = room.createListener()..listen(series.onEvent);
+      try {
+        num? firstTone;
+        for (final gain in [100.0, 0.0, 100.0]) {
+          final rows = await tester.runAsync(
+            () => observeGain(app, room, engine, gain, series),
+          );
+          expect(rows, isNotNull);
+          expect(rows!.first['fixture_hz'], 0);
+          final frequencies = rows.skip(1).map((peer) => peer['fixture_hz']);
+          expect(frequencies, unorderedEquals([440, 660]));
+          firstTone ??= frequencies.first;
+          expect(frequencies.first, firstTone);
+          debugPrint(
+            jsonEncode({'engine': engine, 'gain': gain, 'meters': rows}),
+          );
+          expect(rows.first['nonzero'], gain == 0 ? equals(0) : greaterThan(0));
+          for (final peer in rows.skip(1)) {
+            expect(peer['nonzero'], greaterThan(0));
+          }
         }
+      } finally {
+        await listener.dispose();
       }
     } finally {
       await tester.runAsync(app.leaveVoice);

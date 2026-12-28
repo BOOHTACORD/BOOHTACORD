@@ -1,0 +1,198 @@
+{
+  "active_leases_after_leave": 0,
+  "actors": 100,
+  "cleanup_failures": 0,
+  "dmMessages": 5,
+  "dm_readback_p95_ms": 2666,
+  "dm_ws_p95_ms": 812,
+  "elapsed_ms": 30032,
+  "environment": {
+    "engine_cpus": 20,
+    "engine_memory_bytes": 67300356096,
+    "services": {
+      "api": {
+        "cpu_period_us": 0,
+        "cpu_quota_us": 0,
+        "cpuset": "",
+        "image": "sha256:653a303186ba180a7329231ac98c9aaf332e9d16cffa9535f3137c790612e18a",
+        "memory_bytes": 1073741824,
+        "nano_cpus": 2000000000,
+        "pids_limit": null
+      },
+      "db": {
+        "cpu_period_us": 0,
+        "cpu_quota_us": 0,
+        "cpuset": "",
+        "image": "sha256:ef257d85f76e48da1c64832459b59fcaba1a4dac97bf5d7450c77753542eee94",
+        "memory_bytes": 1073741824,
+        "nano_cpus": 2000000000,
+        "pids_limit": null
+      },
+      "sfu": {
+        "cpu_period_us": 0,
+        "cpu_quota_us": 0,
+        "cpuset": "",
+        "image": "sha256:6fd3b7088874c4d119160dd688798dfec852bc014786d392caad15f6f63912a3",
+        "memory_bytes": 1073741824,
+        "nano_cpus": 2000000000,
+        "pids_limit": null
+      }
+    }
+  },
+  "full_capacity": "NOT_RUN",
+  "generator": {
+    "chromium_cpu_ms": null,
+    "chromium_fds_end": 9283,
+    "chromium_matched": 104,
+    "chromium_matched_cpu_ms": 238900,
+    "chromium_processes_end": 104,
+    "chromium_processes_start": 105,
+    "chromium_rss_end_bytes": 23659532288,
+    "interval_ms": 30174,
+    "node_cpu_ms": 8651,
+    "node_rss_end_bytes": 747765760,
+    "rtp_actors": 99,
+    "rtp_rx_bytes": 90614842,
+    "rtp_tx_bytes": 4818673
+  },
+  "join_p95_ms": 885,
+  "listenersAdvancing": 94,
+  "login_backoffs_ms": [],
+  "outcome": "DIAGNOSTIC_PASS",
+  "owned_resources_removed": true,
+  "profile": "voice-diagnostic-100-activity-reconnect",
+  "reconnect_ms": 5794,
+  "remaining_owned_resource_count": 0,
+  "resource_clock": "host_monotonic_ms",
+  "resource_samples": [
+    {
+      "end_ms": 37356351,
+      "services": {
+        "api": {
+          "cpu_percent": 44.52,
+          "memory_limit_bytes": 1073741824,
+          "memory_usage_bytes": 69719818,
+          "network_rx_bytes": 869000000,
+          "network_tx_bytes": 251000000,
+          "pids": 10
+        },
+        "db": {
+          "cpu_percent": 186.22,
+          "memory_limit_bytes": 1073741824,
+          "memory_usage_bytes": 522295706,
+          "network_rx_bytes": 120000000,
+          "network_tx_bytes": 567000000,
+          "pids": 26
+        },
+        "sfu": {
+          "cpu_percent": 31.58,
+          "memory_limit_bytes": 1073741824,
+          "memory_usage_bytes": 239599616,
+          "network_rx_bytes": 144000000,
+          "network_tx_bytes": 1740000000,
+          "pids": 10
+        }
+      },
+      "start_ms": 37352619
+    },
+    {
+      "end_ms": 37364428,
+      "services": {
+        "api": {
+          "cpu_percent": 4.77,
+          "memory_limit_bytes": 1073741824,
+          "memory_usage_bytes": 58468598,
+          "network_rx_bytes": 885000000,
+          "network_tx_bytes": 257000000,
+          "pids": 10
+        },
+        "db": {
+          "cpu_percent": 4.98,
+          "memory_limit_bytes": 1073741824,
+          "memory_usage_bytes": 566860186,
+          "network_rx_bytes": 122000000,
+          "network_tx_bytes": 580000000,
+          "pids": 26
+        },
+        "sfu": {
+          "cpu_percent": 27.12,
+          "memory_limit_bytes": 1073741824,
+          "memory_usage_bytes": 240228762,
+          "network_rx_bytes": 146000000,
+          "network_tx_bytes": 1770000000,
+          "pids": 10
+        }
+      },
+      "start_ms": 37361353
+    },
+    {
+      "end_ms": 37372435,
+      "services": {
+        "api": {
+          "cpu_percent": 6.26,
+          "memory_limit_bytes": 1073741824,
+          "memory_usage_bytes": 63868764,
+          "network_rx_bytes": 896000000,
+          "network_tx_bytes": 259000000,
+          "pids": 10
+        },
+        "db": {
+          "cpu_percent": 12.78,
+          "memory_limit_bytes": 1073741824,
+          "memory_usage_bytes": 567384474,
+          "network_rx_bytes": 124000000,
+          "network_tx_bytes": 586000000,
+          "pids": 26
+        },
+        "sfu": {
+          "cpu_percent": 33.29,
+          "memory_limit_bytes": 1073741824,
+          "memory_usage_bytes": 240123904,
+          "network_rx_bytes": 148000000,
+          "network_tx_bytes": 1790000000,
+          "pids": 10
+        }
+      },
+      "start_ms": 37369429
+    },
+    {
+      "end_ms": 37380641,
+      "services": {
+        "api": {
+          "cpu_percent": 11.77,
+          "memory_limit_bytes": 1073741824,
+          "memory_usage_bytes": 62558044,
+          "network_rx_bytes": 908000000,
+          "network_tx_bytes": 262000000,
+          "pids": 10
+        },
+        "db": {
+          "cpu_percent": 33.93,
+          "memory_limit_bytes": 1073741824,
+          "memory_usage_bytes": 568013619,
+          "network_rx_bytes": 125000000,
+          "network_tx_bytes": 593000000,
+          "pids": 26
+        },
+        "sfu": {
+          "cpu_percent": 28.34,
+          "memory_limit_bytes": 1073741824,
+          "memory_usage_bytes": 239599616,
+          "network_rx_bytes": 150000000,
+          "network_tx_bytes": 1820000000,
+          "pids": 10
+        }
+      },
+      "start_ms": 37377435
+    }
+  ],
+  "resource_window_end_ms": 37381397,
+  "resource_window_start_ms": 37351366,
+  "rooms": 5,
+  "sendersAdvancing": 5,
+  "source_revision": "c0e8ebcceb4e4cf6fa386d2afe05c695df4fabc6",
+  "textMessages": 5,
+  "text_readback_p95_ms": 2687,
+  "text_ws_p95_ms": 798,
+  "wall_clock_delta_ms": 2649
+}

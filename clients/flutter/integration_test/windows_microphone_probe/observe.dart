@@ -5,61 +5,35 @@ import 'package:flutter/services.dart';
 import 'package:livekit_client/livekit_client.dart' as lk;
 import 'package:boohtacord_desktop/src/app_state.dart';
 
+import 'continuity.dart';
+
 const _bridge = MethodChannel('livekit_client');
-
-String _microphone(lk.Participant participant) {
-  final publication = participant.getTrackPublicationBySource(
-    lk.TrackSource.microphone,
-  );
-  final track = publication?.track;
-  final id = track?.mediaStreamTrack.id;
-  if (publication == null ||
-      publication.source != lk.TrackSource.microphone ||
-      !publication.subscribed ||
-      publication.muted ||
-      track == null ||
-      track.muted ||
-      !track.mediaStreamTrack.enabled ||
-      id == null ||
-      id.isEmpty) {
-    throw StateError('Expected an active published microphone');
-  }
-  return id;
-}
-
-Map<String, String> _sources(lk.Room room) {
-  if (room.connectionState != lk.ConnectionState.connected ||
-      room.remoteParticipants.length != 2 ||
-      room.localParticipant == null) {
-    throw StateError('Expected one connected publisher and two peers');
-  }
-  final peers = room.remoteParticipants.values.toList();
-  return {
-    'local': _microphone(room.localParticipant!),
-    'first': _microphone(peers.first),
-    'second': _microphone(peers.last),
-  };
-}
 
 Future<List<Map<String, num>>> observeGain(
   AppState app,
   lk.Room room,
   String engine,
   double percent,
+  ProbeContinuity series,
 ) async {
   if (!Platform.isWindows || !kDebugMode || app.room != room) {
     throw StateError('Expected the original Windows QA room');
   }
   await app.updateMicrophoneSettings(microphoneGainPercent: percent);
   await Future<void>.delayed(const Duration(seconds: 1));
-  final ids = _sources(room);
-  final before = app.noiseSuppressionRuntime;
-  if (before.effectiveMode != engine ||
-      app.audioProcessing.autoGainControl ||
-      app.microphoneSettings.microphoneGainPercent != percent ||
-      app.microphoneControlsRuntime.status != 'active') {
-    throw StateError('Requested processor and manual gain must be active');
+  Map<String, String> checkRoom() {
+    if (!identical(app.room, room) ||
+        app.audioProcessing.autoGainControl ||
+        app.microphoneSettings.microphoneGainPercent != percent ||
+        app.microphoneControlsRuntime.status != 'active' ||
+        app.noiseSuppressionRuntime.effectiveMode != engine) {
+      throw StateError('Expected original QA room, processor and manual gain');
+    }
+    return series.sources(room);
   }
+
+  final ids = checkRoom();
+  final before = app.noiseSuppressionRuntime;
   final generation = await _bridge.invokeMethod<int>('qaBeginMicProbe', ids);
   if (generation == null) throw StateError('No native probe');
   final args = {'generation': generation};
@@ -72,26 +46,24 @@ Future<List<Map<String, num>>> observeGain(
   late final List<dynamic>? result;
   try {
     await Future<void>.delayed(const Duration(milliseconds: 300));
-    if (app.room != room || !mapEquals(ids, _sources(room))) {
-      throw StateError('Room or microphone changed before measurement');
-    }
+    checkRoom();
     await switchGate('qaOpenMicProbe');
     for (var i = 0; i < 20; i++) {
       await Future<void>.delayed(const Duration(milliseconds: 100));
-      if (app.room != room || !mapEquals(ids, _sources(room))) {
-        throw StateError('Room or microphone changed during measurement');
-      }
+      checkRoom();
+      // Opening the same generation rechecks native identity and cannot reopen
+      // a closed window, even if a replacement track reuses the Dart ID.
+      await switchGate('qaOpenMicProbe');
     }
     await switchGate('qaCloseMicProbe');
     await Future<void>.delayed(const Duration(milliseconds: 300));
   } finally {
     result = await _bridge.invokeListMethod<dynamic>('qaFinishMicProbe', args);
   }
+  checkRoom();
   final after = app.noiseSuppressionRuntime;
-  if (after.effectiveMode != engine ||
-      after.processedFrames <= before.processedFrames ||
+  if (after.processedFrames <= before.processedFrames ||
       after.fallbackFrames != before.fallbackFrames ||
-      app.microphoneControlsRuntime.status != 'active' ||
       result?.length != 3) {
     throw StateError('Incomplete processing or fallback during measurement');
   }

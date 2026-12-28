@@ -36,7 +36,8 @@ def exercise(stack, work, engine, report):
             if peers.poll() is not None:
                 raise RuntimeError('peer-early-exit')
             if engine:
-                report['measurements'] = run_windows(work, stack.password, room, engine)
+                windows, build = run_windows(work, stack.password, room, engine)
+                report.update(measurements=windows, windows_build=build)
         finally:
             (work / 'stop').touch()
             if peers.wait():
