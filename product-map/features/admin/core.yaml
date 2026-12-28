@@ -1,5 +1,11 @@
 {
   "components": [
+    {"id": "cmp.flutter.voice_closure_feedback", "paths": [
+      "clients/flutter/lib/src/features/admin/topology/voice_feedback.dart",
+      "clients/flutter/lib/src/features/admin/voice_admission/closure.dart",
+      "clients/flutter/lib/src/screens/admin_ui/build/channel_feedback.dart",
+      "clients/flutter/lib/src/widgets/topology_actions/confirm_delete.dart"
+    ]},
     {"id": "cmp.flutter.channel_tasks", "paths": [
       "clients/flutter/lib/src/screens/admin_ui/build/channel_command.dart",
       "clients/flutter/lib/src/screens/admin_ui/build/channel_tasks.dart"
@@ -123,7 +129,7 @@
       "target_revision": null,
       "behavior_revisions": [],
       "parity_ids": [],
-      "components": ["cmp.web.topology_remove_feedback", "cmp.web.voice_closure_feedback"],
+      "components": ["cmp.flutter.voice_closure_feedback", "cmp.web.topology_remove_feedback", "cmp.web.voice_closure_feedback"],
       "platforms": {
         "web": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
         "windows": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},

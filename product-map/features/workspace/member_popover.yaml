@@ -1,5 +1,13 @@
 {
   "components": [
+    {"id": "cmp.flutter.participant_menu_actions", "paths": [
+      "clients/flutter/lib/src/screens/workspace_ui/member_profile_popover/build_popover/profile_content/column/moderation.dart",
+      "clients/flutter/lib/src/screens/workspace_ui/member_profile_popover/kick/request.dart",
+      "clients/flutter/lib/src/screens/workspace_ui/participant_actions/anchor.dart",
+      "clients/flutter/lib/src/screens/workspace_ui/participant_actions/commands.dart",
+      "clients/flutter/lib/src/screens/workspace_ui/participant_actions/social.dart",
+      "clients/flutter/lib/src/screens/workspace_ui/participant_actions/surface.dart"
+    ]},
     {"id": "cmp.flutter.member_kick_feedback", "paths": [
       "clients/flutter/lib/src/screens/workspace_ui/member_profile_popover/kick/feedback.dart"
     ]},
@@ -74,6 +82,7 @@
       "behavior_revisions": [],
       "parity_ids": [],
       "components": [
+        "cmp.flutter.participant_menu_actions",
         "cmp.flutter.member_kick_feedback",
         "cmp.web.member_popover",
         "cmp.web.participant_menu_actions",
