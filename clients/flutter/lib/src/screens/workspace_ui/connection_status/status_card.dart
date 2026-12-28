@@ -14,6 +14,8 @@ Widget _statusCard(
     VoicePhase.error => _StatusTone.unavailable,
     _ => _StatusTone.inactive,
   };
+  final dockAnnouncesVoice =
+      widget.voiceInDock && voiceTone == _StatusTone.reconnecting;
   final rosterTone = switch (widget.rosterPhase) {
     VoiceRosterPhase.fresh => _StatusTone.connected,
     VoiceRosterPhase.stale when widget.rosterRetained =>
@@ -72,17 +74,17 @@ Widget _statusCard(
           label: switch (widget.voicePhase) {
             VoicePhase.connected || VoicePhase.listener => 'Голос подключён',
             VoicePhase.joining =>
-              largeText
+              largeText || dockAnnouncesVoice
                   ? 'Входим в голосовой канал'
                   : 'Подключаемся к голосовому каналу',
             VoicePhase.reconnecting =>
-              largeText
+              largeText || dockAnnouncesVoice
                   ? 'Возвращаем голосовую связь'
                   : 'Восстанавливаем голосовое соединение',
             _ => 'Голос не подключён',
           },
           tone: voiceTone,
-          liveRegion: true,
+          liveRegion: !dockAnnouncesVoice,
         ),
         const SizedBox(height: 8),
         _ConnectionStatusItem(

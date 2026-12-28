@@ -14,6 +14,7 @@ class SidebarStatus extends StatelessWidget {
         chatConnected: state.realtime.connected,
         chatConnecting:
             state.realtime.connecting || state.realtime.socket != null,
+        voiceInDock: state.voiceChannel != null,
         voicePhase:
             state.voicePhase == VoicePhase.joining &&
                 state.voice.voiceRecoveryActive

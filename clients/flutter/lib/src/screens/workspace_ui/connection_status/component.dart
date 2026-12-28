@@ -15,6 +15,7 @@ class WorkspaceConnectionStatus extends StatefulWidget {
     required this.chatConnected,
     required this.chatConnecting,
     required this.voicePhase,
+    this.voiceInDock = false,
     this.voiceStatusDismissedAfterLeave = false,
     required this.rosterPhase,
     required this.rosterRetained,
@@ -27,6 +28,7 @@ class WorkspaceConnectionStatus extends StatefulWidget {
   final bool chatConnected;
   final bool chatConnecting;
   final VoicePhase voicePhase;
+  final bool voiceInDock;
   final bool voiceStatusDismissedAfterLeave;
   final VoiceRosterPhase rosterPhase;
   final bool rosterRetained;
