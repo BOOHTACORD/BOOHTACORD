@@ -43,9 +43,10 @@
   .workspace-main-panel--profile .profile-avatar-row > .profile-secondary-button { grid-column: 2; justify-self: start; }
   .workspace-main-panel--profile .profile-upload-button { box-sizing: border-box; max-width: 100%; min-height: 44px; text-align: center; white-space: normal; }
   .workspace-main-panel--profile .profile-form input { font-size: 1rem; }
+  .workspace-main-panel--profile .profile-settings { scroll-padding-block: 8px; }
   .workspace-main-panel--profile .profile-savebar { position: static; height: auto; min-height: 0; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
   .workspace-main-panel--profile .profile-savebar > span[role="status"] { flex-basis: 100%; }
-  .workspace-main-panel--profile .profile-savebar button { min-height: 44px; flex: 1; }
+  .workspace-main-panel--profile .profile-savebar button { min-height: 44px; flex: 1 1 7em; }
 }
 
 .workspace-main-panel--profile .profile-savebar button.profile-secondary-button { color: var(--gc-text-primary); border-color: var(--gc-border-control); background: var(--gc-surface-raised); }

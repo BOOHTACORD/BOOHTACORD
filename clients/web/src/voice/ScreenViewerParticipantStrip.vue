@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { useViewerRosterNames } from './viewer_roster_names'
 import { avatarBackground, avatarForeground } from '../design/avatar_color'
 import { useAuthorDirectory } from '../identity/author_directory'
 import type { ScreenViewerCard } from './screen_viewer_controller'
@@ -26,9 +26,9 @@ const emit = defineEmits<{
   openParticipantProfile: [accountID: string, initiator: HTMLElement]
 }>()
 const authors = useAuthorDirectory()
-const roster = ref<HTMLUListElement | null>(null)
-const overflowingNames = ref<Set<string>>(new Set())
-let nameResizeObserver: ResizeObserver | null = null
+const { roster, isOverflowing, placeNameHints } = useViewerRosterNames(
+  () => [props.selfName, ...props.participants.map(participant => participant.name)].join('\u0000'),
+)
 
 function initial(name: string | null | undefined): string {
   return name?.trim().slice(0, 2).toLocaleUpperCase('ru-RU') || 'У'
@@ -99,33 +99,6 @@ function viewerTriggerClick(participant: VoiceVolumeParticipant, event: MouseEve
   event.stopPropagation()
   emit('openParticipantMenu', participant, triggerAnchor(event.currentTarget as HTMLElement))
 }
-
-function isOverflowing(key: string): boolean {
-  return overflowingNames.value.has(key)
-}
-
-function updateNameOverflow(): void {
-  const next = new Set<string>()
-  roster.value?.querySelectorAll<HTMLElement>('[data-roster-name]').forEach((name) => {
-    const key = name.dataset.rosterName
-    if (key && (name.scrollHeight > name.clientHeight + 1 || name.scrollWidth > name.clientWidth + 1)) next.add(key)
-  })
-  overflowingNames.value = next
-}
-
-function observeNames(element: HTMLUListElement | null): void {
-  nameResizeObserver?.disconnect()
-  nameResizeObserver = null
-  if (!element || typeof ResizeObserver === 'undefined') return
-  nameResizeObserver = new ResizeObserver(updateNameOverflow)
-  nameResizeObserver.observe(element)
-  element.querySelectorAll<HTMLElement>('[data-roster-name]').forEach((name) => nameResizeObserver?.observe(name))
-  void nextTick(updateNameOverflow)
-}
-
-watch(roster, observeNames, { flush: 'post' })
-watch(() => [props.selfName, ...props.participants.map((participant) => participant.name)].join('\u0000'), () => { void nextTick(updateNameOverflow) }, { flush: 'post' })
-onBeforeUnmount(() => nameResizeObserver?.disconnect())
 </script>
 
 <template>
@@ -138,7 +111,8 @@ onBeforeUnmount(() => nameResizeObserver?.disconnect())
         <span><span class="voice-viewer-watcher-count-label">Зрители · </span>{{ screenWatcherIds?.length ?? 0 }}</span>
       </span>
     </div>
-    <ul ref="roster" aria-label="Состав голосового канала" tabindex="0">
+    <ul ref="roster" aria-label="Состав голосового канала" tabindex="0"
+      @focusin="placeNameHints" @mouseover="placeNameHints" @scroll.passive="placeNameHints">
       <li class="voice-viewer-participant" :class="{ 'is-speaking': selfSpeaking && !selfDeafened && !selfMicrophoneMuted && !selfMicrophoneUnavailable }">
         <span class="voice-viewer-participant-avatar" :style="{ backgroundColor: avatarBackground(selfName ?? 'Вы'), color: avatarForeground(selfName ?? 'Вы') }" aria-hidden="true"><img v-if="avatarUrl(selfAccountId)" :src="avatarUrl(selfAccountId)" alt=""><template v-else>{{ initial(selfName) }}</template></span>
         <span class="voice-viewer-participant-name-wrap">

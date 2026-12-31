@@ -61,7 +61,7 @@ extension ConversationSend on ConversationController {
       snapshot: draft.withSendStatus,
       available: () => textAvailable(destination),
       visible: () => selectedChannel?.id == destination,
-      refresh: () => messages = withPendingText(destination, messages),
+      refresh: () => refreshTextSend(draft),
       sameDestination: (row) => row.channelId == destination,
       deliver: (active) => deliverText(draft, retry, active),
       confirm: (message) {

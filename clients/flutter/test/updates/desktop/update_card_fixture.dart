@@ -1,5 +1,8 @@
 import 'dart:io';
 
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+
 import 'package:boohtacord_desktop/src/features/updates/api.dart';
 import 'package:boohtacord_desktop/src/features/updates/controller.dart';
 import 'package:boohtacord_desktop/src/features/updates/identity.dart';
@@ -28,6 +31,7 @@ class UpdateCardFixture {
   );
   late TestDesktopCoordinator desktop;
   late UpdateController updates;
+  int checks = 0;
   UpdateCardFixture() {
     desktop = TestDesktopCoordinator(
       trust: ArtifactTrust({}),
@@ -41,7 +45,13 @@ class UpdateCardFixture {
       shutdown: () async {},
     );
     updates = UpdateController(
-      api: UpdateApi(baseUrl: () => 'https://invalid.local'),
+      api: UpdateApi(
+        baseUrl: () => 'https://invalid.local',
+        client: MockClient((_) async {
+          checks++;
+          return http.Response('', 503);
+        }),
+      ),
       identity: identity,
       desktop: desktop,
     );

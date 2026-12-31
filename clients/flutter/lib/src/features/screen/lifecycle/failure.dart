@@ -13,8 +13,9 @@ extension ScreenFailurePresentation on ScreenShareController {
     bool publishing,
     LocalVideoTrack? pending,
     Room room,
-    bool Function() active,
-  ) async {
+    bool Function() active, {
+    required VoidCallback onCancelled,
+  }) async {
     final cancelled =
         !publishing &&
         (cause is ScreenCaptureCancelled ||
@@ -38,6 +39,7 @@ extension ScreenFailurePresentation on ScreenShareController {
     if (active()) {
       await stopSampling();
       if (!active()) return;
+      if (cancelled) onCancelled();
       notice = cancelled
           ? 'Выбор источника отменён. Откройте демонстрацию снова, когда будете готовы.'
           : null;

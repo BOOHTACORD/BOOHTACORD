@@ -69,7 +69,10 @@ extension ConversationOutbox on ConversationController {
         // A realtime/history receipt wins even if HTTP later times out.
         if (!pending.containsKey(id)) return true;
         sendObservation.failed(id, cause);
-        if (!uncertainDelivery(cause)) blockedSendRetries.add(id);
+        // A temporary rate limit (including a throttled receipt lookup)
+        // allows a manual lookup-first retry with the same client ID.
+        final throttled = cause is ApiFailure && cause.status == 429;
+        if (!throttled && !uncertainDelivery(cause)) blockedSendRetries.add(id);
         if (!available() ||
             cause is ApiFailure &&
                 const [401, 403, 404].contains(cause.status)) {

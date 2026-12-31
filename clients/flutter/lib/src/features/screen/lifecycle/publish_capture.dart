@@ -16,8 +16,9 @@ extension ScreenShareCapturePublish on ScreenShareController {
     int expected,
     String? sourceId,
     VideoDimensions? dimensions,
-    bool captureScreenAudio,
-  ) async {
+    bool captureScreenAudio, {
+    required VoidCallback onCancelled,
+  }) async {
     bool active() => current(ticket, expected, room);
     LocalVideoTrack? pending;
     var publishing = false;
@@ -79,7 +80,14 @@ extension ScreenShareCapturePublish on ScreenShareController {
       published(room, pending);
       pending = null;
     } catch (cause) {
-      await reportCaptureFailure(cause, publishing, pending, room, active);
+      await reportCaptureFailure(
+        cause,
+        publishing,
+        pending,
+        room,
+        active,
+        onCancelled: onCancelled,
+      );
     } finally {
       if (pending != null) {
         try {

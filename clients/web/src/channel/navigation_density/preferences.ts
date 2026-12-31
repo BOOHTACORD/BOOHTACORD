@@ -1,4 +1,4 @@
-import { computed, inject, nextTick, provide, readonly, ref, shallowRef, watch, type InjectionKey, type ShallowRef } from 'vue'
+import { computed, inject, nextTick, onBeforeUnmount, onMounted, provide, readonly, ref, shallowRef, watch, type InjectionKey, type ShallowRef } from 'vue'
 
 type Density = 'compact' | 'regular'
 type StoragePort = Pick<Storage, 'getItem' | 'setItem'>
@@ -39,6 +39,7 @@ export function injectNavigationDensity() {
 }
 
 export function provideNavigationDensity(account: () => string) {
+  retainFocusOnTextResize()
   const current = shallowRef(preferences(account()))
   provide(owner, current)
   watch(account, next => { current.value = preferences(next) }, { flush: 'sync' })
@@ -56,4 +57,40 @@ export function provideNavigationDensity(account: () => string) {
     if (row.isConnected && initial === current.value) list.scrollTop += row.getBoundingClientRect().top - previous
   })
   return density
+}
+
+function retainFocusOnTextResize() {
+  let dispose: (() => void) | undefined
+  onMounted(() => {
+    const list = document.querySelector<HTMLElement>('#nav-sidebar .nav-content')
+    if (!list || typeof ResizeObserver === 'undefined') return
+    const textSize = () => getComputedStyle(document.documentElement).fontSize
+    let size = textSize()
+    const observer = new ResizeObserver(() => {
+      const current = textSize()
+      if (current === size) return
+      size = current
+      const button = document.activeElement
+      if (!(button instanceof HTMLElement) || button === list || !list.contains(button) || !list.clientHeight) return
+      const bounds = list.getBoundingClientRect()
+      const row = button.getBoundingClientRect()
+      // Keep the focus outline inside this scroller. Leave the page and other panels alone.
+      const above = row.top - bounds.top - 6
+      const below = row.bottom - bounds.bottom + 6
+      if (above < 0 || below > 0) list.scrollTop += above < 0 ? above : below
+    })
+    const track = (event: FocusEvent) => {
+      size = textSize()
+      observer.disconnect()
+      observer.observe(list)
+      if (event.target instanceof HTMLElement) {
+        observer.observe(event.target)
+        const rows = event.target.closest('nav')
+        if (rows) observer.observe(rows)
+      }
+    }
+    list.addEventListener('focusin', track)
+    dispose = () => { observer.disconnect(); list.removeEventListener('focusin', track) }
+  })
+  onBeforeUnmount(() => dispose?.())
 }

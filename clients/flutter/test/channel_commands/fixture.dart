@@ -27,7 +27,12 @@ const category = ChannelCategory(
   channels: [text, voice],
 );
 
-Future<AppState> mountNavigation(WidgetTester t, {bool manage = false}) async {
+Future<AppState> mountNavigation(
+  WidgetTester t, {
+  bool manage = false,
+  Alignment alignment = Alignment.topLeft,
+  double textScale = 1,
+}) async {
   SharedPreferences.setMockInitialValues({});
   final state = AppState(ApiClient())
     ..user = const SessionUser(accountId: 'a', role: 'MEMBER')
@@ -54,11 +59,19 @@ Future<AppState> mountNavigation(WidgetTester t, {bool manage = false}) async {
   await t.pumpWidget(
     MaterialApp(
       theme: guildTheme().copyWith(platform: TargetPlatform.windows),
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: TextScaler.linear(textScale)),
+        child: child!,
+      ),
       home: Scaffold(
-        body: SizedBox(
-          width: 290,
-          child: SingleChildScrollView(
-            child: WorkspaceChannelNavigation(state: state),
+        body: Align(
+          alignment: alignment,
+          child: SizedBox(
+            width: 290,
+            child: SingleChildScrollView(
+              child: WorkspaceChannelNavigation(state: state),
+            ),
           ),
         ),
       ),

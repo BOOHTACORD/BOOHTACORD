@@ -58,7 +58,8 @@ describe('screen viewer reference composition', () => {
     const pane = source('../conversation/ConversationPane.vue')
 
     expect(pane).toContain('selectedScreenName && voiceIsActive ?')
-    expect(pane).toContain('${screenViewerCards.length} трансляции')
+    expect(pane).toContain('voiceRoomSummary(voiceVolumeParticipants.length + 1, screenViewerCards.length)')
+    expect(pane).not.toContain('${screenViewerCards.length} трансляции')
   })
 
   it('shows dimensions only after real video metadata arrives', () => {

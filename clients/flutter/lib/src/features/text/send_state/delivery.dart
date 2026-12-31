@@ -29,9 +29,7 @@ extension TextDelivery on ConversationController {
             ? MessageSendStatus.checking
             : MessageSendStatus.sending,
       );
-      if (selectedChannel?.id == draft.channelId) {
-        messages = withPendingText(draft.channelId, messages);
-      }
+      refreshTextSend(draft);
       changed();
     },
     active: active,

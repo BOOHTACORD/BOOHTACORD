@@ -37,6 +37,7 @@ test('category menu opens from the keyboard at its opener', async ({ page }) => 
   await page.keyboard.press('Shift+F10')
   const menu = page.locator('.category-context-menu')
   await expect(menu).toBeVisible()
+  await expect(menu).toHaveAccessibleName('Раздел «General»')
   const menuBox = (await menu.boundingBox())!
   const openerBox = (await disclosure.boundingBox())!
   expect(menuBox.y).toBeGreaterThanOrEqual(openerBox.y + openerBox.height - 2)

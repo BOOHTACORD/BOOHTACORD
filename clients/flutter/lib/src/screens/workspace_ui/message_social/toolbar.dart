@@ -56,7 +56,7 @@ class _MessageToolbarState extends State<MessageToolbar> {
       setState(() => picker = false);
       if (fromMenu || reactionTrigger.context == null) {
         final trigger = popup.currentContext;
-        if (trigger != null) Focus.of(trigger).requestFocus();
+        if (trigger != null) restoreMessageActionFocus(Focus.of(trigger));
       } else {
         reactionTrigger.requestFocus();
       }

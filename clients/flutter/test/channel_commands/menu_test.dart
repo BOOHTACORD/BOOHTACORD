@@ -9,6 +9,46 @@ Finder channelRow(String id) =>
     find.byKey(ValueKey('workspace-channel-row:$id'));
 
 void main() {
+  testWidgets('large-text channel menu stays reachable at desktop edges', (
+    t,
+  ) async {
+    for (final edge in [
+      Alignment.topLeft,
+      Alignment.topRight,
+      Alignment.bottomLeft,
+      Alignment.bottomRight,
+    ]) {
+      final state = await mountNavigation(
+        t,
+        manage: true,
+        alignment: edge,
+        textScale: 2,
+      );
+      final target = channelRow('voice');
+      Focus.of(t.element(target)).requestFocus();
+      await t.pumpAndSettle();
+      await t.sendKeyEvent(LogicalKeyboardKey.contextMenu);
+      await t.pumpAndSettle();
+      for (final label in [
+        'Перейти в канал',
+        'Добавить в избранное',
+        'Закрыть…',
+      ]) {
+        final command = find.text(label);
+        expect(command.hitTestable(), findsOneWidget, reason: '$edge $label');
+        final rect = t.getRect(command);
+        final window = t.getRect(find.byType(Scaffold));
+        expect(window.intersect(rect), rect);
+      }
+      await t.sendKeyEvent(LogicalKeyboardKey.escape);
+      await t.pumpAndSettle();
+      expect(Focus.of(t.element(target)).hasFocus, isTrue);
+      expect(state.selectedChannel, text);
+      expect(state.voiceChannel, isNull);
+      await t.pumpWidget(const SizedBox.shrink());
+    }
+  });
+
   testWidgets(
     'right click on voice requires explicit command and confirmation',
     (t) async {
