@@ -39,6 +39,17 @@ describe('selected screen sender telemetry', () => {
     expect(parseScreenTelemetryEvent(event())).toMatchObject({ ownerLeaseId, serverReceivedAt: '2026-11-16T10:00:00.000Z', envelope })
   })
 
+  it('allows only bounded measured send intervals and keeps older envelopes valid', () => {
+    const encode = { ...envelope.encode, sent_fps: { ...envelope.encode.fps, value: 0 } }
+    const sample = { ...envelope, stats_window_ms: 1000, encode }
+    expect(parseScreenTelemetryEvent(event({ envelope: sample })).envelope).toEqual(sample)
+    for (const stats_window_ms of [0, 10001, 1.5]) {
+      expect(() => parseScreenTelemetryEvent(event({ envelope: { ...sample, stats_window_ms } }))).toThrow()
+    }
+    const sent_fps = { value: 30, availability: 'configured_only', provenance: 'configured' }
+    expect(() => parseScreenTelemetryEvent(event({ envelope: { ...sample, encode: { ...encode, sent_fps } } }))).toThrow()
+  })
+
   it('rejects malformed, oversized, unbounded and unknown telemetry payloads', () => {
     expect(() => parseScreenTelemetryEvent({ ...event(), unexpected: 'value' })).toThrow()
     expect(() => parseScreenTelemetryEvent(event({ owner_lease_id: 'not-a-uuid' }))).toThrow()
@@ -105,6 +116,9 @@ describe('selected screen sender telemetry', () => {
     expect(controller.acceptSenderTelemetry(event({ server_received_at: new Date(receivedAt).toISOString() }))).toBe(true)
     expect(controller.cards().find(card => card.id === first.id)?.senderTelemetry?.envelope.sequence).toBe(2)
 
+    first.video.track = { attach: element => element, detach: () => [] }
+    controller.reconcile()
+    expect(controller.cards().find(card => card.id === first.id)?.senderTelemetry).toBeUndefined()
     controller.select(second.id, video, null)
     expect(controller.cards().every(card => card.senderTelemetry === undefined)).toBe(true)
     expect(controller.acceptSenderTelemetry(event({ server_received_at: new Date(receivedAt + 1).toISOString() }))).toBe(false)

@@ -9,7 +9,18 @@ export interface LiveKitScreenVideoTrack {
   currentBitrate?: number
   getSenderStats(): Promise<ScreenSenderStats[]>
   getSourceTrackSettings(): MediaTrackSettings
-  mediaStreamTrack: { readyState: string }
+  mediaStreamTrack: { readyState: string; id?: string }
+}
+
+// Chrome may count only frames admitted by the sender in media-source.frames.
+// Read the bound track counter without creating another media consumer.
+function deliveredFrames(track: LiveKitScreenVideoTrack['mediaStreamTrack']): number | undefined {
+  try {
+    const value = (track as { stats?: { deliveredFrames?: number } }).stats?.deliveredFrames
+    return value !== undefined && Number.isSafeInteger(value) && value >= 0 ? value : undefined
+  } catch {
+    return undefined
+  }
 }
 
 function relatedRemoteInbound(report: RTCStatsReport): Map<string, Record<string, unknown>> {
@@ -38,6 +49,8 @@ export async function readLiveKitScreenSenderStats(video: LiveKitScreenVideoTrac
   if (!video.sender) return { rows: [], counters: { capturedFrames: null, encodedFrames: null } }
   const report = await screenSenderStatsSampler.read(video.sender)
   const remoteInbound = relatedRemoteInbound(report)
+  const track = video.mediaStreamTrack
+  const delivered = deliveredFrames(track)
   const codecs = new Map<string, string>()
   report.forEach(stat => {
     const row = stat as unknown as Record<string, unknown>
@@ -50,6 +63,13 @@ export async function readLiveKitScreenSenderStats(video: LiveKitScreenVideoTrac
     const codecId = text(row, 'codecId')
     const sourceId = text(row, 'mediaSourceId')
     const source = sourceId ? report.get(sourceId) as unknown as Record<string, unknown> | undefined : undefined
+    const mediaSource = source?.type === 'media-source' && (source.kind ?? source.mediaType ?? 'video') === 'video' ? source : undefined
+    // A cached outbound report can still refer to the replaced capture.
+    if (track.id && mediaSource?.trackIdentifier && mediaSource.trackIdentifier !== track.id) return
+    const bound = Boolean(track.id && mediaSource?.trackIdentifier === track.id)
+    const sourceTime = mediaSource && number(mediaSource, 'timestamp')
+    const useTrack = bound && delivered !== undefined && sourceTime !== undefined
+    const mediaFrames = mediaSource && number(mediaSource, 'frames')
     const candidate = typeof row.id === 'string' ? remoteInbound.get(row.id) : undefined
     const remote = candidate && (candidate.ssrc === undefined || row.ssrc === candidate.ssrc) ? candidate : undefined
     rows.push({
@@ -57,9 +77,14 @@ export async function readLiveKitScreenSenderStats(video: LiveKitScreenVideoTrac
       ssrc: number(row, 'ssrc'), rid: text(row, 'rid'), codec: codecId ? codecs.get(codecId) : undefined,
       active: typeof row.active === 'boolean' ? row.active : undefined,
       frameWidth: number(row, 'frameWidth'), frameHeight: number(row, 'frameHeight'),
-      capturedFrames: source?.type === 'media-source' ? number(source, 'frames') : undefined,
-      captureSourceId: source?.type === 'media-source' ? sourceId : undefined,
-      captureTimestamp: source?.type === 'media-source' ? number(source, 'timestamp') : undefined,
+      mediaSourceFrames: mediaFrames, mediaSourceTimestamp: sourceTime,
+      capturedFrames: useTrack ? delivered : mediaFrames,
+      captureCounter: useTrack ? 'track' : 'media-source',
+      captureSourceId: mediaSource && sourceId,
+      captureTimestamp: useTrack ? Date.now() : sourceTime,
+      captureWidth: mediaSource && number(mediaSource, 'width'),
+      captureHeight: mediaSource && number(mediaSource, 'height'),
+      framesSent: number(row, 'framesSent'),
       framesEncoded: number(row, 'framesEncoded'), bytesSent: number(row, 'bytesSent'),
       retransmittedBytesSent: number(row, 'retransmittedBytesSent'), packetsSent: number(row, 'packetsSent'),
       packetsLost: number(remote ?? {}, 'packetsLost'), roundTripTime: number(remote ?? {}, 'roundTripTime'),

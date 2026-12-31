@@ -33,8 +33,8 @@ describe('Web screen sender telemetry envelope', () => {
       sequence: 7,
       sender_sample_age_ms: 5_000,
       capture: {
-        width: { value: 1920, availability: 'measured', provenance: 'sender_measured' },
-        height: { value: 1080, availability: 'measured', provenance: 'sender_measured' },
+        width: { value: 1920, availability: 'configured_only', provenance: 'configured' },
+        height: { value: 1080, availability: 'configured_only', provenance: 'configured' },
         fps: { value: 30, availability: 'configured_only', provenance: 'configured' },
       },
       encode: {
@@ -102,4 +102,18 @@ describe('Web screen sender telemetry envelope', () => {
     }))
     expect(JSON.stringify(envelope)).not.toMatch(/track|ssrc|username|window_title|account_id/i)
   })
+})
+
+it('passes only the linked measured source and its selected layer to the viewer', () => {
+  const diagnostics = { source: 'ACTIVE', sampledAt: 9000, collectionState: 'active', selectedLayer: {
+    state: 'ACTIVE', windowMs: 1000.3, captureWidth: 1600, captureHeight: 900, capturedFramesPerSecond: 42.3,
+    framesPerSecond: 37, sentFramesPerSecond: 0, id: 'secret-track-id',
+  } } as unknown as ScreenDiagnostics
+  const envelope = buildWebScreenTelemetryEnvelope({ scope, diagnostics, sequence: 8, nowMs: 10000 })!
+  expect(envelope).toMatchObject({ stats_window_ms: 1000, capture: { width: { value: 1600 }, height: { value: 900 },
+    fps: { value: 42.3, provenance: 'sender_measured' } }, encode: { fps: { value: 37 }, sent_fps: { value: 0 } } })
+  expect(JSON.stringify(envelope)).not.toContain('secret-track-id')
+  const stale = buildWebScreenTelemetryEnvelope({ scope, diagnostics, sequence: 9, nowMs: 20000 })!
+  expect(stale.capture.fps.value).toBeUndefined()
+  expect(stale.encode.sent_fps?.value).toBeUndefined()
 })

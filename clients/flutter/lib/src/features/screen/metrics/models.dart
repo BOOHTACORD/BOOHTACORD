@@ -5,6 +5,7 @@ export 'transport_snapshot.dart';
 class ScreenSenderLayerCounters {
   const ScreenSenderLayerCounters({
     required this.streamId,
+    this.mediaSourceId,
     required this.rid,
     required this.codec,
     this.ssrc,
@@ -32,6 +33,7 @@ class ScreenSenderLayerCounters {
   });
   final ScreenSenderTransportSnapshot? transport;
   final String streamId;
+  final String? mediaSourceId;
   final num? ssrc;
   final String? rid;
   final String? codec;

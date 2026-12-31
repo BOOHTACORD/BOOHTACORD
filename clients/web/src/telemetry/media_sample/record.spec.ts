@@ -18,3 +18,11 @@ it('retains bounded interval fields without any diagnostic IDs or content', () =
  expect(JSON.stringify(attrs)).not.toContain('private')
  expect(JSON.stringify(attrs)).not.toContain('ssrc')
 })
+
+it('keeps sender settings distinct from capture, encoding and send rates in a hidden browser', () => {
+ const report = { direction: 'sender', collection_state: 'hidden', sample_age_ms: 0, stats_window_ms: 1000,
+  stats_source: 'webrtc_interval', capture_fps: 60, captured_fps: 42.3, encoded_fps: 37, sent_fps: 0 }
+ expect(sampleAttributes(report)).toMatchObject({ 'app.media.capture_fps': 60, 'app.media.captured_fps': 42.3,
+  'app.media.encoded_fps': 37, 'app.media.sent_fps': 0 })
+ expect(sampleAttributes({ ...report, sample_age_ms: 11000 })).not.toHaveProperty('app.media.sent_fps')
+})

@@ -6,7 +6,12 @@ import { screenSenderStatsSampler } from './screen_stats_sampler'
 export type { LiveKitScreenVideoTrack } from './screen_livekit_sender_stats'
 
 const losses = new WeakMap<LiveKitScreenVideoTrack, { stream?: string; window: ScreenPacketLossWindow }>()
-const observations = new WeakMap<LiveKitScreenVideoTrack, { timestamp: number; diagnostics: ScreenDiagnostics }>()
+const observations = new WeakMap<LiveKitScreenVideoTrack, {
+  timestamp: number
+  diagnostics: ScreenDiagnostics
+  track: LiveKitScreenVideoTrack['mediaStreamTrack']
+  sender: LiveKitScreenVideoTrack['sender']
+}>()
 const generations = new WeakMap<LiveKitScreenVideoTrack, number>()
 const samplers = new WeakMap<LiveKitScreenVideoTrack, ScreenSenderLayerSampler>()
 
@@ -28,6 +33,10 @@ export async function inspectLiveKitScreenDiagnostics(
   let selectedLayer: ScreenDiagnostics['selectedLayer']
   let totalBitrateBps: number | undefined
   let newestTimestamp: number | undefined
+  const last = video && observations.get(video)
+  const track = video?.mediaStreamTrack
+  const binding = video?.sender
+  if (video && last && (last.track !== track || last.sender !== binding)) clearLiveKitScreenDiagnostics(video)
   const generation = video ? generations.get(video) ?? 0 : 0
   let sender: ScreenSenderStats | undefined
   let counters = { capturedFrames: null as number | null, encodedFrames: null as number | null }
@@ -36,7 +45,7 @@ export async function inspectLiveKitScreenDiagnostics(
       let sampler = samplers.get(video)
       if (!sampler) { sampler = new ScreenSenderLayerSampler(); samplers.set(video, sampler) }
       const observed = await readLiveKitScreenSenderStats(video)
-      if ((generations.get(video) ?? 0) !== generation) return normalizeScreenDiagnostics({ audioTrack: false })
+      if ((generations.get(video) ?? 0) !== generation || track !== video.mediaStreamTrack || binding !== video.sender) return normalizeScreenDiagnostics({ audioTrack: false })
       const rows = observed.rows
       newestTimestamp = rows.length ? Math.max(...rows.map(row => row.timestamp)) : undefined
       const prior = observations.get(video)
@@ -61,7 +70,7 @@ export async function inspectLiveKitScreenDiagnostics(
       }
     }
   } catch {
-    if (video) samplers.get(video)?.clear()
+    if (video) { samplers.get(video)?.clear(); observations.delete(video) }
     layers = undefined
     sender = undefined
   }
@@ -80,10 +89,12 @@ export async function inspectLiveKitScreenDiagnostics(
     ...counters, ...normalizeScreenDiagnostics({ audioTrack, bitrateBps: selectedLayer?.bitrateBps ?? undefined,
       connectionQuality, readyState: video?.mediaStreamTrack.readyState, sender, settings: video?.getSourceTrackSettings() }),
     ...(layers ? { layers } : {}), selectedLayer, totalBitrateBps,
-    collectionState: video?.isMuted ? 'sdk_paused' : layers?.some(layer => layer.state === 'STALE') ? 'stale' : selectedLayer ? 'active' : layers?.some(layer => layer.state === 'UNKNOWN') ? 'unknown' : layers?.length ? 'inactive' : 'unavailable',
-    sampledAt: newestTimestamp === undefined ? undefined : newestTimestamp, senderStatsAvailable: sender !== undefined,
+    collectionState: video?.isMuted ? 'sdk_paused' : selectedLayer ? 'active' : layers?.some(layer => layer.state === 'STALE') ? 'stale' : layers?.some(layer => layer.state === 'UNKNOWN') ? 'unknown' : layers?.length ? 'inactive' : 'unavailable',
+    sampledAt: newestTimestamp === undefined ? undefined : Math.floor(sender?.timestamp ?? newestTimestamp), senderStatsAvailable: sender !== undefined,
     senderDimensionsAvailable: Boolean(sender?.frameWidth && sender?.frameHeight), packetLossPercent: loss, packetLossWindowMs: windowMs,
   }
-  if (video && newestTimestamp !== undefined && Number.isFinite(newestTimestamp)) observations.set(video, { timestamp: newestTimestamp, diagnostics })
+  if (video && track && newestTimestamp !== undefined && Number.isFinite(newestTimestamp)) {
+    observations.set(video, { timestamp: newestTimestamp, diagnostics, track, sender: binding })
+  }
   return diagnostics
 }

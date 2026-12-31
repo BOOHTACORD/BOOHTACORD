@@ -96,6 +96,43 @@ void main() {
     },
   );
 
+  test('Windows v1 separates measured source from configured FPS and actual send rate', () {
+    Map<String, Object?> at(double now) => buildFlutterScreenTelemetryEnvelope(
+      scope: scope,
+      platform: 'windows',
+      report: const ScreenShareSenderReport(
+        platform: 'windows_native',
+        state: 'playing',
+        encodedFps: 24,
+        captureWidth: 1600,
+        captureHeight: 900,
+      ),
+      measurementFields: const {
+        'stats_source': 'webrtc_interval',
+        'stats_window_ms': 1000.0,
+        'captured_fps': 29.5,
+        'sent_fps': 0.0,
+      },
+      sequence: 1,
+      sampledAtMonotonicMs: 0,
+      nowMonotonicMs: now,
+    );
+    final envelope = at(600);
+    expect(envelope['stats_window_ms'], 1000);
+    final capture = envelope['capture'] as Map;
+    expect(capture['fps']['value'], 29.5);
+    expect(capture['width']['value'], 1600);
+    expect(capture['height']['value'], 900);
+    expect(capture['fps']['provenance'], 'sender_measured');
+    final encode = envelope['encode'] as Map;
+    expect(encode['fps']['value'], 24);
+    expect(encode['sent_fps']['value'], 0);
+    final stale = at(10001);
+    expect((stale['capture'] as Map)['fps']['availability'], 'stale');
+    expect((stale['capture'] as Map)['width']['availability'], 'stale');
+    expect((stale['encode'] as Map)['fps']['availability'], 'stale');
+  });
+
   test('marks stats unsupported or stale without substituting values', () {
     final unsupported = buildFlutterScreenTelemetryEnvelope(
       scope: const ScreenTelemetryPublicationScope(

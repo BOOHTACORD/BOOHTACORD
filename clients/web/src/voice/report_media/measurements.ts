@@ -6,10 +6,15 @@ export function senderMeasurements(d: ScreenDiagnostics): ScreenMeasurementField
   const layer = d.selectedLayer
   const window = bounded(layer?.windowMs, 10000)
   if (!layer || !window) return { stats_source: 'unsupported', collection_state: d.collectionState ?? 'unavailable' }
-  const fields: ScreenMeasurementFields = { stats_source: 'webrtc_interval', stats_window_ms: window,
+  const fields: ScreenMeasurementFields = { stats_source: 'webrtc_interval', stats_window_ms: Math.max(1, Math.round(window)),
     collection_state: typeof document !== 'undefined' && document.visibilityState === 'hidden' ? 'hidden' : d.collectionState ?? 'unknown' }
   const capturedFps = bounded(layer.capturedFramesPerSecond, 240)
-  if (capturedFps !== undefined && fields.collection_state === 'active') fields.captured_fps = capturedFps
+  const sentFps = bounded(layer.sentFramesPerSecond, 240)
+  // The captured app can be in front of Chrome while the sharing tab is hidden.
+  if (d.collectionState === 'active' || d.collectionState === 'hidden') {
+    if (capturedFps !== undefined) fields.captured_fps = capturedFps
+    if (sentFps !== undefined) fields.sent_fps = sentFps
+  }
   const candidates = { total_bitrate_kbps: d.totalBitrateBps === undefined ? undefined : d.totalBitrateBps / 1000,
     selected_layer_bitrate_kbps: layer.bitrateBps === null ? undefined : layer.bitrateBps / 1000,
     retransmitted_bitrate_kbps: layer.retransmittedBps === null ? undefined : layer.retransmittedBps / 1000,
@@ -32,7 +37,7 @@ export function receiverMeasurements(input: ScreenClientReportInput): ScreenMeas
   if (count !== undefined && Number.isInteger(count)) { fields.freeze_count = count; fields.stats_source = 'webrtc_interval' }
   if (duration !== undefined) { fields.freeze_duration_ms = duration; fields.stats_source = 'webrtc_interval' }
   if (!m?.statsWindowMs) return fields
-  fields.stats_window_ms = m.statsWindowMs
+  fields.stats_window_ms = Math.max(1, Math.round(m.statsWindowMs))
   const candidates = { decode_ms_per_frame: m.decodeMsPerFrame, jitter_buffer_ms_per_frame: m.jitterBufferMsPerFrame,
     nack_per_second: m.nackPerSecond, pli_per_second: m.pliPerSecond, fir_per_second: m.firPerSecond,
     freeze_count: m.freezeCount, freeze_duration_ms: m.freezeDurationMs }

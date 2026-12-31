@@ -85,6 +85,10 @@ export async function defaultLiveKitRoomFactory(): Promise<VoiceRoom> {
     if (unpublished ?? diagnosticsTrack) clearLiveKitScreenDiagnostics(unpublished ?? diagnosticsTrack!)
     diagnosticsTrack = undefined
   })
+  liveKitRoom.on(RoomEvent.Reconnecting, () => {
+    if (diagnosticsTrack) clearLiveKitScreenDiagnostics(diagnosticsTrack)
+    diagnosticsTrack = undefined
+  })
   liveKitRoom.on(RoomEvent.Disconnected, () => {
     if (diagnosticsTrack) clearLiveKitScreenDiagnostics(diagnosticsTrack)
     diagnosticsTrack = undefined

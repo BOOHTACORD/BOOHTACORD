@@ -24,7 +24,23 @@ ScreenReceiverSnapshot? screenReceiverSnapshotFromReports(List<rtc.StatsReport> 
     nackCount: number('nackCount'), pliCount: number('pliCount'), firCount: number('firCount'), freezeCount: number('freezeCount'), totalFreezesDuration: number('totalFreezesDuration'));
 }
 
-Future<ScreenReceiverSnapshot?> readScreenReceiverSnapshot(RemoteVideoTrack track) async {
+// A listener that joins before publication may get an empty native receiver
+// report. Keep codec IDs local to the matching peer connection and never
+// guess from a single unlabelled video stream.
+List<rtc.StatsReport> _selectedRows(
+  List<rtc.StatsReport> reports,
+  String? trackId,
+) {
+  if (trackId == null || trackId.isEmpty) return const [];
+  final rows = reports.where((row) =>
+      row.type == 'inbound-rtp' && row.values['trackIdentifier'] == trackId);
+  if (rows.isEmpty) return const [];
+  return [...rows, ...reports.where((row) => row.type == 'codec')];
+}
+
+Future<ScreenReceiverSnapshot?> readScreenReceiverSnapshot(
+  RemoteVideoTrack track, {Room? room}
+) async {
   final receiver = track.receiver;
   if (receiver == null) {
     final stats = await track.getReceiverStats();
@@ -35,5 +51,24 @@ Future<ScreenReceiverSnapshot?> readScreenReceiverSnapshot(RemoteVideoTrack trac
       packetsLost: stats.packetsLost?.toDouble(), packetsReceived: stats.packetsReceived?.toDouble(), frameWidth: stats.frameWidth?.toDouble(), frameHeight: stats.frameHeight?.toDouble(),
       framesPerSecond: stats.framesPerSecond?.toDouble(), codec: stats.mimeType, decoderImplementation: stats.decoderImplementation);
   }
-  return screenReceiverSnapshotFromReports(await screenStatsPoller(receiver).read(receiver.getStats));
+  final trackId = track.mediaStreamTrack.id;
+  final reports = await screenStatsPoller(receiver).read(() async {
+    final scoped = await receiver.getStats();
+    if (scoped.isNotEmpty || room == null || receiver.track?.id != trackId) {
+      return scoped;
+    }
+    final connections = await room.getPeerConnectionStats();
+    return screenSubscriberReports(connections, trackId);
+  });
+  return screenReceiverSnapshotFromReports(reports);
+}
+
+List<rtc.StatsReport> screenSubscriberReports(
+  List<List<rtc.StatsReport>> connections,
+  String? trackId,
+) {
+  final matches = connections
+      .map((reports) => _selectedRows(reports, trackId))
+      .where((rows) => rows.isNotEmpty).toList();
+  return matches.length == 1 ? matches.single : const [];
 }

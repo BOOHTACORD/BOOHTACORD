@@ -8,12 +8,17 @@ typedef _SourceFrameSample = ({
   String source,
   double timestampMs,
   double frames,
+  int? width,
+  int? height,
 });
 
 /// Measures the source feeding the selected screen RTP encoding. RTC source
 /// counters are optional and must never be replaced with a configured FPS.
 class ScreenCapturedFpsSampler {
   _SourceFrameSample? _previous;
+
+  int? get width => _previous?.width;
+  int? get height => _previous?.height;
 
   void clear() => _previous = null;
 
@@ -97,5 +102,12 @@ _SourceFrameSample? _findSource(
     source: sourceId,
     timestampMs: webRtcStatsTimestampMs(row.timestamp),
     frames: frames.toDouble(),
+    width: _dimension(row.values['width']),
+    height: _dimension(row.values['height']),
   );
 }
+
+int? _dimension(Object? value) =>
+    value is num && value.isFinite && value == value.roundToDouble()
+    ? screenCounterPixelDimension(value)
+    : null;

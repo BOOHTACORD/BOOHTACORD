@@ -1,3 +1,5 @@
+import { screenProfile, type ScreenProfile } from './screen_profile/policy'
+import type { ScreenDiagnostics } from './screen_diagnostics'
 import { freshSenderAgeMs, type ReceivedScreenTelemetry, type ScreenTelemetryMetricV1 } from './screen_receiver_telemetry'
 
 export interface SenderTelemetryRow { label: string; value: string }
@@ -48,4 +50,48 @@ export function presentSenderTelemetry(sample: ReceivedScreenTelemetry | undefin
     rows: rows.filter((row): row is SenderTelemetryRow => row !== null),
     platform: envelope.platform,
   }
+}
+
+export function fpsText(value: number | null | undefined): string {
+  return typeof value === 'number' && value >= 0 && value <= 240 ? numberText(value) + ' FPS' : 'Нет данных'
+}
+
+function measuredValue(metric?: ScreenTelemetryMetricV1): number | undefined {
+  return metric?.availability === 'measured' && metric.provenance === 'sender_measured' ? metric.value : undefined
+}
+
+export function freshLocalLayer(diagnostics: ScreenDiagnostics | undefined, now: number) {
+  const age = now - (diagnostics?.sampledAt ?? NaN)
+  if (!diagnostics || !(age >= 0 && age <= 10000) || diagnostics.source !== 'ACTIVE' || diagnostics.collectionState !== 'active') return
+  return diagnostics.selectedLayer
+}
+
+export function captureSummary(profileId?: string, sample?: ReceivedScreenTelemetry, monotonicNow = performance.now(),
+  diagnostics?: ScreenDiagnostics, now = Date.now()): SenderTelemetryRow[] {
+  const requested = profileId && /^P(720|1080|1440)_(15|30|60)$/.test(profileId)
+    ? screenProfile(profileId as ScreenProfile) : null
+  const local = freshLocalLayer(diagnostics, now)
+  const envelope = sample && freshSenderAgeMs(sample, monotonicNow) !== null ? sample.envelope : undefined
+  const width = local?.captureWidth ?? measuredValue(envelope?.capture.width)
+  const height = local?.captureHeight ?? measuredValue(envelope?.capture.height)
+  const captured = local?.capturedFramesPerSecond ?? measuredValue(envelope?.capture.fps)
+  const sourceAge = now - (local?.captureTimestamp ?? now)
+  const fps = fpsText(captured)
+  return [
+    { label: 'Требуемый захват', value: requested ? requested.width + ' × ' + requested.height + ' · ' + fpsText(requested.frameRate) : 'Нет данных' },
+    { label: 'Фактический захват', value: sourceAge < 0 || sourceAge > 10000 || fps === 'Нет данных'
+      ? 'Нет данных' : width && height ? width + ' × ' + height + ' · ' + fps : 'Нет данных о размере · ' + fps },
+    { label: 'Кодируется', value: fpsText(local?.framesPerSecond ?? measuredValue(envelope?.encode.fps)) },
+    { label: 'Отправлено', value: fpsText(local?.sentFramesPerSecond ?? measuredValue(envelope?.encode.sent_fps)) },
+  ]
+}
+
+export function measurementDetails(rows: SenderTelemetryRow[], age?: number, windowMs?: number | null, stale = false) {
+  const missing = rows.slice(1).filter(row => row.value.startsWith('Нет данных')).map(row => row.label)
+  const details: SenderTelemetryRow[] = []
+  if (age !== undefined && age >= 0) details.push({ label: 'Возраст измерения', value: numberText(age / 1000) + ' с' })
+  if (windowMs) details.push({ label: 'Окно измерения', value: numberText(windowMs) + ' мс' })
+  if (missing.length) details.push({ label: missing.join(', '), value: stale
+    ? 'Измерение устарело' : 'Нет сопоставимых данных источника или счётчиков за интервал' })
+  return details
 }

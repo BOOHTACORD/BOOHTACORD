@@ -1,5 +1,5 @@
 import { Track, type LocalParticipant, type LocalVideoTrack } from 'livekit-client'
-import { applyScreenProfile } from '../screen_profile/apply'
+import { applyScreenProfile, tuneInitialCapture } from '../screen_profile/apply'
 import type { ScreenDiagnostics } from '../screen_diagnostics'
 import { screenCapturePlan, screenPublishPlan } from './plan'
 import type { ScreenProfile } from '../screen_profile/policy'
@@ -24,8 +24,12 @@ export function bindLiveKitScreenPublisher(participant: LocalParticipant, diagno
     generation: () => generation,
     isLive: track => track.mediaStreamTrack.readyState === 'live',
     currentTrack,
-    start: async profile => withWindowAudioPreference(async () =>
-      (await participant.setScreenShareEnabled(true, screenCapturePlan(profile), publicationPlan(profile)))?.videoTrack ?? currentTrack()),
+    start: async profile => {
+      const track = await withWindowAudioPreference(async () =>
+        (await participant.setScreenShareEnabled(true, screenCapturePlan(profile), publicationPlan(profile)))?.videoTrack ?? currentTrack())
+      if (track && currentTrack() === track) await tuneInitialCapture(track, profile)
+      return track
+    },
     capture: (track, profile) => applyScreenProfile(track, profile),
     unpublish,
     publish: async (track, profile) => { await participant.publishTrack(track, { ...publicationPlan(profile), source: Track.Source.ScreenShare }) },

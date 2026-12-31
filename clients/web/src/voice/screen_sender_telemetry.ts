@@ -40,8 +40,9 @@ export interface ScreenTelemetryEnvelopeV1 {
   capability_version: 1
   sequence: number
   sender_sample_age_ms?: number
+  stats_window_ms?: number
   capture: { width: ScreenTelemetryMetric; height: ScreenTelemetryMetric; fps: ScreenTelemetryMetric }
-  encode: { fps: ScreenTelemetryMetric; bitrate_bps: ScreenTelemetryMetric }
+  encode: { fps: ScreenTelemetryMetric; bitrate_bps: ScreenTelemetryMetric; sent_fps?: ScreenTelemetryMetric }
   transport: {
     packet_loss_percent: ScreenTelemetryMetric
     rtt_ms: ScreenTelemetryMetric
@@ -114,9 +115,15 @@ export function buildWebScreenTelemetryEnvelope(input: {
     !Number.isSafeInteger(scope.publicationGeneration) || scope.publicationGeneration < 1 ||
     !Number.isSafeInteger(sequence) || sequence < 1 || !Number.isFinite(nowMs)) return null
 
+  const layer = diagnostics.selectedLayer
+  const interval = Math.round(layer?.windowMs ?? 0)
+  const validInterval = interval >= 1 && interval <= 10_000
   const age = sampleAge(nowMs, diagnostics.sampledAt)
-  const stale = diagnostics.sampledAt !== undefined && (age === undefined || age > maximumAgeMs)
-  const unsupported = diagnostics.senderStatsAvailable === false
+  const stale = diagnostics.sampledAt !== undefined && (age === undefined || age > (validInterval ? 10_000 : maximumAgeMs))
+  const unsupported = diagnostics.senderStatsAvailable === false || diagnostics.source === 'ENDED' ||
+    diagnostics.collectionState === 'sdk_paused' || diagnostics.collectionState === 'stale'
+  const sourceAge = sampleAge(nowMs, layer?.captureTimestamp)
+  const captureStale = stale || (layer?.captureTimestamp !== undefined && (sourceAge === undefined || sourceAge > 10_000))
   const reason = diagnostics.selectedLayer?.qualityLimitationReason ?? diagnostics.adaptationReason
   const lossWindow = diagnostics.packetLossWindowMs
   const loss = lossWindow != null && lossWindow >= 9_000 ? diagnostics.packetLossPercent ?? undefined : undefined
@@ -129,12 +136,18 @@ export function buildWebScreenTelemetryEnvelope(input: {
     capability_version: 1,
     sequence,
     ...(age !== undefined && age <= 60_000 ? { sender_sample_age_ms: age } : {}),
-    capture: {
-      width: measured(scope.captureWidth, 16_384, true),
-      height: measured(scope.captureHeight, 16_384, true),
+    ...(validInterval ? { stats_window_ms: interval } : {}),
+    capture: validInterval ? {
+      width: dynamicMetric(layer?.captureWidth, 16_384, unsupported, captureStale, true),
+      height: dynamicMetric(layer?.captureHeight, 16_384, unsupported, captureStale, true),
+      fps: dynamicMetric(layer?.capturedFramesPerSecond, 240, unsupported, captureStale),
+    } : {
+      width: configured(scope.captureWidth, 16_384, true),
+      height: configured(scope.captureHeight, 16_384, true),
       fps: configured(scope.captureFps, 240),
     },
     encode: {
+      ...(validInterval ? { sent_fps: dynamicMetric(layer?.sentFramesPerSecond, 240, unsupported, stale) } : {}),
       fps: dynamicMetric(diagnostics.selectedLayer?.framesPerSecond ?? diagnostics.measured?.framesPerSecond, 240, unsupported, stale),
       bitrate_bps: dynamicMetric(diagnostics.selectedLayer?.bitrateBps ?? diagnostics.bitrateBps, 100_000_000, unsupported, stale, true),
     },

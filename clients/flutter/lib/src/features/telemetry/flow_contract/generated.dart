@@ -25,6 +25,8 @@ const flowFields = <String, Map<String, Object>>{
 "app.sample.age_ms": {"type":"number","min":0,"max":60000,"owner":"client","required":false},
 "app.sample.window_ms": {"type":"number","min":1,"max":60000,"owner":"client","required":false},
 "app.media.capture_fps": {"type":"number","min":0,"max":240,"owner":"client","required":false},
+"app.media.captured_fps": {"type":"number","min":0,"max":240,"owner":"client","required":false},
+"app.media.sent_fps": {"type":"number","min":0,"max":240,"owner":"client","required":false},
 "app.media.encoded_fps": {"type":"number","min":0,"max":240,"owner":"client","required":false},
 "app.media.decoded_fps": {"type":"number","min":0,"max":240,"owner":"client","required":false},
 "app.media.presented_fps": {"type":"number","min":0,"max":240,"owner":"client","required":false},

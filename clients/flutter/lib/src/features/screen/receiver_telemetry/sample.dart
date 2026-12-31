@@ -13,6 +13,11 @@ typedef SenderSample = ({
   DateTime received,
   int age,
   num? capture,
+  num? captureWidth,
+  num? captureHeight,
+  String captureAvailability,
+  num? sent,
+  int? windowMs,
   num? encode,
   num? bitrate,
   String? reason,
@@ -46,7 +51,8 @@ SenderSample? parseSenderSample(Json source) {
     return null;
   }
   final received = DateTime.parse(timestamp);
-  if (received.isAfter(DateTime.parse(source['occurred_at']))) return null;
+  final occurred = DateTime.parse(source['occurred_at']);
+  if (received.isAfter(occurred)) return null;
   final e = payload['envelope'];
   if (e is! Json ||
       !exactFields(e, {
@@ -61,6 +67,7 @@ SenderSample? parseSenderSample(Json source) {
         'encode',
         'transport',
         if (e.containsKey('sender_sample_age_ms')) 'sender_sample_age_ms',
+        if (e.containsKey('stats_window_ms')) 'stats_window_ms',
       })) {
     return null;
   }
@@ -75,13 +82,20 @@ SenderSample? parseSenderSample(Json source) {
       !validInteger(e['publication_generation'], 9007199254740991) ||
       !validInteger(e['sequence'], 9007199254740991) ||
       !validInteger(age, 15000, 0) ||
+      (e.containsKey('stats_window_ms') &&
+          !validInteger(e['stats_window_ms'], 10000)) ||
       !const {'web', 'macos', 'windows', 'ios', 'android'}.contains(platform) ||
       e['client_kind'] != (platform == 'web' ? 'web' : 'flutter')) {
     return null;
   }
   final c = e['capture'], v = e['encode'], t = e['transport'];
   if (!exactFields(c, {'width', 'height', 'fps'}) ||
-      !exactFields(v, {'fps', 'bitrate_bps'}) ||
+      v is! Json ||
+      !exactFields(v, {
+        'fps',
+        'bitrate_bps',
+        if (v.containsKey('sent_fps')) 'sent_fps',
+      }) ||
       !exactFields(t, {
         'packet_loss_percent',
         'rtt_ms',
@@ -90,16 +104,23 @@ SenderSample? parseSenderSample(Json source) {
     return null;
   }
   try {
-    metricValue(c['width'], 16384, min: 1, integer: true);
-    metricValue(c['height'], 16384, min: 1, integer: true);
     metricValue(t['packet_loss_percent'], 100);
     metricValue(t['rtt_ms'], 60000);
     return (
       scope: (lease.toLowerCase(), id, e['publication_generation'] as int),
       sequence: e['sequence'] as int,
       received: received,
-      age: age as int,
+      age: (age as int) + occurred.difference(received).inMilliseconds,
+      windowMs: e['stats_window_ms'] as int?,
+      captureWidth:
+          metricValue(c['width'], 16384, min: 1, integer: true) as num?,
+      captureHeight:
+          metricValue(c['height'], 16384, min: 1, integer: true) as num?,
       capture: metricValue(c['fps'], 240) as num?,
+      captureAvailability: c['fps']['availability'] as String,
+      sent: v.containsKey('sent_fps')
+          ? metricValue(v['sent_fps'], 240) as num?
+          : null,
       encode: metricValue(v['fps'], 240) as num?,
       bitrate: metricValue(v['bitrate_bps'], 100000000, integer: true) as num?,
       reason: metricValue(

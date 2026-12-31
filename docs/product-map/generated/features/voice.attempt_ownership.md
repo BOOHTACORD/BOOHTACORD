@@ -22,7 +22,7 @@ ID: `voice.attempt_ownership`
 - cmp.flutter.voice\_attempt\_owner: [clients/flutter/lib/src/features/voice/attempt\_owner/controller.dart](../../../../clients/flutter/lib/src/features/voice/attempt_owner/controller.dart), [clients/flutter/lib/src/features/voice/attempt\_owner/attempt\_state.dart](../../../../clients/flutter/lib/src/features/voice/attempt_owner/attempt_state.dart)
 - cmp.flutter.voice\_controller: [clients/flutter/lib/src/features/voice/lifecycle/controller.dart](../../../../clients/flutter/lib/src/features/voice/lifecycle/controller.dart)
 - cmp.web.journey\_intervals: [clients/web/src/telemetry/journey\_intervals/runtime.ts](../../../../clients/web/src/telemetry/journey_intervals/runtime.ts)
-- cmp.web.screen\_diagnostics\_model: [clients/web/src/voice/screen\_diagnostics.ts](../../../../clients/web/src/voice/screen_diagnostics.ts)
+- cmp.web.screen\_diagnostics\_model: [clients/web/src/voice/screen\_diagnostics.ts](../../../../clients/web/src/voice/screen_diagnostics.ts), [clients/web/src/voice/screen\_sender\_layer\_types.ts](../../../../clients/web/src/voice/screen_sender_layer_types.ts)
 - cmp.web.voice\_admission\_client: [clients/web/src/voice/admission\_client.ts](../../../../clients/web/src/voice/admission_client.ts)
 - cmp.web.voice\_attempt\_owner: [clients/web/src/voice/attempt\_owner/controller.ts](../../../../clients/web/src/voice/attempt_owner/controller.ts)
 - cmp.web.voice\_connection\_compat: [clients/web/src/voice/connection\_lifecycle.ts](../../../../clients/web/src/voice/connection_lifecycle.ts)

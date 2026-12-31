@@ -70,9 +70,9 @@ export class ScreenViewerController {
     this.lifecycle.reconcile()
     if (previousId !== this.selectedId) void this.watcherRefresh()
   }
-  reconnecting(): void { this.lifecycle.reconnecting() }
-  reconnected(): void { this.lifecycle.reconnected() }
-  disconnected(): void { this.lifecycle.disconnected() }
+  reconnecting(): void { this.clearSenderTelemetry(); this.lifecycle.reconnecting() }
+  reconnected(): void { this.clearSenderTelemetry(); this.lifecycle.reconnected() }
+  disconnected(): void { this.clearSenderTelemetry(); this.lifecycle.disconnected() }
   select(id: string | null, video: HTMLVideoElement | null, audio: HTMLAudioElement | null): void {
     this.lifecycle.select(id, video, audio)
     void this.watcherRefresh()
@@ -106,6 +106,8 @@ export class ScreenViewerController {
     this.senderTelemetry.setSelection(selected && !selected.isLocal && selected.ownerLeaseId && descriptor?.publisher_state === 'sharing'
       ? {
           streamId: selected.id,
+          track: selected.video.track,
+          profileRevision: descriptor.profile_revision,
           ownerLeaseId: selected.ownerLeaseId,
           mediaSessionId: descriptor.scope.media_session_id,
           publicationGeneration: descriptor.scope.publication_generation,

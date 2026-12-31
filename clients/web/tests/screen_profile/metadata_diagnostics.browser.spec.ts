@@ -10,10 +10,23 @@ test('renders sender configuration provenance separately from unknown measuremen
   await expect(panel).toBeVisible()
   await expect(panel).toContainText('Конфигурация передана отправителем')
   await expect(panel).toContainText('SDK отправителя · лимиты, не измеренный FPS')
-  await expect(panel).toContainText('Возраст захвата: Отправитель не передаёт сопоставимое измерение capture-age.')
+  const value = (label: string) => panel.getByText(label, { exact: true }).locator('..').locator('dd')
+  await expect(value('Требуемый захват')).toHaveText('1920 × 1080 · 60 FPS')
+  for (const label of ['Фактический захват', 'Кодируется', 'Отправлено']) {
+    await expect(value(label)).toHaveText('Нет данных')
+  }
+  await expect(value('Фактический захват, Кодируется, Отправлено'))
+    .toHaveText('Нет сопоставимых данных источника или счётчиков за интервал')
+  await expect(panel).not.toContainText('Возраст измерения')
+  await expect(panel).not.toContainText('capture-age')
   await expect(panel).not.toContainText('Возраст захвата неизвестен')
   await expect(panel.getByRole('heading', { name: 'Недоступно' })).toBeVisible()
-  await expect(panel).toContainText('Нет текущих измерений приёма.')
+  const receiver = panel.getByRole('region', { name: 'У вас', exact: true })
+  for (const label of ['Получено кадров', 'Декодировано', 'Показано']) {
+    await expect(receiver.getByText(label, { exact: true }).locator('..').locator('dd')).toHaveText('Нет данных')
+  }
+  await expect(panel.getByRole('region', { name: 'Недоступно' }))
+    .toContainText('Статистика выбранного видео receiver ещё не получена.')
   await page.evaluate(() => (window as unknown as { qaDescriptorState: (kind: string) => void }).qaDescriptorState('updating'))
   await expect(panel).toContainText('Обновление конфигурации ожидается')
   await page.evaluate(() => (window as unknown as { qaDescriptorState: (kind: string) => void }).qaDescriptorState('idle'))

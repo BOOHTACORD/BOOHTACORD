@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onMounted, onBeforeUnmount, ref, watch } from 'vue'
+import { captureSummary, fpsText, freshLocalLayer, measurementDetails } from './screen_receiver_telemetry_presentation'
 
 import type { ScreenDiagnostics } from './screen_diagnostics'
 import type { ScreenProfile } from './livekit_gateway'
@@ -10,8 +11,28 @@ const props = defineProps<{ diagnostics: ScreenDiagnostics; profile: ScreenProfi
 const emit = defineEmits<{ refresh: [] }>()
 
 const target = computed(() => screenTargetLabel(props.profile ?? undefined))
-const measured = computed(() => props.diagnostics.measured
-  ? `${props.diagnostics.measured.width} × ${props.diagnostics.measured.height}${props.diagnostics.measured.framesPerSecond !== undefined ? ` · ${props.diagnostics.measured.framesPerSecond} FPS` : ''}`
+const now = ref(Date.now())
+let timer: ReturnType<typeof setInterval> | undefined
+onMounted(() => { timer = setInterval(() => { now.value = Date.now() }, 1000) })
+onBeforeUnmount(() => clearInterval(timer))
+watch(() => props.diagnostics.sampledAt, () => { now.value = Date.now() })
+const summaryRows = computed(() => captureSummary(props.profile ?? undefined, undefined, undefined, props.diagnostics, now.value))
+const timingRows = computed(() => {
+  const age = now.value - (props.diagnostics.sampledAt ?? NaN)
+  const layer = props.diagnostics.selectedLayer
+  const rows = measurementDetails(summaryRows.value, age, layer?.windowMs, age > 10000)
+  if (layer?.captureCounter && freshLocalLayer(props.diagnostics, now.value)) {
+    const direct = layer.captureCounter === 'track'
+    rows.push({ label: 'Счётчик захвата', value: direct ? 'Кадры видеодорожки' : 'Источник WebRTC' })
+    if (direct) rows.push({ label: 'На входе WebRTC', value: fpsText(layer.mediaSourceFps) })
+  }
+  if (layer?.captureWindowMs && Math.round(layer.captureWindowMs) !== Math.round(layer.windowMs ?? 0)) {
+    rows.push({ label: 'Окно захвата', value: Math.round(layer.captureWindowMs) + ' мс' })
+  }
+  return rows
+})
+const measured = computed(() => freshLocalLayer(props.diagnostics, now.value) && props.diagnostics.measured
+  ? `${props.diagnostics.measured.width} × ${props.diagnostics.measured.height}${props.diagnostics.measured.framesPerSecond !== undefined ? ` · ${fpsText(props.diagnostics.measured.framesPerSecond)}` : ''}`
   : 'нет данных от браузера/SDK')
 const receivedTracks = computed(() => observedScreenCaptureTracks({
   videoTrack: props.diagnostics.source === 'UNKNOWN' ? null : props.diagnostics.source === 'ACTIVE',
@@ -21,7 +42,7 @@ const audioTrack = computed(() => ({ present: 'есть', absent: 'нет', unkn
 const videoTrack = computed(() => ({ present: 'есть', absent: 'нет', unknown: 'неизвестно' }[receivedTracks.value.video]))
 const quality = computed(() => ({ EXCELLENT: 'отличное', GOOD: 'хорошее', POOR: 'низкое', LOST: 'потеряно', UNKNOWN: 'нет данных' }[props.diagnostics.connectionQuality]))
 const source = computed(() => ({ ACTIVE: 'активен', ENDED: 'завершён', UNKNOWN: 'неизвестно' }[props.diagnostics.source]))
-const layers = computed(() => (props.diagnostics.layers ?? []).map(layer => ({
+const layers = computed(() => (now.value - (props.diagnostics.sampledAt ?? 0) > 10000 ? [] : props.diagnostics.layers ?? []).map(layer => ({
   label: `${layer.rid ?? 'без RID'} · ${layer.codec ?? 'кодек неизвестен'} · ${layer.frameWidth ?? '?'} × ${layer.frameHeight ?? '?'}`,
   state: ({ ACTIVE: 'активен', INACTIVE: 'неактивен', STALE: 'устарел', UNKNOWN: 'нет данных' } as const)[layer.state],
   fps: layer.framesPerSecond === null ? 'нет данных' : `${layer.framesPerSecond.toFixed(1)} FPS`,
@@ -43,12 +64,14 @@ const technical = computed(() => [
   <section class="screen-sender-summary" aria-label="Состояние отправителя">
     <p role="status">{{ diagnostics.source === 'ENDED' ? 'Демонстрация завершена.' : diagnostics.source === 'ACTIVE' ? 'Демонстрация идёт.' : 'Состояние источника неизвестно.' }}</p>
     <dl class="screen-diagnostics">
-      <div><dt>Выбрано</dt><dd>{{ target }}</dd></div>
-      <div><dt>Измерено отправителем</dt><dd>{{ measured }}</dd></div>
+      <div v-for="row in summaryRows" :key="row.label"><dt>{{ row.label }}</dt><dd>{{ row.value }}</dd></div>
     </dl>
     <details class="screen-sender-details">
       <summary>Диагностика отправителя</summary>
       <dl class="screen-diagnostics">
+        <div><dt>Выбрано</dt><dd>{{ target }}</dd></div>
+        <div><dt>Разрешение и FPS кодирования</dt><dd>{{ measured }}</dd></div>
+        <div v-for="row in timingRows" :key="row.label"><dt>{{ row.label }}</dt><dd>{{ row.value }}</dd></div>
         <div><dt>Фактически полученные дорожки</dt><dd>Видео: {{ videoTrack }} · Аудио: {{ audioTrack }}</dd></div>
         <div><dt>Качество связи</dt><dd>{{ quality }}</dd></div>
         <div><dt>Источник</dt><dd>{{ source }}</dd></div>

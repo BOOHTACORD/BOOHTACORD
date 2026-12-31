@@ -10751,6 +10751,7 @@
           "capture_height": { "type": "integer", "minimum": 1, "maximum": 8192 },
           "capture_fps": { "type": "number", "minimum": 0, "maximum": 240, "description": "MediaStreamTrack settings frameRate, not measured captured-frame throughput; requires guard state." },
           "captured_fps": { "type": "number", "minimum": 0, "maximum": 240, "description": "Sender measured WebRTC media-source frame counter delta for the same fresh interval; requires stats_window_ms and stats_source=webrtc_interval." },
+          "sent_fps": { "type": "number", "minimum": 0, "maximum": 240, "description": "Sender framesSent delta for one active outbound layer. Requires a fresh stats_window_ms and stats_source=webrtc_interval." },
           "sample_age_ms": { "type": "number", "minimum": 0, "maximum": 15000 },
           "connection_quality": { "type": "string", "enum": ["UNKNOWN", "EXCELLENT", "GOOD", "POOR", "LOST"] },
           "adaptation_reason": { "type": "string", "enum": ["none", "cpu", "bandwidth", "other"] },
@@ -11191,6 +11192,7 @@
           "capability_version": {"type": "integer", "minimum": 1, "maximum": 16},
           "sequence": {"type": "integer", "minimum": 1, "maximum": 9007199254740991},
           "sender_sample_age_ms": {"type": "integer", "minimum": 0, "maximum": 60000},
+          "stats_window_ms": {"type": "integer", "minimum": 1, "maximum": 10000, "description": "Sender measurement interval in ms. Realtime delivery requires screen_telemetry_intervals_v1 in addition to screen_telemetry_v1."},
           "capture": {
             "type": "object", "additionalProperties": false, "required": ["width", "height", "fps"],
             "properties": {
@@ -11203,6 +11205,7 @@
             "type": "object", "additionalProperties": false, "required": ["fps", "bitrate_bps"],
             "properties": {
               "fps": {"allOf": [{"$ref": "#/components/schemas/ScreenTelemetryNumericMetric"}, {"properties": {"value": {"type": "number", "minimum": 0, "maximum": 240}}}]},
+              "sent_fps": {"allOf": [{"$ref": "#/components/schemas/ScreenTelemetryNumericMetric"}, {"properties": {"availability": {"not": {"const": "configured_only"}}, "value": {"type": "number", "minimum": 0, "maximum": 240}}}]},
               "bitrate_bps": {"allOf": [{"$ref": "#/components/schemas/ScreenTelemetryNumericMetric"}, {"properties": {"value": {"type": "integer", "minimum": 0, "maximum": 100000000}}}]}
             }
           },
@@ -11216,6 +11219,7 @@
           }
         },
         "allOf": [
+          {"if": {"required": ["encode"], "properties": {"encode": {"required": ["sent_fps"], "properties": {"sent_fps": {"required": ["value"]}}}}}, "then": {"required": ["stats_window_ms"]}},
           {"if": {"properties": {"platform": {"const": "web"}}, "required": ["platform"]}, "then": {"properties": {"client_kind": {"const": "web"}}}},
           {"if": {"properties": {"platform": {"enum": ["android", "ios", "macos", "windows"]}}, "required": ["platform"]}, "then": {"properties": {"client_kind": {"const": "flutter"}}}}
         ]

@@ -2,16 +2,30 @@ import '../../../telemetry/report_media/sender_sample.dart';
 import 'livekit_layers.dart';
 import 'models.dart';
 
-Map<String, Object> senderMeasurementFields(
-  List<ScreenSenderLayerMetrics> layers, {
-  double? capturedFps,
-}) {
+ScreenSenderLayerMetrics? measuredSenderLayer(
+  List<ScreenSenderLayerMetrics> layers,
+) {
+  // A single stream with a valid interval can stall. Never mix simulcast layers.
+  if (layers.length == 1 &&
+      layers.single.state == 'INACTIVE' &&
+      layers.single.windowMs != null &&
+      (layers.single.encodedFramesPerSecond != null ||
+          layers.single.sentFramesPerSecond != null)) {
+    return layers.single;
+  }
   final active = layers.where((layer) => layer.state == 'ACTIVE').toList()
     ..sort(
       (a, b) =>
           (b.width ?? 0) * (b.height ?? 0) - (a.width ?? 0) * (a.height ?? 0),
     );
-  final selected = active.isEmpty ? null : active.first;
+  return active.isEmpty ? null : active.first;
+}
+
+Map<String, Object> senderMeasurementFields(
+  List<ScreenSenderLayerMetrics> layers, {
+  double? capturedFps,
+}) {
+  final selected = measuredSenderLayer(layers);
   if (selected?.windowMs == null) {
     return {
       'stats_source': 'unsupported',
@@ -27,7 +41,7 @@ Map<String, Object> senderMeasurementFields(
   final result = <String, Object>{
     'stats_source': 'webrtc_interval',
     'stats_window_ms': selected!.windowMs!,
-    'collection_state': 'active',
+    'collection_state': selected.state == 'ACTIVE' ? 'active' : 'inactive',
   };
   void add(String key, double? value, double max) {
     if (value != null && value.isFinite && value >= 0 && value <= max) {
@@ -36,6 +50,7 @@ Map<String, Object> senderMeasurementFields(
   }
 
   add('captured_fps', capturedFps, 240);
+  add('sent_fps', selected.sentFramesPerSecond, 240);
   add(
     'selected_layer_bitrate_kbps',
     selected.bitrateBps == null ? null : selected.bitrateBps! / 1000,

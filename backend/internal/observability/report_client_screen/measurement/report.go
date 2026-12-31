@@ -2,6 +2,7 @@ package measurement
 
 // Report has bounded values only. Publication/RID/SSRC stay in local diagnostics.
 type Report struct {
+	SentFPS                  *float64 `json:"sent_fps,omitempty"`
 	CapturedFPS              *float64 `json:"captured_fps,omitempty"`
 	TotalBitrateKbps         *float64 `json:"total_bitrate_kbps,omitempty"`
 	SelectedLayerBitrateKbps *float64 `json:"selected_layer_bitrate_kbps,omitempty"`
@@ -23,7 +24,7 @@ type Report struct {
 
 func (r Report) Numbers() map[string]*float64 {
 	return map[string]*float64{
-		"captured_fps":       r.CapturedFPS,
+		"captured_fps": r.CapturedFPS, "sent_fps": r.SentFPS,
 		"total_bitrate_kbps": r.TotalBitrateKbps, "selected_layer_bitrate_kbps": r.SelectedLayerBitrateKbps,
 		"retransmitted_bitrate_kbps": r.RetransmittedBitrateKbps, "encode_ms_per_frame": r.EncodeMsPerFrame,
 		"decode_ms_per_frame": r.DecodeMsPerFrame, "jitter_buffer_ms_per_frame": r.JitterBufferMsPerFrame,

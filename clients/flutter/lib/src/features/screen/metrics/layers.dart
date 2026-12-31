@@ -54,6 +54,7 @@ class ScreenSenderLayerSampler {
       final interval =
           validWindow &&
           !reset &&
+          row.mediaSourceId == previous?.mediaSourceId &&
           row.active != false &&
           previous?.active != false;
       double? delta(num? current, num? before) {

@@ -82,7 +82,7 @@ describe('selected-stream toolbar layout', () => {
     expect(viewer).toContain('function changeQuality()')
     expect(viewer).toContain("emit('changeQuality')")
     expect(panel).toContain('aria-label="Статистика"')
-    expect(panel).toContain('screenSampleAge(props.sampledAt)')
+    expect(panel).toContain('screenSampleAge(props.sampledAt, now.value)')
     expect(panel).toContain('metrics?.packetLossWindowMs')
     expect(panel).toContain('Потери пакетов ·')
     expect(panel).toContain('alignLeft: window.innerWidth <= 1100')

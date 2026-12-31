@@ -35,7 +35,7 @@ export function receiverSnapshotFromReport(report: RTCStatsReport): ScreenReceiv
   const number = (key: string) => typeof row[key] === 'number' && Number.isFinite(row[key]) ? row[key] as number : undefined
   const rttMs = selectedReceiverRttMs(report)
   return { timestamp: number('timestamp') ?? NaN, streamId: typeof row.id === 'string' ? row.id : undefined, ssrc: number('ssrc'),
-    bytesReceived: number('bytesReceived'), framesDecoded: number('framesDecoded') ?? NaN,
+    bytesReceived: number('bytesReceived'), framesReceived: number('framesReceived'), framesDecoded: number('framesDecoded') ?? NaN,
     framesDropped: number('framesDropped') ?? NaN, packetsReceived: number('packetsReceived'), packetsLost: number('packetsLost'),
     jitter: number('jitter'), totalDecodeTime: number('totalDecodeTime'), jitterBufferDelay: number('jitterBufferDelay'),
     jitterBufferEmittedCount: number('jitterBufferEmittedCount'), nackCount: number('nackCount'), pliCount: number('pliCount'),

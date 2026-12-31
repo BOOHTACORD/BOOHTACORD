@@ -90,8 +90,9 @@ type CaptureMetrics struct {
 }
 
 type EncodeMetrics struct {
-	FPS        Metric `json:"fps"`
-	BitrateBPS Metric `json:"bitrate_bps"`
+	SentFPS    *Metric `json:"sent_fps,omitempty"`
+	FPS        Metric  `json:"fps"`
+	BitrateBPS Metric  `json:"bitrate_bps"`
 }
 
 type TransportMetrics struct {
@@ -110,6 +111,7 @@ type ScreenTelemetryEnvelopeV1 struct {
 	ClientKind            ClientKind       `json:"client_kind"`
 	CapabilityVersion     int              `json:"capability_version"`
 	Sequence              uint64           `json:"sequence"`
+	StatsWindowMS         *uint32          `json:"stats_window_ms,omitempty"`
 	SenderSampleAgeMS     *uint32          `json:"sender_sample_age_ms,omitempty"`
 	Capture               CaptureMetrics   `json:"capture"`
 	Encode                EncodeMetrics    `json:"encode"`
@@ -125,6 +127,14 @@ func (value ScreenTelemetryEnvelopeV1) Validate() error {
 	}
 	if value.SenderSampleAgeMS != nil && *value.SenderSampleAgeMS > MaxMetricAgeMS {
 		return ErrInvalid
+	}
+	if ms := value.StatsWindowMS; ms != nil && (*ms == 0 || *ms > 10_000) {
+		return ErrInvalid
+	}
+	if sent := value.Encode.SentFPS; sent != nil {
+		if !validNumeric(*sent, 0, MaxFPS, false) || sent.Value != nil && (value.StatsWindowMS == nil || sent.Availability != AvailabilityMeasured) {
+			return ErrInvalid
+		}
 	}
 	switch value.Platform {
 	case PlatformWeb:
@@ -146,6 +156,13 @@ func (value ScreenTelemetryEnvelopeV1) Validate() error {
 		return ErrInvalid
 	}
 	return nil
+}
+
+// LegacyScreenTelemetry strips extensions only on the copy destined for a strict v1 viewer.
+func (value ScreenTelemetryEnvelopeV1) LegacyScreenTelemetry() any {
+	value.StatsWindowMS = nil
+	value.Encode.SentFPS = nil
+	return value
 }
 
 func validNumeric(metric Metric, minimum, maximum float64, integral bool) bool {
