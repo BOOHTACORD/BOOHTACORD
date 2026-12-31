@@ -4,6 +4,8 @@ import json
 import unittest
 from unittest.mock import patch
 
+from pathlib import Path
+from .test_push import example
 from . import run as builder
 
 
@@ -35,10 +37,13 @@ class BuildCommandTests(unittest.TestCase):
         def capture(*args, **kwargs):
             commands.append(args)
             if args[:3] == ('flutter', 'build', 'apk'):
+                path, = [Path(arg.split('=', 1)[1]) for arg in args if arg.startswith('--dart-define-from-file=')]
+                self.assertEqual(json.loads(path.read_text()), dict(example(), NOTIFICATION_ANDROID_ENABLED='true'))
                 raise InterruptedError('stop before invoking the native build')
 
         with patch('sys.argv', ['android-build']), \
-             patch.dict('os.environ', {'GITHUB_REF_NAME': 'android-v1.0.42'}), \
+             patch.dict('os.environ', {'GITHUB_REF_NAME': 'android-v1.0.42', 'GITHUB_WORKFLOW': 'Android Release',
+                                       'ANDROID_PUSH_CONFIG': json.dumps(example())}), \
              patch.object(builder, 'output', return_value=json.dumps({'frameworkVersion': '3.47.7'})), \
              patch.object(builder, 'require_version'), \
              patch.object(builder, 'version', return_value='1.0.42+77'), \

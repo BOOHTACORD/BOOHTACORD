@@ -129,6 +129,13 @@ jobs:
         run: python3 -m unittest tools.ci.baseline.test_metrics tools.ci.baseline.test_normalize tools.ci.baseline.test_collect tools.ci.baseline.test_report
       - name: Verify trusted server builder source and TCP readiness
         run: python3 -m unittest tools.build.server.test_smoke_readiness tools.build.server.test_runtime_inputs tools.build.server.test_social_preview tools.build.server.test_image_audio_flag
+      - name: Check client catalog, landing downloads, Android push and Web readback
+        run: |
+          python3 -m unittest tools.build.android.test_push tools.build.android.test_run
+          python3 -m unittest tools.release.client_updates.sync.test_sync tools.release.client_updates.sync.test_releases
+          python3 -m tools.release.client_updates.sync
+          node tools/verify/landing_downloads/downloads.test.cjs
+          node --test tools/qa/production_smoke/scenario.test.mjs
       - name: Test public client catalog readability and atomic publication
         run: python3 -m unittest tools.release.install.public_catalog.test_prepare tools.release.client_updates.test_permissions
       - name: Reject stale or rewritten Windows promotion intents in the actual test merge

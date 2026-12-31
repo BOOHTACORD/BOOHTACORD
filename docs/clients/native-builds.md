@@ -1,7 +1,7 @@
 # Native builds and retained distributions
 
 Flutter source lives in `clients/flutter`; all platforms keep the same native
-project identities and the version/build number from its `pubspec.yaml`.
+project identities. Version and build number come from the corresponding platform in [client-build.json](../../contracts/client-build.json).
 
 Run commands from the repository root with the pinned Flutter SDK on PATH:
 
@@ -21,7 +21,7 @@ Android release signing uses the existing external Gradle inputs or ignored
 `android/key.properties`. CI materializes the existing repository keystore only
 for the build and removes that temporary copy on success or failure. The command
 rejects a release signed with a certificate different from the published 1.0.18
-APK. No signing identity is created or rotated. Release tags must match pubspec.
+APK. No signing identity is created or rotated. Release tags must match the platform version. Configure [Android Push](../operations/notifications/publisher.md) before signing.
 
 Android debug output is `.out/native/android-debug/`; signed APKs are retained in
 `clients/flutter/build/release-assets/`. Windows retains the entire

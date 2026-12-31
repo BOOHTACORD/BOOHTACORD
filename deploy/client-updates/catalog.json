@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "catalog_revision": 52,
+  "catalog_revision": 53,
   "application_family": "boohtacord",
   "entries": [
     {
@@ -10,14 +10,14 @@
       "arch": "any",
       "state": "published",
       "target": {
-        "release_id": "web-browser-stable-r64",
-        "release_order": 64,
-        "version": "1.0.56",
+        "release_id": "web-browser-stable-r67",
+        "release_order": 67,
+        "version": "1.0.59",
         "native_build": null,
         "priority": "normal",
-        "published_at": "2026-11-15T10:19:06Z",
-        "summary": "BOOHTACORD Web 1.0.56: RNNoise 0.2, DeepFilterNet3 and automatic engine selection.",
-        "release_notes_url": "https://github.com/BOOHTACORD/BOOHTACORD/pull/798",
+        "published_at": "2026-12-31T11:01:37Z",
+        "summary": "BOOHTACORD web 1.0.59",
+        "release_notes_url": "https://github.com/BOOHTACORD/BOOHTACORD/commits/master/clients/web",
         "requirements": {
           "supported_arches": [
             "any"
@@ -154,14 +154,14 @@
       "arch": "arm64",
       "state": "published",
       "target": {
-        "release_id": "macos-direct-stable-r70",
-        "release_order": 70,
-        "version": "1.0.55",
-        "native_build": "91",
+        "release_id": "macos-direct-stable-r83",
+        "release_order": 83,
+        "version": "1.0.68",
+        "native_build": "104",
         "priority": "normal",
-        "published_at": "2026-11-14T21:57:46Z",
-        "summary": "BOOHTACORD macos 1.0.55 build 91.",
-        "release_notes_url": "https://github.com/BOOHTACORD/BOOHTACORD/releases/tag/macos-v1.0.55",
+        "published_at": "2026-12-27T14:24:25Z",
+        "summary": "BOOHTACORD macos 1.0.68",
+        "release_notes_url": "https://github.com/BOOHTACORD/BOOHTACORD/releases/tag/macos-v1.0.68",
         "requirements": {
           "supported_arches": [
             "arm64"
@@ -169,7 +169,7 @@
         },
         "action": {
           "kind": "open_download_page",
-          "url": "https://github.com/BOOHTACORD/BOOHTACORD/releases/tag/macos-v1.0.55"
+          "url": "https://github.com/BOOHTACORD/BOOHTACORD/releases/tag/macos-v1.0.68"
         }
       }
     },
@@ -180,14 +180,14 @@
       "arch": "x64",
       "state": "published",
       "target": {
-        "release_id": "macos-direct-stable-r70",
-        "release_order": 70,
-        "version": "1.0.55",
-        "native_build": "91",
+        "release_id": "macos-direct-stable-r83",
+        "release_order": 83,
+        "version": "1.0.68",
+        "native_build": "104",
         "priority": "normal",
-        "published_at": "2026-11-14T21:57:46Z",
-        "summary": "BOOHTACORD macos 1.0.55 build 91.",
-        "release_notes_url": "https://github.com/BOOHTACORD/BOOHTACORD/releases/tag/macos-v1.0.55",
+        "published_at": "2026-12-27T14:24:25Z",
+        "summary": "BOOHTACORD macos 1.0.68",
+        "release_notes_url": "https://github.com/BOOHTACORD/BOOHTACORD/releases/tag/macos-v1.0.68",
         "requirements": {
           "supported_arches": [
             "x64"
@@ -195,7 +195,7 @@
         },
         "action": {
           "kind": "open_download_page",
-          "url": "https://github.com/BOOHTACORD/BOOHTACORD/releases/tag/macos-v1.0.55"
+          "url": "https://github.com/BOOHTACORD/BOOHTACORD/releases/tag/macos-v1.0.68"
         }
       }
     }

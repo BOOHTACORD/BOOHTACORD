@@ -248,6 +248,7 @@
     @media (max-width:650px){.container{padding-inline:20px}.nav{height:68px;gap:12px}.logo{font-size:17px;gap:8px}.logo-mark{width:37px;height:37px}.nav-links{display:none}.header-cta{font-size:12px;padding:10px 12px}.hero{padding-top:63px;padding-bottom:53px}.hero h1{font-size:clamp(46px,10.3vw,64px);letter-spacing:-.067em}.hero-lead{font-size:15px;line-height:1.7;margin-bottom:23px}.hero .actions{gap:10px}.hero .btn{width:100%;min-height:49px}.hero-notes{gap:11px 16px;margin-top:22px}.product-scene{padding:12px 0 15px;margin-top:21px}.app-window{min-height:0;border-radius:12px}.app-body{grid-template-columns:128px minmax(0,1fr);min-height:325px}.app-sidebar{padding:8px 6px 6px}.workspace-title{padding:4px 5px 10px}.room{font-size:9px;gap:5px;padding:6px 5px}.room-label{margin:7px 5px 5px}.person-small{padding-left:8px}.room-topbar{height:37px;padding-inline:8px}.room-topbar b{font-size:9px}.room-topbar span{display:none}.stream-pad{padding:8px 8px 6px}.stream-frame{aspect-ratio:1.1/1}.stream-art{object-fit:cover}.call-controls{margin-top:7px;gap:6px}.call-control{width:25px;height:25px}.float-note{display:none}.mock-disclaimer{bottom:-8px;right:0}.proof-strip{padding:20px 0}.proof-items{gap:12px 20px}.proof-items span{font-size:11px}.proof-items .icon{width:15px;height:15px}.section{padding:72px 0}.section-heading{margin-bottom:28px}h2{font-size:clamp(35px,8vw,45px)}.section-heading p{font-size:14px}.features-grid,.download-grid,.steps{grid-template-columns:1fr}.feature-card{min-height:232px}.feature-icon{margin-bottom:23px}.ownership{padding:26px 22px;flex-direction:column;align-items:start}.ownership h3{font-size:22px}.ownership .btn{width:100%}.steps{gap:23px}.step:not(:last-child)::after{display:none}.step{padding-right:0}.download-head{display:block}.download-head .section-heading{margin-bottom:12px}.download-card:last-child{grid-column:auto}.download-card{min-height:270px}.faq{padding-top:70px;padding-bottom:75px}.final-section{padding:66px 0}.final-box{padding:50px 23px;border-radius:21px}.final-box p{font-size:14px}.final-box .btn{width:100%}.footer-main{align-items:start;flex-direction:column;gap:22px}.footer-links{gap:13px 22px}.footer-bottom{line-height:1.5}.site-footer{padding-bottom:30px}}
     @media(max-width:390px){.app-body{grid-template-columns:110px minmax(0,1fr)}.app-myself{padding:6px}.app-myself small{display:none}.room-topbar{height:33px}.stream-frame{aspect-ratio:1/1}.hero-eyebrow{font-size:9px;letter-spacing:.11em}.header-cta{font-size:11px}.logo{font-size:15px}}
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+    .direct-download[hidden]{display:none}
   </style>
 </head>
 <body>
@@ -421,7 +422,7 @@
             <p>Рабочее окружение использует подписанный server bundle с готовыми образами API и web одной ревизии. Сборка на сервере через dev overlay предназначена для тестового запуска.</p>
             <ol>
               <li>Подготовьте runtime <code>.env</code> и доверенный публичный ключ подписи на сервере. Настройте trusted builder и окружение <code>production</code> в своём GitHub-репозитории.</li>
-              <li>Получите успешный <strong>Build server</strong> для полного SHA из <code>master</code>. Доставка через <strong>Deploy production</strong> проверяет bundle и устанавливает готовые образы.</li>
+              <li>Получите успешный <strong>Build server</strong> для полного SHA из <code>master</code>. Отдельно подтвердите <strong>Deploy production</strong>. При совместимом обновлении проверьте непрерывность голоса, вход и обмен сообщениями. При сбое следуйте инструкции по откату.</li>
               <li>Для повторной установки используйте <strong>Install retained release</strong> с ID успешной сборки и тем же SHA. Порядок подготовки хоста, установки и обновлений — в <a href="https://github.com/BOOHTACORD/BOOHTACORD/blob/master/docs/runbooks/releases.md" target="_blank" rel="noopener noreferrer">инструкции по выпускам</a>.</li>
             </ol>
           </article>
@@ -478,11 +479,11 @@ unset BOOTSTRAP_PASSWORD</code></pre>
       <div class="container">
         <div class="download-head"><div class="section-heading"><span class="eyebrow">ПРИЛОЖЕНИЯ</span><h2 id="download-title">Скачать<br><span class="gradient-text">BOOHTACORD.</span></h2><p>Кнопки открывают официальный релиз на GitHub: выберите файл в разделе Assets. Прямое скачивание доступно отдельной ссылкой под каждой кнопкой. Версии обновляются автоматически.</p></div><a class="release-link" href="https://github.com/BOOHTACORD/BOOHTACORD/releases" target="_blank" rel="noopener noreferrer">Все версии на GitHub <svg class="icon" aria-hidden="true"><use href="#ic-arrow-up-right"/></svg></a></div>
         <div class="download-grid">
-          <article class="download-card" data-platform="windows"><span class="recommended-label">ДЛЯ ВАС</span><div class="os-row"><span class="os-logo" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M2 5.5 14 3.9v12H2Zm14.5-1.9L30 1.5V16H16.5ZM2 18h12v12L2 28.4Zm14.5 0H30v12.5l-13.5-2Z"/></svg></span><div class="os-name"><h3>Windows</h3><small>64-bit · ZIP</small></div></div><p class="os-description">Приложение для ПК. Распакуйте архив и запустите BOOHTACORD. Сборка пока без цифровой подписи.</p><a class="btn btn-primary" data-download="windows" href="https://github.com/BOOHTACORD/BOOHTACORD/releases/tag/windows-v1.0.47" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#ic-arrow-down"/></svg> Скачать для Windows</a><a class="direct-download" data-direct-download="windows" href="https://github.com/BOOHTACORD/BOOHTACORD/releases/download/windows-v1.0.47/BOOHTACORD-windows-v1.0.47-x64.zip" target="_blank" rel="noopener noreferrer">Прямое скачивание файла ↗</a><div class="version-row"><span data-version="windows">v1.0.47 · ZIP</span><a data-release="windows" href="https://github.com/BOOHTACORD/BOOHTACORD/releases/tag/windows-v1.0.47" target="_blank" rel="noopener noreferrer">О релизе</a></div></article>
-          <article class="download-card" data-platform="macos"><span class="recommended-label">ДЛЯ ВАС</span><div class="os-row"><span class="os-logo" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M24.5 16.4c0-3.8 3.1-5.7 3.2-5.8-1.8-2.7-4.6-3.1-5.6-3.1-2.4-.3-4.7 1.4-5.9 1.4s-3-1.4-5-1.3C8.5 7.7 6 9.2 4.6 11.5c-2.8 4.5-.7 11 2 15 1.3 1.9 2.8 4 4.9 3.9 1.9-.1 2.6-1.2 4.9-1.2s2.9 1.2 5 1.2 3.3-1.8 4.5-3.7c1.5-2.2 2.1-4.4 2.1-4.5-.1-.1-3.5-1.5-3.5-5.8ZM20.8 4.9C21.9 3.5 22.6 1.7 22.5 0c-1.7.1-3.7 1.1-4.9 2.4-1.1 1.2-2.1 3.2-1.9 4.9 1.9.1 3.8-1 5.1-2.4Z"/></svg></span><div class="os-name"><h3>macOS</h3><small>Apple Silicon + Intel · ZIP</small></div></div><p class="os-description">Универсальная сборка для Mac. Приложение пока не нотарифицировано Apple — может понадобиться разрешить запуск.</p><a class="btn btn-primary" data-download="macos" href="https://github.com/BOOHTACORD/BOOHTACORD/releases/tag/macos-v1.0.45" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#ic-arrow-down"/></svg> Скачать для macOS</a><a class="direct-download" data-direct-download="macos" href="https://github.com/BOOHTACORD/BOOHTACORD/releases/download/macos-v1.0.45/BOOHTACORD-macos-v1.0.45.zip" target="_blank" rel="noopener noreferrer">Прямое скачивание файла ↗</a><div class="version-row"><span data-version="macos">v1.0.45 · ZIP</span><a data-release="macos" href="https://github.com/BOOHTACORD/BOOHTACORD/releases/tag/macos-v1.0.45" target="_blank" rel="noopener noreferrer">О релизе</a></div></article>
-          <article class="download-card" data-platform="android"><span class="recommended-label">ДЛЯ ВАС</span><div class="os-row"><span class="os-logo" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="m9 4-2.2-3M23 4l2.2-3M5 13h22c0-5.7-4.9-10-11-10S5 7.3 5 13Zm3.4-4.8h.1m15 0h.1M5 16v9c0 1.7 1.3 3 3 3h2v3h3v-3h6v3h3v-3h2c1.7 0 3-1.3 3-3v-9Zm-3 1v9m28-9v9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div class="os-name"><h3>Android</h3><small>APK · arm64</small></div></div><p class="os-description">Подходит большинству современных Android-смартфонов. Для старых устройств доступны другие варианты APK.</p><a class="btn btn-primary" data-download="android" href="https://github.com/BOOHTACORD/BOOHTACORD/releases/tag/android-v1.0.45" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#ic-arrow-down"/></svg> Скачать APK</a><a class="direct-download" data-direct-download="android" href="https://github.com/BOOHTACORD/BOOHTACORD/releases/download/android-v1.0.45/BOOHTACORD-android-v1.0.45-arm64-v8a.apk" target="_blank" rel="noopener noreferrer">Прямое скачивание файла ↗</a><div class="version-row"><span data-version="android">v1.0.45 · APK</span><a data-release="android" href="https://github.com/BOOHTACORD/BOOHTACORD/releases/tag/android-v1.0.45" target="_blank" rel="noopener noreferrer">Другие APK</a></div></article>
+          <article class="download-card" data-platform="windows"><span class="recommended-label">ДЛЯ ВАС</span><div class="os-row"><span class="os-logo" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M2 5.5 14 3.9v12H2Zm14.5-1.9L30 1.5V16H16.5ZM2 18h12v12L2 28.4Zm14.5 0H30v12.5l-13.5-2Z"/></svg></span><div class="os-name"><h3>Windows</h3><small>x64 · Setup.exe</small></div></div><p class="os-description">Запустите Setup.exe для установки и обновлений. Если раньше запускали приложение из ZIP, закройте его и установите Setup один раз.</p><a class="btn btn-primary" data-download="windows" href="https://github.com/BOOHTACORD/BOOHTACORD/releases?q=windows-v" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#ic-arrow-down"/></svg> Скачать для Windows</a><a class="direct-download" data-direct-download="windows" hidden target="_blank" rel="noopener noreferrer">Скачать Setup.exe ↗</a><div class="version-row"><span data-version="windows">Все версии</span><a data-release="windows" href="https://github.com/BOOHTACORD/BOOHTACORD/releases?q=windows-v" target="_blank" rel="noopener noreferrer">О релизе</a></div></article>
+          <article class="download-card" data-platform="macos"><span class="recommended-label">ДЛЯ ВАС</span><div class="os-row"><span class="os-logo" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M24.5 16.4c0-3.8 3.1-5.7 3.2-5.8-1.8-2.7-4.6-3.1-5.6-3.1-2.4-.3-4.7 1.4-5.9 1.4s-3-1.4-5-1.3C8.5 7.7 6 9.2 4.6 11.5c-2.8 4.5-.7 11 2 15 1.3 1.9 2.8 4 4.9 3.9 1.9-.1 2.6-1.2 4.9-1.2s2.9 1.2 5 1.2 3.3-1.8 4.5-3.7c1.5-2.2 2.1-4.4 2.1-4.5-.1-.1-3.5-1.5-3.5-5.8ZM20.8 4.9C21.9 3.5 22.6 1.7 22.5 0c-1.7.1-3.7 1.1-4.9 2.4-1.1 1.2-2.1 3.2-1.9 4.9 1.9.1 3.8-1 5.1-2.4Z"/></svg></span><div class="os-name"><h3>macOS</h3><small>Apple Silicon + Intel · ZIP</small></div></div><p class="os-description">Распакуйте ZIP и перенесите BOOHTACORD.app в «Программы» (/Applications). Сборка без нотарификации Apple.</p><a class="btn btn-primary" data-download="macos" href="https://github.com/BOOHTACORD/BOOHTACORD/releases?q=macos-v" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#ic-arrow-down"/></svg> Скачать для macOS</a><a class="direct-download" data-direct-download="macos" hidden target="_blank" rel="noopener noreferrer">Прямое скачивание файла ↗</a><div class="version-row"><span data-version="macos">Все версии</span><a data-release="macos" href="https://github.com/BOOHTACORD/BOOHTACORD/releases?q=macos-v" target="_blank" rel="noopener noreferrer">О релизе</a></div></article>
+          <article class="download-card" data-platform="android"><span class="recommended-label">ДЛЯ ВАС</span><div class="os-row"><span class="os-logo" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="m9 4-2.2-3M23 4l2.2-3M5 13h22c0-5.7-4.9-10-11-10S5 7.3 5 13Zm3.4-4.8h.1m15 0h.1M5 16v9c0 1.7 1.3 3 3 3h2v3h3v-3h6v3h3v-3h2c1.7 0 3-1.3 3-3v-9Zm-3 1v9m28-9v9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div class="os-name"><h3>Android</h3><small>APK · arm64</small></div></div><p class="os-description">Откройте APK и разрешите установку из выбранного источника. Для других архитектур выберите APK на странице релиза.</p><a class="btn btn-primary" data-download="android" href="https://github.com/BOOHTACORD/BOOHTACORD/releases?q=android-v" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#ic-arrow-down"/></svg> Скачать APK</a><a class="direct-download" data-direct-download="android" hidden target="_blank" rel="noopener noreferrer">Прямое скачивание файла ↗</a><div class="version-row"><span data-version="android">Все версии</span><a data-release="android" href="https://github.com/BOOHTACORD/BOOHTACORD/releases?q=android-v" target="_blank" rel="noopener noreferrer">Другие APK</a></div></article>
         </div>
-        <p class="download-help"><strong>Что изменилось в 1.0.45.</strong> Восстановление сообщений после переподключения, отдельная остановка просмотра экрана и диагностика установки в мобильной админке. <a href="https://github.com/BOOHTACORD/BOOHTACORD/issues/518" target="_blank" rel="noopener noreferrer">Описание изменений ↗</a></p>
+        <p class="download-help"><strong>После установки</strong> укажите адрес сервера и войдите. Для голосовых комнат разрешите микрофон. В настройках аудио выберите WebRTC или RNNoise, если он доступен на устройстве. Для фоновых уведомлений Android нужны разрешение ОС, сервисы Google, настроенная сборка и сервер. <a href="https://github.com/BOOHTACORD/BOOHTACORD/blob/master/docs/clients/install.md">Установка и проверка обновлений</a></p>
         <p class="download-help"><strong>Прямое скачивание заблокировано?</strong> GitHub передаёт файлы через <code>release-assets.githubusercontent.com</code>. Если Chrome показывает <code>ERR_BLOCKED_BY_CLIENT</code>, откройте страницу релиза основной кнопкой и попробуйте скачать файл из раздела Assets. Если ошибка повторяется, причина в блокировке файлового домена в браузере или его окружении; переход через релиз её не снимает. Используйте обычный браузер с разрешённым доступом к официальным файлам GitHub. Не сохраняйте длинный адрес перенаправления: он временный.</p>
         <p class="download-foot"><svg class="icon" aria-hidden="true"><use href="#ic-info"/></svg><span>Для работы нужен адрес запущенного сервера BOOHTACORD. Публичной iOS-сборки пока нет. Приложения бесплатные, но размещение собственного сервера и трафик могут стоить денег.</span></p>
       </div>
@@ -511,9 +512,9 @@ unset BOOTSTRAP_PASSWORD</code></pre>
       'use strict';
       const repo = 'BOOHTACORD/BOOHTACORD';
       const configs = {
-        windows: {label: 'Windows', format: 'ZIP', filename: /^BOOHTACORD-windows-v\d+\.\d+\.\d+-x64\.zip$/},
-        macos:   {label: 'macOS', format: 'ZIP', filename: /^BOOHTACORD-macos-v\d+\.\d+\.\d+\.zip$/},
-        android: {label: 'Android', format: 'APK', filename: /^BOOHTACORD-android-v\d+\.\d+\.\d+-arm64-v8a\.apk$/}
+        windows: {label: 'Windows', arch: 'x64', format: 'Setup.exe', file: () => 'boohtacord_desktop-stable-Setup.exe'},
+        macos: {label: 'macOS', arch: 'arm64', format: 'ZIP', file: tag => 'BOOHTACORD-' + tag + '.zip'},
+        android: {label: 'Android', arch: 'arm64', format: 'APK', file: tag => 'BOOHTACORD-' + tag + '-arm64-v8a.apk'}
       };
       const detected = (() => {
         const ua = navigator.userAgent || '';
@@ -536,54 +537,31 @@ unset BOOTSTRAP_PASSWORD</code></pre>
         }
       }
 
-      // Each platform is released under a separate tag; GitHub's /releases/latest
-      // endpoint cannot be used as a universal download link.
-      const bestVersions = {windows:[1,0,47],macos:[1,0,45],android:[1,0,45]};
-      const compare = (a,b) => a[0]-b[0] || a[1]-b[1] || a[2]-b[2];
-      const safeReleaseUrl = url => {
-        try {
-          const u = new URL(url);
-          return u.protocol === 'https:' && u.hostname === 'github.com' &&
-            u.pathname.startsWith(`/${repo}/releases/`) ? u.href : null;
-        } catch (_) { return null; }
-      };
       async function refreshDownloads() {
-        const found = new Set();
-        for (let page=1; page<=3; page++) {
-          const response = await fetch(`https://api.github.com/repos/${repo}/releases?per_page=100&page=${page}`, {
-            headers: {'Accept':'application/vnd.github+json'}
-          });
-          if (!response.ok) return; // Published fallback URLs remain usable.
-          const releases = await response.json();
-          if (!Array.isArray(releases)) return;
-          for (const release of releases) {
-            if (release.draft || release.prerelease || !release.published_at) continue;
-            const match = /^(windows|macos|android)-v(\d+)\.(\d+)\.(\d+)$/.exec(release.tag_name || '');
-            if (!match || !Array.isArray(release.assets)) continue;
-            const platform = match[1], cfg = configs[platform];
-            const version = [+match[2], +match[3], +match[4]];
-            if (compare(version, bestVersions[platform]) < 0) continue;
-            const asset = release.assets.find(a => cfg.filename.test(a.name || ''));
-            if (!asset) continue;
-            const url = safeReleaseUrl(asset.browser_download_url);
-            const details = safeReleaseUrl(release.html_url);
-            if (!url || !details) continue;
-            const link = document.querySelector(`[data-download="${platform}"]`);
-            const vLabel = document.querySelector(`[data-version="${platform}"]`);
-            const detailsLink = document.querySelector(`[data-release="${platform}"]`);
-            if (link) link.href = details;
-            const directLink = document.querySelector(`[data-direct-download="${platform}"]`);
-            if (directLink) directLink.href = url;
-            if (vLabel) vLabel.textContent = `v${version.join('.')} · ${cfg.format}`;
-            if (detailsLink) detailsLink.href = details;
-            if (detected === platform && heroLink) heroLink.href = details;
-            bestVersions[platform] = version;
-            found.add(platform);
-          }
-          if (found.size===3 || releases.length<100) break;
+        const response = await fetch('./deploy/client-updates/catalog.json', {cache: 'no-store', redirect: 'error'});
+        if (!response.ok) return;
+        const catalog = await response.json();
+        if (catalog.schema_version !== 1 || catalog.application_family !== 'boohtacord') return;
+        const base = 'https://github.com/' + repo + '/releases/';
+        for (const [platform, cfg] of Object.entries(configs)) {
+          const rows = catalog.entries.filter(row => row.platform === platform && row.arch === cfg.arch &&
+            row.distribution === 'direct' && row.channel === 'stable');
+          if (rows.length !== 1 || rows[0].state !== 'published') continue;
+          const target = rows[0].target;
+          if (!/^\d+\.\d+\.\d+$/.test(target?.version)) continue;
+          const tag = platform + '-v' + target.version;
+          const details = base + 'tag/' + tag;
+          if (target.action?.kind !== 'open_download_page' || target.action.url !== details) continue;
+          const field = name => document.querySelector('[data-' + name + '="' + platform + '"]');
+          field('download').href = field('release').href = details;
+          field('version').textContent = 'v' + target.version + ' · ' + cfg.format;
+          const direct = field('direct-download');
+          direct.href = base + 'download/' + tag + '/' + cfg.file(tag);
+          direct.hidden = false;
+          if (detected === platform && heroLink) heroLink.href = details;
         }
       }
-      refreshDownloads().catch(() => { /* Offline, rate-limited, blocked: use verified static links. */ });
+      refreshDownloads().catch(() => { /* Keep platform release searches available offline. */ });
     })();
   </script>
 </body>

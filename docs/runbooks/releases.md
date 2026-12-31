@@ -6,8 +6,12 @@
    Backend, web и contracts формируют PASS receipts для того же полного SHA.
 2. GitHub-hosted Linux bundle job создаёт OCI archives, SBOM/provenance и smoke-проверяет
    собранные API/web images. Подписанный bundle сохраняется в Actions 30 дней.
-3. [Deploy production](../../.github/workflows/deploy-production.yaml) проверяет
+3. Получите отдельное подтверждение владельца на конкретный SHA перед допуском в окружение `production`. [Deploy production](../../.github/workflows/deploy-production.yaml) проверяет
    происхождение producer run и устанавливает именно его artifact.
+
+4. При совместимой поставке проверьте, что участники текущего звонка остались подключены и продолжают слышать друг друга во время смены API/Web. Если нужны изменения LiveKit или несовместимые миграции, заранее согласуйте окно обслуживания.
+5. Дождитесь [production smoke](../../tools/qa/production_smoke/README.md). Сверьте SHA, версию Web и [каталог](../architecture/client-updates.md), вход, публикацию звука, отключение и выход. Отдельно проверьте доставку тестового сообщения. Вход в новый звонок не доказывает непрерывность старого.
+6. При ошибке остановите дальнейшие выпуски, сохраните ID запуска и SHA. Проверьте совместимость предыдущей поставки и используйте раздел «Совместимый откат». После восстановления повторите проверки.
 
 Production environment разрешает только `master`. Его секрет
 `RELEASE_SIGNING_PRIVATE_KEY` доступен только GitHub-hosted bundle job;

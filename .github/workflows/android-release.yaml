@@ -46,6 +46,10 @@ jobs:
       - name: Require exact version tag, clean source and master ancestry before SDKs or signing
         id: native-source
         run: python -m tools.release.native_contract.run preflight android
+      - name: Validate Android push inputs before signing
+        env:
+          ANDROID_PUSH_CONFIG: ${{ vars.ANDROID_PUSH_CONFIG }}
+        run: python -m tools.build.android.push --allow-disabled
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
@@ -68,6 +72,7 @@ jobs:
 
       - name: Build and verify the signed Android distribution
         env:
+          ANDROID_PUSH_CONFIG: ${{ vars.ANDROID_PUSH_CONFIG }}
           BOOHTACORD_ANDROID_KEYSTORE_BASE64: ${{ secrets.BOOHTACORD_ANDROID_KEYSTORE_BASE64 }}
           BOOHTACORD_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.BOOHTACORD_ANDROID_KEYSTORE_PASSWORD }}
           BOOHTACORD_ANDROID_KEY_ALIAS: ${{ secrets.BOOHTACORD_ANDROID_KEY_ALIAS }}

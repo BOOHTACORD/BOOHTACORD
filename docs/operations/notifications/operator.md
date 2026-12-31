@@ -28,6 +28,10 @@ Namespace must be exactly `staging` or `production`. Each namespace uses a separ
 - HTTPS public-only endpoints; no proxy, no redirect, private/metadata addresses rejected.
 - No environment proxy inheritance.
 
+## Android enrollment
+
+Confirm [publisher configuration](publisher.md), matching `NOTIFICATION_NAMESPACE`, HTTPS `NOTIFICATION_RELAY_ORIGIN` and `NOTIFICATION_RELAY_PUBLIC_KEY` (unpadded Base64URL, exactly as in the APK) before asking users to enroll. Check the installed APK and Google Play Services, notification permission, channel and background restrictions. Verify delivery from a second account with the app backgrounded and verify revocation. A voice foreground-service notification or provider acceptance alone cannot establish remote delivery.
+
 ## Publisher relay
 - The publisher relay is a separate trusted opt-in service. It is not bundled with guild images or other backend features.
 - Relay address: `RELAY_ADDRESS` (default 127.0.0.1:8093).

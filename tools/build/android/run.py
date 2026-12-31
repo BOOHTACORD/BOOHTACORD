@@ -7,6 +7,7 @@ from tools.ci.native.process import ROOT, client, output, require_version, run
 from tools.release.native_artifact.manifest import version, write
 from .signature import APPLICATION, inspect
 from .signing import provision
+from . import push
 from .apk_size.inspect import inspect_size
 from tools.build.client_identity import dart_defines, flutter_version_args
 
@@ -22,16 +23,17 @@ def main():
     flutter = client('flutter')
     native_version = version('android')
     tag = 'android-v' + native_version.split('+')[0]
-    if not args.debug and os.environ.get('GITHUB_REF_TYPE') == 'tag' and os.environ.get('GITHUB_REF_NAME') != tag: raise ValueError('Release tag differs from pubspec version')
+    if not args.debug and os.environ.get('GITHUB_REF_TYPE') == 'tag' and os.environ.get('GITHUB_REF_NAME') != tag: raise ValueError('Release tag differs from Android build identity')
     if not args.no_pub:
         run('flutter', 'pub', 'get', '--enforce-lockfile', cwd=flutter)
     command = ('--debug',) if args.debug else ('--release', '--split-per-abi')
     if args.no_pub:
         command += ('--no-pub',)
-    with provision():
+    official = not args.debug and os.environ.get('GITHUB_WORKFLOW') == 'Android Release'
+    with push.arguments(debug=args.debug, official=official) as defines, provision():
         # Flutter regenerates the release-only plugin registrant only with pub
         # enabled; --no-pub leaves dev plugins from the preceding pub get.
-        run('flutter', 'build', 'apk', *command, *flutter_version_args('android'), *dart_defines('android'), cwd=flutter)
+        run('flutter', 'build', 'apk', *command, *flutter_version_args('android'), *dart_defines('android'), *defines, cwd=flutter)
     destination = ROOT / '.out/native/android-debug' if args.debug else flutter / 'build/release-assets'
     destination.mkdir(parents=True, exist_ok=True)
     architectures = ['universal'] if args.debug else ['arm64-v8a', 'armeabi-v7a', 'x86_64']

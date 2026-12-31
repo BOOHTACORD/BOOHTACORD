@@ -6,7 +6,7 @@ dedicated ordinary member and is restricted to `master`; it has no production
 SSH or signing credentials. The existing `production` environment controls
 the separate approval before release jobs access production secrets.
 
-The test verifies public API health and the exact installed source before and
+The test compares the installed Web receipt with the published browser/stable/any policy (ID, order, version and native build). It verifies public API health and the exact installed source before and
 after the journey. Chrome logs in, opens the `QA Production Smoke` voice channel
 in the `TEST` section, requires it to be empty, joins as a listener, publishes
 a synthetic microphone track over a connected WebRTC peer, leaves and logs out.

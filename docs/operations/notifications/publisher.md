@@ -16,6 +16,28 @@ The adapter fixes OAuth and FCM destinations, disables ambient proxies/redirects
 
 Official mobile builds must explicitly set `NOTIFICATION_ANDROID_ENABLED=true` or `NOTIFICATION_IOS_ENABLED=true` using Dart defines, plus `NOTIFICATION_NAMESPACE`, `NOTIFICATION_RELAY_ORIGIN`, `NOTIFICATION_RELAY_PUBLIC_KEY`, `FIREBASE_API_KEY`, `FIREBASE_APP_ID`, `FIREBASE_SENDER_ID`, and `FIREBASE_PROJECT_ID`. These client options identify the publisher app; the service-account private key and APNs signing material stay with the publisher. Empty configuration is valid for chat/voice and makes remote delivery unavailable. Desktop never initializes the mobile push driver.
 
+## Android Release
+
+Register Android package `ru.boohtacord.app` and its release certificate with the publisher project. Restrict the Firebase client key to this app. Verify that the relay uses the same project and that its public signing key matches the client pin.
+
+In GitHub Settings → Environments → production → Environment variables set `ANDROID_PUSH_CONFIG` to a single JSON object with exactly these string fields.
+
+| Field | Source |
+| --- | --- |
+| `NOTIFICATION_NAMESPACE` | `production` for release, `staging` for local debug |
+| `NOTIFICATION_RELAY_ORIGIN` | Canonical HTTPS relay origin without explicit port, path or trailing slash |
+| `NOTIFICATION_RELAY_PUBLIC_KEY` | Unpadded Base64URL of the relay's 32-byte public Ed25519 key (43 characters) |
+| `FIREBASE_API_KEY` | Restricted Firebase Android client API key |
+| `FIREBASE_APP_ID` | Matching Android mobile SDK app ID |
+| `FIREBASE_SENDER_ID` | Project number as a string |
+| `FIREBASE_PROJECT_ID` | Project ID |
+
+The builder adds `NOTIFICATION_ANDROID_ENABLED=true` and supplies a temporary Dart defines file. Every value is visible in the APK. Never upload service accounts, signing keys or full provider configuration here. For an intentional release without Push set the variable to the literal `disabled`. Missing configuration blocks Android Release. Local builds without it keep Push off. A changed variable requires rebuilding the app.
+
+Run `python -m tools.build.android.push` with `ANDROID_PUSH_CONFIG` in the process environment before changing the GitHub variable. It validates the public inputs offline without printing them or using signing keys. It fails on missing, disabled or malformed inputs. The workflow adds `--allow-disabled` to permit only an explicit opt-out. This check cannot prove the Firebase registration or relay reachability.
+
+Run Android Release in dry-run mode first. Install the signed candidate on a GMS device, approve enrollment, test a background DM from a second account, tap the alert, then revoke and check that new alerts stop. Record only outcomes and build identity. See the [operator steps](operator.md).
+
 Android requires GMS, the correct package `ru.boohtacord.app`, publisher Firebase registration and Android13+ OS permission where applicable. The driver checks GMS locally, uses the separate `boohtacord_remote_v1` channel and preserves voice/screen notifications. The pinned Firebase Messaging17 API registers an FID; relay `fcm_fid` maps to HTTPv1 `fid` and is distinct from a legacy `fcm_token`/`token`. Do not relabel one as the other.
 
 iOS requires macOS/Xcode, the publisher Apple team, push capability/provisioning, Firebase APNs credentials and a signed `ru.boohtacord.app` build. The target remains iOS15+. Debug uses `NOTIFICATION_APNS_ENVIRONMENT=development`; Release uses production. Provisional/denied/APNs-not-ready states are separate. ReplayKit groups and audio/background behavior remain in the existing project. No PushKit, content extension, fabricated badge or second local OS presenter is added.
