@@ -12,7 +12,8 @@
         "clients/web/src/voice/screen_viewer_reconnect.ts",
         "clients/web/src/voice/screen_viewer_reconnect_fixture.ts",
         "clients/web/src/voice/screen_viewer_retry.ts",
-        "clients/web/src/voice/screen_viewer_selection.ts"
+        "clients/web/src/voice/screen_viewer_selection.ts",
+        "clients/web/src/voice/viewer_roster_names.ts"
       ]
     }
   ],
