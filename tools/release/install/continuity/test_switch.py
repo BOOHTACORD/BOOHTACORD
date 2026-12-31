@@ -66,6 +66,8 @@ class SwitchTests(unittest.TestCase):
     def test_healthy_api_cannot_hide_replaced_sfu_or_proxy(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(switch, 'endpoint') as endpoint, \
                 patch.object(switch, 'preserved', side_effect=[{'proxy': 1}, {'proxy': 2}]), \
+                patch.object(switch.proxy, 'ensure'), patch.object(switch.proxy, 'barrier'), \
+                patch('tools.release.install.observation.http_probe', return_value=True), \
                 patch.object(switch, 'healthy'), patch.object(switch.subprocess, 'run'):
             endpoint.return_value.rooms.return_value = []
             directory = Path(tmp)

@@ -2,7 +2,7 @@
 from .rollout_failure import PHASES as ROLLOUT_FAILURE_PHASES
 
 INSTALL_PHASES = frozenset({
-    'voice_preflight', 'voice_continuity',
+    'http_preflight', 'http_continuity', 'voice_preflight', 'voice_continuity',
     'installer_start', 'argument_validation', 'bundle_checksum', 'release_lock',
     'disk_budget', 'docker_preflight', 'bundle_extract', 'bundle_verification',
     'running_release_check', 'compatibility_check', 'state_observation',

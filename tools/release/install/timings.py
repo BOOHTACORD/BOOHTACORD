@@ -35,7 +35,7 @@ def parse(raw):
 LIVE_ORDER = ('rollout_started', 'services_started', 'health_started', 'rollout_completed')
 
 
-def continuous(stamps, voice):
+def continuous(stamps, voice, http=None):
     if (len(stamps) != 4 or any(type(t) is not int or not 0 <= t < 10**10 for t in stamps)
             or stamps != sorted(stamps) or stamps[-1] - stamps[0] > 3600
             or not isinstance(voice, dict) or set(voice) != {'status', 'samples', 'participants'}
@@ -43,7 +43,13 @@ def continuous(stamps, voice):
             or type(voice['participants']) is not int or not 0 <= voice['participants'] <= 10000
             or voice['status'] != ('PASS' if voice['participants'] else 'IDLE')):
         raise ValueError('Invalid continuity receipt')
+    if http is not None and (
+            not isinstance(http, dict) or set(http) != {'status', 'api_samples', 'web_samples', 'max_ms'}
+            or http['status'] != 'PASS' or type(http['max_ms']) is not int or not 0 <= http['max_ms'] <= 16000
+            or any(type(http[k]) is not int or not 3 <= http[k] <= 20000 for k in ('api_samples', 'web_samples'))):
+        raise ValueError('Invalid HTTP receipt')
     return {'status': 'PASS', 'resolution_seconds': 1, 'voice': voice,
+            **({'http': http} if http is not None else {}),
             'events': [{'phase': name, 'unix_seconds': stamp} for name, stamp in zip(LIVE_ORDER, stamps)],
             'durations': {'rollout_seconds': stamps[3] - stamps[0],
                           'services_to_health_seconds': stamps[3] - stamps[1]}}
@@ -54,7 +60,7 @@ def validate(value):
         if not isinstance(value,dict): raise ValueError
         if value=={'status':'NOT_AVAILABLE_LEGACY','events':[]}: return value
         if 'voice' in value:
-            expected = continuous([row['unix_seconds'] for row in value['events']], value['voice'])
+            expected = continuous([row['unix_seconds'] for row in value['events']], value['voice'], value.get('http'))
             if (value != expected or type(value['resolution_seconds']) is not int
                     or any(type(v) is not int for v in value['durations'].values())):
                 raise ValueError

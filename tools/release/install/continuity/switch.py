@@ -7,8 +7,9 @@ import time
 from tools.release.bundle.manifest import require
 from .. import timings
 from ..paths import compose_arguments, rollout_script
+from . import proxy, monitor
 from .plan import endpoint, preserved
-from .watch import Watch, participants
+from .watch import Watch, participants, require_idle
 
 
 def pin_images(directory, manifest):
@@ -50,20 +51,28 @@ def apply(directory, manifest, config, docker, mark):
         subprocess.run(['bash', str(helpers / 'assert-proxy-networks.sh'), str(directory)], check=True)
         probe = ['python3', str(helpers / 'livekit_private_path.py'), str(directory)]
         subprocess.run(probe, check=True)
-        pin_images(directory, manifest)
         compose = ['docker', 'compose', *compose_arguments(directory)]
         subprocess.run([*compose, 'exec', '-T', 'proxy', 'caddy', 'validate',
                         '--config', '/etc/caddy/Caddyfile', '--adapter', 'caddyfile'], check=True)
-        require(not watch.failed.is_set(), 'Voice continuity failed before service switch')
-        mark('deployment_rollout')
-        switching = int(time.time())
-        initial_samples = watch.samples
-        switch(compose, 'join-sound-processor' in manifest['components'])
+        from ..observation import http_probe
+        mark('http_preflight')
+        with monitor.Monitor(lambda path: http_probe(directory, path)) as http:
+            proxy.ensure(compose, lambda: require_idle(service))
+            with proxy.barrier(compose):
+                require(not watch.failed.is_set(), 'Voice continuity failed before service switch')
+                require(not http.failed.is_set(), 'HTTP continuity failed before service switch')
+                pin_images(directory, manifest)
+                mark('deployment_rollout')
+                switching = int(time.time())
+                initial_samples = watch.samples
+                switch(compose, 'join-sound-processor' in manifest['components'])
+                mark('http_continuity')
+                checking = int(time.time())
+                healthy(directory)
+                http.progress()
         mark('voice_continuity')
-        checking = int(time.time())
-        healthy(directory)
         require(before == preserved(docker, config), 'Infrastructure restarted during voice rollout')
         subprocess.run(probe, check=True)
         watch.require_progress(initial_samples)
         watch.require_progress(watch.samples)
-    return timings.continuous([started, switching, checking, int(time.time())], watch.receipt())
+    return timings.continuous([started, switching, checking, int(time.time())], watch.receipt(), http.receipt())
