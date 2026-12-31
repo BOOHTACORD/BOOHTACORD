@@ -294,6 +294,20 @@
       "owner": "client",
       "required": false
     },
+    "app.media.captured_fps": {
+      "type": "number",
+      "min": 0,
+      "max": 240,
+      "owner": "client",
+      "required": false
+    },
+    "app.media.sent_fps": {
+      "type": "number",
+      "min": 0,
+      "max": 240,
+      "owner": "client",
+      "required": false
+    },
     "app.media.encoded_fps": {
       "type": "number",
       "min": 0,

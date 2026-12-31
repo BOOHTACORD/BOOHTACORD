@@ -29,7 +29,7 @@ ID: `voice.long_recovery`
 - cmp.observability.voice\_recovery\_dashboard: [docker/observability/fleet/dashboards/voice-recovery.json](../../../../docker/observability/fleet/dashboards/voice-recovery.json)
 - cmp.web.browser\_resume\_lifecycle: [clients/web/src/voice/browser\_resume/lifecycle.ts](../../../../clients/web/src/voice/browser_resume/lifecycle.ts), [clients/web/src/voice/browser\_resume/session\_binding.ts](../../../../clients/web/src/voice/browser_resume/session_binding.ts)
 - cmp.web.journey\_intervals: [clients/web/src/telemetry/journey\_intervals/runtime.ts](../../../../clients/web/src/telemetry/journey_intervals/runtime.ts)
-- cmp.web.screen\_diagnostics\_model: [clients/web/src/voice/screen\_diagnostics.ts](../../../../clients/web/src/voice/screen_diagnostics.ts)
+- cmp.web.screen\_diagnostics\_model: [clients/web/src/voice/screen\_diagnostics.ts](../../../../clients/web/src/voice/screen_diagnostics.ts), [clients/web/src/voice/screen\_sender\_layer\_types.ts](../../../../clients/web/src/voice/screen_sender_layer_types.ts)
 - cmp.web.voice\_admission\_cleanup: [clients/web/src/voice/admission\_cleanup/cleanup.ts](../../../../clients/web/src/voice/admission_cleanup/cleanup.ts), [clients/web/src/voice/room\_admission/connect.ts](../../../../clients/web/src/voice/room_admission/connect.ts), [clients/web/src/voice/room\_admission/disconnect.ts](../../../../clients/web/src/voice/room_admission/disconnect.ts)
 - cmp.web.voice\_admission\_client: [clients/web/src/voice/admission\_client.ts](../../../../clients/web/src/voice/admission_client.ts)
 - cmp.web.voice\_attempt\_owner: [clients/web/src/voice/attempt\_owner/controller.ts](../../../../clients/web/src/voice/attempt_owner/controller.ts)

@@ -1,50 +1,5 @@
-export interface RawScreenLayerStats {
-  id?: string
-  timestamp: number
-  ssrc?: number
-  rid?: string
-  codec?: string
-  active?: boolean
-  frameWidth?: number
-  frameHeight?: number
-  capturedFrames?: number
-  captureSourceId?: string
-  captureTimestamp?: number
-  framesEncoded?: number
-  bytesSent?: number
-  retransmittedBytesSent?: number
-  packetsSent?: number
-  packetsLost?: number
-  roundTripTime?: number
-  nackCount?: number
-  pliCount?: number
-  firCount?: number
-  totalEncodeTime?: number
-  qualityLimitationDurations?: Partial<Record<'none' | 'cpu' | 'bandwidth' | 'other', number>>
-  qualityLimitationReason?: string
-}
-
-export interface ScreenLayerDiagnostics {
-  id: string
-  rid?: string
-  codec?: string
-  state: 'ACTIVE' | 'INACTIVE' | 'UNKNOWN' | 'STALE'
-  frameWidth?: number
-  frameHeight?: number
-  windowMs: number | null
-  framesPerSecond: number | null
-  capturedFramesPerSecond?: number
-  bitrateBps: number | null
-  retransmittedBps: number | null
-  nackPerSecond: number | null
-  pliPerSecond: number | null
-  firPerSecond: number | null
-  encodeMsPerFrame: number | null
-  packetLossPercent: number | null
-  roundTripTimeMs: number | null
-  qualityLimitationDurations?: Partial<Record<'none' | 'cpu' | 'bandwidth' | 'other', number>>
-  qualityLimitationReason?: string
-}
+import type { RawScreenLayerStats, ScreenLayerDiagnostics } from './screen_sender_layer_types'
+export type { RawScreenLayerStats, ScreenLayerDiagnostics } from './screen_sender_layer_types'
 
 interface PreviousLayer extends RawScreenLayerStats { key: string }
 const maximumLayers = 8
@@ -64,8 +19,10 @@ export class ScreenSenderLayerSampler {
     const next = new Map<string, PreviousLayer>()
     const layers = rows.slice(0, maximumLayers).map((row, index) => {
       const key = screenSenderLayerId(row, index)
-      const previous = this.previous.get(key)
-      const age = now - row.timestamp
+      const last = this.previous.get(key)
+      const previous = last?.captureSourceId === row.captureSourceId ? last : undefined
+      // Date.now() truncates milliseconds. Preserve WebRTC fractions for deltas only.
+      const age = now - Math.floor(row.timestamp)
       const elapsed = previous ? row.timestamp - previous.timestamp : 0
       const validWindow = Boolean(previous && elapsed > 0 && elapsed <= maximumAgeMs && age >= 0 && age <= maximumAgeMs)
       const reset = validWindow && [
@@ -78,10 +35,20 @@ export class ScreenSenderLayerSampler {
       const delta = (current: number | undefined, before: number | undefined): number | null =>
         validInterval && counter(current) && counter(before) && current! >= before! ? current! - before! : null
       const frames = delta(row.framesEncoded, previous?.framesEncoded)
-      const captured = row.captureSourceId && row.captureSourceId === previous?.captureSourceId ? delta(row.capturedFrames, previous?.capturedFrames) : null
+      const transmitted = delta(row.framesSent, previous?.framesSent)
+      const mediaFrames = delta(row.mediaSourceFrames, previous?.mediaSourceFrames)
+      const mediaWindow = (row.mediaSourceTimestamp ?? NaN) - (previous?.mediaSourceTimestamp ?? NaN)
+      const mediaAge = now - Math.floor(row.mediaSourceTimestamp ?? NaN)
+      const freshMedia = mediaAge >= 0 && mediaAge <= maximumAgeMs
+      const mediaRate = mediaFrames !== null && freshMedia && mediaWindow > 0 && mediaWindow <= maximumAgeMs
+        ? mediaFrames * 1000 / mediaWindow : null
+      const captured = row.captureSourceId && previous && row.captureCounter === previous.captureCounter
+        ? delta(row.capturedFrames, previous.capturedFrames) : null
       const captureWindow = (row.captureTimestamp ?? NaN) - (previous?.captureTimestamp ?? NaN)
-      const captureAge = now - (row.captureTimestamp ?? NaN)
-      const captureFps = captured !== null && captureWindow > 0 && captureWindow <= maximumAgeMs && captureAge >= 0 && captureAge <= maximumAgeMs ? captured * 1000 / captureWindow : null
+      const captureAge = now - Math.floor(row.captureTimestamp ?? NaN)
+      const sourceFresh = captureAge >= 0 && captureAge <= maximumAgeMs && (row.captureCounter !== 'track' || freshMedia)
+      const captureFps = captured !== null && sourceFresh && captureWindow > 0 && captureWindow <= maximumAgeMs
+        ? captured * 1000 / captureWindow : null
       const bytes = delta(row.bytesSent, previous?.bytesSent)
       const retransmitted = delta(row.retransmittedBytesSent, previous?.retransmittedBytesSent)
       const sent = delta(row.packetsSent, previous?.packetsSent)
@@ -94,17 +61,28 @@ export class ScreenSenderLayerSampler {
       const progressed = [frames, bytes, sent].some(value => value !== null && value > 0)
       const state = stale ? 'STALE' : row.active === false ? 'INACTIVE' : reset ? 'UNKNOWN'
         : frames !== null ? progressed && frames > 0 ? 'ACTIVE' : 'INACTIVE' : 'UNKNOWN'
+      const validFrames = validInterval && (state === 'ACTIVE' || row.active === true)
       const rate = (value: number | null, multiplier: number): number | null => state === 'ACTIVE' && validInterval && value !== null ? value * multiplier / elapsed : null
       const packetLossPercent = state === 'ACTIVE' && sent !== null && lost !== null && sent > 0 && lost <= sent
         ? lost * 100 / sent : null
-      if (Number.isFinite(row.timestamp)) next.set(key, previous && row.timestamp === previous.timestamp ? previous : { ...row, key })
+      if (!stale) next.set(key, previous && row.timestamp === previous.timestamp ? previous : {
+        ...row, key, captureTimestamp: sourceFresh ? row.captureTimestamp : undefined,
+        mediaSourceTimestamp: freshMedia ? row.mediaSourceTimestamp : undefined,
+      })
       return {
         qualityLimitationDurations: row.qualityLimitationDurations,
         id: key, ...(row.rid ? { rid: row.rid } : {}), ...(row.codec ? { codec: row.codec } : {}), state,
         ...(counter(row.frameWidth) && row.frameWidth! > 0 ? { frameWidth: row.frameWidth } : {}),
         ...(counter(row.frameHeight) && row.frameHeight! > 0 ? { frameHeight: row.frameHeight } : {}),
-        windowMs: validInterval ? elapsed : null, framesPerSecond: rate(frames, 1000), bitrateBps: validInterval && bytes !== null ? bytes * 8000 / elapsed : null, retransmittedBps: rate(retransmitted, 8000), packetLossPercent,
-        ...(state === 'ACTIVE' && captureFps !== null && captureFps <= 240 ? { capturedFramesPerSecond: captureFps } : {}),
+        windowMs: validInterval ? elapsed : null, framesPerSecond: validFrames && frames !== null ? frames * 1000 / elapsed : null, bitrateBps: validInterval && bytes !== null ? bytes * 8000 / elapsed : null, retransmittedBps: rate(retransmitted, 8000), packetLossPercent,
+        ...(validFrames && transmitted !== null && transmitted * 1000 / elapsed <= 240
+          ? { sentFramesPerSecond: transmitted * 1000 / elapsed } : {}),
+        ...(validFrames && captureFps !== null && captureFps <= 240 ? {
+          captureCounter: row.captureCounter,
+          capturedFramesPerSecond: captureFps, captureWindowMs: captureWindow, captureTimestamp: Math.floor(row.captureTimestamp!),
+          captureWidth: row.captureWidth, captureHeight: row.captureHeight,
+        } : {}),
+        ...(validFrames && mediaRate !== null && mediaRate <= 240 ? { mediaSourceFps: mediaRate } : {}),
         nackPerSecond: rate(nacks, 1000), pliPerSecond: rate(plis, 1000), firPerSecond: rate(firs, 1000),
         encodeMsPerFrame: frames !== null && frames > 0 && encodeTime !== null ? encodeTime * 1000 / frames : null,
         roundTripTimeMs: counter(row.roundTripTime) && row.roundTripTime! <= 60 ? row.roundTripTime! * 1000 : null,
@@ -114,6 +92,9 @@ export class ScreenSenderLayerSampler {
     this.previous = next
     const selected = layers.filter(layer => layer.state === 'ACTIVE').sort((a, b) =>
       (b.frameWidth ?? 0) * (b.frameHeight ?? 0) - (a.frameWidth ?? 0) * (a.frameHeight ?? 0))[0] ?? null
-    return { layers, selected }
+    // No advancement is still a measurement for a single explicitly enabled encoding.
+    // Never prefer such a layer over a progressing one, or guess between simulcast layers.
+    const enabled = layers.filter((layer, index) => rows[index]?.active === true && layer.windowMs !== null)
+    return { layers, selected: selected ?? (enabled.length === 1 ? enabled[0]! : null) }
   }
 }

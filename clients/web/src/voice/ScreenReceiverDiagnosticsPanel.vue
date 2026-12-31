@@ -9,7 +9,7 @@ import type { ScreenDiagnostics } from './screen_diagnostics'
 import type { ScreenShareDescriptorV1 } from './screen_profile_metadata/types'
 import { screenSampleAge } from './screen_profile_metadata/profile'
 import { type ReceivedScreenTelemetry } from './screen_receiver_telemetry'
-import { presentSenderTelemetry } from './screen_receiver_telemetry_presentation'
+import { captureSummary, fpsText, freshLocalLayer, measurementDetails, presentSenderTelemetry } from './screen_receiver_telemetry_presentation'
 
 interface DiagnosticRow { label: string; value: string }
 interface UnavailableRow { label: string; reason: string }
@@ -33,6 +33,10 @@ const receivedAt = ref<number | null>(null)
 const now = ref(Date.now())
 const monotonicNow = ref(performance.now())
 let ageTimer: ReturnType<typeof setInterval> | undefined
+watch(() => [props.sampledAt, props.senderDiagnostics?.sampledAt, props.senderTelemetry], () => {
+  now.value = Date.now()
+  monotonicNow.value = performance.now()
+})
 watch(() => [props.metadataReceiptKey, props.descriptor] as const, () => {
   receivedAt.value = props.descriptor ? Date.now() : null
 }, { immediate: true })
@@ -52,7 +56,7 @@ const capture = computed(() => props.descriptor ? screenCaptureLabel(props.descr
 const encoding = computed(() => props.descriptor ? screenEncodingLabel(props.descriptor) : null)
 const sampledStatus = computed(() => props.sampledAt === null
   ? screenSampleAge(null)
-  : `${new Date(props.sampledAt).toLocaleTimeString('ru-RU')} · ${screenSampleAge(props.sampledAt)}`)
+  : `${new Date(props.sampledAt).toLocaleTimeString('ru-RU')} · ${screenSampleAge(props.sampledAt, now.value)}`)
 const diagnostics = ref<HTMLDetailsElement | null>(null)
 const isOpen = ref(false)
 const teleportTarget = ref<string | Element>('body')
@@ -84,13 +88,16 @@ const packetLossLabel = computed(() => {
     ? `Потери пакетов · ${numberText(windowMs / 1000, 1)} с`
     : 'Потери пакетов'
 })
+const receiverAge = computed(() => now.value - (props.sampledAt ?? NaN))
+const receiverFresh = computed(() => receiverAge.value >= 0 && receiverAge.value <= 10000)
 const receiverSummaryRows = computed<DiagnosticRow[]>(() => {
-  const metrics = props.metrics
+  const metrics = receiverFresh.value ? props.metrics : null
   const rows: (DiagnosticRow | null)[] = [
     measuredVideoQuality() ? { label: 'Видео у вас', value: measuredVideoQuality()! } : null,
-    metricRow('Декодирование', metrics?.decodedFps, 'FPS'),
-    metricRow('Показ кадров', props.presentedFps, 'FPS'),
-    metrics?.bitrateKbps == null ? null : metricRow('Битрейт', metrics.bitrateKbps / 1000, 'Мбит/с'),
+    { label: 'Получено кадров', value: fpsText(metrics?.receivedFps) },
+    { label: 'Декодировано', value: fpsText(metrics?.decodedFps) },
+    { label: 'Показано', value: fpsText(props.presentedFps) },
+    metrics?.bitrateKbps == null ? null : metricRow('Входящий битрейт', metrics.bitrateKbps / 1000, 'Мбит/с'),
     percentRow(packetLossLabel.value, metrics?.packetLossPercent),
     metricRow('Джиттер', metrics?.jitterMs, 'мс'),
     metricRow('RTT', metrics?.rttMs, 'мс'),
@@ -98,9 +105,10 @@ const receiverSummaryRows = computed<DiagnosticRow[]>(() => {
   return rows.filter((row): row is DiagnosticRow => row !== null)
 })
 const receiverTechnicalRows = computed<DiagnosticRow[]>(() => {
-  const metrics = props.metrics
+  const metrics = receiverFresh.value ? props.metrics : null
   const rows: (DiagnosticRow | null)[] = [
     ...receiverSummaryRows.value,
+    metricRow('Окно приёма', metrics?.statsWindowMs, 'мс'),
     metricRow('Отброшено кадров за выборку', metrics?.droppedFrames, 'кадров', 0),
     metricRow('Задержка декодирования на кадр', metrics?.decodeMsPerFrame, 'мс'),
     metricRow('Задержка jitter buffer на кадр', metrics?.jitterBufferMsPerFrame, 'мс'),
@@ -116,7 +124,7 @@ const receiverTechnicalRows = computed<DiagnosticRow[]>(() => {
 const senderRows = computed<DiagnosticRow[]>(() => {
   const telemetry = presentSenderTelemetry(props.senderTelemetry, monotonicNow.value)
   if (props.senderTelemetry && telemetry.fresh) return telemetry.rows
-  const diagnostics = props.senderDiagnostics
+  const diagnostics = props.isLocal && freshLocalLayer(props.senderDiagnostics, now.value) ? props.senderDiagnostics : undefined
   const layer = diagnostics?.selectedLayer?.state === 'ACTIVE' ? diagnostics.selectedLayer : undefined
   const rows: (DiagnosticRow | null)[] = []
   const width = layer?.frameWidth
@@ -131,7 +139,17 @@ const senderRows = computed<DiagnosticRow[]>(() => {
   return rows.filter((row): row is DiagnosticRow => row !== null)
 })
 
-const senderSummaryRows = computed<DiagnosticRow[]>(() => senderRows.value.slice(0, 2))
+const senderSummaryRows = computed(() => captureSummary(props.descriptor?.requested_profile_id,
+  props.isLocal ? undefined : props.senderTelemetry, monotonicNow.value,
+  props.isLocal ? props.senderDiagnostics : undefined, now.value))
+const timingRows = computed(() => {
+  const sample = props.senderTelemetry
+  const age = props.isLocal ? now.value - (props.senderDiagnostics?.sampledAt ?? NaN)
+    : sample ? monotonicNow.value - sample.receivedAtMonotonicMs + (sample.envelope.sender_sample_age_ms ?? 0) : undefined
+  const windowMs = props.isLocal ? props.senderDiagnostics?.selectedLayer?.windowMs : sample?.envelope.stats_window_ms
+  return measurementDetails(senderSummaryRows.value, age, windowMs, props.isLocal
+    ? age !== undefined && age > 10000 : Boolean(sample && !senderReceiptStatus.value))
+})
 const senderReceiptStatus = computed(() => {
   const telemetry = presentSenderTelemetry(props.senderTelemetry, monotonicNow.value)
   return telemetry.fresh ? `${telemetry.freshness} · ${telemetry.platform}` : null
@@ -152,14 +170,17 @@ const configurationRows = computed<DiagnosticRow[]>(() => {
 })
 const unavailableRows = computed<UnavailableRow[]>(() => {
   const rows: UnavailableRow[] = []
-  if (!props.metrics) rows.push({ label: 'Приёмник', reason: 'Статистика выбранного видео receiver ещё не получена.' })
+  if (receiverAge.value > 10000) rows.push({ label: 'Приёмник', reason: 'Измерение устарело.' })
+  else if (!props.metrics) rows.push({ label: 'Приёмник', reason: 'Статистика выбранного видео receiver ещё не получена.' })
   else {
     if (props.metrics.packetLossPercent == null) rows.push({ label: 'Потери пакетов', reason: 'Нет валидного окна дельт received/lost.' })
     if (props.metrics.rttMs == null) rows.push({ label: 'RTT', reason: 'Текущая статистика не содержит RTT для единственного выбранного WebRTC пути.' })
   }
   if (senderRows.value.length === 0) rows.push({ label: 'Фактические измерения отправителя', reason: props.senderTelemetry && !senderReceiptStatus.value ? 'Последние данные отправителя устарели.' : 'Текущий viewer не получил измерения отправителя.' })
   if (!targetSummary.value) rows.push({ label: 'Целевой профиль', reason: 'Профиль не передан отправителем.' })
-  rows.push({ label: 'Возраст захвата', reason: 'Отправитель не передаёт сопоставимое измерение capture-age.' })
+  if (props.metrics && receiverFresh.value && (props.metrics.receivedFps == null || props.metrics.decodedFps == null))
+    rows.push({ label: 'Приём и декодирование', reason: 'Нет пары сопоставимых счётчиков для одного из этапов.' })
+  if (props.presentedFps == null) rows.push({ label: 'Показано', reason: 'Нет свежих данных о показе кадров браузером.' })
   return rows
 })
 
@@ -168,6 +189,8 @@ async function copyStatistics(): Promise<void> {
   const rows = [
     ['Источник', 'Статистика выбранной демонстрации'],
     ...receiverTechnicalRows.value.map(row => [row.label, row.value]),
+    ...senderSummaryRows.value.map(row => [row.label, row.value]),
+    ...timingRows.value.map(row => [row.label, row.value]),
     ...senderRows.value.map(row => [row.label, row.value]),
     ...configurationRows.value.map(row => [row.label, row.value]),
     ...unavailableRows.value.map(row => [row.label, row.reason]),
@@ -290,10 +313,10 @@ onBeforeUnmount(() => {
             <h3 id="screen-summary-sender">Отправитель</h3>
             <p v-if="senderReceiptStatus">Данные отправителя: {{ senderReceiptStatus }}</p>
             <p v-if="targetSummary" class="screen-diagnostics-target">{{ targetSummary }}</p>
-            <dl v-if="senderSummaryRows.length">
+            <dl>
               <div v-for="row in senderSummaryRows" :key="row.label"><dt>{{ row.label }}</dt><dd>{{ row.value }}</dd></div>
             </dl>
-            <p v-else>Нет измерений от отправителя.</p>
+            <p v-if="senderRows.length === 0">Нет измерений от отправителя.</p>
           </section>
         </div>
 
@@ -311,6 +334,9 @@ onBeforeUnmount(() => {
             <section aria-labelledby="screen-diagnostics-sender">
               <h3 id="screen-diagnostics-sender">Отправитель</h3>
               <p v-if="senderReceiptStatus">Актуальность: {{ senderReceiptStatus }}</p>
+              <dl v-if="timingRows.length">
+                <div v-for="row in timingRows" :key="row.label"><dt>{{ row.label }}</dt><dd>{{ row.value }}</dd></div>
+              </dl>
               <dl v-if="senderRows.length">
                 <div v-for="row in senderRows" :key="row.label"><dt>{{ row.label }}</dt><dd>{{ row.value }}</dd></div>
               </dl>

@@ -84,6 +84,7 @@ List<ScreenSenderLayerSource> screenSenderSourcesFromReports(
         final codecId = _text(row, 'codecId');
         final counters = ScreenSenderLayerCounters(
           streamId: row.id,
+          mediaSourceId: _text(row, 'mediaSourceId'),
           transport: screenSenderTransportFromReports(row, reports),
           ssrc: _number(row, 'ssrc'),
           rid: _text(row, 'rid'),

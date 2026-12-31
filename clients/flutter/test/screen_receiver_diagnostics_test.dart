@@ -419,6 +419,9 @@ void main() {
   });
 
   testWidgets('shows sender measurements in local preview', (tester) async {
+    final sampledAt = DateTime.now();
+    final time = [sampledAt.hour, sampledAt.minute, sampledAt.second]
+        .map((n) => n.toString().padLeft(2, '0')).join(':');
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
@@ -432,24 +435,38 @@ void main() {
               frameWidth: 2560,
               frameHeight: 1440,
               encodedFps: 58.5,
+              captureWidth: 1920,
+              captureHeight: 1080,
+              capturedFps: 42.3,
+              sentFps: 37.5,
+              statsWindowMs: 1000,
               bitrateKbps: 4200,
               roundTripTimeMs: 45,
             ),
-            senderSampledAt: DateTime(2026, 9, 29, 12, 34, 56),
+            senderSampledAt: sampledAt,
+            senderSelectedProfileId: 'P1080_60',
           ),
         ),
       ),
     );
     await tester.tap(find.text('Статистика'));
     await tester.pumpAndSettle();
-    expect(find.byTooltip('Измерено в 12:34:56'), findsOneWidget);
+    expect(find.byTooltip('Измерено в $time'), findsOneWidget);
+    expect(find.text('1920 × 1080 · 60 FPS'), findsOneWidget);
+    expect(find.text('1920 × 1080 · 42,3 FPS'), findsOneWidget);
+    expect(find.text('37.5 FPS'), findsOneWidget);
     expect(find.text('Отправляется'), findsOneWidget);
     expect(find.text('2560 × 1440'), findsOneWidget);
     expect(find.text('Кодируется'), findsOneWidget);
     expect(find.text('58.5 FPS'), findsOneWidget);
     expect(find.text('4200 кбит/с'), findsOneWidget);
     expect(find.text('45 мс'), findsOneWidget);
-    expect(find.text('12:34:56'), findsOneWidget);
+    expect(find.text(time), findsOneWidget);
+    await tester.pump(const Duration(seconds: 11));
+    expect(find.text('1920 × 1080 · 42,3 FPS'), findsNothing);
+    expect(find.text('58.5 FPS'), findsNothing);
+    expect(find.text('37.5 FPS'), findsNothing);
+    expect(find.text('1920 × 1080 · 60 FPS'), findsOneWidget);
     expect(find.text('Сейчас у зрителя'), findsNothing);
 
     await tester.pumpWidget(

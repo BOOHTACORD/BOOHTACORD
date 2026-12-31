@@ -22,8 +22,9 @@ export interface ScreenTelemetryEnvelopeV1 {
   capability_version: number
   sequence: number
   sender_sample_age_ms?: number
+  stats_window_ms?: number
   capture: { width: ScreenTelemetryMetricV1; height: ScreenTelemetryMetricV1; fps: ScreenTelemetryMetricV1 }
-  encode: { fps: ScreenTelemetryMetricV1; bitrate_bps: ScreenTelemetryMetricV1 }
+  encode: { fps: ScreenTelemetryMetricV1; bitrate_bps: ScreenTelemetryMetricV1; sent_fps?: ScreenTelemetryMetricV1 }
   transport: {
     packet_loss_percent: ScreenTelemetryMetricV1
     rtt_ms: ScreenTelemetryMetricV1
@@ -39,6 +40,8 @@ export interface ScreenTelemetryEventV1 {
 
 export interface ScreenTelemetryPublicationSelection {
   streamId: string
+  track?: object
+  profileRevision?: number
   ownerLeaseId: string
   mediaSessionId: string
   publicationGeneration: number
@@ -55,7 +58,8 @@ export const screenTelemetryFreshnessMs = 15_000
 export function freshSenderAgeMs(sample: ReceivedScreenTelemetry, now: number): number | null {
   const elapsed = now - sample.receivedAtMonotonicMs
   const age = elapsed + (sample.envelope.sender_sample_age_ms ?? 0)
-  return elapsed >= 0 && age <= screenTelemetryFreshnessMs ? age : null
+  const limit = sample.envelope.stats_window_ms ? 10_000 : screenTelemetryFreshnessMs
+  return elapsed >= 0 && age <= limit ? age : null
 }
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
@@ -112,11 +116,12 @@ function categoricalMetric(value: unknown): ScreenTelemetryCategoricalMetricV1 |
 
 function parseEnvelope(value: unknown): ScreenTelemetryEnvelopeV1 | null {
   const source = record(value)
-  if (!source || !exactKeys(source, ['schema_version', 'media_session_id', 'publication_generation', 'platform', 'client_kind', 'capability_version', 'sequence', 'capture', 'encode', 'transport'], ['sender_sample_age_ms'])) return null
+  if (!source || !exactKeys(source, ['schema_version', 'media_session_id', 'publication_generation', 'platform', 'client_kind', 'capability_version', 'sequence', 'capture', 'encode', 'transport'], ['sender_sample_age_ms', 'stats_window_ms'])) return null
   if (JSON.stringify(source).length > maxEnvelopeBytes) return null
   if (source.schema_version !== 1 || typeof source.media_session_id !== 'string' || !sessionPattern.test(source.media_session_id) ||
       !integerInRange(source.publication_generation, 1, maxSafeSequence) || !integerInRange(source.capability_version, 1, 16) ||
       !integerInRange(source.sequence, 1, maxSafeSequence) || (source.sender_sample_age_ms !== undefined && !integerInRange(source.sender_sample_age_ms, 0, 60_000))) return null
+  if (source.stats_window_ms !== undefined && !integerInRange(source.stats_window_ms, 1, 10_000)) return null
   const platform = source.platform
   const clientKind = source.client_kind
   if (!['web', 'android', 'ios', 'macos', 'windows'].includes(platform as string) || !['web', 'flutter'].includes(clientKind as string) ||
@@ -124,11 +129,13 @@ function parseEnvelope(value: unknown): ScreenTelemetryEnvelopeV1 | null {
   const capture = record(source.capture)
   const encode = record(source.encode)
   const transport = record(source.transport)
-  if (!capture || !exactKeys(capture, ['width', 'height', 'fps']) || !encode || !exactKeys(encode, ['fps', 'bitrate_bps']) ||
+  if (!capture || !exactKeys(capture, ['width', 'height', 'fps']) || !encode || !exactKeys(encode, ['fps', 'bitrate_bps'], ['sent_fps']) ||
       !transport || !exactKeys(transport, ['packet_loss_percent', 'rtt_ms', 'quality_limitation_reason'])) return null
   const width = numericMetric(capture.width, 1, 16_384, true)
   const height = numericMetric(capture.height, 1, 16_384, true)
   const captureFps = numericMetric(capture.fps, 0, 240)
+  const sentFps = encode.sent_fps === undefined ? undefined : numericMetric(encode.sent_fps, 0, 240)
+  if (sentFps === null || sentFps?.provenance === 'configured') return null
   const encodeFps = numericMetric(encode.fps, 0, 240)
   const bitrate = numericMetric(encode.bitrate_bps, 0, 100_000_000, true)
   const packetLoss = numericMetric(transport.packet_loss_percent, 0, 100)
@@ -144,8 +151,9 @@ function parseEnvelope(value: unknown): ScreenTelemetryEnvelopeV1 | null {
     capability_version: source.capability_version,
     sequence: source.sequence,
     ...(source.sender_sample_age_ms === undefined ? {} : { sender_sample_age_ms: source.sender_sample_age_ms as number }),
+    ...(source.stats_window_ms === undefined ? {} : { stats_window_ms: source.stats_window_ms }),
     capture: { width, height, fps: captureFps },
-    encode: { fps: encodeFps, bitrate_bps: bitrate },
+    encode: { fps: encodeFps, bitrate_bps: bitrate, ...(sentFps ? { sent_fps: sentFps } : {}) },
     transport: { packet_loss_percent: packetLoss, rtt_ms: rtt, quality_limitation_reason: qualityReason },
   }
 }
@@ -163,7 +171,8 @@ export function parseScreenTelemetryEvent(value: unknown): ScreenTelemetryEventV
 }
 
 function sameSelection(left: ScreenTelemetryPublicationSelection | null, right: ScreenTelemetryPublicationSelection | null): boolean {
-  return left?.streamId === right?.streamId && left?.ownerLeaseId.toLowerCase() === right?.ownerLeaseId.toLowerCase() &&
+  return left?.track === right?.track && left?.profileRevision === right?.profileRevision &&
+    left?.streamId === right?.streamId && left?.ownerLeaseId.toLowerCase() === right?.ownerLeaseId.toLowerCase() &&
     left?.mediaSessionId === right?.mediaSessionId && left?.publicationGeneration === right?.publicationGeneration
 }
 

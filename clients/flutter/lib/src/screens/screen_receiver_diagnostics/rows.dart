@@ -22,7 +22,7 @@ class _DiagnosticRow extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 12),
-        Flexible(
+        Expanded(
           child: Text(
             value,
             textAlign: TextAlign.end,
@@ -46,11 +46,7 @@ List<Widget> _senderRows(ScreenShareSenderReport? report) => [
         : '${report!.frameWidth} × ${report.frameHeight}',
   ),
   _DiagnosticRow(
-    label: 'Кодируется',
-    value: _formatMetric(report?.encodedFps, 'FPS'),
-  ),
-  _DiagnosticRow(
-    label: 'Отправлено',
+    label: 'Битрейт отправителя',
     value: _formatMetric(report?.bitrateKbps, 'кбит/с'),
   ),
   _DiagnosticRow(

@@ -3,6 +3,7 @@ package eventhub
 import (
 	"context"
 	"errors"
+	"maps"
 )
 
 var ErrCriticalBackpressure = errors.New("critical realtime delivery is saturated")
@@ -53,13 +54,24 @@ func (hub *Hub) PublishToAccountsTransientCoalesced(accountIDs []string, event E
 		return
 	}
 	event.TransientKey = key
+	legacy := event
+	if event.Kind == "screen_telemetry.updated" {
+		if env, ok := event.Payload["envelope"].(interface{ LegacyScreenTelemetry() any }); ok {
+			legacy.Payload = maps.Clone(event.Payload)
+			legacy.Payload["envelope"] = env.LegacyScreenTelemetry()
+		}
+	}
 	hub.mu.Lock()
 	defer hub.mu.Unlock()
 	for subscription := range hub.subscribers {
 		if _, targeted := targets[subscription.accountID]; !targeted || subscription.dropped {
 			continue
 		}
-		hub.deliverCoalescedLocked(subscription, event, key)
+		out := event
+		if event.Kind == "screen_telemetry.updated" && !subscription.Supports("screen_telemetry_intervals_v1") {
+			out = legacy
+		}
+		hub.deliverCoalescedLocked(subscription, out, key)
 	}
 }
 

@@ -15,7 +15,7 @@ func (r Report) Valid(direction string) bool {
 		}
 		maximum := 60000.0
 		switch key {
-		case "captured_fps":
+		case "captured_fps", "sent_fps":
 			maximum = 240
 		case "total_bitrate_kbps", "selected_layer_bitrate_kbps", "retransmitted_bitrate_kbps":
 			maximum = 100000
@@ -45,13 +45,13 @@ func (r Report) Valid(direction string) bool {
 	if r.PresentationSource != "" && direction != "receiver" {
 		return false
 	}
-	interval := []*float64{r.CapturedFPS, r.TotalBitrateKbps, r.SelectedLayerBitrateKbps, r.RetransmittedBitrateKbps, r.EncodeMsPerFrame, r.DecodeMsPerFrame, r.JitterBufferMsPerFrame, r.NackPerSecond, r.PliPerSecond, r.FirPerSecond}
+	interval := []*float64{r.CapturedFPS, r.SentFPS, r.TotalBitrateKbps, r.SelectedLayerBitrateKbps, r.RetransmittedBitrateKbps, r.EncodeMsPerFrame, r.DecodeMsPerFrame, r.JitterBufferMsPerFrame, r.NackPerSecond, r.PliPerSecond, r.FirPerSecond}
 	for _, value := range interval {
 		if value != nil && (r.StatsWindowMs == nil || r.StatsSource != "webrtc_interval") {
 			return false
 		}
 	}
-	sender := []*float64{r.CapturedFPS, r.TotalBitrateKbps, r.SelectedLayerBitrateKbps, r.RetransmittedBitrateKbps, r.EncodeMsPerFrame}
+	sender := []*float64{r.CapturedFPS, r.SentFPS, r.TotalBitrateKbps, r.SelectedLayerBitrateKbps, r.RetransmittedBitrateKbps, r.EncodeMsPerFrame}
 	for _, value := range sender {
 		if value != nil && direction != "sender" {
 			return false

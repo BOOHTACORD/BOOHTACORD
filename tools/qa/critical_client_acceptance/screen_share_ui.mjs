@@ -90,7 +90,12 @@ export async function screenShareInterface(sender, receiver, input, report, subs
     await expect(stats.locator('.screen-diagnostics-summary')).toContainText('Видео у вас')
     const senderSummary = stats.locator('.screen-diagnostics-summary__group[aria-labelledby="screen-summary-sender"]')
     await expect.poll(() => senderSummary.innerText(), { timeout: 20000 }).toContain('Актуально')
-    await expect(senderSummary).toContainText('640 × 360 пикс. · измерено')
+    const metric = label => senderSummary.getByText(label, { exact: true }).locator('..').locator('dd')
+    await expect(metric('Требуемый захват')).toHaveText('1280 × 720 · 30 FPS')
+    await expect(metric('Фактический захват')).toHaveText(/^640 × 360 · [1-9]\d*(?:[,.]\d+)? FPS$/, { timeout: 20000 })
+    for (const label of ['Кодируется', 'Отправлено']) {
+      await expect(metric(label)).toHaveText(/^[1-9]\d*(?:[,.]\d+)? FPS$/, { timeout: 20000 })
+    }
     await expect(senderSummary).not.toContainText('Нет измерений от отправителя.')
     await expect.poll(() => receiver.evaluate(() => window.__qaScreenTelemetryCount ?? 0), { timeout: 20000 }).toBeGreaterThan(0)
     await expect.poll(() => descriptorResponses.includes(204), { timeout: 10000 }).toBe(true)

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { createSSRApp } from 'vue'
 import { renderToString } from 'vue/server-renderer'
-import { presentSenderTelemetry } from './screen_receiver_telemetry_presentation'
+import { captureSummary, presentSenderTelemetry } from './screen_receiver_telemetry_presentation'
 
 import ScreenReceiverDiagnosticsPanel from './ScreenReceiverDiagnosticsPanel.vue'
 
@@ -46,6 +46,17 @@ describe('selected screen receiver panel', () => {
         },
       },
     }
+    const summary = captureSummary('P1080_60', sample, monotonicReceivedAt + 500)
+    expect(summary).toEqual([
+      { label: 'Требуемый захват', value: '1920 × 1080 · 60 FPS' },
+      { label: 'Фактический захват', value: '1920 × 1080 · 30 FPS' },
+      { label: 'Кодируется', value: '29 FPS' },
+      { label: 'Отправлено', value: 'Нет данных' },
+    ])
+    expect(captureSummary('P1080_60', sample, monotonicReceivedAt + 16000)[1]?.value).toBe('Нет данных')
+    const legacy = { ...sample, envelope: { ...sample.envelope, capture: { ...sample.envelope.capture,
+      fps: { availability: 'configured_only' as const, provenance: 'configured' as const, value: 60 } } } }
+    expect(captureSummary(undefined, legacy, monotonicReceivedAt + 500)[1]?.value).toBe('Нет данных')
     const fresh = presentSenderTelemetry(sample, monotonicReceivedAt + 500)
     expect(fresh.freshness).toBe('Актуально только что')
     expect(fresh.rows).toContainEqual({ label: 'Разрешение отправителя', value: '1920 × 1080 пикс. · измерено' })
@@ -65,8 +76,8 @@ describe('selected screen receiver panel', () => {
     expect(panel).toContain('<details ref="diagnostics" class="stream-diagnostics" @toggle="handleToggle">')
     expect(panel).toContain('screenSampleAge(null)')
     expect(freshness).toContain('Нет свежих данных')
-    expect(panel).toContain('Декодирование')
-    expect(panel).toContain('Показ кадров')
+    expect(panel).toContain('Декодировано')
+    expect(panel).toContain('Показано')
     expect(panel).toContain('Потери пакетов ·')
     expect(panel).toContain('packetLossPercent')
     expect(panel).toContain('screen-diagnostics-summary__group')

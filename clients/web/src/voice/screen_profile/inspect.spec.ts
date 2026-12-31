@@ -34,6 +34,19 @@ it('detects oversized advancing output while ignoring stale and disabled layers'
   expect(await inspectScreenProfile(f.track, 'P1080_60', frames)).toMatchObject({ status: 'matched' })
 })
 
+it('detects an unintended single-layer cap without forcing a simulcast fallback to 60', async () => {
+  const f = profileTrack()
+  await applyScreenProfile(f.track, 'P1080_60')
+  const capped = { rid: 'h', maxFramerate: 35, maxBitrate: 8_000_000 }
+  f.setParameters({ encodings: [capped] } as RTCRtpSendParameters)
+  expect(await inspectScreenProfile(f.track, 'P1080_60', new Map())).toMatchObject({
+    status: 'drift', reason: 'configuration',
+  })
+  f.setParameters({ encodings: [capped, { active: false, rid: 'l' }] } as RTCRtpSendParameters)
+  expect((await inspectScreenProfile(f.track, 'P1080_60', new Map())).status).not.toBe('drift')
+  expect(f.sender.setParameters).not.toHaveBeenCalled()
+})
+
 it('reports capture drift independently of encoded dimensions', async () => {
   const f = profileTrack()
   await applyScreenProfile(f.track, 'P1080_60')

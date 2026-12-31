@@ -58,6 +58,9 @@ void main() {
         event(fps: 241),
         event(age: 15001),
         event(extra: true),
+        event(window: 0),
+        event(window: 10001),
+        event(window: 1000, sent: 241),
         event(occurred: '2026-12-27T12:15:09.000Z'),
       ]) {
         ws.receive(raw);
@@ -68,6 +71,16 @@ void main() {
       await tester.pump();
       expect(find.text('35.2 FPS'), findsOneWidget);
       expect(find.text('Захват у отправителя'), findsNothing);
+      expect(find.text('Требуемый захват'), findsOneWidget);
+      expect(find.text('1920 × 1080 · 60 FPS'), findsOneWidget);
+      final capture = find.ancestor(
+        of: find.text('Фактический захват'),
+        matching: find.byType(Row),
+      );
+      expect(
+        find.descendant(of: capture, matching: find.text('Нет данных')),
+        findsOneWidget,
+      );
       expect(find.text('Процессор'), findsOneWidget);
       ws.receive(event(fps: 56));
       await tester.pump(const Duration(milliseconds: 1001));
@@ -86,6 +99,36 @@ void main() {
       await tester.pumpWidget(app(5));
       expect(find.text('0.0 FPS'), findsNothing);
       ws.receive(event(generation: 5));
+      await tester.pump();
+      expect(find.text('35.2 FPS'), findsOneWidget);
+      ws.receive(
+        event(
+          generation: 5,
+          captured: 42.3,
+          sent: 0,
+          window: 1000,
+          sequence: 2,
+          occurred: '2026-12-27T12:15:12Z',
+          received: '2026-12-27T12:15:12Z',
+        ),
+      );
+      await tester.pump();
+      expect(find.text('1920 × 1080 · 42,3 FPS'), findsOneWidget);
+      expect(find.text('Кодируется'), findsOneWidget);
+      expect(find.text('Отправлено'), findsOneWidget);
+      expect(find.text('0.0 FPS'), findsOneWidget);
+      expect(find.text('1000 мс'), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 10001));
+      expect(find.text('1920 × 1080 · 42,3 FPS'), findsNothing);
+      expect(find.text('0.0 FPS'), findsNothing);
+      ws.receive(
+        event(
+          generation: 5,
+          sequence: 3,
+          occurred: '2026-12-27T12:15:13Z',
+          received: '2026-12-27T12:15:13Z',
+        ),
+      );
       await tester.pump();
       expect(find.text('35.2 FPS'), findsOneWidget);
       await ws.close();

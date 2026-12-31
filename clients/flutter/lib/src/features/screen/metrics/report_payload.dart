@@ -21,7 +21,11 @@ Map<String, Object> buildScreenSenderReportPayload({
   if (age == null || !age.isFinite || age < 0) {
     return _fallback(report.platform, 'unavailable', context);
   }
-  if (age > screenSenderReportMaxAgeMs) {
+  if (age >
+      (measurementFields.containsKey('sent_fps') ||
+              measurementFields.containsKey('captured_fps')
+          ? 10000
+          : screenSenderReportMaxAgeMs)) {
     return _fallback(report.platform, 'stale', context);
   }
   return {

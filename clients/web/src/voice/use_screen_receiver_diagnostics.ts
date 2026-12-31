@@ -26,7 +26,7 @@ export function useScreenReceiverDiagnostics(selected: Ref<ScreenViewerCard | nu
       if (previous?.timestamp === current.timestamp) return
       const packetLossPercent = lossWindow.add(current)
       metrics.value = { ...compareScreenReceiverStats(previous, current), packetLossPercent, packetLossWindowMs: lossWindow.durationMs }
-      sampledAt.value = current.timestamp
+      sampledAt.value = Math.floor(current.timestamp)
       previous = current
     } catch {
       // Keep the last successful observation through a brief getStats failure.

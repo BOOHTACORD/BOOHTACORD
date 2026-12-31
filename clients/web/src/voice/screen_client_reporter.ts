@@ -44,9 +44,9 @@ export function buildScreenClientReport(input: ScreenClientReportInput): ScreenC
 
 export function buildSenderScreenReport(platform: WebPlatform, diagnostics: ScreenDiagnostics, profile?: string | null): ScreenClientReport | null {
   if (diagnostics.sampledAt !== undefined && sampleAge(diagnostics.sampledAt) === undefined) return null
-  if (diagnostics.source === 'ENDED' || (sampleAge(diagnostics.sampledAt) ?? 0) > 15000) return null
+  if (diagnostics.source === 'ENDED' || (sampleAge(diagnostics.sampledAt) ?? 0) > (diagnostics.selectedLayer?.windowMs ? 10000 : 15000)) return null
   if (diagnostics.senderStatsAvailable === false) return { platform, direction: 'sender', state: 'waiting_first_frame', ...senderFields(diagnostics, profile), ...senderMeasurements(diagnostics) }
-  const encoded = bounded(diagnostics.measured?.framesPerSecond, 240)
+  const encoded = bounded(diagnostics.selectedLayer?.framesPerSecond ?? diagnostics.measured?.framesPerSecond, 240)
   const bitrate = bounded(diagnostics.bitrateBps === undefined ? undefined : diagnostics.bitrateBps / 1000, 100000)
   const rtt = bounded(diagnostics.roundTripTimeMs, 60000)
   const frameWidth = diagnostics.senderDimensionsAvailable === false ? undefined : pixelDimension(diagnostics.measured?.width)

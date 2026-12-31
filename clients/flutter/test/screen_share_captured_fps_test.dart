@@ -12,8 +12,12 @@ void main() {
         sampler.sample(reports(1, 100), 'screen-out', 'layer', null),
         isNull,
       );
-      expect(sampler.sample(reports(2, 115), 'screen-out', 'layer', 1000), 15);
+      final measured = reports(2, 115);
+      measured[1].values.addAll({'width': 1600, 'height': 900});
+      expect(sampler.sample(measured, 'screen-out', 'layer', 1000), 15);
+      expect((sampler.width, sampler.height), (1600, 900));
       expect(sampler.sample(reports(3, 115), 'screen-out', 'layer', 1000), 0);
+      expect((sampler.width, sampler.height), (null, null));
     },
   );
 

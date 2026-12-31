@@ -24,11 +24,13 @@ export '../features/screen/receiver_metrics/models.dart';
 export '../features/screen/receiver_metrics/compare.dart';
 
 part 'screen_receiver_diagnostics/rows.dart';
+part 'screen_receiver_diagnostics/frame_rows.dart';
 
 class ScreenReceiverDiagnostics extends StatefulWidget {
   const ScreenReceiverDiagnostics({
     super.key,
     required this.track,
+    this.room,
     required this.isLocal,
     required this.hasAudio,
     this.selectedStreamId,
@@ -51,6 +53,7 @@ class ScreenReceiverDiagnostics extends StatefulWidget {
   });
 
   final RemoteVideoTrack? track;
+  final Room? room;
   final bool isLocal;
   final bool hasAudio;
   final String? selectedStreamId;
@@ -85,6 +88,34 @@ class _ScreenReceiverDiagnosticsState extends State<ScreenReceiverDiagnostics>
   final FocusNode _focusNode = FocusNode(debugLabel: 'Статистика трансляции');
   Timer? _timer;
   Timer? _reportTimer;
+  Timer? _readingExpiry;
+  bool _expired = false;
+  void _expireReading(DateTime? sampledAt) {
+    _readingExpiry?.cancel();
+    _expired = false;
+    if (sampledAt == null) {
+      if (widget.isLocal) _sampleStatus = 'Ожидание статистики отправителя';
+      return;
+    }
+    final age = DateTime.now().difference(sampledAt).inMilliseconds;
+    if (age < 0 || age > 10000) {
+      _expired = true;
+      _sampleStatus = 'Замер устарел';
+      return;
+    }
+    _readingExpiry = Timer(Duration(milliseconds: 10001 - age), () {
+      if (!mounted) return;
+      setState(() {
+        _expired = true;
+        _current = null;
+        _metrics = null;
+        _previous = null;
+        _lossWindow.clear();
+        _sampleStatus = 'Замер устарел';
+      });
+    });
+  }
+
   int _samplingGeneration = 0;
   ScreenReceiverSnapshot? _previous;
   ScreenReceiverSnapshot? _current;
@@ -174,12 +205,19 @@ class _ScreenReceiverDiagnosticsState extends State<ScreenReceiverDiagnostics>
         _descriptorReceivedAt = DateTime.now();
       }
     }
+    if (oldWidget.track != widget.track || changedPublication || changedOwner) {
+      _measurements.dispose();
+    }
     _bindMeasurements();
-    if (oldWidget.track != widget.track ||
+    if (changedPublication ||
+        changedOwner ||
+        oldWidget.track != widget.track ||
         oldWidget.isLocal != widget.isLocal ||
-        oldWidget.reportEnabled != widget.reportEnabled ||
-        oldWidget.selectedStreamId != widget.selectedStreamId) {
+        oldWidget.reportEnabled != widget.reportEnabled) {
       _restartSampling();
+    } else if (widget.isLocal &&
+        oldWidget.senderSampledAt != widget.senderSampledAt) {
+      _expireReading(widget.senderSampledAt);
     }
   }
 
@@ -205,6 +243,7 @@ class _ScreenReceiverDiagnosticsState extends State<ScreenReceiverDiagnostics>
     WidgetsBinding.instance.removeObserver(this);
     _measurements.dispose();
     _timer?.cancel();
+    _readingExpiry?.cancel();
     _reportTimer?.cancel();
     final receiver = widget.track?.receiver;
     if (receiver != null) screenStatsPoller(receiver).clear();
@@ -247,6 +286,7 @@ class _ScreenReceiverDiagnosticsState extends State<ScreenReceiverDiagnostics>
     _current = null;
     _metrics = null;
     _sampledAt = null;
+    _expireReading(widget.isLocal ? widget.senderSampledAt : null);
     _reportTimer?.cancel();
     _reporting = false;
     if (!widget.isLocal && widget.reportEnabled && widget.onReport != null) {
@@ -307,7 +347,7 @@ class _ScreenReceiverDiagnosticsState extends State<ScreenReceiverDiagnostics>
     if (_sampling || generation != _samplingGeneration) return;
     _sampling = true;
     try {
-      final stats = await readScreenReceiverSnapshot(track);
+      final stats = await readScreenReceiverSnapshot(track, room: widget.room);
       if (!mounted ||
           generation != _samplingGeneration ||
           !identical(track, widget.track)) {
@@ -325,7 +365,11 @@ class _ScreenReceiverDiagnosticsState extends State<ScreenReceiverDiagnostics>
         return;
       }
       final next = stats;
-      if (_previous?.timestampMs == next.timestampMs) return;
+      if (_previous?.timestampMs == next.timestampMs &&
+          _previous?.streamId == next.streamId &&
+          _previous?.ssrc == next.ssrc) {
+        return;
+      }
       if (_previous?.streamId != next.streamId ||
           _previous?.ssrc != next.ssrc) {
         _lossWindow.clear();
@@ -359,6 +403,7 @@ class _ScreenReceiverDiagnosticsState extends State<ScreenReceiverDiagnostics>
         _current = next;
         _metrics = metrics;
         _sampledAt = DateTime.now();
+        _expireReading(_sampledAt);
         _sampleStatus = 'Измерено в ${_formatTime(_sampledAt!)}';
       });
     } catch (_) {
@@ -381,13 +426,17 @@ class _ScreenReceiverDiagnosticsState extends State<ScreenReceiverDiagnostics>
 
   @override
   Widget build(BuildContext context) {
-    final sampledAt = widget.isLocal ? widget.senderSampledAt : _sampledAt;
+    final sampledAt = _expired
+        ? null
+        : widget.isLocal
+        ? widget.senderSampledAt
+        : _sampledAt;
+    final report = sampledAt == null ? null : widget.senderReport;
     final sampleStatus = widget.isLocal && sampledAt != null
         ? 'Измерено в ${_formatTime(sampledAt)}'
         : _sampleStatus;
     final hasMetrics = widget.isLocal
-        ? widget.senderReport != null &&
-              widget.senderReport?.state != 'waiting_first_frame'
+        ? report != null && report.state != 'waiting_first_frame'
         : _current != null;
     final compact = MediaQuery.sizeOf(context).width <= 1100;
     return Focus(
@@ -479,6 +528,28 @@ class _ScreenReceiverDiagnosticsState extends State<ScreenReceiverDiagnostics>
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
+                            ..._frameRows(
+                              requested: widget.isLocal
+                                  ? widget.senderSelectedProfileId
+                                  : _senderDescriptor?.requestedProfileId,
+                              local: widget.isLocal,
+                              report: report,
+                              remote: _measurements,
+                              receiver: _metrics,
+                            ),
+                            const Divider(),
+                            ..._measurementDetails(
+                              local: widget.isLocal,
+                              report: report,
+                              localAge: sampledAt == null
+                                  ? null
+                                  : DateTime.now()
+                                        .difference(sampledAt)
+                                        .inMilliseconds,
+                              expired: _expired,
+                              remote: _measurements,
+                              receiver: _metrics,
+                            ),
                             _DiagnosticRow(
                               label: 'Профиль при запуске',
                               value: _screenShareTargetProfile(
@@ -501,10 +572,12 @@ class _ScreenReceiverDiagnosticsState extends State<ScreenReceiverDiagnostics>
                               for (final entry in senderConfigurationLabels(
                                 _senderDescriptor,
                               ).entries)
-                                _DiagnosticRow(
-                                  label: entry.key,
-                                  value: entry.value,
-                                ),
+                                if (entry.key != 'Возраст захвата' ||
+                                    _measurements.sample?.capture == null)
+                                  _DiagnosticRow(
+                                    label: entry.key,
+                                    value: entry.value,
+                                  ),
                               _DiagnosticRow(
                                 label: 'Получение конфигурации',
                                 value: senderMetadataReceiptAge(
@@ -513,7 +586,10 @@ class _ScreenReceiverDiagnosticsState extends State<ScreenReceiverDiagnostics>
                                 ),
                               ),
                               for (final row in _measurements.rows.entries)
-                                _DiagnosticRow(label: row.key, value: row.value),
+                                _DiagnosticRow(
+                                  label: row.key,
+                                  value: row.value,
+                                ),
                             ],
                             if (widget.isLocal) ...[
                               for (final entry
@@ -526,10 +602,12 @@ class _ScreenReceiverDiagnosticsState extends State<ScreenReceiverDiagnostics>
                                         widget.senderConfigurationStatus?.name,
                                     confirmedAt: widget.senderConfirmedAt,
                                   ).entries)
-                                _DiagnosticRow(
-                                  label: entry.key,
-                                  value: entry.value,
-                                ),
+                                if (entry.key != 'Возраст захвата' ||
+                                    report?.capturedFps == null)
+                                  _DiagnosticRow(
+                                    label: entry.key,
+                                    value: entry.value,
+                                  ),
                               if (widget.senderConfirmedAt case final time?)
                                 _DiagnosticRow(
                                   label: 'Подтверждено в SDK',
@@ -540,26 +618,11 @@ class _ScreenReceiverDiagnosticsState extends State<ScreenReceiverDiagnostics>
                                   label: 'Записано сервером в',
                                   value: _formatTime(time),
                                 ),
-                              ..._senderRows(widget.senderReport),
+                              ..._senderRows(report),
                             ] else ...[
                               _DiagnosticRow(
                                 label: 'Сейчас у зрителя',
                                 value: _formatResolution(_current),
-                              ),
-                              _DiagnosticRow(
-                                label: 'Получено кадров',
-                                value: _formatMetric(
-                                  _metrics?.receivedFps,
-                                  'FPS',
-                                ),
-                              ),
-                              _DiagnosticRow(
-                                label: 'Декодировано',
-                                value: _formatMetric(
-                                  _metrics?.decodedFps ??
-                                      _current?.framesPerSecond,
-                                  'FPS',
-                                ),
                               ),
                               if (_boundedReceiverDetail(_current?.codec)
                                   case final codec?)
@@ -573,14 +636,7 @@ class _ScreenReceiverDiagnosticsState extends State<ScreenReceiverDiagnostics>
                                   value: decoder,
                                 ),
                               _DiagnosticRow(
-                                label: 'Показано',
-                                value: _formatMetric(
-                                  _metrics?.presentedFps,
-                                  'FPS',
-                                ),
-                              ),
-                              _DiagnosticRow(
-                                label: 'Получено',
+                                label: 'Входящий битрейт',
                                 value: _formatMetric(
                                   _metrics?.bitrateKbps,
                                   'кбит/с',
@@ -640,7 +696,7 @@ class _ScreenReceiverDiagnosticsState extends State<ScreenReceiverDiagnostics>
                 button: true,
                 expanded: _popoverOpen,
                 label: 'Статистика',
-                hint: _sampleStatus,
+                hint: sampleStatus,
                 child: Material(
                   color: Colors.transparent,
                   child: InkWell(

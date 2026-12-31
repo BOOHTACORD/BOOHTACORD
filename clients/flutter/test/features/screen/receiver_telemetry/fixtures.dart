@@ -19,6 +19,9 @@ String event({
   String received = at,
   String occurred = at,
   bool extra = false,
+  num? captured,
+  num? sent,
+  num? window,
 }) => jsonEncode({
   'kind': 'screen_telemetry.updated',
   'event_id': lease,
@@ -35,16 +38,23 @@ String event({
       'platform': 'windows',
       'client_kind': 'flutter',
       'sender_sample_age_ms': age,
+      'stats_window_ms': ?window,
       'capture': {
         'width': measured(1920),
         'height': measured(1080),
-        'fps': {
-          'availability': 'configured_only',
-          'provenance': 'configured',
-          'value': 60,
-        },
+        'fps': captured != null
+            ? measured(captured)
+            : {
+                'availability': 'configured_only',
+                'provenance': 'configured',
+                'value': 60,
+              },
       },
-      'encode': {'fps': measured(fps), 'bitrate_bps': measured(7353400)},
+      'encode': {
+        'fps': measured(fps),
+        'bitrate_bps': measured(7353400),
+        if (sent != null) 'sent_fps': measured(sent),
+      },
       'transport': {
         'quality_limitation_reason': measured('cpu'),
         'rtt_ms': missing,
