@@ -36,10 +36,23 @@ Map<String, Object?> buildFlutterScreenTelemetryEnvelope({
       ? null
       : nowMonotonicMs - sampledAtMonotonicMs;
   final ageIsValid = age != null && age.isFinite && age >= 0;
+  final interval = measurementFields['stats_window_ms'];
+  final window =
+      platform == 'windows' &&
+          interval is num &&
+          interval.isFinite &&
+          interval >= 1 &&
+          interval <= 10000 &&
+          interval == interval.roundToDouble()
+      ? interval.toInt()
+      : null;
+  final captured = measurementFields['captured_fps'];
+  final sent = measurementFields['sent_fps'];
   final stale =
       sampledAtMonotonicMs != null &&
-      (!ageIsValid || age > _maximumSampleAgeMs);
-  final unsupported = measurementFields['stats_source'] == 'unsupported';
+      (!ageIsValid || age > (window == null ? _maximumSampleAgeMs : 10000));
+  final unsupported =
+      measurementFields['stats_source'] == 'unsupported' || !ageIsValid;
   if (!platforms.contains(platform) ||
       !_uuid.hasMatch(scope.ownerLeaseId) ||
       !_mediaSession.hasMatch(scope.mediaSessionId) ||
@@ -47,6 +60,20 @@ Map<String, Object?> buildFlutterScreenTelemetryEnvelope({
       sequence < 1 ||
       !nowMonotonicMs.isFinite) {
     throw ArgumentError('Invalid screen telemetry scope.');
+  }
+
+  Map<String, Object?> dimension(int? measured, int? confirmed) {
+    if (platform != 'windows') {
+      return _measured(confirmed, 16384, minimum: 1, integral: true);
+    }
+    if (stale) return _unavailable('stale');
+    if (unsupported) return _unavailable('unsupported');
+    return _measured(
+      window == null ? null : measured,
+      16384,
+      minimum: 1,
+      integral: true,
+    );
   }
 
   final lossWindow = measurementFields['packet_loss_window_ms'];
@@ -63,18 +90,28 @@ Map<String, Object?> buildFlutterScreenTelemetryEnvelope({
     'capability_version': 1,
     'sequence': sequence,
     if (ageIsValid && age <= 60000) 'sender_sample_age_ms': age.floor(),
+    'stats_window_ms': ?window,
     'capture': {
-      'width': _measured(scope.captureWidth, 16384, minimum: 1, integral: true),
-      'height': _measured(
-        scope.captureHeight,
-        16384,
-        minimum: 1,
-        integral: true,
-      ),
-      'fps': _configured(scope.captureFps, 240),
+      'width': dimension(report.captureWidth, scope.captureWidth),
+      'height': dimension(report.captureHeight, scope.captureHeight),
+      'fps': platform == 'windows'
+          ? _dynamic(
+              window != null && captured is num ? captured : null,
+              240,
+              unsupported,
+              stale,
+            )
+          : _configured(scope.captureFps, 240),
     },
     'encode': {
       'fps': _dynamic(report.encodedFps, 240, unsupported, stale),
+      if (window != null)
+        'sent_fps': _dynamic(
+          sent is num ? sent : null,
+          240,
+          unsupported,
+          stale,
+        ),
       'bitrate_bps': _dynamic(
         report.bitrateKbps == null ? null : report.bitrateKbps! * 1000,
         100000000,

@@ -14082,7 +14082,7 @@
         {
           "path": "clients/web/src/telemetry/media_sample/record.ts",
           "line": 1,
-          "sha256": "89130fc7d9b6628568ebdaba53c93e6df425d0d308fc9d302b3bc93c061bb0b5"
+          "sha256": "628550fcee62015a67734c4091b3c221c610011941f750c2e10b79840166b381"
         }
       ],
       "source_name": "media.sample",
@@ -15871,7 +15871,7 @@
         {
           "path": "clients/web/src/telemetry/media_sample/record.ts",
           "line": 1,
-          "sha256": "89130fc7d9b6628568ebdaba53c93e6df425d0d308fc9d302b3bc93c061bb0b5"
+          "sha256": "628550fcee62015a67734c4091b3c221c610011941f750c2e10b79840166b381"
         },
         {
           "path": "clients/web/src/voice/voice_session_admission.ts",

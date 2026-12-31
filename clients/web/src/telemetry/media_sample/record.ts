@@ -13,6 +13,14 @@ export function sampleAttributes(report:Record<string,unknown>):Record<string,st
  const extended=['total_bitrate_kbps','selected_layer_bitrate_kbps','retransmitted_bitrate_kbps','encode_ms_per_frame','decode_ms_per_frame','jitter_buffer_ms_per_frame','nack_per_second','pli_per_second','fir_per_second','first_frame_ms','freeze_duration_ms','freeze_count','stats_window_ms','stats_source','presentation_source','collection_state']
  for(const key of extended)if(validField('app.media.'+key,report[key]))attrs['app.media.'+key]=report[key] as string|number
  for(const [from,to] of Object.entries(metrics))if(validField('app.media.'+to,report[from]))attrs['app.media.'+to]=report[from] as number
+ if(report.direction==='sender'){
+  if(validField('app.media.capture_fps',report.capture_fps))attrs['app.media.capture_fps']=report.capture_fps as number
+  if(report.stats_source==='webrtc_interval' && typeof age==='number' && age<=10000 &&
+   typeof report.stats_window_ms==='number' && report.stats_window_ms>0 && report.stats_window_ms<=10000 &&
+   (report.collection_state==='active'||report.collection_state==='hidden')){
+   for(const key of ['captured_fps','sent_fps'])if(validField('app.media.'+key,report[key]))attrs['app.media.'+key]=report[key] as number
+  }
+ }
  const bitrate=typeof report.bitrate_kbps==='number'?report.bitrate_kbps*1000:undefined
  if(validField('app.media.bitrate_bps',bitrate))attrs['app.media.bitrate_bps']=bitrate!
  if(validField('app.sample.window_ms',report.packet_loss_window_ms))attrs['app.sample.window_ms']=report.packet_loss_window_ms as number

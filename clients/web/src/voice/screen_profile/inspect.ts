@@ -1,3 +1,4 @@
+import { captureCeiling } from './apply'
 import { profileDimensions, profileScale, screenProfile, type ScreenProfile } from './policy'
 import type { ProfileSnapshot, ProfileTrack } from './types'
 import { screenSenderStatsSampler } from '../screen_stats_sampler'
@@ -11,8 +12,15 @@ export async function inspectScreenProfile(track: ProfileTrack, profile: ScreenP
   const active = encodings.filter(e => e.active !== false)
   if (!active.length) return { ...result, status: 'inactive', reason: 'none' }
   const dimensions = profileDimensions(profile, settings)
-  if ((settings.width ?? 0) > dimensions.width + 2 || (settings.height ?? 0) > dimensions.height + 2 || (settings.frameRate ?? 0) > target.frameRate + 1) {
+  if ((settings.width ?? 0) > dimensions.width + 2 || (settings.height ?? 0) > dimensions.height + 2 || (settings.frameRate ?? 0) > captureCeiling(track, profile) + 1) {
     return { ...result, status: 'drift', reason: 'capture' }
+  }
+  // A single motion encoding has no lower simulcast tier. Inspect its configured
+  // ceiling only. Frame drops and transport adaptation must not cause republishing.
+  const only = encodings.length === 1 ? active[0] : undefined
+  if (target.frameRate === 60 && only?.maxFramerate !== undefined && only.maxFramerate > 0 &&
+      only.maxFramerate < target.frameRate && (only.scaleResolutionDownBy ?? 1) === 1) {
+    return { ...result, status: 'drift', reason: 'configuration' }
   }
   const scale = profileScale(profile, settings)
   if (!active.length || active.some(e => e.maxFramerate === undefined || e.maxFramerate > target.frameRate || e.maxBitrate === undefined || e.maxBitrate > target.bitrate || (e.scaleResolutionDownBy ?? 1) + .001 < scale)) {

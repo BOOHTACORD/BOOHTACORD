@@ -44,3 +44,11 @@ it('preserves only bounded receiver RTT as an instantaneous WebRTC measurement',
   expect(compareScreenReceiverStats(null, { ...current, rttMs: -1 }).rttMs).toBeNull()
   expect(compareScreenReceiverStats(null, { ...current, rttMs: 60_001 }).rttMs).toBeNull()
 })
+
+it('separates arrival, decode and unavailable counts without inferring one from another', () => {
+  const before = { timestamp: 1000, framesReceived: 45, framesDecoded: 40, framesDropped: 2 }
+  const after = { timestamp: 3000, framesReceived: 115, framesDecoded: 108, framesDropped: 4 }
+  expect(compareScreenReceiverStats(before, after)).toMatchObject({ receivedFps: 35, decodedFps: 34 })
+  expect(compareScreenReceiverStats(before, { ...after, framesReceived: undefined }).receivedFps).toBeNull()
+  expect(compareScreenReceiverStats(before, { ...after, framesReceived: 45 }).receivedFps).toBe(0)
+})

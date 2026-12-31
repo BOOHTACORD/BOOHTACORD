@@ -10,6 +10,7 @@ export interface ScreenReceiverSnapshot {
   freezeCount?: number
   totalFreezesDuration?: number
   bytesReceived?: number
+  framesReceived?: number
   framesDecoded: number
   framesDropped: number
   jitter?: number
@@ -32,6 +33,7 @@ export interface ScreenReceiverMetrics {
   decodedFrames?:number|null
   packetLossWindowMs?: number | null
   bitrateKbps: number | null
+  receivedFps?: number | null
   decodedFps: number | null
   droppedFrames: number | null
   jitterMs: number | null
@@ -71,6 +73,7 @@ export function compareScreenReceiverStats(previous: ScreenReceiverSnapshot | nu
     freezeDurationMs: current.totalFreezesDuration !== undefined && Number.isFinite(current.totalFreezesDuration) && current.totalFreezesDuration >= 0 ? current.totalFreezesDuration * 1000 : null,
     decodedFrames:Number.isSafeInteger(current.framesDecoded)&&current.framesDecoded>=0?current.framesDecoded:null,
     bitrateKbps: rate(previous?.bytesReceived, current.bytesReceived, elapsedMs, 8),
+    receivedFps: rate(previous?.framesReceived, current.framesReceived, elapsedMs, 1000),
     decodedFps: rate(previous?.framesDecoded, current.framesDecoded, elapsedMs, 1000),
     droppedFrames: dropped,
     jitterMs: current.jitter !== undefined && Number.isFinite(current.jitter) && current.jitter >= 0 ? Math.round(current.jitter * 1000) : null,

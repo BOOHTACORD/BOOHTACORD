@@ -64,6 +64,8 @@ var Fields = map[string]Field{
 	"app.sample.age_ms":                     {Kind: "number", Owner: "client", Required: false, Min: 0, Max: 60000, MinLength: 0, MaxLength: 0, Pattern: "", Values: []string{}},
 	"app.sample.window_ms":                  {Kind: "number", Owner: "client", Required: false, Min: 1, Max: 60000, MinLength: 0, MaxLength: 0, Pattern: "", Values: []string{}},
 	"app.media.capture_fps":                 {Kind: "number", Owner: "client", Required: false, Min: 0, Max: 240, MinLength: 0, MaxLength: 0, Pattern: "", Values: []string{}},
+	"app.media.captured_fps":                {Kind: "number", Owner: "client", Required: false, Min: 0, Max: 240, MinLength: 0, MaxLength: 0, Pattern: "", Values: []string{}},
+	"app.media.sent_fps":                    {Kind: "number", Owner: "client", Required: false, Min: 0, Max: 240, MinLength: 0, MaxLength: 0, Pattern: "", Values: []string{}},
 	"app.media.encoded_fps":                 {Kind: "number", Owner: "client", Required: false, Min: 0, Max: 240, MinLength: 0, MaxLength: 0, Pattern: "", Values: []string{}},
 	"app.media.decoded_fps":                 {Kind: "number", Owner: "client", Required: false, Min: 0, Max: 240, MinLength: 0, MaxLength: 0, Pattern: "", Values: []string{}},
 	"app.media.presented_fps":               {Kind: "number", Owner: "client", Required: false, Min: 0, Max: 240, MinLength: 0, MaxLength: 0, Pattern: "", Values: []string{}},

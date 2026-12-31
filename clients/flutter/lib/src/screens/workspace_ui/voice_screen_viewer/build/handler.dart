@@ -26,6 +26,7 @@ extension WorkspaceVoiceScreenViewerBuildAction
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
       child: ScreenReceiverDiagnostics(
         track: receiverTrack,
+        room: state.room,
         isLocal: showingLocalScreen,
         hasAudio: screenAudioAvailable,
         selectedStreamId: selectedIdentity,

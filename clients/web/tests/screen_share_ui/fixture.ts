@@ -34,7 +34,15 @@ Object.assign(window, { __screenUI: {
   events, patch: (value: object) => Object.assign(state, value), isPreviewVisible: () => screenPreviewCardVisibility.isVisible('fixture-preview-lease'),
   closeStream: (id: string) => { viewerScreens.value = viewerScreens.value.filter((stream) => stream.id !== id); if (state.selectedId === id) state.selectedId = null },
 } })
-const diagnostics = (): ScreenDiagnostics => ({ source: state.source as ScreenDiagnostics['source'], audioTrack: 'ABSENT', connectionQuality: 'GOOD', measured: { width: 1920, height: 654, framesPerSecond: state.fps }, roundTripTimeMs: 42 })
+const diagnostics = (): ScreenDiagnostics => ({
+  ...(params.has('sender') ? {
+    sampledAt: Date.now(), collectionState: 'active' as const,
+    selectedLayer: { id: 'synthetic', state: 'ACTIVE' as const, captureWidth: 1920, captureHeight: 654,
+      capturedFramesPerSecond: state.fps, framesPerSecond: state.fps, windowMs: 1000, bitrateBps: null,
+      retransmittedBps: null, nackPerSecond: null, pliPerSecond: null, firPerSecond: null, encodeMsPerFrame: null,
+      packetLossPercent: null, roundTripTimeMs: 42 },
+  } : {}),
+  source: state.source as ScreenDiagnostics['source'], audioTrack: 'ABSENT', connectionQuality: 'GOOD', measured: { width: 1920, height: 654, framesPerSecond: state.fps }, roundTripTimeMs: 42 })
 const telemetryReceivedAt = performance.now()
 const telemetryServerReceivedAt = new Date().toISOString()
 const fixtureSenderTelemetry: ReceivedScreenTelemetry | undefined = params.has('sender-telemetry') ? {

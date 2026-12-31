@@ -36,4 +36,25 @@ void main() {
     expect(screenReceiverSnapshotFromReports([rtx]), isNull);
     expect(screenReceiverSnapshotFromReports([primary, next]), isNull);
   });
+  test('subscriber reports require exactly one matching video track', () {
+    rtc.StatsReport video(String? track, int frames) =>
+        rtc.StatsReport('row$frames', 'inbound-rtp', 1000000, {
+          'kind': 'video', 'trackIdentifier': track, 'framesDecoded': frames,
+          'codecId': 'c',
+        });
+    final reports = [
+      video('other', 900), video(null, 800), video('selected', 20),
+      rtc.StatsReport('c', 'codec', 1000000, {'mimeType': 'video/VP8'}),
+    ];
+    screenSubscriberSnapshot(List<rtc.StatsReport> rows, String? id) =>
+        screenReceiverSnapshotFromReports(screenSubscriberReports([rows], id));
+    expect(screenSubscriberReports([reports, reports], 'selected'), isEmpty);
+    final sample = screenSubscriberSnapshot(reports, 'selected');
+    expect(sample?.framesDecoded, 20);
+    expect(sample?.codec, 'video/VP8');
+    expect(screenSubscriberSnapshot([video('other', 90)], 'selected'), isNull);
+    expect(screenSubscriberSnapshot([video('', 10)], ''), isNull);
+    expect(screenSubscriberSnapshot([video(null, 10)], null), isNull);
+    expect(screenSubscriberSnapshot([...reports, video('selected', 30)], 'selected'), isNull);
+  });
 }

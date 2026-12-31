@@ -33,8 +33,19 @@
 
 .screen-sender-summary { min-width: 0; overflow-wrap: anywhere; }
 .screen-sender-summary > p { margin-block: 8px; }
-.screen-sender-summary .screen-diagnostics { gap: 8px; }
-.screen-sender-summary .screen-diagnostics > div { min-width: 0; }
+.screen-sender-summary .screen-diagnostics {
+  margin-block: 12px; padding-inline: 12px;
+  border: 1px solid var(--gc-border-subtle); border-radius: var(--gc-radius-md);
+  font-size: 0.875rem; line-height: 1.4;
+}
+.screen-sender-summary .screen-diagnostics > div {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding-block: 10px;
+}
+.screen-sender-summary .screen-diagnostics > div + div { border-top: 1px solid var(--gc-border-subtle); }
+.screen-sender-summary .screen-diagnostics dt { color: var(--gc-text-secondary); }
+.screen-sender-summary .screen-diagnostics dd {
+  margin: 0 0 0 auto; text-align: end; font-weight: 600; font-variant-numeric: tabular-nums;
+}
 .screen-sender-details { margin-block: 8px; }
 .screen-sender-details > summary { min-height: 44px; align-content: center; cursor: pointer; }
 .screen-sender-details summary:focus-visible { outline: 2px solid var(--gc-focus); outline-offset: 2px; }

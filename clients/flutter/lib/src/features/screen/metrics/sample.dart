@@ -43,13 +43,17 @@ extension ScreenShareSample on ScreenShareMetricsController {
         sampleClock.elapsedMilliseconds.toDouble(),
       );
       layerDiagnostics = layerSample.diagnostics.layers;
-      final selected = layerSample.selected;
+      final measured = measuredSenderLayer(layerDiagnostics);
+      final selected =
+          layerSample.selected ??
+          (measured != null && sources.length == 1 ? sources.single : null);
+      final counters = (selected ?? sources.singleOrNull)?.counters;
       final capturedFps = defaultTargetPlatform == TargetPlatform.windows
           ? statsPoller?.capturedFps.sample(
               reports,
-              selected?.counters.streamId,
-              selected?.counters.id,
-              layerSample.diagnostics.selected?.windowMs,
+              counters?.streamId,
+              counters?.id,
+              measured?.windowMs,
             )
           : null;
       final measurementFields = senderMeasurementFields(
@@ -58,10 +62,10 @@ extension ScreenShareSample on ScreenShareMetricsController {
       );
       final total = measurementFields['total_bitrate_kbps'];
       totalBitrateBps = total is num ? total * 1000 : null;
-      if (previousLayerId != layerSample.diagnostics.selected?.id) {
+      if (previousLayerId != measured?.id) {
         previous = null;
       }
-      previousLayerId = layerSample.diagnostics.selected?.id;
+      previousLayerId = measured?.id;
       final current = senderSnapshot(selected);
       if (!currentPublication() || !isSharing()) {
         return;
@@ -69,6 +73,10 @@ extension ScreenShareSample on ScreenShareMetricsController {
       final report = buildScreenShareSenderReport(
         previous: previous,
         current: current,
+        measured: measured,
+        capturedFps: capturedFps,
+        captureWidth: statsPoller?.capturedFps.width,
+        captureHeight: statsPoller?.capturedFps.height,
         platform: nativeScreenMetricsPlatform(defaultTargetPlatform)!,
       );
       logScreenShareDiagnostic(
@@ -77,7 +85,7 @@ extension ScreenShareSample on ScreenShareMetricsController {
             : ScreenShareDiagnosticEvent.senderStatsSampled,
         platform: defaultTargetPlatform,
         senderStatsEntries: reports.length,
-        framesSent: current?.framesSent?.round(),
+        framesSent: selected?.counters.framesSent?.round(),
         bytesSent: current?.bytesSent?.round(),
         encodedFramesPerSecond: report.encodedFps?.round(),
       );
@@ -85,10 +93,7 @@ extension ScreenShareSample on ScreenShareMetricsController {
       this.report = report;
       sampledAt = measuredAtMs == null ? null : DateTime.now();
       sampledAtMonotonicMs = measuredAtMs;
-      final mediaSamples = senderMediaSamples(
-        sources,
-        layerSample.diagnostics.selected?.id,
-      );
+      final mediaSamples = senderMediaSamples(sources, measured?.id);
       reportMeasurementFields = Map.unmodifiable({
         ...measurementFields,
         ...telemetry.fields(
