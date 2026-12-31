@@ -57,16 +57,20 @@ def sources(revision, components=('api', 'web')):
     return result
 
 
-def health(directory):
+def http_probe(directory, path):
     hosts = [line.removeprefix('PUBLIC_HOST=') for line in (directory/'.env').read_text().splitlines()
              if line.startswith('PUBLIC_HOST=')]
     require(len(hosts) == 1 and len(hosts[0]) <= 253 and
             re.fullmatch(r'[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?', hosts[0]), 'Invalid health target')
     host = hosts[0]
-    status = execute(['curl', '--fail', '--silent', '--show-error', '--connect-timeout', '5', '--max-time', '15',
+    status = execute(['curl', '--disable', '--noproxy', '*', '--fail', '--silent', '--show-error', '--connect-timeout', '5', '--max-time', '15',
              '--resolve', host + ':443:127.0.0.1', '--output', '/dev/null', '--write-out', '%{http_code}',
-             'https://' + host + '/api/v1/health'], 20, capture_limit=8)
-    require(status == b'200', 'Installed health must return exactly HTTP 200')
+             'https://' + host + path], 20, capture_limit=8)
+    return status == b'200'
+
+
+def health(directory):
+    require(http_probe(directory, '/api/v1/health'), 'Installed health must return exactly HTTP 200')
     return 'PASS'
 
 

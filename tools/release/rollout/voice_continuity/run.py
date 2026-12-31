@@ -8,6 +8,9 @@ import tempfile
 import time
 from pathlib import Path
 
+from tools.release.rollout.http_continuity.stack import stack
+from tools.release.rollout.http_continuity.run import request
+from tools.release.install.continuity import proxy, monitor
 from tools.release.install.continuity.room_service import RoomService
 from tools.release.install.continuity.switch import switch
 from tools.release.install.continuity.watch import Watch, participants, require_idle
@@ -17,20 +20,9 @@ def exercise(directory, interrupt):
     secret = secrets.token_hex(32)
     project = 'voice-check-' + secrets.token_hex(6)
     compose = ['docker', 'compose', '-p', project, '-f', str(directory / 'compose.json')]
-    config = directory / 'Caddyfile'
-    config.write_text(':8080 {\n reverse_proxy livekit:7880\n}\n')
-    services = {
-        'livekit': {'image': 'livekit/livekit-server:v1.13.7',
-                    'environment': {'LIVEKIT_KEYS': 'localkey: ' + secret},
-                    'command': ['--bind', '0.0.0.0']},
-        'proxy': {'image': 'caddy:2.10.0-alpine', 'volumes': [str(config) + ':/etc/caddy/Caddyfile:ro']},
-    }
-
-    def release(version):
-        for name in ('api', 'web'):
-            services[name] = {'image': 'alpine:3.22', 'command': ['sleep', '180'],
-                              'labels': {'fixture': version}, 'stop_grace_period': '1s'}
-        (directory / 'compose.json').write_text(json.dumps({'services': services}))
+    services, release = stack(directory / 'compose.json', livekit={
+        'image': 'livekit/livekit-server:v1.13.7',
+        'environment': {'LIVEKIT_KEYS': 'localkey: ' + secret}, 'command': ['--bind', '0.0.0.0']})
 
     def container(name):
         return subprocess.check_output([*compose, 'ps', '-q', name], text=True).strip()
@@ -43,7 +35,9 @@ def exercise(directory, interrupt):
     try:
         subprocess.run([*compose, 'up', '-d'], check=True)
         service = RoomService(address('livekit'), 'localkey', secret)
-        url = 'ws://' + address('proxy') + ':8080'
+        proxy.ensure(compose, lambda: require_idle(service))
+        host = address('proxy')
+        url = 'ws://' + host + ':8080'
         peers = Path(__file__).with_name('peers.mjs')
         with subprocess.Popen(['node', str(peers)], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                               text=True) as clients:
@@ -61,11 +55,14 @@ def exercise(directory, interrupt):
                 with Watch(lambda: participants(service), interval=0.25) as watch:
                     if len(watch.seen) != 2:
                         raise RuntimeError('Missing active participant')
+                    proxy.ensure(compose, lambda: require_idle(service))
                     release('after')
                     if interrupt:
                         subprocess.run([*compose, 'stop', '-t', '1', 'livekit'], check=True)
-                    switch(compose, False)
-                    time.sleep(2)
+                    with monitor.Monitor(lambda path: request(host, path)[0] == 200) as http, proxy.barrier(compose):
+                        switch(compose, False)
+                        http.progress()
+                        time.sleep(2)
                 for name, old in before.items():
                     new = container(name)
                     if not new or (new == old) != (name in ('livekit', 'proxy')):
@@ -73,7 +70,7 @@ def exercise(directory, interrupt):
                 print('finish', file=clients.stdin, flush=True)
                 if clients.wait(timeout=12):
                     raise RuntimeError('Peer check failed')
-                print(clients.stdout.read().strip(), watch.receipt())
+                print(clients.stdout.read().strip(), watch.receipt(), http.receipt())
             finally:
                 if clients.poll() is None:
                     clients.terminate()
