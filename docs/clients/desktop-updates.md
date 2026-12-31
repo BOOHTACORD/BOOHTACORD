@@ -2,7 +2,7 @@
 
 The first client containing ADR-027's embedded publisher root must be installed
 manually. Existing ZIP builds cannot acquire an updater through their old
-open-download-page button. Windows users run the per-user Setup once; macOS users
+open-download-page button. Windows users [run the per-user Setup once](install.md); macOS users
 move the app into `/Applications` or their own `~/Applications`. Unsupported
 locations fail safely and provide the official releases page.
 

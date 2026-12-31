@@ -8,5 +8,14 @@ async function read(request, path) {
 
 export async function publicRevision(request = fetch) {
   if ((await read(request, '/api/v1/health')).status !== 'ok') throw Error('API health failed')
-  return (await read(request, '/release-receipt.json')).source_revision
+  const receipt = await read(request, '/release-receipt.json')
+  const policy = await read(request, '/api/v1/client-updates?platform=web&distribution=browser&channel=stable&arch=any')
+  const selector = { application_family: 'boohtacord', platform: 'web', distribution: 'browser', channel: 'stable', arch: 'any' }
+  if (policy.state !== 'published' || !policy.target ||
+      Object.entries(selector).some(([key, value]) => policy[key] !== value || receipt[key] !== value) ||
+      !receipt.release_id || !receipt.version || !Number.isSafeInteger(receipt.release_order) ||
+      ['version', 'release_id', 'release_order', 'native_build'].some(key => receipt[key] !== policy.target[key])) {
+    throw Error('Web catalog disagrees with installed release')
+  }
+  return receipt.source_revision
 }

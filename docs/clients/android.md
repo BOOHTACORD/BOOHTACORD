@@ -4,7 +4,7 @@
 
 Android — runner общего Flutter-проекта [`clients/flutter/`](../../clients/flutter): UI и сервисы в [`clients/flutter/lib/`](../../clients/flutter/lib), Android-конфигурация в [`clients/flutter/android/`](../../clients/flutter/android). Не создавайте параллельную копию Dart-кода. [ADR-006](../adr/ADR-006-android-client.md) разрешает Android-приложение поверх существующих API, ACL и LiveKit.
 
-Версия и build number берутся из [`pubspec.yaml`](../../clients/flutter/pubspec.yaml); Android использует их как `versionName` и `versionCode` с ABI-кодом для split APK. Это значение манифеста, а не заключение о релизной готовности; см. [политику версий](versions.md).
+Версию и номер сборки задаёт [builds.android](../../contracts/client-build.json). Flutter получает их при сборке, split APK добавляет код ABI. См. [установку и проверку Push](install.md), [параметры издателя](../operations/notifications/publisher.md) и [статус версий](versions.md).
 
 ## Реализованные возможности в исходниках
 

@@ -55,8 +55,18 @@ test('rejects malformed expected revisions', async () => {
 })
 
 test('health and exact-source receipt must both be successful', async () => {
-  const request = async url => ({ ok: true, url, json: async () => url.endsWith('/health') ? { status: 'ok' } : { source_revision: sha } })
-  assert.equal(await publicRevision(request), sha)
+  const web = { application_family: 'boohtacord', platform: 'web', arch: 'any', distribution: 'browser', channel: 'stable' }
+  const id = { version: '1.2.3', release_order: 2, release_id: 'web-browser-stable-r2', native_build: null }
+  const request = (target = id, state = 'published') => async url => ({ ok: true, url, json: async () => {
+    if (url.endsWith('/health')) return { status: 'ok' }
+    if (url.endsWith('/release-receipt.json')) return { ...web, ...id, source_revision: sha }
+    assert.ok(url.endsWith('/api/v1/client-updates?platform=web&distribution=browser&channel=stable&arch=any'))
+    return { ...web, state, target }
+  } })
+  assert.equal(await publicRevision(request()), sha)
+  for (const change of [{ release_order: 1 }, { release_id: 'stale' }, { version: '1.2.2' }])
+    await assert.rejects(publicRevision(request({ ...id, ...change })), /catalog/)
+  await assert.rejects(publicRevision(request(null, 'withdrawn')), /catalog/)
   await assert.rejects(publicRevision(async url => ({ ok: false, url })))
   await assert.rejects(publicRevision(async url => ({ ok: true, url: 'https://other.example', json: async () => ({ status: 'ok' }) })))
   await assert.rejects(publicRevision(async url => ({ ok: true, url, json: async () => ({ status: 'degraded' }) })))

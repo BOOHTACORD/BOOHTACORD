@@ -5,6 +5,31 @@
 Self-hosted голосовые и текстовые каналы, личные сообщения и демонстрация
 экрана со звуком. Один deployment обслуживает одну изолированную гильдию.
 
+[Сайт и актуальные версии](https://boohtacord.github.io/BOOHTACORD/#download) · [Установка и первый вход](docs/clients/install.md) · [Все выпуски](https://github.com/BOOHTACORD/BOOHTACORD/releases)
+
+## Выберите способ подключения
+
+| Клиент | Как начать | Особенности |
+| --- | --- | --- |
+| Web | Откройте HTTPS-адрес своей гильдии | Для голоса разрешите микрофон, для показа экрана выберите источник |
+| Windows x64 | Запустите Setup.exe, в том числе при переходе с ZIP | Обновление установленного клиента проверяет подпись пакета |
+| macOS | Разархивируйте приложение в `/Applications` | Учитывайте ограничения Gatekeeper и статус нотарификации |
+| Android | Установите APK для своей архитектуры | Для Push нужны GMS, разрешение ОС и [настройка доставки](docs/operations/notifications/publisher.md) |
+| iOS | [Сборка для разработки](docs/clients/ios/README.md) | Публичной загрузки на сайте нет |
+
+Администратору пригодятся [развёртывание](https://boohtacord.github.io/BOOHTACORD/#deploy),
+[создание первой учётной записи](docs/runbooks/administrator.md) и [обновление сервера](docs/runbooks/releases.md).
+Разработчику — [локальный запуск и тесты](docs/runbooks/development.md) и [матрица возможностей](docs/clients/versions.md).
+
+<details>
+<summary>Голосовая комната и настройки микрофона в Web на тестовых данных</summary>
+
+![Два участника и панель управления голосом](docs/clients/screenshots/voice.png)
+
+![Выбор устройства, чувствительность, быстрые клавиши и шумоподавление](docs/clients/screenshots/audio.png)
+
+</details>
+
 ## Где находится код
 
 | Компонент | Проект | Ответственность |
@@ -57,13 +82,14 @@ docker compose --env-file .env -f deploy/compose.yaml -f deploy/compose.dev.yaml
 
 GitHub `master` — текущий источник поставки. CI выполняет общие проверки,
 builder создаёт подписанный bundle с OCI digests, SBOM и provenance.
-Production устанавливает этот готовый bundle без компиляции.
+Установка в production требует отдельного подтверждения. После установки проверяются версия Web, каталог, вход и голос.
 Подробности: [доставка и откат](docs/runbooks/releases.md),
 [ADR о подписанных выпусках](docs/adr/012-prebuilt-signed-server-releases.md).
 
 Native-дистрибутивы и их metadata сохраняются как CI/release artifacts.
-Версия берётся из [pubspec.yaml](clients/flutter/pubspec.yaml), web-версия —
-из [package.json](clients/web/package.json). Исходники не служат хранилищем APK.
+Идентификаторы сборок заданы в [client-build.json](contracts/client-build.json).
+Сайт читает [каталог обновлений](deploy/client-updates/catalog.json).
+[Синхронизация и проверки](docs/architecture/client-updates.md) учитывают публикацию каждой платформы отдельно. Исходники не служат хранилищем APK.
 [Native builds](docs/clients/native-builds.md) описывает команды и подписи.
 
 ## Документация и статус
