@@ -1,6 +1,7 @@
 {
   "components": [
     {"id": "cmp.flutter.desktop_update_card", "paths": [
+      "clients/flutter/lib/src/features/updates/desktop/download_progress.dart",
       "clients/flutter/lib/src/features/updates/desktop/restart_consent.dart",
       "clients/flutter/lib/src/features/updates/desktop/update_actions.dart",
       "clients/flutter/lib/src/features/updates/desktop/update_details.dart",

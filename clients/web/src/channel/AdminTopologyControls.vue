@@ -36,7 +36,10 @@ watch(() => props.categories, (categories) => {
 async function select(id: string): Promise<void> {
   selectedId.value = id
   await nextTick()
-  if (window.matchMedia('(max-width: 900px)').matches) inspector.value?.scrollIntoView({ block: 'start' })
+  if (window.matchMedia('(max-width: 900px)').matches) {
+    inspector.value?.querySelector('h3')?.focus({ preventScroll: true })
+    inspector.value?.scrollIntoView({ block: 'start' })
+  }
 }
 </script>
 
@@ -47,7 +50,7 @@ async function select(id: string): Promise<void> {
       <AdminTopologyTree :categories="categories" :selected-id="selectedId" @select="select" />
       <div ref="inspector" class="admin-topology-inspector">
         <template v-if="selectedCategory || !categories.length">
-          <header><span class="admin-topology-inspector__eyebrow">РАЗДЕЛ</span><h3>{{ selectedCategory?.name ?? 'Новый раздел' }}</h3>
+          <header><span class="admin-topology-inspector__eyebrow">РАЗДЕЛ</span><h3 tabindex="-1">{{ selectedCategory?.name ?? 'Новый раздел' }}</h3>
             <p>Каналов: {{ selectedCategory?.channels.length ?? 0 }} · Порядок: {{ (selectedCategory?.position ?? 0) + 1 }}</p></header>
           <AdminCategoryControls embedded :account-id="accountId" :categories="categories" :revision="revision" :topology-refreshing="topologyRefreshing" :selected-category-id="selectedId"
             @update:selected-category-id="selectedId = $event" @changed="emit('changed')" />
@@ -55,7 +58,7 @@ async function select(id: string): Promise<void> {
         </template>
         <template v-else-if="selectedChannel">
           <header><span class="admin-topology-inspector__eyebrow">{{ selectedChannel.kind === 'VOICE' ? 'ГОЛОСОВОЙ КАНАЛ' : 'ТЕКСТОВЫЙ КАНАЛ' }}</span>
-            <h3>{{ selectedChannel.name }}</h3><p>Раздел: {{ parentCategory?.name }} · Порядок: {{ channelPosition }}</p></header>
+            <h3 tabindex="-1">{{ selectedChannel.name }}</h3><p>Раздел: {{ parentCategory?.name }} · Порядок: {{ channelPosition }}</p></header>
           <AdminChannelRename :categories="categories" :revision="revision" :channel-id="selectedId" :topology-refreshing="topologyRefreshing" :admit-readback="admitReadback" @changed="emit('changed')" />
           <AdminChannelDescription :channel-id="selectedId" :description="selectedChannel.description" :revision="revision" @changed="emit('changed')" />
           <AdminChannelMove :categories="categories" :revision="revision" :channel-id="selectedId" :topology-refreshing="topologyRefreshing" :admit-readback="admitReadback" @changed="emit('changed')" />

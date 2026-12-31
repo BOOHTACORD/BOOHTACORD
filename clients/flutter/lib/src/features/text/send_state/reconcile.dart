@@ -1,6 +1,23 @@
 import '../../conversation/lifecycle/controller.dart';
 
 extension ConversationWithPendingText on ConversationController {
+  // A local status change is not a history reload. Re-sorting here would
+  // move a failed draft below newer confirmations on every receipt lookup.
+  void refreshTextSend(ChatMessage draft) {
+    final pending = pendingTextSends[draft.clientMessageId];
+    if (pending == null || selectedChannel?.id != draft.channelId) return;
+    final index = messages.indexWhere(
+      (row) =>
+          row.clientMessageId == draft.clientMessageId &&
+          row.authorId == draft.authorId,
+    );
+    if (index < 0) {
+      messages = [...messages, pending];
+    } else if (messages[index].sendStatus != null) {
+      messages = [...messages]..[index] = pending;
+    }
+  }
+
   List<ChatMessage> withPendingText(
     String channelId,
     Iterable<ChatMessage> history,

@@ -16,7 +16,7 @@ import { replaceScreenPreviewParticipantLeases } from '../../src/voice/screen_pr
 import { screenPreviewCardVisibility } from '../../src/voice/screen_preview/visibility'
 import '../../src/style.css'
 const params = new URLSearchParams(location.search)
-document.documentElement.style.fontSize = params.get('scale') === '200' ? '200%' : '100%'
+document.documentElement.style.fontSize = params.get('scale') === '200' ? '200%' : params.get('scale') === '150' ? '150%' : '100%'
 if (params.has('unsupported')) Object.defineProperty(navigator, 'mediaDevices', { value: {}, configurable: true })
 const events: unknown[] = []
 const state = reactive({ open: true, expanded: false, selectedId: params.has('unselected') ? null : (params.has('watching-remote') || params.has('remote-audio') ? 'remote-screen' : 'local-screen') as string | null, profile: params.get('profile') ?? 'P1080_60', source: 'ACTIVE', fps: 1, sampledAt: null as number | null, hasAudio: false, audioMuted: false, microphoneMuted: true })

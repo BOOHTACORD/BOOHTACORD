@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../controller.dart';
 import 'coordinator.dart';
+import 'download_progress.dart';
 import 'update_actions.dart';
 import 'update_details.dart';
 import 'update_format.dart';
@@ -60,7 +61,7 @@ class DesktopUpdatePanel extends StatelessWidget {
               ),
               if (info.phase == DesktopUpdatePhase.downloading &&
                   desktop != null)
-                _DownloadProgress(
+                DesktopDownloadProgress(
                   received: desktop.received,
                   total: desktop.total,
                 )
@@ -96,24 +97,4 @@ class DesktopUpdatePanel extends StatelessWidget {
       );
     },
   );
-}
-
-class _DownloadProgress extends StatelessWidget {
-  const _DownloadProgress({required this.received, required this.total});
-  final int received, total;
-
-  @override
-  Widget build(BuildContext context) {
-    final display = downloadDisplay(received, total);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const SizedBox(height: 8),
-        ExcludeSemantics(
-          child: LinearProgressIndicator(value: display.progress),
-        ),
-        Text(display.label),
-      ],
-    );
-  }
 }

@@ -1,6 +1,52 @@
 part of '../../app_state_test.dart';
 
+class _LostReceiptApi extends _FakeApi {
+  _LostReceiptApi(super.value) {
+    failTextSends = 1;
+  }
+  int lookups = 0;
+  @override
+  Future<ChatMessage?> findSentText(
+    String conversation,
+    String client,
+    String owner,
+  ) async {
+    if (++lookups == 1) throw const ApiFailure('slow down', status: 429);
+    return ChatMessage(
+      id: 'saved',
+      channelId: conversation,
+      clientMessageId: client,
+      authorId: owner,
+      body: 'first',
+      createdAt: DateTime.utc(2026, 9, 20, 1),
+      deleted: false,
+      revision: 1,
+    );
+  }
+}
+
 void _registerTextSend() {
+  test(
+    'outbox retry recovers a throttled receipt after lost response',
+    () async {
+      final api = _LostReceiptApi(topology);
+      final state = AppState(api);
+      addTearDown(state.dispose);
+      await state.initialize();
+      expect(await state.send('first'), isFalse);
+      final id = api.textSendIds.single;
+      expect(await state.send('next'), isTrue);
+      expect(await state.retryTextSend(id), isTrue);
+      expect(api.textSendIds, hasLength(2));
+      expect(api.lookups, 2);
+      expect(
+        state.messages.where((m) => m.clientMessageId == id).single.id,
+        'saved',
+      );
+      expect(state.messages.last.body, 'next');
+    },
+  );
+
   test('outbox drops queued sends when a channel is archived', () async {
     final gate = Completer<void>();
     final api = _FakeApi(topology)..textSendGate = gate;

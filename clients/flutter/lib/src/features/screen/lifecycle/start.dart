@@ -30,6 +30,11 @@ extension ScreenShareStart on ScreenShareController {
     if (starting != null || phase == ScreenSharePhase.sharing) return;
     phase = ScreenSharePhase.starting;
     error = null;
+    final previousQuality = this.quality;
+    final previousCeiling = userQualityCeiling;
+    final previousMode = this.contentMode;
+    final previousDimensions = this.sourceDimensions;
+    final previousRestart = captureRestartRequired;
     this.quality = quality ?? this.quality;
     this.contentMode = contentMode ?? this.contentMode;
     if (!retainUserQuality) {
@@ -40,6 +45,7 @@ extension ScreenShareStart on ScreenShareController {
     captureRestartRequired = false;
     this.sourceDimensions = sourceDimensions;
     final expected = ++revision;
+    final requestedRevision = manualQualityRevision;
     final operation = publishCapture(
       room,
       ticket,
@@ -47,6 +53,15 @@ extension ScreenShareStart on ScreenShareController {
       sourceId,
       sourceDimensions,
       captureScreenAudio,
+      onCancelled: () {
+        // The system picker may close after a newer quality request.
+        if (manualQualityRevision != requestedRevision) return;
+        this.quality = previousQuality;
+        userQualityCeiling = previousCeiling;
+        this.contentMode = previousMode;
+        this.sourceDimensions = previousDimensions;
+        captureRestartRequired = previousRestart;
+      },
     );
     starting = operation;
     changed();

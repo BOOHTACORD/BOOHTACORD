@@ -15,7 +15,7 @@
 .admin-topology-tree__channel small { color: var(--gc-danger-text); font-size: 0.625rem; }
 .admin-topology-tree button:hover, .admin-topology-tree button[aria-current=true] { color: var(--gc-text-primary); background: var(--gc-surface-selected); }
 .admin-topology-tree button:focus-visible { outline: 2px solid var(--gc-accent); outline-offset: -2px; }
-.admin-topology-inspector { display: grid; gap: var(--gc-space-4); padding: var(--gc-space-5); }
+.admin-topology-inspector { display: grid; grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; gap: var(--gc-space-4); padding: var(--gc-space-5); }
 .admin-topology-inspector > header { border-bottom: 1px solid var(--gc-border-subtle); padding-bottom: var(--gc-space-4); }
 .admin-topology-inspector__eyebrow { color: var(--gc-accent-text); font-size: var(--gc-text-caption); font-weight: var(--gc-weight-semibold); letter-spacing: .06em; }
 .admin-topology-inspector h3 { margin: var(--gc-space-2) 0; color: var(--gc-text-primary); font-size: var(--gc-text-title); }
@@ -37,8 +37,8 @@
 .admin-topology-inspector .admin-topology-form > p { grid-column: 1 / -1; }
 .admin-topology-form--description > label { grid-column: 1 / -1; }
 .admin-topology-form--description textarea { width: 100%; min-height: 72px; resize: vertical; border: 1px solid var(--gc-border-control); border-radius: var(--gc-radius-sm); padding: var(--gc-space-2); color: var(--gc-text-primary); background: var(--gc-input); font: inherit; }
-.admin-topology-danger { display: grid; gap: var(--gc-space-3); border-top: 1px solid var(--gc-border-subtle); padding-top: var(--gc-space-4); }
+.admin-topology-danger { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gc-space-3); border-top: 1px solid var(--gc-border-subtle); padding-top: var(--gc-space-4); }
 .admin-topology-danger h4 { margin: 0; color: var(--gc-danger-text); font-size: var(--gc-text-section); }
 .admin-topology-danger .admin-topology-form { border-color: var(--gc-danger); }
-@media (max-width: 900px) { .admin-topology-workspace { grid-template-columns: minmax(0, 1fr); } .admin-topology-tree { min-height: 0; } }
-@media (max-width: 720px) { .admin-topology-tree { max-height: 296px; overflow: auto; } .admin-topology-inspector { scroll-margin-top: 16px; padding: var(--gc-space-4); } .admin-topology-inspector .admin-topology-form { grid-template-columns: minmax(0, 1fr); } .admin-topology-tree__category-button, .admin-topology-tree__channel { min-height: 44px; } }
+@media (max-width: 900px) { .admin-topology-workspace { grid-template-columns: minmax(0, 1fr); } .admin-topology-tree { min-height: 0; } .admin-topology-inspector .admin-topology-form { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 720px) { .admin-topology-tree { max-height: 296px; overflow: auto; } .admin-topology-inspector { scroll-margin-top: 16px; padding: var(--gc-space-4); } .admin-topology-tree__category-button, .admin-topology-tree__channel { min-height: 44px; } }

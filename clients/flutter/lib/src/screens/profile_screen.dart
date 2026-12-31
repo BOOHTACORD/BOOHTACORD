@@ -454,6 +454,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
             children: [
               TextField(
                 controller: _displayName,
+                // On Windows a dialog returning focus would select the
+                // entire draft, so typing would overwrite the user's edit.
+                selectAllOnFocus: _displayNameChanged ? false : null,
                 decoration: const InputDecoration(
                   labelText: 'Отображаемое имя',
                   helperText: 'Так вас видят другие участники гильдии.',
@@ -664,7 +667,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         style: TextStyle(color: GcColors.textSecondary),
                       ),
                       const SizedBox(height: 24),
-                      _sectionTabs(),
+                      // Keep the focused editor available to restore after a
+                      // cancelled section switch on desktop.
+                      TextFieldTapRegion(
+                        enabled: desktopShell(context),
+                        child: _sectionTabs(),
+                      ),
                       const SizedBox(height: 24),
                       _selectedContent(profile),
                     ],
@@ -687,12 +695,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
       },
       child: Column(
         children: [
-          WorkspaceProfilePanelToolbar(
-            onToggleNavigation: widget.onToggleNavigation,
-            onBack: widget.onBack == null
-                ? null
-                : () => _requestLeave(widget.onBack!),
-            onClose: () => _requestLeave(onClose),
+          TextFieldTapRegion(
+            enabled: desktopShell(context),
+            child: WorkspaceProfilePanelToolbar(
+              onToggleNavigation: widget.onToggleNavigation,
+              onBack: widget.onBack == null
+                  ? null
+                  : () => _requestLeave(widget.onBack!),
+              onClose: () => _requestLeave(onClose),
+            ),
           ),
           Expanded(child: content),
         ],

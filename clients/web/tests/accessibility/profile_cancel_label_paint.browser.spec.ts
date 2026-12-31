@@ -27,7 +27,7 @@ async function mountProfile(page: Page, options: { width?: number; height?: numb
 
 // The real visible label: the first non-hidden text host inside the control; the shared component
 // keeps the busy swap in one grid cell and the hidden label must never be measured.
-async function labelPaint(button: Locator): Promise<{ labelColor: string; buttonColor: string; labelFont: string; buttonFont: string }> {
+async function labelPaint(button: Locator): Promise<{ labelColor: string; buttonColor: string; labelFont: string; buttonFont: string; lines: number }> {
   return button.evaluate(element => {
     const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT)
     let label: Element = element
@@ -36,7 +36,10 @@ async function labelPaint(button: Locator): Promise<{ labelColor: string; button
     }
     const buttonStyle = getComputedStyle(element)
     const labelStyle = getComputedStyle(label)
-    return { labelColor: labelStyle.color, buttonColor: buttonStyle.color, labelFont: labelStyle.fontSize, buttonFont: buttonStyle.fontSize }
+    const range = document.createRange()
+    range.selectNodeContents(label)
+    const lines = new Set([...range.getClientRects()].filter(r => r.width > 0).map(r => r.top)).size
+    return { lines, labelColor: labelStyle.color, buttonColor: buttonStyle.color, labelFont: labelStyle.fontSize, buttonFont: buttonStyle.fontSize }
   })
 }
 
@@ -110,4 +113,6 @@ test('the 200% root keeps the status full-row basis and the label parity on the 
   await cancel.click()
   await expect(page.getByRole('textbox', { name: 'Отображаемое имя' })).toHaveValue('Участник')
   await expect(cancel).toBeDisabled()
+  await page.getByRole('tab', { name: 'Безопасность' }).click()
+  expect((await labelPaint(page.locator('.profile-savebar .action-button--secondary'))).lines, 'Отменить must not split mid-word').toBe(1)
 })

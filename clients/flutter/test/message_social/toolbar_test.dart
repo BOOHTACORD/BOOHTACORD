@@ -42,26 +42,38 @@ void main() {
           );
         }),
       );
+      final history = ScrollController(initialScrollOffset: 600);
+      addTearDown(history.dispose);
       Widget row(double width, {int revision = 1}) => MaterialApp(
         theme: ThemeData(platform: TargetPlatform.windows),
         home: Scaffold(
-          body: SizedBox(
-            width: width,
-            child: MessageSocialControls(
-              transport: transport,
-              conversation: channel,
-              message: message,
-              direct: direct,
-              revision: revision,
-              onReply: () => replies++,
-              menu: WorkspaceMessageActionPopupButton(
-                mobile: false,
-                items: const [
-                  PopupMenuItem(value: 'reply', child: Text('Ответить')),
-                ],
-                onSelected: (_) => replies++,
-              ),
-              child: const Text('Body'),
+          body: SingleChildScrollView(
+            controller: history,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 720),
+                SizedBox(
+                  width: width,
+                  child: MessageSocialControls(
+                    transport: transport,
+                    conversation: channel,
+                    message: message,
+                    direct: direct,
+                    revision: revision,
+                    onReply: () => replies++,
+                    menu: WorkspaceMessageActionPopupButton(
+                      mobile: false,
+                      items: const [
+                        PopupMenuItem(value: 'reply', child: Text('Ответить')),
+                      ],
+                      onSelected: (_) => replies++,
+                    ),
+                    child: const Text('Body'),
+                  ),
+                ),
+                const SizedBox(height: 1400),
+              ],
             ),
           ),
         ),
@@ -104,6 +116,29 @@ void main() {
       );
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await tester.pumpAndSettle();
+      expect(trigger.hitTestable(), findsOneWidget);
+      for (final key in [LogicalKeyboardKey.enter, LogicalKeyboardKey.space]) {
+        await tester.sendKeyEvent(key);
+        await tester.pumpAndSettle();
+        expect(find.text('Добавить реакцию'), findsOneWidget);
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
+        expect(tester.getRect(body), before);
+        expect(history.offset, 600);
+      }
+      await tester.sendKeyEvent(LogicalKeyboardKey.contextMenu);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Добавить реакцию'));
+      await tester.pumpAndSettle();
+      expect(find.text('😂'), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(find.text('Добавить реакцию'), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(history.offset, 600);
       await tester.pumpWidget(row(280));
       await tester.pumpAndSettle();
       expect(picker, findsNothing);

@@ -58,3 +58,40 @@ test('account creation switches to login and retries only login', async ({ page 
   await expect.poll(() => logins).toBe(2)
   expect(registrations).toBe(1)
 })
+
+test('network loss keeps each auth mode distinct from field errors', async ({ page }) => {
+  const calls: string[] = []
+  await page.route('**/api/v1/auth/*', async route => {
+    calls.push(new URL(route.request().url()).pathname.split('/').pop()!)
+    await route.abort('internetdisconnected')
+  })
+  await page.goto('/tests/password_generation/fixture.html')
+  for (const create of [false, true]) {
+    const title = create ? 'Создать аккаунт' : 'Вход'
+    const action = create ? 'Создать аккаунт' : 'Войти'
+    if (create) await page.getByRole('button', { name: title, exact: true }).click()
+    const heading = page.getByRole('heading', { name: title, exact: true })
+    const submit = page.getByRole('button', { name: action, exact: true })
+    const password = page.getByLabel('Пароль', { exact: true })
+    const login = page.getByLabel('Логин', { exact: true })
+    await expect(heading).toBeVisible()
+    await login.fill('!')
+    await password.fill('synthetic sample text')
+    await submit.click()
+    await expect(login).toBeFocused()
+    await expect(login).toHaveAttribute('aria-invalid', 'true')
+    await expect(page.getByRole('alert')).toHaveCount(0)
+    await login.fill('synthetic-user')
+    await submit.click()
+    await expect(page.getByRole('alert')).toContainText('Нет соединения с сервером')
+    await expect(page.locator('[aria-invalid="true"]')).toHaveCount(0)
+    await expect(heading).toBeVisible()
+    await expect(submit).toBeEnabled()
+    await expect(password).toHaveAttribute('autocomplete', create ? 'new-password' : 'current-password')
+    await expect(password).toHaveAttribute('type', 'password')
+    await expect(password).toHaveValue('synthetic sample text')
+    await password.fill('')
+    await login.fill('')
+  }
+  expect(calls).toEqual(['login', 'register'])
+})

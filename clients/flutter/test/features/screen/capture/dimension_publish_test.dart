@@ -141,6 +141,7 @@ void main() {
         'owned',
         const VideoDimensions(999, 999),
         false,
+        onCancelled: () => fail('Unexpected picker cancellation'),
       );
       expect(queries, 1);
       expect(driver.publishes, 1);
@@ -174,6 +175,7 @@ void main() {
       'owned',
       const VideoDimensions(999, 999),
       false,
+      onCancelled: () => fail('Unexpected picker cancellation'),
     );
     expect(driver.received, isNull);
     owner.dispose();
@@ -208,6 +210,7 @@ void main() {
         'owned',
         null,
         false,
+        onCancelled: () => fail('Unexpected picker cancellation'),
       );
       await called.future;
       owner.revision++;

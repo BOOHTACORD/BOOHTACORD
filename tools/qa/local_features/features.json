@@ -52,6 +52,12 @@
       "test/session_lifecycle/startup_retry_test.dart"
     ],
     "acceptance": {
+      "issue946_feedback": {
+        "focused": [
+          "clients/web/tests/password_generation/dependency.browser.spec.ts"
+        ],
+        "scope": "U20. Distinguish invalid fields from offline requests in login and registration. Retain masked input and usable actions."
+      },
       "issue1024_web_brand": {
         "focused": [
           "clients/web/src/guild/profile/authentication.spec.ts",
@@ -172,6 +178,15 @@
         "scope": "FLUTTER-STARTUP-01 / FE-67: timeout retires the expired generation before showing retry; late storage/platform/session/preparation results cannot apply account state. A real saved-session response is held while the native retry restores the owned account. OS requests are not force-cancelled. macOS Keychain prompt and physical iOS acceptance remain separate."
       },
       "issue661_session_isolation": "Run python -m tools.qa.session_isolation.run --width 1440 and --width 393 on an owned real API/WS/TLS stack. Require every finite cookie/logout/revoke/account-switch outcome, final source stability and cleanup; review source-sized synthetic captures. Both receipts are mandatory in actual lifecycle CI. Supported secure-browser Web Locks coordinate tabs; fallback is document-local only. No physical, legacy-binary matrix or native UI PASS is inferred.",
+      "issue946_logout_keyboard": {
+        "focused": [
+          "clients/flutter/test/desktop_logout_focus_test.dart",
+          "clients/web/tests/accessibility/profile_account_actions.browser.spec.ts",
+          "clients/web/tests/accessibility/profile_cancel_label_paint.browser.spec.ts"
+        ],
+        "native": "clients/flutter/integration_test/desktop_logout_focus_test.dart",
+        "scope": "U02. Profile logout and retry each require one confirmation. Escape restores the initiating control. At 393px and 200% root text, keep the cancel label on one line and the logout focus ring fully visible."
+      },
       "issue952_account_logout": {
         "browser": "clients/web/tests/accessibility/playwright.config.ts",
         "focused": [
@@ -235,6 +250,7 @@
       }
     ],
     "parity_review": {
+      "desktop_946_20261231": "Login and registration retain masked input on network failure. Check confirmation and keyboard return on logout in Web and Windows. Recheck shared Flutter logout on mobile.",
       "desktop_acceptance_20261228": "Reject authenticated=false as well as HTTP 401 on Flutter. Check cookie removal and account switching across Android and iOS, preserving credentials on transport errors. Web DM navigation must ignore obsolete results.",
       "remaining_client_gates_20261227": "Web discards a pending DM open when the session changes. Login, cookies and native session flows stay unchanged.",
       "settings_media_20261227": "Web brand and personal menu change. Preserve login, session checks and direct profile entry. Native login remains unchanged.",
@@ -716,6 +732,7 @@
       }
     ],
     "parity_review": {
+      "desktop_946_20261231": "Connection status and reconnect protocol unchanged. Verify shared form feedback and screen cancellation without voice teardown.",
       "desktop_acceptance_20261228": "Verify reconnect generation and invalid-session ownership in Flutter and independent retry of Web direct navigation. Transport failure alone must not expire a session.",
       "remaining_client_gates_20261227": "Web retries a failed DM list independently of connection status. The realtime indicator, reconnect policy and native status remain unchanged.",
       "settings_media_20261227": "Web keeps the existing connection indicator and session boundary. Flutter controller remains independent of the Web menu.",
@@ -1982,6 +1999,7 @@
       }
     ],
     "parity_review": {
+      "desktop_946_20261231": "Verify controls after compact chat, switching rooms and fullscreen. Shared voice capture cancellation leaves transport active. No change to mixer or SFU.",
       "desktop_acceptance_20261228": "Web voice preview layout and Flutter participant actions need regression across narrow widths and reconnects. Windows diagnostic probe is opt-in in a dedicated test build only. No mobile capture or physical audio acceptance.",
       "remaining_client_gates_20261227": "Windows Debug can inspect aggregate signal levels on three explicitly selected QA microphones. No PCM is stored. Web and mobile publishing are unchanged.",
       "settings_media_20261227": "Web rejects stale reconnect and failed unmute. Flutter keeps saved devices on temporary fallback. Shared desktop roster actions do not join a room. Acoustic and hotplug acceptance remain open.",
@@ -2306,6 +2324,15 @@
       "test/features/screen/capture/update_notice_test.dart"
     ],
     "acceptance": {
+      "issue946_viewer_and_cancel": {
+        "focused": [
+          "clients/web/tests/screen_share_ui/roster_fullscreen.browser.spec.ts",
+          "clients/web/src/voice/screen_viewer_reference.spec.ts",
+          "clients/flutter/test/screen_setup/cancellation_test.dart",
+          "clients/flutter/test/screen_setup/desktop_picker_test.dart"
+        ],
+        "scope": "U08/U11. Navigate twenty participants, keep focus through fullscreen, separate exit controls. Cancelling source selection restores the previous desktop mode."
+      },
       "issue965_flutter_screen": {
         "focused": [
           "clients/flutter/test/screen_scope/presentation_test.dart",
@@ -2723,6 +2750,7 @@
       }
     ],
     "parity_review": {
+      "desktop_946_20261231": "Web viewer actions, pluralisation and roster focus. Flutter cancellation restores the prior selection. Check platform pickers, permission denial and unchanged publishing on Android and iOS.",
       "desktop_acceptance_20261228": "Check share preview captions on Web, viewer and selected profile on Flutter. macOS capture counters are diagnostic only. Native device quality is not certified.",
       "remaining_client_gates_20261227": "Flutter keeps the selected share mode visible. macOS bounds both capture axes during resize. No change to Android and iOS capture lifecycles or the Web codec policy. Device checks remain open.",
       "settings_media_20261227": "Web restarts FPS windows across visibility and counter resets. Flutter releases the background service independently of track errors. Device-level capture remains unverified.",
@@ -3038,6 +3066,14 @@
       "test/audio_coexistence_guidance_test.dart"
     ],
     "acceptance": {
+      "issue946_profile_exit": {
+        "focused": [
+          "clients/flutter/test/desktop_profile_navigation_test.dart",
+          "clients/flutter/test/workspace_panel_exit_test.dart"
+        ],
+        "scope": "U03/U15/U19/U24. Protect unsaved edits on desktop, preserve focus and selection on cancellation, retry once, check password hints. OS autofill requires separate validation.",
+        "native": "clients/flutter/integration_test/desktop_profile_forms_test.dart"
+      },
       "issue966_personal_settings": {
         "focused": [
           "clients/web/tests/navigation_density/personal_settings.browser.spec.ts",
@@ -3147,6 +3183,7 @@
       }
     ],
     "parity_review": {
+      "desktop_946_20261231": "Desktop cancel retains draft, selection and keyboard focus. Recheck password hints and profile switching on mobile. No credential persistence changes.",
       "desktop_acceptance_20261228": "Flutter member rows open a scoped participant menu. Verify role visibility and return to the same settings state on mobile, retain Web keyboard navigation. No new settings permission.",
       "settings_media_20261227": "Web and Flutter desktop use common profile, sound, notifications, security and about destinations. Preserve dirty guards. Check mobile shared settings separately.",
       "issue971_password_change": "#971 Flutter desktop password change. Independent reveal, autofill, Unicode validation and explicit retry with unsaved drafts. Shared Flutter mobile regression and OS password manager checks remain separate. Web behavior is unchanged.",
@@ -3224,6 +3261,14 @@
       "test/admin_accessibility/reset_copy_failure_test.dart"
     ],
     "acceptance": {
+      "issue946_drafts_and_layout": {
+        "focused": [
+          "clients/flutter/test/admin_accessibility/account_draft_test.dart",
+          "clients/web/tests/accessibility/layout_946.browser.spec.ts"
+        ],
+        "scope": "U04/U05/U12/U13/U16. Independent account drafts, keyboard selection, focus and errors with long labels and large text.",
+        "native": "clients/flutter/integration_test/desktop_profile_forms_test.dart"
+      },
       "issue965_flutter_admin": {
         "focused": [
           "clients/flutter/test/voice_closure_status_test.dart",
@@ -4095,6 +4140,7 @@
       }
     ],
     "parity_review": {
+      "desktop_946_20261231": "Web channel editor keeps selection and accessible actions with long names. Flutter independent account drafts covered in Windows integration. Check compact permission forms.",
       "desktop_acceptance_20261228": "Flutter admin mutations refresh channel state and preserve recoverable state on errors. Check action scope, status feedback and access revocation on mobile as well as desktop. Web role and ACL policy is unchanged.",
       "desktop_958_960_961_970_973": "Flutter and Web keep long member identities readable. Grouped Flutter actions recheck the selected channel and topology revision before submitting. Android and iOS device acceptance remains unverified.",
       "flutter_desktop_949_956": "#951 separates server access and editable rows. Refresh and save preserve other drafts and detect conflicts. #952 covers refresh and confirmation button styles. Web implementation is unchanged. Shared Flutter code requires Android and iOS regression checks. Device acceptance remains open.",
@@ -4119,6 +4165,7 @@
   },
   "chat": {
     "paths": [
+      "clients/flutter/integration_test/desktop_message_menu_test.dart",
       "clients/flutter/lib/src/features/direct/history_state/**",
       "clients/flutter/lib/src/features/text/edit_state/**",
       "clients/flutter/lib/src/features/text/message_model/attachments.dart",
@@ -4223,20 +4270,28 @@
       "test/features/workspace/direct_follow_latest/"
     ],
     "acceptance": {
+      "issue946_delivery_retry": {
+        "focused": [
+          "clients/flutter/test/app_state_test.dart",
+          "clients/flutter/test/direct_send_hydration/outbox_widget_test.dart"
+        ],
+        "scope": "U23. Retry receipt lookup after timeout and throttling, preserving message order, send ID and a new draft."
+      },
       "issue959": {
         "focused": [
+          "clients/flutter/integration_test/desktop_message_menu_test.dart",
           "clients/flutter/test/message_social/toolbar_test.dart",
           "clients/web/tests/message_social/social.browser.spec.ts",
           "clients/web/tests/conversation_action_disclosure/message_action.browser.spec.ts"
         ],
-        "scope": "Message actions follow row focus, pointer and touch while counts and permissions stay tied to TEXT or DM."
+        "scope": "Message actions follow row focus, pointer and touch while counts and permissions stay tied to TEXT or DM. After Escape the trigger remains keyboard-operable and the history retains its scroll position."
       },
       "issue968": {
         "focused": [
           "clients/web/tests/accessibility/emoji_picker.browser.spec.ts",
           "clients/web/src/conversation/emoji_navigation.spec.ts"
         ],
-        "scope": "One keyboard entry per emoji group, geometry-based movement and safe return to the shared TEXT and DM composer."
+        "scope": "One keyboard entry per emoji group, geometry-based movement and safe return to the shared TEXT and DM composer. ArrowDown selects the nearest visible cell in a partial final row and ArrowUp returns to the preceding row."
       },
       "issue970": {
         "focused": [
@@ -4519,6 +4574,7 @@
       }
     ],
     "parity_review": {
+      "desktop_946_20261231": "Web and Flutter keep focus and the current draft. Verify message order on lookup-first retry including throttled receipts, selection and history scroll. Check shared outbox on mobile.",
       "desktop_acceptance_20261228": "Web direct-message selection and refresh respect the latest intent. Retain the active draft and prevent stale Flutter history on Android and iOS after revocation.",
       "remaining_client_gates_20261227": "Late Web DM requests cannot replace a newer conversation. Flutter support notices use the same inset as conversation content. DM permissions and history are unchanged.",
       "settings_media_20261227": "Registry coverage includes chat. Web and Flutter desktop navigation preserve text and DM drafts. Message policies and mobile composer are unchanged.",
@@ -4582,6 +4638,13 @@
       "integration_test/update_required_test.dart"
     ],
     "acceptance": {
+      "issue946_progress": {
+        "focused": [
+          "clients/flutter/test/updates/desktop/update_card_test.dart",
+          "clients/flutter/test/updates/desktop/download_progress_test.dart"
+        ],
+        "scope": "U25. Display percentage only with known length. Missing bytes must keep progress below 100 percent. Retry once without starting installation."
+      },
       "issue972_desktop_card": {
         "focused": [
           "clients/flutter/test/updates/desktop/update_card_test.dart",
@@ -4596,6 +4659,7 @@
       }
     },
     "parity_review": {
+      "desktop_946_20261231": "Desktop download percentage reflects known size only. Recheck unknown length, retries and last byte. Mobile update routing unchanged.",
       "settings_media_20261227": "Flutter desktop displays stages, retry and unknown size without changing consent or signed release selection. Mobile and Web update gates are unchanged.",
       "issue": 689,
       "decisions": {
@@ -4746,6 +4810,13 @@
       "test/features/voice/viewer_pending/presentation_test.dart"
     ],
     "acceptance": {
+      "issue946_focused_row": {
+        "focused": [
+          "clients/web/tests/accessibility/navigation_focused_scale.browser.spec.ts",
+          "clients/web/tests/accessibility/layout_946.browser.spec.ts"
+        ],
+        "scope": "U22/U27. Keep focused destinations and actions visible after changing text scale in both channel and DM lists."
+      },
       "issue946_direct_navigation": {
         "focused": [
           "clients/flutter/test/conversation_scope/member_open_test.dart",
@@ -4859,7 +4930,7 @@
           "clients/web/tests/accessibility/category_context_menu_reconcile.browser.spec.ts",
           "clients/web/tests/accessibility/foundation_cross_feature_menus.browser.spec.ts"
         ],
-        "scope": "The Web category context menu closes on outside pointer interaction or Escape while preserving the outside action and returning keyboard focus to the category or the nearest stable navigation control. Keyboard operation: explicit Shift+F10/ContextMenu keydown opens anchored to the opener, pointer right click anchors at the actual pointer coordinates even when the opener is focused, ArrowUp/ArrowDown/Home/End rove the enabled items with a single tabindex stop, Enter/Space execute only the focused enabled command once, disabled delete stays readable but inert, and Tab/Shift+Tab exit without a focus trap. The menu box is measured instead of fixed, flips or clamps at all four viewport edges, bounds an inner scroller that keeps the focused item visible, and recomputes on resize, content and 200% text scale. Open intents bound to the actor, topology revision/target or permissions cannot submit stale actions; an active command that becomes disabled in place keeps one enabled roving stop focused, a pending rename completion never closes another category's menu, and rename keeps its expected_revision guard."
+        "scope": "The Web category context menu closes on outside pointer interaction or Escape while preserving the outside action and returning keyboard focus to the category or the nearest stable navigation control. Keyboard operation: explicit Shift+F10/ContextMenu keydown opens anchored to the opener, pointer right click anchors at the actual pointer coordinates even when the opener is focused, ArrowUp/ArrowDown/Home/End rove the enabled items with a single tabindex stop, Enter/Space execute only the focused enabled command once, disabled delete stays readable but inert, and Tab/Shift+Tab exit without a focus trap. The menu box is measured instead of fixed, flips or clamps at all four viewport edges, bounds an inner scroller that keeps the focused item visible, and recomputes on resize, content and 200% text scale. Open intents bound to the actor, topology revision/target or permissions cannot submit stale actions; an active command that becomes disabled in place keeps one enabled roving stop focused, a pending rename completion never closes another category's menu, and rename keeps its expected_revision guard. The accessible menu name follows its visible category caption."
       },
       "issue948_desktop_channel_actions": {
         "focused": [
@@ -5410,6 +5481,7 @@
       }
     ],
     "parity_review": {
+      "desktop_946_20261231": "Keyboard menus, long names and text scaling on Web. Flutter desktop profile toolbar cancels pending navigation. Verify compact shell and shared message buttons on mobile.",
       "desktop_acceptance_20261228": "Web and Flutter preserve DM selection across voice and settings. Recheck Flutter narrow layout, drafts, search context and account changes on both mobile platforms.",
       "remaining_client_gates_20261227": "A newer navigation intent invalidates pending Web DM opens and refreshes. Android and iOS retain their existing panel guards and navigation.",
       "settings_media_20261227": "Regular and compact desktop navigation retain keyboard access and larger touch targets. Density is isolated per account and server. No change to device text scaling.",
@@ -6225,6 +6297,7 @@
       }
     },
     "parity_review": {
+      "desktop_946_20261231": "Navigation and keyboard focus change on desktop. Check ongoing voice and AFK continuity across tabs. No idle policy change.",
       "desktop_acceptance_20261228": "Shared lifecycle changes require checking reconnect and AFK continuity on Web, Android and iOS. Idle thresholds and device activity rules are unchanged.",
       "remaining_client_gates_20261227": "Late DM completions no longer change the selected Web panel. Native idle thresholds, voice ownership, and AFK transitions are unchanged.",
       "settings_media_20261227": "Web cancels a stale join at session exit. Voice activity, mute rules and native AFK thresholds are unchanged.",

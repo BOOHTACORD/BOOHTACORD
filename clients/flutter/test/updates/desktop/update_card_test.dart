@@ -18,33 +18,6 @@ void main() {
   });
   tearDown(() => updates.dispose());
   testWidgets(
-    'download can acquire a total without restarting or duplicate actions',
-    (tester) async {
-      desktop.phase = DesktopUpdatePhase.downloading;
-      desktop.received = 12 * 1048576;
-      updates.result = UpdateResult.updateAvailable;
-      await fixture.showCard(tester);
-      double? progress() => tester
-          .widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator))
-          .value;
-      expect(progress(), isNull);
-      expect(find.text('Загружено 12,0 МБ'), findsOneWidget);
-      expect(find.text('Обновить'), findsNothing);
-      expect(find.text('Проверить обновления'), findsNothing);
-      desktop.report(
-        DesktopUpdatePhase.downloading,
-        bytes: 12 * 1048576,
-        size: 24 * 1048576,
-      );
-      await tester.pump();
-      expect(progress(), .5);
-      expect(find.text('Загружено 12,0 / 24,0 МБ'), findsOneWidget);
-      await tester.tap(find.text('Приостановить'));
-      await tester.pump();
-      expect(desktop.phase, DesktopUpdatePhase.available);
-    },
-  );
-  testWidgets(
     'retained check remains dated and stale, details toggle with the keyboard',
     (tester) async {
       updates

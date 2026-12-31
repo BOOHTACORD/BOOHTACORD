@@ -73,6 +73,7 @@ class _ProfilePasswordFieldsState extends State<ProfilePasswordFields> {
     final action = field.revealed ? 'Скрыть' : 'Показать';
     return TextField(
       controller: field.controller,
+      selectAllOnFocus: field.controller.text.isEmpty ? null : false,
       focusNode: field.focus,
       obscureText: !field.revealed,
       readOnly: widget.busy,

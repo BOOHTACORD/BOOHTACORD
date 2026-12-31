@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
+import { dismissActionHint } from '../../shared/action_hint/directive'
 import type { PermissionValues } from '../../authorization/permission_keys'
 import { usePermissionStore } from '../../authorization/permission_store'
 import { validCodePointLength } from '../../validation/unicode_limits/unicode_limits'
@@ -39,6 +40,7 @@ function permittedKinds(): Array<'CATEGORY' | ChannelKind> {
 }
 function begin(category?: TopologyCategory): void {
   opener.value = document.activeElement instanceof HTMLElement ? document.activeElement : null; create.bump()
+  dismissActionHint(opener.value)
   const available = permittedKinds(); kind.value = category ? (available.includes('TEXT') ? 'TEXT' : 'VOICE') : available[0] ?? 'CATEGORY'
   categoryId.value = category?.id ?? props.topology.categories[0]?.id ?? ''; name.value = ''; error.value = ''; status.value = ''; open.value = true
   void nextTick(() => nameInput.value?.focus())

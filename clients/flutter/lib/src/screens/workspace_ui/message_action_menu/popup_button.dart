@@ -1,5 +1,12 @@
 import 'package:flutter/material.dart';
 
+// PopupMenuButton owns the keyboard-activatable InkWell. The wrapper only
+// anchors the trigger while the overlay or a reaction picker owns focus.
+void restoreMessageActionFocus(FocusNode anchor) {
+  final target = anchor.traversalDescendants.firstOrNull;
+  (target ?? anchor).requestFocus();
+}
+
 class MessagePopupActions extends InheritedWidget {
   const MessagePopupActions({
     super.key,
@@ -54,18 +61,27 @@ class _WorkspaceMessageActionPopupButtonState
     final extra = context
         .dependOnInheritedWidgetOfExactType<MessagePopupActions>();
     final targetSize = widget.mobile ? 48.0 : 40.0;
+    void restoreFocus() {
+      if (widget.mobile) {
+        _focusNode.requestFocus();
+      } else {
+        restoreMessageActionFocus(_focusNode);
+      }
+    }
+
     return Focus(
       focusNode: _focusNode,
+      skipTraversal: !widget.mobile,
       child: PopupMenuButton<String>(
         key: extra?.popup,
         tooltip: 'Действия с сообщением',
         onOpened: extra?.onOpen,
         onCanceled: () {
           extra?.onClose();
-          _focusNode.requestFocus();
+          restoreFocus();
         },
         onSelected: (action) {
-          _focusNode.requestFocus();
+          restoreFocus();
           extra?.onClose();
           switch (action) {
             case 'react':

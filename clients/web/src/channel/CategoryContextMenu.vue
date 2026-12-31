@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 import type { ChannelTopology, TopologyCategory } from './topology_client'
 import type { PermissionValues } from '../authorization/permission_keys'
 import { renameCategory } from './category_mutation_client'
@@ -12,6 +12,7 @@ const props = defineProps<{ topology: ChannelTopology; permissions?: PermissionV
 const emit = defineEmits<{ createGlobal: []; createInCategory: [category: TopologyCategory]; deleteCategory: [category: TopologyCategory]; changed: [] }>()
 const categoryMenu = ref<MenuIntent | null>(null)
 const menuElement = ref<HTMLElement | null>(null)
+const captionId = useId()
 const trigger = ref<HTMLElement | null>(null)
 const menuError = ref('')
 let renamePending = false
@@ -108,8 +109,8 @@ defineExpose({ open, openFromKeyboard })
 </script>
 
 <template>
-  <div v-if="categoryMenu" ref="menuElement" class="category-context-menu" role="menu" @keydown="onMenuKeydown" :style="{ left: `${placement.x}px`, top: `${placement.y}px`, maxHeight: `${placement.maxHeight}px` }">
-    <span class="category-context-caption">Раздел «{{ categoryMenu.category.name }}»</span>
+  <div v-if="categoryMenu" ref="menuElement" class="category-context-menu" role="menu" :aria-labelledby="captionId" @keydown="onMenuKeydown" :style="{ left: `${placement.x}px`, top: `${placement.y}px`, maxHeight: `${placement.maxHeight}px` }">
+    <span :id="captionId" class="category-context-caption">Раздел «{{ categoryMenu.category.name }}»</span>
     <button v-if="canCreate()" type="button" role="menuitem" data-menuitem="create-in" :tabindex="menuitemTabindex('create-in')" @click="createIn"><span class="category-context-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14" /></svg></span>Создать канал...</button>
     <button v-if="props.permissions?.['category.create']" type="button" role="menuitem" data-menuitem="create-global" :tabindex="menuitemTabindex('create-global')" @click="createGlobal"><span class="category-context-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h6l2 2h10v13H3V5Z" /></svg></span>Создать раздел...</button>
     <div class="category-context-separator" role="separator" />
