@@ -10,19 +10,9 @@ import tempfile
 from threading import Event
 import time
 
-from .stack import stack
+from .stack import request, stack
 from tools.release.install.continuity.switch import switch
 from tools.release.install.continuity import proxy as routing
-
-
-def request(address, path, body=None):
-    connection = http.client.HTTPConnection(address, 8080, timeout=18)
-    try:
-        connection.request('POST' if body else 'GET', path, body)
-        response = connection.getresponse()
-        return response.status, response.read()
-    finally:
-        connection.close()
 
 
 def exercise(directory, baseline):
@@ -51,7 +41,8 @@ def exercise(directory, baseline):
                     code, response = request(address, path, body)
                     if code == 200 and response not in ((body,) if body else (b'before', b'after')):
                         code = -1
-                except (OSError, http.client.HTTPException):
+                except (OSError, http.client.HTTPException) as exc:
+                    print(path, type(exc).__name__)
                     code = 0
                 rows.append((code, time.monotonic() - start))
                 stop.wait(0.07)
@@ -70,12 +61,21 @@ def exercise(directory, baseline):
             routing.ensure(compose, lambda: None)
             routing.ensure(compose, lambda: (_ for _ in ()).throw(RuntimeError('Redundant reload')))
         release('after')
-        with nullcontext() if baseline else routing.barrier(compose), ThreadPoolExecutor(len(paths)) as pool:
+        with ThreadPoolExecutor(len(paths) + 1) as pool:
             probes = [pool.submit(sample, path) for path in paths]
             try:
                 time.sleep(0.3)
-                switch(compose, False)
-                time.sleep(2.5)
+                with nullcontext() if baseline else routing.barrier(compose):
+                    if not baseline:
+                        held = pool.submit(request, address, '/api/held', b'unchanged')
+                        time.sleep(0.25)
+                        if held.done():
+                            raise RuntimeError('Write reached the old API after admission closed')
+                    switch(compose, False)
+                    time.sleep(2.5)
+                if not baseline and held.result() != (200, b'after:unchanged'):
+                    raise RuntimeError('Queued write did not reach new API intact')
+                time.sleep(0.3)
             finally:
                 stop.set()
         for path in paths[:2]:
@@ -93,8 +93,7 @@ def exercise(directory, baseline):
             if not baseline and max(t for _, t in rows) < 1:
                 raise RuntimeError('Probe missed delayed startup on ' + path)
         if not baseline:
-            with routing.barrier(compose):
-                dropped, _ = request(address, '/api/drop', b'once')
+            dropped, _ = request(address, '/api/drop', b'once')
             if dropped != 502:
                 raise RuntimeError('Lost response must surface')
             logs = subprocess.check_output(['docker', 'logs', container('api')], text=True)

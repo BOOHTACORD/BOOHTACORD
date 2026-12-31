@@ -8,8 +8,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from tools.release.rollout.http_continuity.stack import stack
-from tools.release.rollout.http_continuity.run import request
+from tools.release.rollout.http_continuity.stack import request, stack
 from tools.release.install.continuity import proxy, monitor
 from tools.release.install.continuity.room_service import RoomService
 from tools.release.install.continuity.switch import switch

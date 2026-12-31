@@ -1,11 +1,11 @@
 """Arm bounded Caddy retries in-place without changing the signed mount or SFU."""
 from collections import Counter
-from contextlib import contextmanager
 import copy
 import json
 import subprocess
 
 from tools.release.bundle.manifest import require
+from .barrier import barrier, install
 
 
 def handlers(value):
@@ -36,21 +36,7 @@ def policy(base):
             }
     require(counts == {'api:8080': 4, 'web:80': 1, 'livekit:7880': 1},
             'Unexpected signed upstream set')
-    # During cutover, wait on a bodyless GET before forwarding a write. Retrying
-    # a failed upstream dial directly can consume/close a streaming request body.
-    server, = result['apps']['http']['servers'].values()
-    route, = server['routes']
-    group, = route['handle']
-    group['routes'].insert(0, {
-        'match': [{'path': ['/api', '/api/*'], 'not': [{'method': ['GET', 'HEAD']}],
-                   'file': {'root': '/tmp', 'try_files': ['handover-active']}}],
-        'handle': [{'handler': 'reverse_proxy', 'upstreams': [{'dial': 'api:8080'}],
-                    'rewrite': {'method': 'GET', 'uri': '/api/v1/health'},
-                    'headers': {'request': {'delete': ['*']}},
-                    'load_balancing': {'try_duration': 12_000_000_000, 'try_interval': 100_000_000},
-                    'handle_response': [{'match': {'status_code': [200]},
-                                         'routes': [{'handle': [{'handler': 'vars'}]}]}]}],
-    })
+    install(result['apps']['http']['servers'])
     return result
 
 
@@ -85,13 +71,3 @@ def ensure(compose, require_idle):
     require_idle()
     reload(compose, wanted)
     require(read(compose) == wanted, 'Caddy handover policy was not applied')
-
-
-@contextmanager
-def barrier(compose):
-    flag = '/tmp/handover-active'
-    command(compose, 'touch', flag)
-    try:
-        yield
-    finally:
-        command(compose, 'rm', '-f', flag)

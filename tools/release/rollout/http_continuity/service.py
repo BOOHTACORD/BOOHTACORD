@@ -21,6 +21,8 @@ class Application(BaseHTTPRequestHandler):
             return
         self.send_response(200)
         self.end_headers()
+        if self.path == '/api/held':
+            self.wfile.write(sys.argv[2].encode() + b':')
         self.wfile.write(body)
 
 

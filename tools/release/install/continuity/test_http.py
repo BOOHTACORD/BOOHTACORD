@@ -4,7 +4,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 from .. import timings
-from . import proxy, monitor
+from . import barrier, proxy, monitor
 
 
 def upstream(dial):
@@ -23,7 +23,10 @@ class ProxyTest(unittest.TestCase):
         self.assertNotEqual(self.base, result)
         routes = result['apps']['http']['servers']['srv']['routes'][0]['handle'][0]['routes']
         self.assertEqual(self.group['routes'][-1], routes[-1])
-        self.assertEqual(routes[0]['handle'][0]['rewrite'], {'method': 'GET', 'uri': '/api/v1/health'})
+        self.assertEqual(routes[0]['handle'][0]['rewrite'], {'method': 'GET', 'uri': '/'})
+        servers = result['apps']['http']['servers']
+        self.assertEqual(servers['handover']['listen'], ['unix//run/handover.sock'])
+        self.assertEqual(routes[0]['handle'][0]['upstreams'], [{'dial': 'unix//run/handover.sock'}])
         self.assertEqual(routes[0]['handle'][0]['headers']['request']['delete'], ['*'])
         for route in routes[1:-1]:
             policy = route['load_balancing']
@@ -46,13 +49,23 @@ class ProxyTest(unittest.TestCase):
                 proxy.ensure([], idle)
             reload.assert_not_called()
 
-    def test_remove_gate_after_switch_failure(self):
-        with patch.object(proxy, 'command') as command:
+    def test_release_gate_after_switch_failure_or_expiry(self):
+        with patch.object(barrier.subprocess, 'Popen') as launch, patch.object(barrier.select, 'select',
+                return_value=([1], [], [])), patch.object(barrier.time, 'sleep'):
+            process = launch.return_value.__enter__.return_value
+            process.stdout.readline.return_value = b'ready\n'
             with self.assertRaises(RuntimeError):
                 with proxy.barrier([]):
                     raise RuntimeError()
-        self.assertEqual(command.call_args_list[0].args, ([], 'touch', '/tmp/handover-active'))
-        command.assert_called_with([], 'rm', '-f', '/tmp/handover-active')
+            process.communicate.assert_called_once_with(b'release\n', timeout=3)
+            process.returncode = 1
+            with self.assertRaisesRegex(ValueError, 'expired'):
+                with proxy.barrier([]):
+                    pass
+            process.stdout.readline.return_value = b''
+            with self.assertRaisesRegex(ValueError, 'unavailable'):
+                with proxy.barrier([]):
+                    self.fail('No handover without gate acknowledgement')
 
     def test_verify_after_reload(self):
         with patch.object(proxy, 'read', side_effect=[self.base] * 3), patch.object(proxy, 'reload') as reload:
