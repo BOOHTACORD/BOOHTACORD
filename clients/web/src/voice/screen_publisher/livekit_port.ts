@@ -5,6 +5,8 @@ import { screenCapturePlan, screenPublishPlan } from './plan'
 import type { ScreenProfile } from '../screen_profile/policy'
 import type { ScreenPublisherPort } from './types'
 import { screenMediaRollout } from '../screen_rollout/policy'
+import { cancelPending } from '../screen_profile/monitor_scaling/activation'
+import { stopScaling } from '../screen_profile/monitor_scaling/session'
 import { withWindowAudioPreference } from './window_audio_capture'
 
 export function bindLiveKitScreenPublisher(participant: LocalParticipant, diagnostics: () => Promise<ScreenDiagnostics>, adopt: (profile: ScreenProfile) => void, repair: (profile: ScreenProfile, action: () => Promise<void>, current: () => boolean) => Promise<boolean>) {
@@ -14,7 +16,14 @@ export function bindLiveKitScreenPublisher(participant: LocalParticipant, diagno
   const expectedUnpublish = new WeakSet<LocalVideoTrack>(), ended = new Set<() => void>()
   const published = new Set<(track: LocalVideoTrack) => void>()
   const currentTrack = () => participant.getTrackPublication(Track.Source.ScreenShare)?.videoTrack
+  async function publish(track: LocalVideoTrack, profile: ScreenProfile) {
+    await participant.publishTrack(track, { ...publicationPlan(profile), source: Track.Source.ScreenShare })
+    if (profile === 'P1080_60' && currentTrack() === track) await tuneInitialCapture(track, profile)
+  }
   async function unpublish(track: LocalVideoTrack, stopCapture: boolean): Promise<void> {
+    cancelPending(track.mediaStreamTrack)
+    // A disconnected sender can reject restoration. Always unpublish.
+    await stopScaling(track.mediaStreamTrack).catch(() => {})
     expectedUnpublish.add(track)
     try { await participant.unpublishTrack(track, stopCapture) }
     catch (cause) { expectedUnpublish.delete(track); throw cause }
@@ -32,7 +41,7 @@ export function bindLiveKitScreenPublisher(participant: LocalParticipant, diagno
     },
     capture: (track, profile) => applyScreenProfile(track, profile),
     unpublish,
-    publish: async (track, profile) => { await participant.publishTrack(track, { ...publicationPlan(profile), source: Track.Source.ScreenShare }) },
+    publish,
     stop: async track => {
       let failure: unknown
       const published = currentTrack(), staleTrack = Boolean(track && published && published !== track)
@@ -53,7 +62,7 @@ export function bindLiveKitScreenPublisher(participant: LocalParticipant, diagno
       await applyScreenProfile(track, profile)
       await unpublish(track, false)
       if (!current()) throw new Error('Операция восстановления отменена.')
-      await participant.publishTrack(track, { ...publicationPlan(profile), source: Track.Source.ScreenShare })
+      await publish(track, profile)
       if (currentTrack() !== track) throw new Error('LiveKit не подтвердил восстановленную публикацию.')
     }, current),
     onEnded: listener => { ended.add(listener); return () => ended.delete(listener) },

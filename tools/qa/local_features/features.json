@@ -2000,6 +2000,7 @@
       }
     ],
     "parity_review": {
+      "issue1038_monitor": "Only the capped Windows Chrome video sender is replaced. Voice priority, microphone publication and bitrate budgets are unchanged. Recheck that stopping a share preserves an ongoing call on Web and native viewers.",
       "issue1034_intervals": "No changes to audio publication or routing. Check that selecting another share or leaving voice clears old video statistics on Web and native viewers.",
       "desktop_946_20261231": "Verify controls after compact chat, switching rooms and fullscreen. Shared voice capture cancellation leaves transport active. No change to mixer or SFU.",
       "desktop_acceptance_20261228": "Web voice preview layout and Flutter participant actions need regression across narrow widths and reconnects. Windows diagnostic probe is opt-in in a dedicated test build only. No mobile capture or physical audio acceptance.",
@@ -2104,6 +2105,13 @@
       "clients/web/src/voice/screen_profile/inspect.spec.ts",
       "clients/web/src/voice/screen_profile/apply.ts",
       "clients/web/src/voice/screen_profile/apply.spec.ts",
+      "clients/web/src/voice/screen_profile/monitor_scaling/activation.ts",
+      "clients/web/src/voice/screen_profile/monitor_scaling/activation.spec.ts",
+      "clients/web/src/voice/screen_profile/monitor_scaling/stream.ts",
+      "clients/web/src/voice/screen_profile/monitor_scaling/preference.spec.ts",
+      "clients/web/src/voice/screen_profile/monitor_scaling/preference.ts",
+      "clients/web/src/voice/screen_profile/monitor_scaling/session.ts",
+      "clients/web/src/voice/screen_profile/monitor_scaling/session.spec.ts",
       "clients/flutter/packages/livekit_client/lib/src/core/transport.dart",
       "clients/flutter/packages/livekit_client/lib/src/core/transport_types.dart",
       "clients/flutter/packages/livekit_client/lib/src/core/transport_remote.dart",
@@ -2328,6 +2336,16 @@
       "test/features/screen/capture/update_notice_test.dart"
     ],
     "acceptance": {
+      "issue1038_monitor": {
+        "focused": [
+          "clients/web/src/voice/screen_profile/monitor_scaling/activation.spec.ts",
+          "clients/web/src/voice/screen_profile/monitor_scaling/session.spec.ts",
+          "clients/web/src/voice/screen_profile/monitor_scaling/preference.spec.ts",
+          "clients/web/src/voice/screen_profile/apply.spec.ts",
+          "clients/web/src/voice/screen_livekit_diagnostics.spec.ts"
+        ],
+        "scope": "Full 3840x2160 Windows monitor in Chrome, no display change. Verify real texture scaling and ordinary capture fallback. After 30s warmup measure 300s at 1920x1080, mean decoded >=59 FPS and one-second p05 >=55 FPS, compare ingress and egress by RTP timestamps."
+      },
       "issue1034_motion": {
         "focused": [
           "clients/web/src/voice/screen_profile/apply.spec.ts",
@@ -2763,6 +2781,7 @@
       }
     ],
     "parity_review": {
+      "issue1038_monitor": "Windows Chromium sender only, when the full monitor supplies a native 4K texture behind a single capped 1080p60 layer. Preserve the original sender on I420, windows, tabs, unsupported browsers and other profiles. Flutter capture and shared contracts are unchanged. Recheck selected-track diagnostics and decoded dimensions on Android and iOS receivers. Independent Windows viewer verified locally.",
       "issue1034_intervals": "Chrome and Flutter report separate capture and send rates. Recheck publication replacement, unavailable source counters and a zero interval delta on mobile receivers.",
       "desktop_946_20261231": "Web viewer actions, pluralisation and roster focus. Flutter cancellation restores the prior selection. Check platform pickers, permission denial and unchanged publishing on Android and iOS.",
       "desktop_acceptance_20261228": "Check share preview captions on Web, viewer and selected profile on Flutter. macOS capture counters are diagnostic only. Native device quality is not certified.",
@@ -2996,6 +3015,7 @@
       }
     ],
     "parity_review": {
+      "issue1038_monitor": "Use the published track for outbound report identity and original delivered frames for capture. Recheck stale or missing measurements on native viewers. No telemetry schema or mobile sender changes.",
       "issue1034_intervals": "Web and Flutter display requested and measured frame rates separately for the selected share. Recheck stale samples, zero values and a legacy sender on mobile.",
       "desktop_acceptance_20261228": "Flutter viewer rows show fresh sender measurements only for the selected share. Recheck missing data and expiry on both mobile runtimes. Web sender stage sampling is for QA only.",
       "issue1012_windows_capture_rate": "Windows Native reports measured source FPS only when the selected outbound RTP layer links a unique video media-source frame counter and the interval matches the report. Missing, stale, reset and replacement samples stay unavailable; the configured rate is not reported as measured. Web, Android, iOS and macOS metric behavior is unchanged. Current Windows device/runtime acceptance is tracked in #1012.",
@@ -6334,6 +6354,7 @@
       }
     },
     "parity_review": {
+      "issue1038_monitor": "Scaling frames and retrying an inactive sender must not count as interaction. Idle timing, channel membership and foreground rules on Web and mobile stay unchanged.",
       "issue1034_intervals": "Interval capability negotiation and diagnostic refresh must not count as user input. Preserve idle timing in Web and Flutter on foreground and resume.",
       "desktop_946_20261231": "Navigation and keyboard focus change on desktop. Check ongoing voice and AFK continuity across tabs. No idle policy change.",
       "desktop_acceptance_20261228": "Shared lifecycle changes require checking reconnect and AFK continuity on Web, Android and iOS. Idle thresholds and device activity rules are unchanged.",

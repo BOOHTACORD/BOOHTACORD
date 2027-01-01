@@ -1,6 +1,17 @@
 {
   "components": [
     {
+      "id": "cmp.web.screen_quality",
+      "paths": [
+        "clients/web/src/voice/screen_profile/apply.ts",
+        "clients/web/src/voice/screen_profile/monitor_scaling/activation.ts",
+        "clients/web/src/voice/screen_profile/monitor_scaling/preference.ts",
+        "clients/web/src/voice/screen_profile/monitor_scaling/session.ts",
+        "clients/web/src/voice/screen_profile/monitor_scaling/stream.ts",
+        "clients/web/src/voice/screen_publisher/livekit_port.ts"
+      ]
+    },
+    {
       "id": "cmp.flutter.screen_quality",
       "paths": [
         "clients/flutter/lib/src/features/screen/capture/windows_frame_dimensions.dart",
@@ -16,11 +27,11 @@
       "id": "screen.publisher.quality",
       "title": "Качество исходящей демонстрации",
       "domain": "screen",
-      "description": "Применение профиля публикации; Windows пересоздаёт тот же источник при смене FPS с сохранением границ сеанса и отмены.",
+      "description": "При смене FPS клиент Windows пересоздаёт тот же источник с сохранением границ сеанса и отмены. Веб-клиент применяет профиль публикации и масштабирует доступную текстуру 4K для передачи 1080p60.",
       "target_revision": null,
       "behavior_revisions": [],
       "parity_ids": [],
-      "components": ["cmp.flutter.screen_quality"],
+      "components": ["cmp.flutter.screen_quality", "cmp.web.screen_quality"],
       "depends_on": ["voice.controls"],
       "platforms": {
         "web": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},

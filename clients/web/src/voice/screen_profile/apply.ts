@@ -1,3 +1,5 @@
+import { cancelPending, whenActive } from './monitor_scaling/activation'
+import { scaledOutput, stopScaling, textureCeiling } from './monitor_scaling/session'
 import { profileDimensions, screenProfile, type ScreenProfile } from './policy'
 import { abortProfile, sameBinding, trackBinding, type ProfileTrack } from './types'
 
@@ -8,7 +10,7 @@ const motionCeiling = 90
 
 export function captureCeiling(track: ProfileTrack, profile: ScreenProfile): number {
   return profile === 'P1080_60' && motionInputs.has(track.mediaStreamTrack)
-    ? motionCeiling : screenProfile(profile).frameRate
+    ? (scaledOutput(track.mediaStreamTrack) ? textureCeiling : motionCeiling) : screenProfile(profile).frameRate
 }
 
 function cappedMotionSender(track: ProfileTrack): boolean {
@@ -69,13 +71,20 @@ async function applyCaptureLimits(
 export async function tuneInitialCapture(track: ProfileTrack, profile: ScreenProfile): Promise<void> {
   const binding = trackBinding(track)
   if (sameBinding(track, binding)) {
-    await applyCaptureLimits(track, profile, true, () => sameBinding(track, binding))
+    const current = () => sameBinding(track, binding)
+    await applyCaptureLimits(track, profile, true, current)
+    if (profile === 'P1080_60' && motionInputs.has(binding.capture) && binding.sender) {
+      await whenActive(track, current, () => cappedMotionSender(track))
+    }
   }
 }
 
 export async function applyScreenProfile(track: ProfileTrack, profile: ScreenProfile, current: () => boolean = () => true): Promise<void> {
   const binding = trackBinding(track), target = screenProfile(profile)
   const valid = () => current() && sameBinding(track, binding)
+  if (!valid()) throw abortProfile()
+  cancelPending(binding.capture)
+  await stopScaling(binding.capture)
   if (!valid()) throw abortProfile()
   await applyCaptureLimits(track, profile, false, valid)
   if (!valid()) throw abortProfile()
