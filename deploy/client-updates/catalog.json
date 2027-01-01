@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "catalog_revision": 53,
+  "catalog_revision": 54,
   "application_family": "boohtacord",
   "entries": [
     {
@@ -114,14 +114,14 @@
       "arch": "x64",
       "state": "published",
       "target": {
-        "release_id": "windows-direct-stable-r83",
-        "release_order": 83,
-        "version": "1.0.68",
-        "native_build": "104",
+        "release_id": "windows-direct-stable-r84",
+        "release_order": 84,
+        "version": "1.0.69",
+        "native_build": "105",
         "priority": "normal",
-        "published_at": "2026-12-27T13:47:24Z",
-        "summary": "BOOHTACORD Windows 1.0.68 build 104.",
-        "release_notes_url": "https://github.com/BOOHTACORD/BOOHTACORD/releases/tag/windows-v1.0.68",
+        "published_at": "2027-01-01T16:41:54Z",
+        "summary": "BOOHTACORD Windows 1.0.69 build 105.",
+        "release_notes_url": "https://github.com/BOOHTACORD/BOOHTACORD/releases/tag/windows-v1.0.69",
         "requirements": {
           "supported_arches": [
             "x64"
@@ -129,13 +129,13 @@
         },
         "action": {
           "kind": "open_download_page",
-          "url": "https://github.com/BOOHTACORD/BOOHTACORD/releases/tag/windows-v1.0.68"
+          "url": "https://github.com/BOOHTACORD/BOOHTACORD/releases/tag/windows-v1.0.69"
         },
         "install_artifact": {
-          "schema_version": 1,
           "key_id": "boohtacord-desktop-478919e9652ab825",
-          "payload": "eyJhcHBsaWNhdGlvbl9mYW1pbHkiOiJib29odGFjb3JkIiwiYXJjaCI6Ing2NCIsImNoYW5uZWwiOiJzdGFibGUiLCJkaXN0cmlidXRpb24iOiJkaXJlY3QiLCJkb3dubG9hZF91cmwiOiJodHRwczovL2dpdGh1Yi5jb20vQk9PSFRBQ09SRC9CT09IVEFDT1JEL3JlbGVhc2VzL2Rvd25sb2FkL3dpbmRvd3MtdjEuMC42OC9ib29odGFjb3JkX2Rlc2t0b3AtMS4wLjY4LXN0YWJsZS1mdWxsLm51cGtnIiwiZXhwaXJlc19hdCI6IjIwMjctMDMtMjdUMDA6MDA6MDBaIiwibWluX2FwaV92ZXJzaW9uIjoxLCJtaW5fb3NfdmVyc2lvbiI6IjEwLjAiLCJtaW5fdXBkYXRlcl92ZXJzaW9uIjoxLCJuYXRpdmVfYnVpbGQiOiIxMDQiLCJwYWNrYWdlX2lkIjoiYm9vaHRhY29yZF9kZXNrdG9wIiwicGFja2FnZV90eXBlIjoidmVsb3BhY2tfbnVwa2ciLCJwbGF0Zm9ybSI6IndpbmRvd3MiLCJyZWxlYXNlX2lkIjoid2luZG93cy1kaXJlY3Qtc3RhYmxlLXI4MyIsInJlbGVhc2Vfb3JkZXIiOjgzLCJzY2hlbWFfdmVyc2lvbiI6MSwic2hhMjU2IjoiYWIyYWU1ZDEyZDI3ZmI1MWNlYzRhMDQ0NDdiOWIwYWFmOTk2ZTZjNTE4ZjRlMTQzNWEyMDQwNjg4ZDFkZTM4NyIsInNpemUiOjQ2NzI5MDk3LCJ2ZXJzaW9uIjoiMS4wLjY4In0=",
-          "signature": "2LSohXNYdEbjAP7rAFoHGcps9emqMH9xACLuQ1ZQlxYKCrX4sTmvqUBVNkqyZGWlihLax9n2WlN08pPiKOcbDQ=="
+          "payload": "eyJhcHBsaWNhdGlvbl9mYW1pbHkiOiJib29odGFjb3JkIiwiYXJjaCI6Ing2NCIsImNoYW5uZWwiOiJzdGFibGUiLCJkaXN0cmlidXRpb24iOiJkaXJlY3QiLCJkb3dubG9hZF91cmwiOiJodHRwczovL2dpdGh1Yi5jb20vQk9PSFRBQ09SRC9CT09IVEFDT1JEL3JlbGVhc2VzL2Rvd25sb2FkL3dpbmRvd3MtdjEuMC42OS9ib29odGFjb3JkX2Rlc2t0b3AtMS4wLjY5LXN0YWJsZS1mdWxsLm51cGtnIiwiZXhwaXJlc19hdCI6IjIwMjctMDMtMjdUMDA6MDA6MDBaIiwibWluX2FwaV92ZXJzaW9uIjoxLCJtaW5fb3NfdmVyc2lvbiI6IjEwLjAiLCJtaW5fdXBkYXRlcl92ZXJzaW9uIjoxLCJuYXRpdmVfYnVpbGQiOiIxMDUiLCJwYWNrYWdlX2lkIjoiYm9vaHRhY29yZF9kZXNrdG9wIiwicGFja2FnZV90eXBlIjoidmVsb3BhY2tfbnVwa2ciLCJwbGF0Zm9ybSI6IndpbmRvd3MiLCJyZWxlYXNlX2lkIjoid2luZG93cy1kaXJlY3Qtc3RhYmxlLXI4NCIsInJlbGVhc2Vfb3JkZXIiOjg0LCJzY2hlbWFfdmVyc2lvbiI6MSwic2hhMjU2IjoiOWQyMDgxYzFlNmE3MjIxNGU5NTUzYjgyN2MxNDVmYjk0YjFjNDM0Njk5ZjE2MmIzYWNiNzUyMTc5MGVmN2E1MyIsInNpemUiOjQ2NzgyOTM5LCJ2ZXJzaW9uIjoiMS4wLjY5In0=",
+          "schema_version": 1,
+          "signature": "b1TO+5FaKphxBS2PuS3HeabMYVKK4lyYamGYywBg9+34rxFQnz5EVG7MemiDjxc/UAvXD+aDcG2a2oOZTjdmAg=="
         }
       }
     },
