@@ -4,6 +4,11 @@
       "clients/web/src/voice/VoiceNearby.vue",
       "clients/web/src/voice/voice_nearby_status.ts"
     ]},
+    {"id": "cmp.flutter.voice_navigation_speaking", "paths": [
+      "clients/flutter/lib/src/screens/workspace_ui/voice_navigation_members/component.dart",
+      "clients/flutter/lib/src/screens/workspace_ui/voice_navigation_members/local_speaking.dart",
+      "clients/flutter/lib/src/screens/workspace_ui/voice_navigation_member_row/component.dart"
+    ]},
     {"id": "cmp.flutter.near_voice", "paths": [
       "clients/flutter/lib/src/screens/workspace_ui/workspace_screen/build/workspace_panels/conversation.dart",
       "clients/flutter/lib/src/screens/workspace_ui/workspace_screen/near_voice/full.dart",
@@ -59,7 +64,7 @@
     {
       "id":"voice.controls", "title":"Управление голосом", "domain":"voice", "target_revision":null,
       "behavior_revisions":[], "parity_ids":["voice.controls"],
-      "components":["cmp.web.voice_controls","cmp.flutter.voice_controller","cmp.flutter.voice_background_playback","cmp.backend.voice_sfu_revocation","cmp.backend.voice_deafen_routes","cmp.backend.voice_deafen_api","cmp.backend.voice_deafen_service","cmp.backend.voice_deafen_repository","cmp.backend.voice_deafen_livekit_writer","cmp.flutter.voice_deafen_api","cmp.flutter.voice_deafen_status","cmp.web.voice_deafen_attribute","cmp.web.voice_deafen_publisher","cmp.flutter.native_auto_research","cmp.flutter.deepfilter_preflight","cmp.flutter.native_auto_preflight","cmp.web.auto_preflight","cmp.web.noise_distribution_notices","cmp.backend.rnnoise_trace_sanitizer","cmp.web.rnnoise_telemetry","cmp.flutter.rnnoise_telemetry","cmp.web.voice_media_binding","cmp.flutter.near_voice","cmp.web.voice_nearby"],
+      "components":["cmp.web.voice_controls","cmp.flutter.voice_controller","cmp.flutter.voice_background_playback","cmp.backend.voice_sfu_revocation","cmp.backend.voice_deafen_routes","cmp.backend.voice_deafen_api","cmp.backend.voice_deafen_service","cmp.backend.voice_deafen_repository","cmp.backend.voice_deafen_livekit_writer","cmp.flutter.voice_deafen_api","cmp.flutter.voice_deafen_status","cmp.web.voice_deafen_attribute","cmp.web.voice_deafen_publisher","cmp.flutter.native_auto_research","cmp.flutter.deepfilter_preflight","cmp.flutter.native_auto_preflight","cmp.web.auto_preflight","cmp.web.noise_distribution_notices","cmp.backend.rnnoise_trace_sanitizer","cmp.web.rnnoise_telemetry","cmp.flutter.rnnoise_telemetry","cmp.web.voice_media_binding","cmp.flutter.near_voice","cmp.flutter.voice_navigation_speaking","cmp.web.voice_nearby"],
       "platforms": {
         "web":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null},
         "windows":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null},

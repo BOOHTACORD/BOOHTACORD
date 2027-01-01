@@ -1,3 +1,4 @@
+import 'local_speaking.dart';
 import '../participant_muted/component.dart';
 import '../participant_deafened/component.dart';
 import '../participant_name/component.dart';
@@ -42,19 +43,28 @@ class WorkspaceVoiceNavigationMembers extends StatelessWidget {
           ),
         ],
         if (remoteParticipants.isNotEmpty) const SizedBox(height: 4),
-        WorkspaceVoiceNavigationMemberRow(
-          state: state,
-          name: state.profile?.displayName.trim().isNotEmpty == true
-              ? state.profile!.displayName
-              : 'Вы',
-          accountId: state.user?.accountId,
-          muted: state.microphoneMuted,
-          microphoneUnavailable: state.microphoneUnavailable,
-          deafened: state.deafened,
-          speaking: localParticipant.isSpeaking,
-          screenSharing: state.screenSharePhase == ScreenSharePhase.sharing,
-        ),
+        if (Theme.of(context).platform == TargetPlatform.windows)
+          WindowsLocalSpeaking(
+            state: state,
+            participant: localParticipant,
+            builder: _localRow,
+          )
+        else
+          _localRow(localParticipant.isSpeaking),
       ],
     ),
+  );
+
+  Widget _localRow(bool speaking) => WorkspaceVoiceNavigationMemberRow(
+    state: state,
+    name: state.profile?.displayName.trim().isNotEmpty == true
+        ? state.profile!.displayName
+        : 'Вы',
+    accountId: state.user?.accountId,
+    muted: state.microphoneMuted,
+    microphoneUnavailable: state.microphoneUnavailable,
+    deafened: state.deafened,
+    speaking: speaking,
+    screenSharing: state.screenSharePhase == ScreenSharePhase.sharing,
   );
 }

@@ -4810,6 +4810,7 @@
       "clients/flutter/lib/src/features/workspace/mobile_navigation/tabs.dart",
       "clients/flutter/lib/src/screens/workspace_ui/user_footer/build/**",
       "clients/flutter/lib/src/screens/workspace_ui/category/build/category_header/**",
+      "clients/flutter/test/voice_navigation/**",
       "clients/flutter/lib/src/screens/workspace_ui/voice_navigation_members/**",
       "clients/flutter/lib/src/screens/workspace_ui/voice_navigation_member_row/**",
       "clients/flutter/lib/src/screens/workspace_ui/connection_status/**",
@@ -4832,6 +4833,7 @@
       "tests/header_actions/playwright.config.ts"
     ],
     "flutter": [
+      "test/voice_navigation/speaking_test.dart",
       "test/search_tabs_test.dart",
       "test/search_scope_touch_test.dart",
       "test/message_social/search_pin_context_test.dart",
@@ -4864,6 +4866,12 @@
       "test/features/voice/viewer_pending/presentation_test.dart"
     ],
     "acceptance": {
+      "windows_voice_navigation_speaking": {
+        "focused": [
+          "clients/flutter/test/voice_navigation/speaking_test.dart"
+        ],
+        "scope": "Windows channel sidebar. Show a green ring for each active speaker, including local voice activation before a LiveKit update. Suppress local activity on mute or loss of the microphone publication."
+      },
       "issue946_focused_row": {
         "focused": [
           "clients/web/tests/accessibility/navigation_focused_scale.browser.spec.ts",
@@ -5535,6 +5543,7 @@
       }
     ],
     "parity_review": {
+      "windows_voice_navigation_speaking": "Windows only. The local participant listens for LiveKit changes and active microphone gate samples. Speaker rings use the existing avatar and keep layout stable. Other platforms retain the previous presentation. Flutter sidebar tests cover VAD, push-to-talk, mute, publication loss and reconnect. Browser LiveKit checks used synthetic audio. Physical microphone acceptance remains open.",
       "issue1034_intervals": "Web statistics styles are scoped to stream panels. Check narrow layouts for overflow, preserving surrounding navigation. Flutter shell is unchanged.",
       "desktop_946_20261231": "Keyboard menus, long names and text scaling on Web. Flutter desktop profile toolbar cancels pending navigation. Verify compact shell and shared message buttons on mobile.",
       "desktop_acceptance_20261228": "Web and Flutter preserve DM selection across voice and settings. Recheck Flutter narrow layout, drafts, search context and account changes on both mobile platforms.",

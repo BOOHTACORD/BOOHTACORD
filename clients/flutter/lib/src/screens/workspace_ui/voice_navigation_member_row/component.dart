@@ -33,6 +33,9 @@ class WorkspaceVoiceNavigationMemberRow extends StatelessWidget {
       deafened: deafened,
       speaking: speaking,
     );
+    final ring =
+        presentation.isSpeaking &&
+        Theme.of(context).platform == TargetPlatform.windows;
     final member = accountId == null
         ? null
         : state.members.where((item) => item.id == accountId).firstOrNull;
@@ -57,6 +60,8 @@ class WorkspaceVoiceNavigationMemberRow extends StatelessWidget {
                   name: name,
                   avatarUrl: member?.avatarUrl,
                   radius: 12,
+                  borderColor: ring ? GcColors.success : null,
+                  borderWidth: ring ? 2 : 0,
                   backgroundColor: workspaceVoiceAvatarColor(accountId ?? name),
                   fallbackText: _voiceNavigationInitials(name),
                 ),
