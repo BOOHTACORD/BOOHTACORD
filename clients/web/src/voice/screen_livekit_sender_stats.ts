@@ -1,3 +1,4 @@
+import { scaledOutput } from './screen_profile/monitor_scaling/session'
 import type { ScreenSenderStats } from './screen_diagnostics'
 import type { RawScreenLayerStats } from './screen_sender_layers'
 import { screenSenderStatsSampler } from './screen_stats_sampler'
@@ -51,6 +52,7 @@ export async function readLiveKitScreenSenderStats(video: LiveKitScreenVideoTrac
   const remoteInbound = relatedRemoteInbound(report)
   const track = video.mediaStreamTrack
   const delivered = deliveredFrames(track)
+  const published = scaledOutput(track) ?? track
   const codecs = new Map<string, string>()
   report.forEach(stat => {
     const row = stat as unknown as Record<string, unknown>
@@ -65,8 +67,8 @@ export async function readLiveKitScreenSenderStats(video: LiveKitScreenVideoTrac
     const source = sourceId ? report.get(sourceId) as unknown as Record<string, unknown> | undefined : undefined
     const mediaSource = source?.type === 'media-source' && (source.kind ?? source.mediaType ?? 'video') === 'video' ? source : undefined
     // A cached outbound report can still refer to the replaced capture.
-    if (track.id && mediaSource?.trackIdentifier && mediaSource.trackIdentifier !== track.id) return
-    const bound = Boolean(track.id && mediaSource?.trackIdentifier === track.id)
+    if (published.id && mediaSource?.trackIdentifier && mediaSource.trackIdentifier !== published.id) return
+    const bound = Boolean(published.id && mediaSource?.trackIdentifier === published.id)
     const sourceTime = mediaSource && number(mediaSource, 'timestamp')
     const useTrack = bound && delivered !== undefined && sourceTime !== undefined
     const mediaFrames = mediaSource && number(mediaSource, 'frames')
