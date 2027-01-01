@@ -6,16 +6,16 @@ import time
 
 from tools.release.bundle.manifest import require
 from .. import timings
-from ..paths import compose_arguments, rollout_script
+from ..paths import compose_arguments, image_pins, rollout_script
 from . import proxy, monitor
 from .plan import endpoint, preserved
 from .watch import Watch, participants, require_idle
+from .outcome import VoiceFailure
 
 
 def pin_images(directory, manifest):
     env = directory / '.env'
-    images = {name.upper().replace('-', '_') + '_IMAGE': 'voice-platform-' + name + '@' + item['index_digest']
-              for name, item in manifest['components'].items()}
+    images = image_pins(manifest)
     keys = {'API_IMAGE', 'WEB_IMAGE', 'JOIN_SOUND_PROCESSOR_IMAGE'}
     kept = [line for line in env.read_text().splitlines() if line.partition('=')[0] not in keys]
     with tempfile.NamedTemporaryFile(dir=directory, mode='w', delete=False) as stream:
@@ -46,12 +46,16 @@ def apply(directory, manifest, config, docker, mark):
     started = int(time.time())
     helpers = rollout_script(directory).parent
     before = preserved(docker, config)
-    service = endpoint(docker)
+    try:
+        service = endpoint(docker)
+    except Exception:
+        raise VoiceFailure('before_switch', 'unavailable', 0) from None
     with Watch(lambda: participants(service)) as watch:
         subprocess.run(['bash', str(helpers / 'assert-proxy-networks.sh'), str(directory)], check=True)
         probe = ['python3', str(helpers / 'livekit_private_path.py'), str(directory)]
         subprocess.run(probe, check=True)
-        compose = ['docker', 'compose', *compose_arguments(directory)]
+        pin_images(directory, manifest)
+        compose = ['docker', 'compose', *compose_arguments(directory, manifest)]
         subprocess.run([*compose, 'exec', '-T', 'proxy', 'caddy', 'validate',
                         '--config', '/etc/caddy/Caddyfile', '--adapter', 'caddyfile'], check=True)
         from ..observation import http_probe
@@ -59,13 +63,15 @@ def apply(directory, manifest, config, docker, mark):
         with monitor.Monitor(lambda path: http_probe(directory, path)) as http:
             proxy.ensure(compose, lambda: require_idle(service))
             with proxy.barrier(compose):
-                require(not watch.failed.is_set(), 'Voice continuity failed before service switch')
+                watch.check()
                 require(not http.failed.is_set(), 'HTTP continuity failed before service switch')
-                pin_images(directory, manifest)
                 mark('deployment_rollout')
                 switching = int(time.time())
                 initial_samples = watch.samples
+                watch.phase = 'during_switch'
                 switch(compose, 'join-sound-processor' in manifest['components'])
+                watch.phase = 'after_switch'
+                watch.check()
                 mark('http_continuity')
                 checking = int(time.time())
                 healthy(directory)

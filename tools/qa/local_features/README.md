@@ -2,9 +2,31 @@
 
 Scope: FV2-006, dependencies FV2-002/003/004/005. Actual backend/API and server-side ACL remain unchanged.
 
-## Host setup (macOS Apple Silicon)
+## Requirements by scenario
 
-Installed on this Mac: Colima/Docker (dedicated `boohtacord-qa` profile), OpenJDK 17, Android command-line tools/CLI, iOS 27 Simulator. The Android target uses the official AOSP API 35 ARM64 image; Google Services are not required by this application. Android SDK licences were explicitly accepted by the user.
+Use the repository toolchain versions and the dependencies of the selected target.
+Set `JAVA_HOME`, `ANDROID_HOME`, `FLUTTER_ROOT` and `DOCKER_CONTEXT` for the
+local installation before running [check.sh](check.sh). The script derives
+`ANDROID_SDK_ROOT` from `ANDROID_HOME`. A real stack needs an isolated Docker
+context with Compose. The iOS simulator requires macOS and Xcode.
+The launcher prepends `$FLUTTER_ROOT/bin` to PATH. Check the chosen SDK with
+`"$FLUTTER_ROOT/bin/flutter" --version` before starting. An absent executable
+allows the shell to fall back to another Flutter installation on PATH.
+In Git Bash, use native SDK variables such as `FLUTTER_ROOT='Q:/SDK/flutter'`.
+The launcher converts drive letters for PATH. Check that `python3` runs Python.
+
+An ordinary Android AOSP emulator covers local UI, navigation, permissions and
+the isolated transport smoke. Real Android push also needs a Google Play services
+image or a supported device, Firebase configuration and an authorized provider.
+For end-to-end Apple push use a provisioned iPhone and APNs credentials.
+Check actual audio routing, background capture and hardware performance on
+physical devices separately from emulator results.
+
+## Example workstation setup
+
+The tested Apple Silicon configuration used Colima, OpenJDK 17, Android API 35
+ARM64 and an iOS 27 simulator. Adapt the example paths and target identifiers to
+your installation. These machine choices do not define minimum hardware.
 
 ```sh
 brew install colima docker docker-compose openjdk@17

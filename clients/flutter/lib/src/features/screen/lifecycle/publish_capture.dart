@@ -95,7 +95,18 @@ extension ScreenShareCapturePublish on ScreenShareController {
         } catch (_) {}
       }
       if (!active() || phase != ScreenSharePhase.sharing) {
-        await driver.disableBackground();
+        try {
+          await driver.disableBackground();
+        } catch (_) {
+          // A concurrent stop waits for this attempt and owns its own cleanup.
+          if (active()) {
+            backgroundStopPending = retryBackgroundOnly = true;
+            phase = ScreenSharePhase.error;
+            notice = null;
+            error = backgroundStopMessage;
+            changed();
+          }
+        }
       }
     }
   }

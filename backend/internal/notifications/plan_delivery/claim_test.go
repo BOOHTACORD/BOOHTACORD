@@ -16,7 +16,7 @@ func TestCompetingClaimsAndExpiredLease(t *testing.T) {
 		t.Fatal(err)
 	}
 	fixture.AddDirect(t, pool, nil)
-	now := time.Now().UTC().Add(6 * time.Second)
+	now := fixture.DatabaseNow(t, pool).Add(6 * time.Second)
 	store := New(pool)
 	results := make(chan Intent, 2)
 	failures := make(chan error, 2)

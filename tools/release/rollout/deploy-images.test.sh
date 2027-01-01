@@ -24,6 +24,26 @@ set -euo pipefail
 
 printf '%s\n' "$*" >> "$FAKE_DOCKER_LOG"
 
+if [[ "$1" == compose ]]; then
+  args=("$@")
+  for i in "${!args[@]}"; do
+    if [[ "${args[i]}" == -f && ! -f "${args[i+1]}" ]]; then
+      echo 'Missing Compose file' >&2
+      exit 1
+    fi
+  done
+  case " $* " in
+    *" maintenance-admission --enable "*)
+      [[ "${FAKE_ENABLE_MODE:-allowed}" != fail ]] || exit 1
+      echo blocked > "$FAKE_ADMISSION"
+      ;;
+    *" maintenance-admission --disable "*)
+      [[ "$FAKE_DISABLE_MODE" != fail ]] || exit 1
+      echo allowed > "$FAKE_ADMISSION"
+      ;;
+  esac
+fi
+
 if [[ "$1" == "compose" && " $* " == *" up -d --wait postgres "* && "${FAKE_POSTGRES_MODE:-allowed}" == "detached" && ! -f "$FAKE_POSTGRES_FAILED" ]]; then
   touch "$FAKE_POSTGRES_FAILED"
   printf '%s\n' 'Error response from daemon: container postgres-id is not connected to the network voice-platform_private' >&2
@@ -51,8 +71,6 @@ if [[ "$1" == "inspect" ]]; then
   exit 0
 fi
 
-[[ "$1" == "compose" && " $* " == *" maintenance-admission --disable "* && "${FAKE_DISABLE_MODE:-allowed}" == "fail" ]] && exit 1
-
 if [[ "$1" == "compose" && " $* " == *" ps -q proxy "* ]]; then
   printf '%s\n' proxy-container
 fi
@@ -63,6 +81,10 @@ cat > "$bin_dir/python3" <<'EOF'
 #!/usr/bin/env bash
 set -euo pipefail
 printf 'python3 %s\n' "$*" >> "$FAKE_DOCKER_LOG"
+if [[ "$*" == '-m tools.release.install.continuity.idle' ]]; then
+  grep -Fxq blocked "$FAKE_ADMISSION"
+  [[ "${FAKE_IDLE_MODE:-allowed}" != fail ]] || exit 75
+fi
 EOF
 chmod 0755 "$bin_dir/python3"
 
@@ -85,6 +107,7 @@ run_deploy() {
   local network_mode="$1"
   local output="$2"
   : > "$temporary_root/phases-$network_mode.txt"
+  FAKE_ADMISSION="$temporary_root/admission-$network_mode" \
   FAKE_DOCKER_LOG="$temporary_root/commands-$network_mode.log" \
   FAKE_NETWORK_MODE="$network_mode" \
   FAKE_POSTGRES_MODE="${5:-allowed}" \
@@ -209,5 +232,35 @@ grep -Fq 'up -d --wait livekit' "$livekit_failed_log"
 if grep -Fq 'livekit_private_path.py' "$livekit_failed_log"; then exit 1; fi
 if grep -Fq 'run --rm --no-deps migrate' "$livekit_failed_log"; then exit 1; fi
 grep -Fq 'maintenance-admission --disable' "$livekit_failed_log"
+
+for network in allowed detached; do
+  scenario="cleanup-$network"
+  output="$temporary_root/$scenario.out"
+  ! run_deploy "$scenario" "$output" allowed allowed "$network" allowed allowed fail || exit 1
+  grep -Fq 'LiveKit failed to start' "$output"
+  grep -Fxq allowed "$temporary_root/admission-$scenario"
+  grep -q '^maintenance_disabled ' "$temporary_root/phases-$scenario.txt"
+  if compgen -G "$project_dir/.compose.recovery.*" >/dev/null; then exit 1; fi
+done
+
+output="$temporary_root/double-failure.out"
+! run_deploy double-failure "$output" allowed fail detached allowed allowed fail || exit 1
+grep -Fq 'LiveKit failed to start' "$output"
+grep -Fq 'maintenance-admission --disable' "$output"
+grep -Fxq blocked "$temporary_root/admission-double-failure"
+if grep -q '^maintenance_disabled ' "$temporary_root/phases-double-failure.txt"; then exit 1; fi
+if compgen -G "$project_dir/.compose.recovery.*" >/dev/null; then exit 1; fi
+
+echo blocked > "$temporary_root/admission-not-owned"
+! FAKE_ENABLE_MODE=fail run_deploy not-owned "$temporary_root/not-owned.out" || exit 1
+grep -Fxq blocked "$temporary_root/admission-not-owned"
+if grep -Fq 'maintenance-admission --disable' "$temporary_root/commands-not-owned.log"; then exit 1; fi
+
+! VOICE_PLATFORM_CHECK_IDLE=1 FAKE_IDLE_MODE=fail run_deploy late-join "$temporary_root/late.out" || exit 1
+late_log="$temporary_root/commands-late-join.log"
+grep -Fq 'python3 -m tools.release.install.continuity.idle' "$late_log"
+grep -Fxq allowed "$temporary_root/admission-late-join"
+grep -Fq 'Deployment failed (exit 75)' "$temporary_root/late.out"
+if grep -Eq 'up -d --wait livekit|force-recreate proxy|run --rm --no-deps migrate' "$late_log"; then exit 1; fi
 
 echo 'deploy-images tests passed'

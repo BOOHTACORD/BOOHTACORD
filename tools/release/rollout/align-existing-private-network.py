@@ -50,6 +50,8 @@ def main(project_dir, canonical_env, recovery_compose):
     compose_dir = project_dir / "deploy" if (project_dir / "deploy/compose.yaml").is_file() else project_dir
     compose = ["docker", "compose", "--project-directory", str(compose_dir), "--env-file",
                str(project_dir / ".env"), "-f", str(compose_dir / "compose.yaml")]
+    if os.environ.get("JOIN_SOUND_PROCESSOR_IMAGE"):
+        compose.extend(["-f", str(compose_dir / "join-sounds/compose.yaml")])
     configuration = load_compose_configuration(compose)
     project = configuration.get("name", "voice-platform")
     network_name = project + "_private"
@@ -71,6 +73,16 @@ def main(project_dir, canonical_env, recovery_compose):
     canonical_env = Path(canonical_env).resolve()
     if canonical_env != (project_dir / ".env").resolve():
         update_environment(canonical_env, values)
+    # Render again after changing the proxy address. Compose gives inherited
+    # variables precedence over --env-file, so align those in this helper too.
+    os.environ.update(values)
+    configuration = load_compose_configuration(compose)
+    if configuration.get("name", "voice-platform") != project:
+        raise RuntimeError("Compose project changed during network alignment")
+    for service in ("api", "web", "join-sound-processor"):
+        expected = os.environ.get(service.upper().replace("-", "_") + "_IMAGE")
+        if expected and configuration["services"].get(service, {}).get("image") != expected:
+            raise RuntimeError("Recovery image differs from verified release")
     ensure_postgres_connected(compose, project, network_name)
     write_external_network_config(configuration, recovery_compose, network_name)
     print("Recovery Compose configuration will reuse the active private network.")

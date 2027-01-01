@@ -4,14 +4,15 @@ import (
 	"context"
 	"strings"
 	"testing"
-
-	"github.com/jackc/pgx/v5/pgconn"
 )
 
 func TestRunExecutesEmbeddedMigrations(t *testing.T) {
 	executor := &fakeExecutor{}
 	if err := Run(context.Background(), executor); err != nil {
 		t.Fatalf("Run() error = %v", err)
+	}
+	if !executor.locked || !executor.committed {
+		t.Fatal("migrations executed outside a serialized transaction")
 	}
 	expected := [][]string{
 		{"CREATE TABLE IF NOT EXISTS users"},
@@ -94,13 +95,4 @@ func TestRunExecutesEmbeddedMigrations(t *testing.T) {
 			}
 		}
 	}
-}
-
-type fakeExecutor struct {
-	statements []string
-}
-
-func (executor *fakeExecutor) Exec(_ context.Context, statement string, _ ...any) (pgconn.CommandTag, error) {
-	executor.statements = append(executor.statements, statement)
-	return pgconn.NewCommandTag("CREATE TABLE"), nil
 }

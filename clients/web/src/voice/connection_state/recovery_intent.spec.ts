@@ -20,7 +20,10 @@ it.each([null, 'old'])('reuses the intent after a lost response with terminal le
   expect(join.mock.calls).toHaveLength(2)
   const first = join.mock.calls[0] as unknown[]
   const second = join.mock.calls[1] as unknown[]
-  expect(first[1]).toBe(false)
+  for (const call of [first, second]) {
+    // Recovery must neither request a transfer nor enable an automatic transfer retry.
+    expect(call.slice(0, 5)).toEqual(['voice-1', false, 'listener', false, true])
+  }
   expect(first[5]).toMatch(/^[0-9a-f-]{36}$/)
   expect(second[5]).toBe(first[5])
 })

@@ -3,13 +3,12 @@ import argparse
 import datetime
 import json
 import os
-import shutil
 import subprocess
 from pathlib import Path
 from .policy import validate_selection, changed_paths
 from .report import write_report
 from .doctor import devices, boot_android
-from .selection import flutter_stage_result, native_targets, records_test_summary, stage_timeout, host_command
+from .selection import capture_batches, flutter_stage_result, native_targets, records_test_summary, stage_timeout, host_command
 from .source_identity import source_identity, source_stability
 from .browser_namespace import IsolationUnavailable, browser_command
 from .paired_web.selection import requires_web_build
@@ -78,8 +77,11 @@ def main():
         else: stages.append({'name':'web-real-stack','status':'BLOCKED'})
     if {'android','ios'} & set(platforms):
         tests=sorted({t for f in features for t in catalog[f]['flutter']})
-        if args.full_unit: stage('flutter-unit',['flutter','test'],flutter)
-        stage('flutter-component-captures',['flutter','test',*tests],flutter)
+        if args.full_unit:
+            unit_env = dict(environment, BOOHTACORD_VISUAL_CAPTURE_DIR=str(destination/'flutter-unit-captures'))
+            stage('flutter-unit', ['flutter', 'test'], flutter, unit_env)
+        for name, command in capture_batches(tests):
+            stage(name, command, flutter)
         if requires_web_build(set(platforms), native_targets(catalog, features, platform='android')):
             stage('android-paired-web-build',['npm','run','build'],web)
         for platform in ['android','ios']:

@@ -11,12 +11,18 @@ import tempfile
 from pathlib import Path
 from .stack import Stack
 from .policy import local_api
-from .process import run_owned
+from .flutter_attempt_process import run_flutter
+from .selection import host_command
 from .update_catalog import write_catalog
 from .android_back.exercise import android_back_on_capture
 from .android_microphone import android_microphone_permission
 
 DEFAULT_ISSUE785_BACKGROUND_SECONDS = 120
+
+
+def run_owned(command, *, timeout, **options):
+    return run_flutter(host_command(command), timeout=timeout, **options)
+
 
 def native_target(target):
     scopes = {
@@ -56,7 +62,8 @@ def remove_generated_android_plugin_registrant(root):
 def verify_device(platform, device):
     if platform == 'windows':
         if device != 'windows': raise ValueError('Select the Windows desktop target')
-        records=json.loads(subprocess.check_output(['flutter','devices','--machine'],text=True))
+        command = host_command(['flutter', 'devices', '--machine'])
+        records = json.loads(subprocess.check_output(command, text=True))
         if not any(row.get('id')=='windows' and row.get('targetPlatform')=='windows-x64'
                    and row.get('isSupported') is True for row in records):
             raise ValueError('Supported Windows desktop target is unavailable')

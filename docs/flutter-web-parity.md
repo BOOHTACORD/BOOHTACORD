@@ -1127,7 +1127,10 @@ both deployed web and Flutter viewers.
   and offers a retry. Push-to-talk mode instead asks for the assigned key to be
   held, so retry never opens the microphone outside the user's PTT gesture
   [QA-32](../evidence/flutter/qa32-voice-microphone-unavailable-fallback-2026-09-27-001.json).
-  Web keeps transfer as a separate action. In mobile Flutter navigation, tapping
+  Web previously kept transfer as a separate action. Under the
+  [2027-01-01 owner decision](requirements/amendments.md#решения-владельца-от-2027-01-01),
+  choosing a voice channel to join authorizes one transfer attempt without another
+  prompt. Recovery never takes over another call. In mobile Flutter navigation, tapping
   a voice channel starts admission and retries once with transfer after
   `ACTIVE_VOICE_LEASE` ([ADR-012](adr/ADR-012-mobile-voice-direct-entry.md)). LiveKit reconnect/resume events now
   surface a reconnecting state, preserve the current mic state and temporarily

@@ -19,7 +19,7 @@ func TestDirectMentionPlansOneJobAndReadSuppressesAllDevices(t *testing.T) {
 		t.Fatal(err)
 	}
 	fixture.AddDirect(t, pool, []string{fixture.Recipient})
-	now := time.Now().Add(6 * time.Second)
+	now := fixture.DatabaseNow(t, pool).Add(6 * time.Second)
 	store := New(pool)
 	intent, found, err := store.Claim(ctx, now)
 	if err != nil || !found {
@@ -63,7 +63,7 @@ func TestEditedMentionIsNotANewNotification(t *testing.T) {
 	if _, err := pool.Exec(ctx, `UPDATE messages SET mention_user_ids=$1::uuid[],edited_at=now(),revision=revision+1 WHERE id=$2`, []string{fixture.Recipient}, id); err != nil {
 		t.Fatal(err)
 	}
-	now := time.Now().Add(6 * time.Second)
+	now := fixture.DatabaseNow(t, pool).Add(6 * time.Second)
 	store := New(pool)
 	intent, found, err := store.Claim(ctx, now)
 	if err != nil || !found {

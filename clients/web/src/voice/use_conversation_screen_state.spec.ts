@@ -79,3 +79,20 @@ describe('conversation local screen preview', () => {
     scope.stop()
   })
 })
+
+it('only adds a keyboard stop while joining the visible prejoin room', () => {
+  const props = reactive({
+    visible: true, channel: voiceChannel(), activeVoiceChannel: null as ReturnType<typeof voiceChannel> | null,
+    directMessage: null, selectedScreenStreamId: null, screenViewerCards: [], screenViewerEnded: false,
+  })
+  const scope = effectScope()
+  const state = scope.run(() => useConversationScreenState(props))!
+  expect(state.voiceJoinRegion('JOINING')).toMatchObject({ role: 'region', tabindex: 0 })
+  expect(state.voiceJoinRegion('CONNECTED')).toBeUndefined()
+  props.visible = false
+  expect(state.voiceJoinRegion('JOINING')).toBeUndefined()
+  props.visible = true
+  props.activeVoiceChannel = props.channel
+  expect(state.voiceJoinRegion('JOINING')).toBeUndefined()
+  scope.stop()
+})

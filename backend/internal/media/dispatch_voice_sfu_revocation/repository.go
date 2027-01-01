@@ -9,6 +9,7 @@ import (
 	"github.com/google/uuid"
 )
 
+var ErrStaleClaim = errors.New("voice sfu revocation claim no longer owned")
 var ErrInvalidClaimLimit = errors.New("invalid voice sfu revocation claim limit")
 
 const claimPending = `
@@ -64,7 +65,7 @@ type Rows interface {
 
 type Database interface {
 	Query(context.Context, string, ...any) (Rows, error)
-	Exec(context.Context, string, ...any) error
+	Exec(context.Context, string, ...any) (int64, error)
 }
 
 type Repository struct{ database Database }
@@ -96,15 +97,23 @@ func (repository Repository) Claim(context context.Context, limit int) ([]Item, 
 }
 
 func (repository Repository) Confirm(context context.Context, item Item) error {
-	if err := repository.database.Exec(context, confirmClaim, item.LeaseID, item.ClaimToken); err != nil {
+	affected, err := repository.database.Exec(context, confirmClaim, item.LeaseID, item.ClaimToken)
+	if err != nil {
 		return fmt.Errorf("confirm voice sfu revocation: %w", err)
+	}
+	if affected != 1 {
+		return ErrStaleClaim
 	}
 	return nil
 }
 
 func (repository Repository) Retry(context context.Context, item Item, code string) error {
-	if err := repository.database.Exec(context, retryClaim, item.LeaseID, item.ClaimToken, code); err != nil {
+	affected, err := repository.database.Exec(context, retryClaim, item.LeaseID, item.ClaimToken, code)
+	if err != nil {
 		return fmt.Errorf("retry voice sfu revocation: %w", err)
+	}
+	if affected != 1 {
+		return ErrStaleClaim
 	}
 	return nil
 }

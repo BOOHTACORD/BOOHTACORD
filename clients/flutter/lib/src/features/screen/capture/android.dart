@@ -38,7 +38,7 @@ Future<void> disableAndroidScreenShareBackground() async {
       !FlutterBackground.isBackgroundExecutionEnabled) {
     return;
   }
-  try {
-    await FlutterBackground.disableBackgroundExecution();
-  } catch (_) {}
+  if (!await FlutterBackground.disableBackgroundExecution()) {
+    throw StateError('Android не подтвердил остановку службы демонстрации.');
+  }
 }

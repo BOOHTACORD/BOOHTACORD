@@ -10,7 +10,8 @@
 - [Клиенты](clients/native-builds.md): единый Flutter-проект и платформенные инструкции.
 - [Backlog](../backlog/tasks.yaml): единый граф задач и зависимостей.
 - [Evidence](../evidence/README.md): результаты, SHA, окружение и ограничения.
-- [История](history/README.md): старые срезы; [reviews](reviews/) и [release archives](release/).
+- [Текущая инструкция выпуска и отката](runbooks/releases.md) и [версии клиентов](clients/versions.md).
+- [История](history/README.md): старые срезы, [исторические планы](plans/), [reviews](reviews/) и [release archives](release/).
 
 Проверка локальных ссылок: `python -m tools.verify.links.check`.
 Она входит в общий `task check:contracts`.

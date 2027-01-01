@@ -29,7 +29,7 @@ func (repository Repository) ReleaseUnattempted(ctx context.Context, items []Ite
 		leaseIDs = append(leaseIDs, item.LeaseID)
 		claimTokens = append(claimTokens, item.ClaimToken)
 	}
-	if err := repository.database.Exec(ctx, releaseUnattempted, leaseIDs, claimTokens); err != nil {
+	if _, err := repository.database.Exec(ctx, releaseUnattempted, leaseIDs, claimTokens); err != nil {
 		return fmt.Errorf("release unattempted voice sfu revocations: %w", err)
 	}
 	return nil

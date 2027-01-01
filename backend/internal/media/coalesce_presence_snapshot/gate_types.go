@@ -35,6 +35,7 @@ type Gate struct {
 	source          Source
 	observer        Observer
 	pending, cached map[string]*flight
+	active          int // includes invalidated and cancelled calls until their source returns
 	now             func() time.Time
 	generation      uint64
 }

@@ -1,4 +1,5 @@
 """Finite public phases allowed in installer failure responses."""
+from .continuity.outcome import VOICE_PHASES
 from .rollout_failure import PHASES as ROLLOUT_FAILURE_PHASES
 
 INSTALL_PHASES = frozenset({
@@ -13,4 +14,4 @@ INSTALL_PHASES = frozenset({
     'installer_workspace', 'driver_extract', 'installer_bootstrap',
     'diagnostic_unavailable', 'deployment_configuration', 'deployment_writer_topology',
     'deployment_rollout_preparation', 'deployment_rollout_timings',
-}) | ROLLOUT_FAILURE_PHASES
+}) | ROLLOUT_FAILURE_PHASES | VOICE_PHASES

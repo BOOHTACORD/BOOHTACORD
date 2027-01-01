@@ -29,7 +29,7 @@ import type { WorkspaceRealtimeStores } from './protected_refresh/types'
 import { createAuthenticatedMaintenance } from '../maintenance/auth_owner'
 import { createMaintenanceState } from '../maintenance/state'
 import { maintenanceStateKey } from '../maintenance/context'
-import { hasInjectionContext, inject } from 'vue'
+import { hasInjectionContext, inject, watch, type WatchStopHandle } from 'vue'
 import { checked, refreshProtectedState } from './protected_refresh/full'
 import type { createRosterSocketState } from '../voice/roster_socket/state'
 export type { WorkspaceRealtimeStores } from './protected_refresh/types'
@@ -45,6 +45,7 @@ export function createWorkspaceRealtime(stores: WorkspaceRealtimeStores, realtim
     apply: (hint, bytes) => { const active = voice.active; if (active && active.leaseId !== hint.leaseId) active.room.applyScreenPreview?.(hint.leaseId, bytes) },
     clear: leaseId => voice.active?.room.clearScreenPreview?.(leaseId),
   }, undefined, undefined, { visibility: screenPreviewCardVisibility })
+  let stopRoomWatch: WatchStopHandle | undefined
   let active = false
   let lifecycle = 0, incarnation = 0
   const maintenance = createAuthenticatedMaintenance(maintenanceState ?? (hasInjectionContext() ? inject(maintenanceStateKey) : undefined) ?? createMaintenanceState())
@@ -96,6 +97,7 @@ export function createWorkspaceRealtime(stores: WorkspaceRealtimeStores, realtim
   return {
     start(): void {
       active = true
+      stopRoomWatch ??= watch(() => voice.active?.room, () => previews.resetRoom(), { flush: 'sync' })
       previews.resume()
       stores = protectedRefresh.renew()
       lifecycle += 1
@@ -113,6 +115,6 @@ export function createWorkspaceRealtime(stores: WorkspaceRealtimeStores, realtim
         onSocketEnd: () => { incarnation++; if (active) stores = protectedRefresh.renew(); maintenance.stop(); roster?.socketEnd(); voice.clearScreenTelemetry() },
       })
     },
-    stop(): void { active = false; lifecycle += 1; contextHints.reset(); previews.clear(); protectedRefresh.close(); realtime.disconnect(); notifications.stop() },
+    stop(): void { active = false; lifecycle += 1; contextHints.reset(); stopRoomWatch?.(); stopRoomWatch = undefined; previews.clear(); protectedRefresh.close(); realtime.disconnect(); notifications.stop() },
   }
 }

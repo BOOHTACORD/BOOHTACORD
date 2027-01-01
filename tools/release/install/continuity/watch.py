@@ -3,10 +3,11 @@ from threading import Event, Thread
 from time import monotonic
 
 from tools.release.bundle.manifest import require
+from .outcome import VoiceFailure
 
 
 def participants(endpoint):
-    active = set()
+    active, client_disconnects = set(), set()
     for room in endpoint.rooms():
         if not room['name'].startswith('voice:'):
             continue
@@ -15,7 +16,11 @@ def participants(endpoint):
                 pair = room['sid'], person['sid']
                 require(all(isinstance(x, str) and x for x in pair), 'Invalid voice session')
                 active.add(pair)
-    return active
+            elif person.get('state') in ('DISCONNECTED', 3):
+                reason = person.get('disconnectReason', person.get('disconnect_reason'))
+                if reason == 'CLIENT_INITIATED' or (type(reason) is int and reason == 1):
+                    client_disconnects.add((room['sid'], person['sid']))
+    return active, client_disconnects
 
 
 def require_idle(endpoint):
@@ -26,7 +31,12 @@ def require_idle(endpoint):
 
 
 class Watch:
-    def __init__(self, read, interval=1):
+    def __init__(self, read, interval=1, *, confirmed_exits=None):
+        self.phase = 'before_switch'
+        self.confirmed_exits = confirmed_exits
+        self.exits = {}
+        self.current = set()
+        self.failure = None
         self.read = read
         self.interval = interval
         self.samples = 0
@@ -35,13 +45,35 @@ class Watch:
         self.failed = Event()
         self.thread = Thread(target=self._observe, daemon=True)
 
+    def fail(self, reason, count):
+        self.failure = VoiceFailure(self.phase, reason, count)
+        self.failed.set()
+        raise self.failure from None
+
+    def check(self):
+        if self.failure:
+            raise self.failure
+        if self.failed.is_set():
+            self.fail('unavailable', len(self.current))
+
     def sample(self):
+        self.check()
         try:
-            current = self.read()
+            snapshot = self.read()
+            active, disconnected = (snapshot, set()) if isinstance(snapshot, set) else snapshot
+            missing = self.current - active
+            # Only a separate, authenticated intent source can clear a specific
+            # departure. SFU CLIENT_INITIATED alone is not a user decision.
+            confirmed = missing & self.confirmed_exits() if missing and self.confirmed_exits else set()
         except Exception:
-            raise ValueError('Voice continuity probe unavailable') from None
-        require(self.seen <= current, 'Voice continuity lost')
-        self.seen.update(current)
+            self.fail('unavailable', len(self.current))
+        unknown = missing - confirmed
+        if unknown:
+            self.fail('client_disconnect' if unknown <= disconnected else 'missing', len(unknown))
+        if confirmed:
+            self.exits[self.phase] = self.exits.get(self.phase, 0) + len(confirmed)
+        self.seen.update(active)
+        self.current = active
         self.samples += 1
 
     def _observe(self):
@@ -63,16 +95,23 @@ class Watch:
         deadline = monotonic() + 6
         while self.samples <= previous and not self.failed.is_set() and monotonic() < deadline:
             self.failed.wait(0.05)
-        require(self.samples > previous and not self.failed.is_set(), 'Voice continuity observation missing')
+        self.check()
+        if self.samples <= previous:
+            self.fail('unavailable', len(self.current))
 
     def __exit__(self, kind, value, trace):
         self.stop.set()
         self.thread.join(timeout=6)
         if kind is None:
-            require(not self.failed.is_set() and not self.thread.is_alive(), 'Voice continuity check failed')
+            self.check()
+            if self.thread.is_alive():
+                self.fail('unavailable', len(self.current))
             self.sample()
-            require(self.samples >= 3, 'Voice continuity observation missing')
+            if self.samples < 3:
+                self.fail('unavailable', len(self.current))
 
     def receipt(self):
+        self.check()
         return {'status': 'PASS' if self.seen else 'IDLE',
+                **({'confirmed_exits': dict(self.exits)} if self.exits else {}),
                 'participants': len(self.seen), 'samples': self.samples}

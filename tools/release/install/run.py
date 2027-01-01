@@ -17,6 +17,7 @@ from .locking import installation_lock
 from .runtime import check_expanded, prepare_environment
 from .state import current_manifest, write_receipt
 from .diagnostics import FailureReceipt
+from .continuity.outcome import VoiceFailure
 from . import observation, readback
 
 
@@ -97,6 +98,10 @@ def main():
     diagnostics = FailureReceipt(args.failure_receipt)
     try:
         install(args, diagnostics=diagnostics)
+    except VoiceFailure as error:
+        diagnostics.mark(error.phase)
+        diagnostics.write(error.affected)
+        raise
     except Exception:
         diagnostics.write()
         raise

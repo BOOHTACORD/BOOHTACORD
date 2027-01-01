@@ -45,3 +45,40 @@ Client update policy is mounted read-only from `client-updates/catalog.json`.
 Validate it before a rollout with `python3 -m tools.release.client_updates.catalog
 validate --path deploy/client-updates/catalog.json`. Native selectors stay
 `unconfigured` until the matching GitHub release URL is live.
+
+## Recovery after a crash or host restart
+
+Docker Engine owns process recovery. Enable its normal boot service on the
+host and verify it with `systemctl is-enabled docker` and `systemctl is-active docker`.
+Do not install a second supervisor or a boot-time Compose job. Check the
+running containers' `HostConfig.RestartPolicy.Name` after a signed rollout.
+PostgreSQL, Redis, LiveKit, Egress, API, Web, Caddy and the optional join sound
+processor use `unless-stopped`. An intentional stop persists until an operator
+starts that service. Migrations, storage initialization and operator commands
+are one-shot operations. Never replay them as a recovery loop.
+
+Docker restarts existing containers without a Compose readiness sequence.
+A process that stays alive but unhealthy needs operator diagnosis. Check in
+this order, every five seconds for up to three minutes from the incident
+or Docker startup. This escalation threshold is an operating default, not
+a measured recovery guarantee.
+
+1. Inspect the signed project's container state, restart counts and storage.
+   Wait for PostgreSQL and Redis health checks to pass. Delayed dependencies
+   can cause API or LiveKit exits during startup.
+2. Check LiveKit and Egress. From the trusted installer environment, run
+   `python3 -c "from tools.release.install.docker import docker; from tools.release.install.continuity.plan import endpoint; endpoint(docker).rooms()"`
+   to verify private SFU reachability without printing room data.
+3. Check API, Web, join sound processor when present, and proxy. Verify HTTPS
+   `/api/v1/health` and `/` on the configured host, then verify the approved
+   login and voice smoke journey before reporting recovery.
+4. Escalate immediately on a persistent restart loop or after the budget
+   expires. Check disk reserve, network aliases, dependency health and
+   sanitized errors. Preserve intentional stops. Use the signed installer
+   for configuration repair after checking voice occupancy. Do not restart
+   an active SFU as a diagnostic step.
+
+`python3 -m unittest tools.verify.compose_layout.test_restart` uses resolved
+Compose settings with synthetic exits, host startup, health delays and manual
+stops. A dedicated host reboot and individual process faults still require
+separate runtime evidence before claiming measured recovery.

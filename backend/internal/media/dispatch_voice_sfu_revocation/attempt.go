@@ -37,6 +37,10 @@ func (service Service) attempt(ctx context.Context, item Item) (confirmed bool, 
 		}
 		span.SetAttributes(attribute.String("app.worker.result", result))
 		if err = service.store.Confirm(persistCtx, item); err != nil {
+			if errors.Is(err, ErrStaleClaim) {
+				recordStaleClaim(span)
+				return false, err
+			}
 			span.SetStatus(codes.Error, "confirm_failed")
 			span.SetAttributes(attribute.String("app.flow.outcome", "failed"), attribute.String("app.worker.result", "confirmation_failed"))
 			return false, err
@@ -47,10 +51,19 @@ func (service Service) attempt(ctx context.Context, item Item) (confirmed bool, 
 	span.SetStatus(codes.Error, "dependency_unavailable")
 	span.SetAttributes(attribute.String("app.flow.outcome", "failed"))
 	if err = service.store.Retry(persistCtx, item, "SFU_UNAVAILABLE"); err != nil {
+		if errors.Is(err, ErrStaleClaim) {
+			recordStaleClaim(span)
+			return false, err
+		}
 		span.SetStatus(codes.Error, "retry_persist_failed")
 		span.SetAttributes(attribute.String("app.worker.result", "retry_persist_failed"))
 		return false, err
 	}
 	span.SetAttributes(attribute.String("app.worker.result", "retry"))
 	return false, nil
+}
+
+func recordStaleClaim(span trace.Span) {
+	span.SetStatus(codes.Error, "stale_claim")
+	span.SetAttributes(attribute.String("app.flow.outcome", "failed"), attribute.String("app.worker.result", "stale_claim"))
 }

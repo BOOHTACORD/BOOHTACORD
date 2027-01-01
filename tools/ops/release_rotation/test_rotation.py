@@ -7,6 +7,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 from . import catalog, policy, run
+from .worker_cases import WorkerRotationTests
 
 
 def revision(n): return f'{n:040x}'
@@ -115,6 +116,5 @@ class FilesystemTests(unittest.TestCase):
                 self.assertEqual('PLAN',run.rotate(apply=False)['status'])
             docker.assert_not_called()
         self.assertTrue((self.directory/'api.oci.tar').exists())
-
 
 if __name__=='__main__':unittest.main()

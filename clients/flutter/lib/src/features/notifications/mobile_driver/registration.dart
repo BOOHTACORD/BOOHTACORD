@@ -6,7 +6,7 @@ extension _FirebaseRegistration on FirebasePushDriver {
   }) async {
     final generation = ++_generation;
     try {
-      await _FirebaseInitialization(this).initializeForPush();
+      await initializeForPush();
       if (generation != _generation || _disposed) {
         throw const PushUnavailable('cancelled');
       }

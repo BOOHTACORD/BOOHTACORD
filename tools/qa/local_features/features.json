@@ -5,6 +5,14 @@
       "integration_test/startup_retry_test.dart"
     ],
     "paths": [
+      "clients/web/src/authorization/permission_client*.ts",
+      "clients/web/src/authorization/permission_keys.ts",
+      "clients/web/src/config/runtime.spec.ts",
+      "clients/web/src/main.ts",
+      "clients/flutter/lib/src/core/platform/session_storage.dart",
+      "clients/flutter/lib/src/features/authentication/password_generation/*",
+      "clients/flutter/lib/src/services/password_generator.dart",
+      "clients/flutter/lib/src/services/password_reset_link.dart",
       "clients/web/public/brand.png",
       "clients/web/public/favicon.png",
       "clients/web/public/social/boohtacord-og-1200x630.png",
@@ -12,7 +20,10 @@
       "clients/flutter/lib/src/screens/auth*",
       "clients/flutter/lib/src/screens/password_reset_screen.dart",
       "clients/flutter/lib/src/features/session/*",
-      "clients/flutter/lib/src/services/maintenance_events.dart",
+      "clients/flutter/lib/main.dart",
+      "clients/flutter/lib/src/app/desktop_updates/bootstrap.dart",
+      "clients/flutter/packages/flutter_webrtc/lib/src/native/utils.dart",
+      "clients/flutter/test/session_lifecycle/native_startup_test.dart",
       "clients/flutter/lib/src/core/session/*",
       "backend/internal/identity/session/*",
       "backend/internal/identity/login_user/**",
@@ -48,6 +59,7 @@
       "test/session_lifecycle/authentication_failure_test.dart",
       "test/authentication_password_policy_test.dart",
       "test/reset_preflight_contract_test.dart",
+      "test/session_lifecycle/native_startup_test.dart",
       "test/session_lifecycle/startup_timeout_test.dart",
       "test/session_lifecycle/startup_retry_test.dart"
     ],
@@ -171,11 +183,12 @@
       },
       "startup_timeout_retry": {
         "focused": [
+          "clients/flutter/test/session_lifecycle/native_startup_test.dart",
           "clients/flutter/test/session_lifecycle/startup_timeout_test.dart",
           "clients/flutter/test/session_lifecycle/startup_retry_test.dart"
         ],
         "native": "clients/flutter/integration_test/startup_retry_test.dart",
-        "scope": "FLUTTER-STARTUP-01 / FE-67: timeout retires the expired generation before showing retry; late storage/platform/session/preparation results cannot apply account state. A real saved-session response is held while the native retry restores the owned account. OS requests are not force-cancelled. macOS Keychain prompt and physical iOS acceptance remain separate."
+        "scope": "FLUTTER-STARTUP-01 / FE-67 / #1049: mount the shell before native waits, retry after a shared 15-second deadline, defer telemetry and guard late completions. Session timeout retires the expired generation before showing retry; late storage/platform/session/preparation results cannot apply account state. A real saved-session response is held while the native retry restores the owned account. OS requests are not force-cancelled. macOS Keychain prompt and physical iOS acceptance remain separate."
       },
       "issue661_session_isolation": "Run python -m tools.qa.session_isolation.run --width 1440 and --width 393 on an owned real API/WS/TLS stack. Require every finite cookie/logout/revoke/account-switch outcome, final source stability and cleanup; review source-sized synthetic captures. Both receipts are mandatory in actual lifecycle CI. Supported secure-browser Web Locks coordinate tabs; fallback is document-local only. No physical, legacy-binary matrix or native UI PASS is inferred.",
       "issue946_logout_keyboard": {
@@ -250,6 +263,7 @@
       }
     ],
     "parity_review": {
+      "audit_1043": "#1049 Flutter Android/iOS startup bounds native setup at 15 seconds and offers retry. Verify session restoration separately. Web sign-in and session policy remain unchanged.",
       "desktop_946_20261231": "Login and registration retain masked input on network failure. Check confirmation and keyboard return on logout in Web and Windows. Recheck shared Flutter logout on mobile.",
       "desktop_acceptance_20261228": "Reject authenticated=false as well as HTTP 401 on Flutter. Check cookie removal and account switching across Android and iOS, preserving credentials on transport errors. Web DM navigation must ignore obsolete results.",
       "remaining_client_gates_20261227": "Web discards a pending DM open when the session changes. Login, cookies and native session flows stay unchanged.",
@@ -290,6 +304,8 @@
       "integration_test/issue689_topology_history_test.dart"
     ],
     "paths": [
+      "clients/flutter/lib/src/core/http/*",
+      "clients/flutter/lib/src/core/errors/presentation.dart",
       "clients/web/src/workspace/connection_status/**",
       "clients/web/src/authorization/permission_store.ts",
       "clients/web/src/authorization/permission_store.spec.ts",
@@ -345,6 +361,7 @@
       "test/realtime_scope/socket_recovery_integration_test.dart",
       "test/realtime_scope/socket_attempt_test.dart",
       "test/realtime_scope/manual_reconnect_test.dart",
+      "test/realtime_scope/manual_trigger_test.dart",
       "test/realtime_scope/resync_envelope_test.dart",
       "test/realtime_scope/maintenance_event_test.dart",
       "test/realtime_scope/roster_event_test.dart",
@@ -617,8 +634,11 @@
         "scope": "Flutter applies voice lease revocation immediately despite a blocked or full event queue while preserving cursor order and recovery on failure; native real-socket pressure remains separate acceptance work."
       },
       "issue689_flutter_manual_reconnect": {
-        "focused": "clients/flutter/test/realtime_scope/manual_reconnect_test.dart",
-        "scope": "Flutter manual reconnect closes the previous socket, retains durable replay position and ignores late session/open results. Real Android acceptance remains separate."
+        "focused": [
+          "clients/flutter/test/realtime_scope/manual_reconnect_test.dart",
+          "clients/flutter/test/realtime_scope/manual_trigger_test.dart"
+        ],
+        "scope": "Flutter manual reconnect preserves the manual_reconnect telemetry trigger (#1056), closes the previous socket, retains durable replay position and ignores late session/open results. Real Android acceptance remains separate."
       },
       "issue689_web_reconnect_race": {
         "focused": "clients/web/src/realtime/reconnect_race.spec.ts",
@@ -732,6 +752,7 @@
       }
     ],
     "parity_review": {
+      "audit_1043": "#1056 Flutter Android/iOS must retain manual_reconnect across late errors from the previous socket. Web #1065 cancels obsolete preview work on room changes without changing chat or reconnect policy.",
       "issue1034_intervals": "Web and Flutter negotiate interval support per connection. Recheck reconnect and legacy recipients on Android and iOS. Connection status and retry policy stay unchanged.",
       "desktop_946_20261231": "Connection status and reconnect protocol unchanged. Verify shared form feedback and screen cancellation without voice teardown.",
       "desktop_acceptance_20261228": "Verify reconnect generation and invalid-session ownership in Flutter and independent retry of Web direct navigation. Transport failure alone must not expire a session.",
@@ -785,6 +806,15 @@
       "integration_test/issue786_deafen_test.dart"
     ],
     "paths": [
+      "clients/web/tests/voice_interface/minimum_voice_keyboard.ts",
+      "clients/web/tests/voice_interface/volume-transfer*",
+      "clients/flutter/lib/src/features/audio/microphone_controls/*",
+      "clients/flutter/lib/src/features/audio/preferences/*",
+      "clients/flutter/lib/src/screens/voice_overlay_controls/*",
+      "clients/flutter/lib/src/screens/voice_overlay_settings/*",
+      "clients/flutter/lib/src/services/android_audio_devices.dart",
+      "clients/flutter/lib/src/services/audio_preferences.dart",
+      "clients/flutter/lib/src/widgets/microphone_controls/*",
       "clients/flutter/test/app_state_parts/voice/admission.dart",
       "clients/flutter/test/desktop_status_test.dart",
       "clients/flutter/lib/src/features/voice/attempt_owner/admission/failure.dart",
@@ -852,6 +882,7 @@
       "clients/flutter/packages/flutter_webrtc/android/src/androidTest/java/com/cloudwebrtc/webrtc/audio/Rnnoise16kTest.java",
       "clients/flutter/packages/flutter_webrtc/android/src/main/cpp/rnnoise_capture_jni.cc",
       "clients/flutter/packages/flutter_webrtc/common/rnnoise/android_16k/*",
+      "clients/flutter/packages/flutter_webrtc/common/rnnoise/microphone_controls/*",
       "clients/flutter/packages/flutter_webrtc/common/rnnoise/rnnoise_capture_processor.cc",
       "clients/flutter/packages/flutter_webrtc/common/rnnoise/rnnoise_capture_processor.h",
       "clients/flutter/packages/flutter_webrtc/common/rnnoise/tests/rnnoise_capture_processor_test.cc",
@@ -1293,6 +1324,27 @@
           "clients/flutter/test/voice_participant_stream_cards_test.dart"
         ],
         "scope": "A Flutter stream participant card with no received server preview shows the desktop icon and concise waiting copy, keeps its live/profile badges and remains tappable; the play affordance appears only with a received frame. Widget coverage is not a paired receiver/media acceptance claim."
+      },
+      "web_minimum_voice_keyboard": {
+        "focused": [
+          "clients/web/tests/voice_interface/controls.browser.spec.ts"
+        ],
+        "scope": "Web #1068 checks joining and connected at 320 by 640 with 100% and 200% root text. Verify axe, forward and reverse keyboard focus, scrolling on overflow, and screenshots named by the measured controls."
+      },
+      "web_tab_volume_transfer": {
+        "focused": [
+          "clients/web/src/voice/participant_volume/persistence.spec.ts",
+          "clients/web/src/voice/participant_volume/lifecycle.spec.ts",
+          "clients/web/tests/voice_interface/volume-transfer.browser.spec.ts"
+        ],
+        "scope": "Web #1067 exercises real same-profile tabs using browser locks and shared local storage. Transfer before and after the write timer, pagehide and resets use a synthetic session and media adapter."
+      },
+      "web_screen_preview_polling": {
+        "focused": [
+          "clients/web/src/voice/screen_preview/reader_visibility.spec.ts",
+          "clients/web/src/workspace/preview_room.spec.ts"
+        ],
+        "scope": "Web #1065 uses one scheduled poll and one active read per visible preview source. Verify 1, 5 and 20 completed revisions, overlapping hints, visibility, retries, revocation and room changes with controlled time and responses. Real media load remains a separate #665 check."
       },
       "flutter_screen_preview_receiver": {
         "focused": [
@@ -2000,6 +2052,7 @@
       }
     ],
     "parity_review": {
+      "audit_1043": "#1065 Web bounds preview polling, #1067 exercises local volume handoff, #1068 gives the visible Web join region a keyboard stop while its buttons are disabled. Android/iOS #1055 clears stale audio on effective zero gain transitions. Check AGC, active conversation and listener state independently.",
       "issue1038_monitor": "Only the capped Windows Chrome video sender is replaced. Voice priority, microphone publication and bitrate budgets are unchanged. Recheck that stopping a share preserves an ongoing call on Web and native viewers.",
       "issue1034_intervals": "No changes to audio publication or routing. Check that selecting another share or leaving voice clears old video statistics on Web and native viewers.",
       "desktop_946_20261231": "Verify controls after compact chat, switching rooms and fullscreen. Shared voice capture cancellation leaves transport active. No change to mixer or SFU.",
@@ -2081,6 +2134,7 @@
   },
   "screen": {
     "paths": [
+      "clients/flutter/lib/src/screens/voice_screen_selection_rail.dart",
       "clients/flutter/test/app_state_parts/voice/screen.dart",
       "clients/flutter/lib/src/features/screen/capabilities/preflight.dart",
       "clients/flutter/lib/src/features/screen/lifecycle/types.dart",
@@ -2088,6 +2142,11 @@
       "clients/flutter/lib/src/features/screen/lifecycle/capture_state.dart",
       "clients/flutter/lib/src/features/screen/lifecycle/start.dart",
       "clients/flutter/lib/src/features/screen/lifecycle/stop.dart",
+      "clients/flutter/lib/src/features/screen/capture/android.dart",
+      "clients/flutter/packages/flutter_background/**",
+      "clients/flutter/lib/src/screens/workspace_ui/voice_room/build/room_header/handler.dart",
+      "clients/flutter/lib/src/screens/workspace_ui/voice_dock/build/connected_controls/handler.dart",
+      "clients/flutter/test/screen_scope/stop_retry_widget_test.dart",
       "clients/flutter/lib/src/features/screen/lifecycle/publish_capture.dart",
       "clients/flutter/lib/src/features/screen/lifecycle/failure.dart",
       "clients/flutter/lib/src/features/screen/lifecycle/events.dart",
@@ -2173,8 +2232,6 @@
       "tools/qa/local_features/features.json",
       "tools/verify/contracts/screen_viewer_presence.ps1",
       "tools/verify/contracts/verify-contracts.ps1",
-      "clients/web/src/media/*",
-      "clients/web/src/screen*",
       "clients/flutter/lib/src/features/screen/*",
       "clients/flutter/lib/src/features/voice/**",
       "clients/flutter/lib/src/services/screen*",
@@ -2283,6 +2340,7 @@
       "test/screen_scope/presentation_test.dart",
       "test/screen_scope/lifecycle_test.dart",
       "test/screen_scope/stop_failure_test.dart",
+      "test/screen_scope/stop_retry_widget_test.dart",
       "test/screen_setup/desktop_picker_test.dart",
       "test/screen_setup/launcher_focus_test.dart",
       "test/screen_setup/inventory_test.dart",
@@ -2385,9 +2443,10 @@
       },
       "issue664_release_after_failure": {
         "focused": [
-          "clients/flutter/test/screen_scope/stop_failure_test.dart"
+          "clients/flutter/test/screen_scope/stop_failure_test.dart",
+          "clients/flutter/test/screen_scope/stop_retry_widget_test.dart"
         ],
-        "scope": "Release capture and request background shutdown even when unpublishing or stopping a track fails."
+        "scope": "Release capture and request background shutdown even when unpublishing or stopping a track fails. #1048 requires a confirmed Android service stop and a retry action on exception or negative acknowledgement. Device and second-client checks remain separate."
       },
       "issue1012_visible_window": {
         "focused": [
@@ -2781,6 +2840,7 @@
       }
     ],
     "parity_review": {
+      "audit_1043": "#1068 preserves mini-player and expanded-screen focus order. #1065 Web coalesces preview hints and rejects stale room frames. Android #1048 requires confirmed foreground service stop and reports failures. Recheck iOS lifecycle separately. No capture quality claim.",
       "issue1038_monitor": "Windows Chromium sender only, when the full monitor supplies a native 4K texture behind a single capped 1080p60 layer. Preserve the original sender on I420, windows, tabs, unsupported browsers and other profiles. Flutter capture and shared contracts are unchanged. Recheck selected-track diagnostics and decoded dimensions on Android and iOS receivers. Independent Windows viewer verified locally.",
       "issue1034_intervals": "Chrome and Flutter report separate capture and send rates. Recheck publication replacement, unavailable source counters and a zero interval delta on mobile receivers.",
       "desktop_946_20261231": "Web viewer actions, pluralisation and roster focus. Flutter cancellation restores the prior selection. Check platform pickers, permission denial and unchanged publishing on Android and iOS.",
@@ -2847,6 +2907,8 @@
   },
   "screen_metrics": {
     "paths": [
+      "clients/flutter/lib/src/screens/screen_packet_loss.dart",
+      "clients/flutter/lib/src/telemetry/report_media/sender_sample.dart",
       "clients/flutter/lib/src/screens/screen_receiver_diagnostics/frame_rows.dart",
       "clients/flutter/test/screen_receiver_diagnostics_test.dart",
       "clients/web/src/voice/ScreenReceiverDiagnosticsPanel.vue",
@@ -3039,17 +3101,16 @@
   },
   "settings": {
     "paths": [
+      "clients/flutter/lib/src/services/third_party_audio_licenses.dart",
+      "clients/flutter/lib/src/features/audio/preferences/*",
       "clients/web/src/workspace/personal_settings/*",
       "clients/web/src/shared/personal_settings/*",
       "clients/web/src/workspace/WorkspaceUserFooter.vue",
       "clients/web/tests/navigation_density/personal_settings.browser.spec.ts",
       "clients/flutter/lib/src/design/action_button.dart",
       "clients/flutter/lib/src/widgets/profile_load_failure.dart",
-      "clients/web/src/profile/*",
-      "clients/web/src/preferences/*",
       "clients/flutter/lib/src/features/profile/*",
       "clients/flutter/lib/src/screens/workspace_ui/audio*",
-      "clients/flutter/lib/src/screens/workspace_ui/personal*",
       "clients/web/src/identity/ProfileSettings.vue",
       "clients/web/src/identity/profile_tabs/**",
       "clients/web/src/design/design_v2_profile_presentation.css",
@@ -3262,6 +3323,11 @@
   },
   "admin": {
     "paths": [
+      "clients/web/src/authorization/permission_client*.ts",
+      "clients/web/src/authorization/permission_keys.ts",
+      "clients/flutter/lib/src/screens/admin_member_filter*.dart",
+      "clients/flutter/lib/src/screens/admin_screen.dart",
+      "clients/flutter/lib/src/screens/admin_voice_timeout/*",
       "clients/flutter/test/workspace_screen_test.dart",
       "clients/flutter/test/voice_closure_status_test.dart",
       "clients/flutter/lib/src/features/admin/voice_admission/closure.dart",
@@ -4219,6 +4285,29 @@
   },
   "chat": {
     "paths": [
+      "clients/web/tests/search_sessions/late-delete.browser.spec.ts",
+      "clients/web/src/validation/unicode_limits/*",
+      "clients/flutter/lib/src/features/direct/edit_state/*",
+      "clients/flutter/lib/src/features/direct/messages/facade.dart",
+      "clients/flutter/lib/src/features/direct/read_cursor/*",
+      "clients/flutter/lib/src/features/direct/read_state/*",
+      "clients/flutter/lib/src/features/search/messages/*",
+      "clients/flutter/lib/src/features/search/result_model/*",
+      "clients/flutter/lib/src/features/text/history/*",
+      "clients/flutter/lib/src/features/text/message_model/*",
+      "clients/flutter/lib/src/features/text/messages/*",
+      "clients/flutter/lib/src/features/text/read_cursor/*",
+      "clients/flutter/lib/src/features/text/read_state/*",
+      "clients/flutter/lib/src/services/composer_draft_memory.dart",
+      "clients/flutter/lib/src/services/conversation_scroll_memory.dart",
+      "clients/flutter/lib/src/services/conversation_scroll_restore.dart",
+      "clients/flutter/lib/src/services/message_emoji_catalog.dart",
+      "clients/flutter/lib/src/services/message_format.dart",
+      "clients/flutter/lib/src/services/system_clipboard_paste.dart",
+      "clients/flutter/lib/src/widgets/compact_message_composer_actions.dart",
+      "clients/flutter/lib/src/widgets/formatted_message_body.dart",
+      "clients/flutter/lib/src/widgets/message_emoji_picker.dart",
+      "clients/flutter/lib/src/widgets/message_mention_dialog.dart",
       "clients/flutter/integration_test/desktop_message_menu_test.dart",
       "clients/flutter/lib/src/features/direct/history_state/**",
       "clients/flutter/lib/src/features/text/edit_state/**",
@@ -4228,8 +4317,6 @@
       "clients/web/src/conversation/*",
       "clients/web/src/design/design_v2_contextual_overlays.css",
       "clients/web/tests/accessibility/composer_text_scale.browser.spec.ts",
-      "clients/web/src/messages/*",
-      "clients/web/src/text*",
       "clients/web/src/direct*",
       "clients/flutter/lib/src/features/conversation/*",
       "clients/flutter/lib/src/features/attachments/*",
@@ -4354,6 +4441,13 @@
           "clients/flutter/test/message_attachment_composer_test.dart"
         ],
         "scope": "Shared Flutter TEXT and DM composers keep drafts separate from queued snapshots. Reconcile history and late acknowledgements per destination. Web delivery unchanged."
+      },
+      "web_search_context_late_delete": {
+        "focused": [
+          "clients/web/src/search/search_context_controller.spec.ts",
+          "clients/web/tests/search_sessions/late-delete.browser.spec.ts"
+        ],
+        "scope": "Web #1066 keeps a deleted row redacted when an older or newer page arrives late in text and DM contexts. Check the first rendered DOM, delayed edits, cursor retries and context changes with synthetic data."
       },
       "web_message_read_search_and_send_navigation": {
         "browser_test": "clients/web/tests/accessibility/accessibility.browser.spec.ts",
@@ -4628,6 +4722,7 @@
       }
     ],
     "parity_review": {
+      "audit_1043": "#1068 adds a focusable Web voice region only while joining, outside chat and DM views. #1066 Web hides late deleted text and DM rows, including attachments and mentions. Keep Android/iOS context paging and anchor redaction in regression review. No protocol change.",
       "desktop_946_20261231": "Web and Flutter keep focus and the current draft. Verify message order on lookup-first retry including throttled receipts, selection and history scroll. Check shared outbox on mobile.",
       "desktop_acceptance_20261228": "Web direct-message selection and refresh respect the latest intent. Retain the active draft and prevent stale Flutter history on Android and iOS after revocation.",
       "remaining_client_gates_20261227": "Late Web DM requests cannot replace a newer conversation. Flutter support notices use the same inset as conversation content. DM permissions and history are unchanged.",
@@ -4765,6 +4860,15 @@
   },
   "shell": {
     "paths": [
+      "clients/web/src/main.ts",
+      "clients/web/src/env.d.ts",
+      "clients/web/src/social_preview/*",
+      "clients/flutter/lib/src/desktop_window_options.dart",
+      "clients/flutter/lib/src/widgets/android_system_gesture_exclusion.dart",
+      "clients/flutter/lib/src/widgets/authenticated_avatar.dart",
+      "clients/flutter/lib/src/widgets/confirmation_dialog.dart",
+      "clients/flutter/lib/src/widgets/horizontal_swipe_region.dart",
+      "clients/flutter/lib/src/widgets/sliding_drawer_layer.dart",
       "clients/web/tests/navigation_density/personal_settings.browser.spec.ts",
       "clients/flutter/lib/src/widgets/desktop_window_chrome.dart",
       "clients/flutter/lib/src/app/workspace_access/panel_exit.dart",
@@ -4877,7 +4981,7 @@
           "clients/web/tests/accessibility/navigation_focused_scale.browser.spec.ts",
           "clients/web/tests/accessibility/layout_946.browser.spec.ts"
         ],
-        "scope": "U22/U27. Keep focused destinations and actions visible after changing text scale in both channel and DM lists."
+        "scope": "U22/U27. Keep focused destinations and actions visible after changing text scale in both channel and DM lists. At reduced motion verify that resizing text to 200% starts no root font transition."
       },
       "issue946_direct_navigation": {
         "focused": [
@@ -5543,6 +5647,7 @@
       }
     ],
     "parity_review": {
+      "audit_1043": "#1065 Web drops preview work at room boundaries. Web reduced motion keeps keyboard focus in view during text resizing by applying size changes immediately. Native motion settings are unchanged. Flutter Android/iOS #1049 startup retry and #1054 push retry preserve session boundaries. Check navigation and return to the intended workspace per platform.",
       "windows_voice_navigation_speaking": "Windows only. The local participant listens for LiveKit changes and active microphone gate samples. Speaker rings use the existing avatar and keep layout stable. Other platforms retain the previous presentation. Flutter sidebar tests cover VAD, push-to-talk, mute, publication loss and reconnect. Browser LiveKit checks used synthetic audio. Physical microphone acceptance remains open.",
       "issue1034_intervals": "Web statistics styles are scoped to stream panels. Check narrow layouts for overflow, preserving surrounding navigation. Flutter shell is unchanged.",
       "desktop_946_20261231": "Keyboard menus, long names and text scaling on Web. Flutter desktop profile toolbar cancels pending navigation. Verify compact shell and shared message buttons on mobile.",
@@ -5678,6 +5783,7 @@
   },
   "telemetry": {
     "paths": [
+      "clients/flutter/lib/src/telemetry/report_media/*",
       "clients/flutter/test/voice_scope/afk_join_telemetry_test.dart",
       "clients/web/src/telemetry/**",
       "clients/web/src/voice/noise_suppression/**",
@@ -5920,6 +6026,7 @@
       }
     ],
     "parity_review": {
+      "audit_1043": "#1056 preserves the Flutter manual reconnect cause when a previous socket fails. Verify Android and iOS independently without message or session identifiers. Web reporting unchanged.",
       "issue1034_intervals": "Web and native clients distinguish profile, captured, encoded and sent FPS. Retain absent values when counters are unsupported and omit raw track identifiers.",
       "desktop_acceptance_20261228": "Flutter trace relay requires a current session and rejects redirects. Check native lifecycle expiry and isolated export. Web ingest schema and server authentication are unchanged.",
       "settings_media_20261227": "Web microphone failure retains the existing fallback reason without reopening capture. Native noise telemetry is unchanged.",
@@ -6134,6 +6241,7 @@
   },
   "notifications": {
     "paths": [
+      "clients/flutter/lib/src/services/native_notifications.dart",
       "clients/web/src/notification/*",
       "clients/web/public/notification-*",
       "clients/web/public/manifest.webmanifest",
@@ -6153,9 +6261,18 @@
     "flutter": [
       "test/notifications/settings_widget_test.dart",
       "test/notifications/settings_visual_test.dart",
-      "test/notifications/mobile_enrollment_test.dart"
+      "test/notifications/mobile_enrollment_test.dart",
+      "test/notifications/tap_retry_test.dart",
+      "test/notifications/firebase_lifecycle_test.dart"
     ],
     "acceptance": {
+      "notification_tap_and_disposal": {
+        "focused": [
+          "clients/flutter/test/notifications/tap_retry_test.dart",
+          "clients/flutter/test/notifications/firebase_lifecycle_test.dart"
+        ],
+        "scope": "#1054 retries transient resolution failures in the notice with binding and session checks. #1057 counts subscriptions during initialization and disposal on synthetic streams. FCM and APNs delivery require separate device checks."
+      },
       "addressed_background_v1": {
         "issue": 564,
         "browser": "clients/web/tests/remote_notifications/playwright.config.ts",
@@ -6168,6 +6285,7 @@
       }
     },
     "parity_review": {
+      "audit_1043": "#1054 and #1057 Flutter Android/iOS retry a failed push open only after binding checks and prevent subscriptions after disposal. Web permission and routing unchanged. Actual device delivery remains unverified.",
       "settings_media_20261227": "Web notification icon uses the new mark. Native notification assets, consent and routing are unchanged.",
       "issue": 676,
       "decisions": {
@@ -6363,6 +6481,7 @@
       }
     },
     "parity_review": {
+      "audit_1043": "#1065–1068 Web polling, voice volume persistence and a keyboard stop during voice admission must not synthesize activity. Flutter Android/iOS #1056 socket retries must not reset idle counters. Keep status and AFK transfer rules unchanged.",
       "issue1038_monitor": "Scaling frames and retrying an inactive sender must not count as interaction. Idle timing, channel membership and foreground rules on Web and mobile stay unchanged.",
       "issue1034_intervals": "Interval capability negotiation and diagnostic refresh must not count as user input. Preserve idle timing in Web and Flutter on foreground and resume.",
       "desktop_946_20261231": "Navigation and keyboard focus change on desktop. Check ongoing voice and AFK continuity across tabs. No idle policy change.",

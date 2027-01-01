@@ -20,11 +20,12 @@ type Sender interface {
 	Send(context.Context, send.Input) (send.Result, error)
 }
 type Worker struct {
-	db     *pgxpool.Pool
-	client Client
-	files  files.FileStore
-	sender Sender
-	peer   string
+	db      *pgxpool.Pool
+	client  Client
+	files   files.FileStore
+	sender  Sender
+	peer    string
+	delayed map[string]time.Time
 }
 
 func NewWorker(ctx context.Context, db *pgxpool.Pool, root, endpoint string, events *eventhub.Hub) (Worker, error) {
@@ -45,7 +46,7 @@ func NewWorker(ctx context.Context, db *pgxpool.Pool, root, endpoint string, eve
 		return Worker{}, err
 	}
 	sender := sendrealtime.New(send.New(sendpostgres.New(sendpostgres.NewPoolDatabase(db))), recipients.New(recipients.NewPoolDatabase(db)), events)
-	return Worker{db, client, storage, sender, peer}, nil
+	return Worker{db, client, storage, sender, peer, make(map[string]time.Time)}, nil
 }
 func (w Worker) Start(parent context.Context) func(context.Context) error {
 	ctx, cancel := context.WithCancel(parent)

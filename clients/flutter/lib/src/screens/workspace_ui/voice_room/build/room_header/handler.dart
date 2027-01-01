@@ -33,7 +33,9 @@ extension VoiceRoomRoomHeaderRenderer on WorkspaceVoiceRoomStateContext {
       compact: MediaQuery.sizeOf(context).width < GcLayout.mobileBreakpoint,
       onSearch: widget.onSearch,
       onOpenMembers: widget.onOpenMembers,
-      sharing: state.screenSharePhase == ScreenSharePhase.sharing,
+      sharing:
+          state.screen.backgroundStopPending ||
+          state.screenSharePhase == ScreenSharePhase.sharing,
       shareBusy:
           state.screenSharePhase == ScreenSharePhase.starting ||
           state.screenSharePhase == ScreenSharePhase.stopping,
@@ -45,6 +47,8 @@ extension VoiceRoomRoomHeaderRenderer on WorkspaceVoiceRoomStateContext {
           ? switch (state.screenSharePhase) {
               ScreenSharePhase.starting || ScreenSharePhase.stopping => null,
               ScreenSharePhase.sharing => state.stopScreenShare,
+              _ when state.screen.backgroundStopPending =>
+                state.stopScreenShare,
               _ => () => unawaited(workspaceToggleLocalScreenShare(state)),
             }
           : null,

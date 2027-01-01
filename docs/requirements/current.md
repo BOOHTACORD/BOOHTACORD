@@ -1,6 +1,6 @@
 # Действующие требования BOOHTACORD
 
-Requirements-Revision: 2026-12-02.1
+Requirements-Revision: 2027-01-01.1
 
 Сначала прочитайте [PROJECT_MANIFEST.md](../../PROJECT_MANIFEST.md) — высший
 нормативный документ проекта. Этот пакет требований подчинён ему по

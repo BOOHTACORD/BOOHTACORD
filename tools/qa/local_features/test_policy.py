@@ -1,9 +1,12 @@
+import fnmatch
+import json
 import tempfile
 import subprocess
 import unittest
 from pathlib import Path
 from .policy import local_api, covered_features, validate_selection, changed_paths
 from .report import verdict
+from .selection import native_targets
 
 class PolicyTests(unittest.TestCase):
     def test_only_owned_https_api(self):
@@ -42,5 +45,56 @@ class PolicyTests(unittest.TestCase):
             paths=changed_paths(root,'HEAD')
             self.assertIn('clients/web/src/new_feature/view.ts',paths)
             with self.assertRaises(ValueError):validate_selection(paths,{},set())
+
+class RegistryTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.root = Path(__file__).resolve().parents[3]
+        cls.catalog = json.loads(Path(__file__).with_name('features.json').read_text(encoding='utf-8'))
+        paths = subprocess.check_output(['git', 'ls-files', '--cached', '--others', '--exclude-standard', '-z'], cwd=cls.root)
+        cls.sources = set(paths.decode('utf-8').split('\0')) - {''}
+
+    def test_complete_client_index_and_live_patterns(self):
+        # fnmatch.filter matches the platform case and separator handling of covered_features.
+        missing = {path for path in self.sources if path.startswith(('clients/web/src/', 'clients/flutter/lib/'))}
+        self.assertTrue(missing)
+        stale = []
+        for feature, entry in self.catalog.items():
+            for pattern in entry['paths']:
+                if any(char in pattern for char in '*?['):
+                    matches = fnmatch.filter(self.sources, pattern)
+                else:
+                    matches = [pattern] if pattern in self.sources else []
+                if not matches:
+                    stale.append((feature, pattern))
+                missing.difference_update(matches)
+        self.assertEqual((sorted(missing), stale), ([], []))
+
+    def test_native_targets_and_suites_resolve(self):
+        for feature, entry in self.catalog.items():
+            for config in entry['web']:
+                self.assertTrue('clients/web/' + config in self.sources, (feature, config))
+            for test in entry['flutter']:
+                path = 'clients/flutter/' + test
+                if test.endswith('/'):
+                    self.assertTrue(any(p.startswith(path) and p.endswith('_test.dart') for p in self.sources), path)
+                else:
+                    self.assertTrue(path in self.sources, (feature, path))
+            for platform in ('android', 'ios'):
+                for target in native_targets(self.catalog, [feature], platform):
+                    self.assertTrue('clients/flutter/' + target in self.sources, (feature, target))
+
+    def test_renamed_or_new_source_requires_a_matching_scenario(self):
+        for source, expected in [('clients/web/src/authorization/permission_client.ts', 'admin'),
+                                 ('clients/flutter/lib/src/screens/admin_screen.dart', 'admin')]:
+            selected = covered_features([source], self.catalog)
+            self.assertIn(expected, selected)
+            validate_selection([source], self.catalog, selected)
+            with self.assertRaises(ValueError):
+                validate_selection([source], self.catalog, selected - {expected})
+            renamed = source.split('/src/')[0] + '/src/unassigned/' + source.rsplit('/', 1)[1]
+            with self.assertRaisesRegex(ValueError, 'Uncovered changes'):
+                validate_selection([source, renamed], self.catalog, set(self.catalog))
+
 
 if __name__ == '__main__': unittest.main()

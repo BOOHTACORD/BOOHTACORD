@@ -13,6 +13,12 @@ mixin ScreenCaptureState {
     return 'P${selected.resolution}_${selected.frameRate}';
   }
 
+  String get backgroundStopMessage =>
+      'Не удалось подтвердить остановку службы демонстрации Android. '
+      'Повторите остановку.';
+  bool backgroundStopPending = false;
+  bool retryBackgroundOnly = false;
+
   int manualQualityRevision = 0;
   bool captureRestartRequired = false;
   ScreenShareContentMode contentMode = ScreenShareContentMode.motion;

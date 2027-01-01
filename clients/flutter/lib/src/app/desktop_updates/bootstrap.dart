@@ -19,7 +19,10 @@ import '../../features/updates/desktop/staging.dart';
 import '../../features/updates/desktop/recovery.dart';
 import '../../features/updates/desktop/velopack.dart';
 
-Future<UpdateController> createNativeUpdateController(AppState state) async {
+Future<UpdateController> createNativeUpdateController(
+  AppState state,
+  bool Function() current,
+) async {
   final identity = await NativeUpdateIdentity.load();
   final api = UpdateApi(baseUrl: () => state.api.baseUrl);
   if (!Platform.isMacOS && !Platform.isWindows) {
@@ -46,7 +49,7 @@ Future<UpdateController> createNativeUpdateController(AppState state) async {
     state,
     checkpoint,
     installationNamespace: installation,
-  )..start();
+  );
   final native = Platform.isMacOS
       ? SparkleDesktopUpdater()
       : VelopackDesktopUpdater(root);
@@ -92,21 +95,28 @@ Future<UpdateController> createNativeUpdateController(AppState state) async {
       return false;
     }
   };
-  var scope = workspace.scope;
-  state.addListener(() {
-    if (scope != workspace.scope) {
-      scope = workspace.scope;
-      updates.invalidateScope();
-    }
-  });
-  if (native is SparkleDesktopUpdater) {
-    native.channel.setMethodCallHandler((call) async {
-      if (call.method == 'failed') {
-        await native.closeFeed();
-        await desktop.nativeFailed();
+  // Never publish listeners or a channel handler from a retired attempt.
+  UpdateController activate() {
+    if (!current()) return updates;
+    workspace.start();
+    var scope = workspace.scope;
+    state.addListener(() {
+      if (scope != workspace.scope) {
+        scope = workspace.scope;
+        updates.invalidateScope();
       }
     });
+    if (native is SparkleDesktopUpdater) {
+      native.channel.setMethodCallHandler((call) async {
+        if (call.method == 'failed') {
+          await native.closeFeed();
+          await desktop.nativeFailed();
+        }
+      });
+    }
+    return updates;
   }
+
   // The receipt is local and authenticated again; server reachability is not a
   // bootstrap signal. Account-scoped state is consumed only after sign-in.
   final journal = await store.readJournal();
@@ -134,9 +144,10 @@ Future<UpdateController> createNativeUpdateController(AppState state) async {
       );
       if (outcome?['status'] == 'rolledBack' ||
           outcome?['status'] == 'manualRecovery') {
+        if (!current()) return updates;
         await store.writeJournal({...journal, 'phase': outcome!['status']});
         desktop.recovered(rolledBack: outcome['status'] == 'rolledBack');
-        return updates;
+        return activate();
       }
       final verified = await trust.verify(
         envelope,
@@ -187,5 +198,5 @@ Future<UpdateController> createNativeUpdateController(AppState state) async {
       await desktop.nativeFailed(reason: 'bootstrap_identity');
     }
   }
-  return updates;
+  return activate();
 }

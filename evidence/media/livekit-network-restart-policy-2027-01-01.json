@@ -1,0 +1,16 @@
+{
+  "kind": "source-only-livekit-network-revalidation",
+  "observed_at": "2027-01-01",
+  "tested_base_commit": "48e38e1e4c21d0fcd7e7a7acfbc81c81e5085418",
+  "scope": "Issue #1052, process restart policy in the two Compose sources below.",
+  "static_review": "Six restart: unless-stopped additions only, for postgres, api, web, proxy, redis and livekit. No differences in images, exposed ports, media addresses, metrics, peers, credentials, mounts, health checks or one-shot tasks.",
+  "checks": {
+    "comparison": "Both preceding SHA-256 values match the LF-normalized base files. Removing only the six additions reproduces the original sources.",
+    "compose": "docker compose --env-file .env.example -f deploy/compose.yaml config --quiet and python -m unittest tools.verify.compose_layout.test_restart"
+  },
+  "limitations": "No host reboot, active call, production rollout or SFU continuity inferred. Independent local process checks are described in evidence/qa/2027-01-01-issue1043-local.md.",
+  "repository_artifacts": {
+    "deploy/livekit/compose.yaml": "sha256:2a947121ec1601fd0d1856682a47650433f63b6d757136e724f62e09613e64f7",
+    "deploy/compose.yaml": "sha256:59e0c2893dd6ead1464663f7348d28ab4e50c91bc01b2b9ac091f3355e0c1d24"
+  }
+}

@@ -2,6 +2,10 @@ part of 'controller.dart';
 
 extension RemoteNotificationStart on RemoteNotificationController {
   Future<void> start(String actor) async {
+    if (account != null) {
+      clearTap();
+      handledTaps.clear();
+    }
     epoch++;
     operation++;
     attentionTimer?.cancel();

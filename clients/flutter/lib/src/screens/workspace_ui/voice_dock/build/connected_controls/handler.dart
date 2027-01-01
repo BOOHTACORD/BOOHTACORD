@@ -15,6 +15,9 @@ extension VoiceDockConnectedControlsRenderer on WorkspaceVoiceDockContext {
           TargetPlatform.linux => true,
           _ => false,
         };
+    final retryStop = state.screen.backgroundStopPending;
+    final stopAction =
+        retryStop || state.screenSharePhase == ScreenSharePhase.sharing;
     final controls = <Widget>[
       if (compact &&
           state.usesTouchPushToTalk &&
@@ -75,17 +78,18 @@ extension VoiceDockConnectedControlsRenderer on WorkspaceVoiceDockContext {
       ),
       WorkspaceVoiceDockButton(
         compact: compact,
-        setupLauncher: state.screenSharePhase != ScreenSharePhase.sharing,
+        setupLauncher: !stopAction,
         tooltip: switch (state.screenSharePhase) {
           ScreenSharePhase.starting => 'Запускаем демонстрацию экрана…',
           ScreenSharePhase.stopping => 'Останавливаем демонстрацию…',
           ScreenSharePhase.sharing => 'Остановить демонстрацию экрана',
+          _ when retryStop => 'Повторить остановку демонстрации',
           _ => 'Начать демонстрацию экрана',
         },
-        icon: state.screenSharePhase == ScreenSharePhase.sharing
+        icon: stopAction
             ? Icons.stop_screen_share_outlined
             : Icons.screen_share_outlined,
-        danger: state.screenSharePhase == ScreenSharePhase.sharing,
+        danger: stopAction,
         enabled: switch (state.screenSharePhase) {
           ScreenSharePhase.starting || ScreenSharePhase.stopping => false,
           ScreenSharePhase.sharing => state.voicePhase != VoicePhase.leaving,
@@ -93,7 +97,7 @@ extension VoiceDockConnectedControlsRenderer on WorkspaceVoiceDockContext {
             state.voicePhase == VoicePhase.connected ||
                 state.voicePhase == VoicePhase.listener,
         },
-        onTap: state.screenSharePhase == ScreenSharePhase.sharing
+        onTap: stopAction
             ? state.stopScreenShare
             : () => unawaited(workspaceShowScreenShareSetup(context, state)),
       ),

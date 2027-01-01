@@ -140,12 +140,13 @@ class Issue785AndroidFlutterUplinkPairTest(unittest.TestCase):
             ],
         )
 
+    @patch('tools.qa.local_features.selection.os', SimpleNamespace(name='posix'))
     def test_pair_runner_builds_production_web_for_the_owned_loopback_origin(self):
         with patch('subprocess.run', return_value=SimpleNamespace(returncode=0)) as run:
             build_web_client('/repo', 'https://localhost:4810')
         run.assert_called_once()
         self.assertEqual(run.call_args.args[0], ['npm', 'run', 'build'])
-        self.assertEqual(str(run.call_args.kwargs['cwd']), '/repo/clients/web')
+        self.assertEqual(run.call_args.kwargs['cwd'].as_posix(), '/repo/clients/web')
         self.assertEqual(
             run.call_args.kwargs['env']['VITE_PUBLIC_ORIGIN'],
             'https://localhost:4810',

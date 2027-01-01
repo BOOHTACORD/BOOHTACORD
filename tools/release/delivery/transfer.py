@@ -23,7 +23,7 @@ DRIVER_PATHS = ('tools/release/archive', 'tools/release/bundle', 'tools/release/
 def install_response(raw):
     response = validate_response(raw)
     if response['status'] == 'FAIL':
-        raise ReportedFailure(response['phase'])
+        raise ReportedFailure(response['phase'], response.get('affected_sessions'))
     return response
 
 
@@ -74,8 +74,8 @@ class Transfer:
             return raw.decode().strip()
         with tempfile.TemporaryFile() as stream:
             header = ('set -euo pipefail\nnonce="$1"\n[[ "$nonce" =~ ^[0-9a-f]{32}$ ]]\n'
-                      'umask 077\nmkdir -m 700 -- "/tmp/voice-platform-delivery-$nonce"\n'
-                      "sudo -n bash -s <<'CURRENT'\n")
+                      'umask 077\nstage="/tmp/voice-platform-delivery-$nonce"\nmkdir -m 700 -- "$stage"\n'
+                      f': > "$stage/.transport-v1-{self.source}"\nsudo -n bash -s <<\'CURRENT\'\n')
             stream.write(header.encode() + (self.scripts/'current_revision.sh').read_bytes() + b'\nCURRENT\n')
             stream.seek(0)
             # The stage is created as the unprivileged SSH user, before root verification.

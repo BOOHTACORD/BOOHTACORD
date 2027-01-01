@@ -1,5 +1,10 @@
 {
   "components": [
+    {"id": "cmp.backend.support_attachment_repair", "paths": [
+      "backend/internal/support/bridge/repair.go",
+      "backend/internal/support/bridge/receive.go",
+      "backend/internal/support/bridge/publish.go"
+    ]},
     {"id": "cmp.web.support_contact", "source": {"parity_id": "support.pair-dm", "platform": "web"}},
     {"id": "cmp.flutter.support_contact", "source": {"parity_id": "support.pair-dm", "platform": "android"}},
     {"id": "cmp.web.support_consent", "source": {"parity_id": "product-support-public-github", "platform": "web"}},
@@ -29,7 +34,7 @@
       "target_revision": null,
       "behavior_revisions": [],
       "parity_ids": ["product-support-public-github"],
-      "components": ["cmp.web.support_consent", "cmp.flutter.support_consent"],
+      "components": ["cmp.web.support_consent", "cmp.flutter.support_consent", "cmp.backend.support_attachment_repair"],
       "platforms": {
         "web": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
         "windows": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},

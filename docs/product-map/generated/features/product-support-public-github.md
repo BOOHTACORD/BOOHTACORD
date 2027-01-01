@@ -18,5 +18,6 @@ ID: `product-support-public-github`
 
 ## Компоненты
 
+- cmp.backend.support\_attachment\_repair: [backend/internal/support/bridge/repair.go](../../../../backend/internal/support/bridge/repair.go), [backend/internal/support/bridge/receive.go](../../../../backend/internal/support/bridge/receive.go), [backend/internal/support/bridge/publish.go](../../../../backend/internal/support/bridge/publish.go)
 - cmp.flutter.support\_consent: [clients/flutter/lib/src/features/workspace/support/consent.dart](../../../../clients/flutter/lib/src/features/workspace/support/consent.dart)
 - cmp.web.support\_consent: [clients/web/src/support/SupportPublicationConsent.vue](../../../../clients/web/src/support/SupportPublicationConsent.vue)

@@ -15,7 +15,10 @@ import tempfile
 import time
 from pathlib import Path
 
-from tools.qa.critical_client_acceptance.stack import Stack
+from tools.qa.critical_client_acceptance.issue785_host import (
+    device_environment, docker_context, pair_stack, product_source, start_flutter_drive,
+)
+from tools.qa.local_features.selection import host_command
 from tools.qa.local_features.android_microphone import android_microphone_permission
 from tools.qa.local_features.native import verify_device
 
@@ -81,7 +84,7 @@ def build_web_client(root, public_origin):
     if public_origin != owned_origin:
         raise ValueError('Paired Android QA must build the browser client for its owned loopback origin')
     subprocess.run(
-        ['npm', 'run', 'build'],
+        host_command(['npm', 'run', 'build']),
         cwd=Path(root) / 'clients/web',
         env=dict(os.environ, VITE_PUBLIC_ORIGIN=public_origin),
         stdout=subprocess.DEVNULL,
@@ -96,7 +99,7 @@ def build_normal_product_apk(root, work):
     build_log = Path(work) / 'normal-product-apk-build.log'
     with build_log.open('w', encoding='utf8') as log:
         result = subprocess.run(
-            ['flutter', 'build', 'apk', '--debug', '--no-pub'],
+            host_command(['flutter', 'build', 'apk', '--debug', '--no-pub']),
             cwd=flutter_root,
             stdout=log,
             stderr=subprocess.STDOUT,
@@ -668,7 +671,7 @@ def main():
     root_out = root / '.out'
     root_out.mkdir(exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix='issue785-flutter-uplink-', dir=root_out))
-    stack = Stack(root, work)
+    stack = pair_stack(root, work)
     created_reverse = []
     receiver = None
     flutter = None
@@ -699,7 +702,7 @@ def main():
     normal_product_apk_sha256 = None
     try:
         os.environ.update({
-            'DOCKER_CONTEXT': 'colima-boohtacord-qa',
+            'DOCKER_CONTEXT': docker_context(),
             'BOOHTACORD_QA_EGRESS_PLATFORM': 'linux/amd64',
             'VITE_PUBLIC_ORIGIN': ORIGIN.removesuffix('/api/v1'),
             'QA_ORIGIN': ORIGIN.removesuffix('/api/v1'),
@@ -784,14 +787,7 @@ def main():
                     'integration_test/issue785_background_microphone_uplink_test.dart',
                     regrant=not bool(args.microphone_permission_revoke_after_seconds),
                 ):
-                    flutter = subprocess.Popen(
-                        flutter_args,
-                        cwd=root / 'clients/flutter',
-                        env=flutter_env,
-                        stdout=flutter_output,
-                        stderr=subprocess.STDOUT,
-                        text=True,
-                    )
+                    flutter = start_flutter_drive(root, flutter_args, flutter_env, flutter_output)
                     ready_deadline = time.monotonic() + 1200
                     while time.monotonic() < ready_deadline:
                         command = control_json(device)
@@ -1256,17 +1252,9 @@ def main():
             result = {
                 'status': 'PASS_SCOPED',
                 'issue': 785,
-                'source': {
-                    'working_tree_head': subprocess.check_output(
-                        ['git', 'rev-parse', 'HEAD'], cwd=root, text=True,
-                    ).strip(),
-                    'working_tree_clean_product_source': True,
-                },
+                'source': product_source(root),
                 'environment': {
-                    'runtime': 'Android 15 / API 35 AOSP ARM64 emulator',
-                    'avd': 'BOOHTACORD_QA_API35',
-                    'device': device,
-                    'physical_device': False,
+                    **device_environment(adb, device),
                     'publisher': 'Flutter Android microphone foreground service',
                     'receiver': 'Playwright Chromium listener-only participant',
                     'server': 'Owned disposable API/PostgreSQL/LiveKit QA stack',
@@ -1338,15 +1326,9 @@ def main():
         result = {
             'status': 'PASS_SCOPED',
             'issue': 785,
-            'source': {
-                'working_tree_head': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=True).strip(),
-                'working_tree_clean_product_source': True,
-            },
+            'source': product_source(root),
             'environment': {
-                'runtime': 'Android 15 / API 35 AOSP ARM64 emulator',
-                'avd': 'BOOHTACORD_QA_API35',
-                'device': device,
-                'physical_device': False,
+                **device_environment(adb, device),
                 'publisher': 'Flutter Android microphone foreground service',
                 'receiver': 'Playwright Chromium listener-only participant',
                 'server': 'Owned disposable API/PostgreSQL/LiveKit QA stack',

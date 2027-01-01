@@ -62,19 +62,20 @@ func NewHandlerWithRoster(authenticator sessionapi.Authenticator, revalidationIn
 		if maintenanceSub != nil {
 			defer maintenanceSub.Close()
 		}
-		writeContext, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		writeContext, cancel := context.WithTimeout(request.Context(), 5*time.Second)
 		defer cancel()
+		replayContext, stopReplay := replayBudget(writeContext)
+		defer stopReplay()
 		var replay []eventhub.Event
-		var replayReason string
-		var replayEpoch string
+		var replayReason, replayEpoch string
 		if request.URL.Query().Has("after") {
-			if !privateEventSessionValid(authenticator, cookie, subscription, observer) && events != nil {
+			if !privateEventSessionValid(writeContext, authenticator, cookie, subscription, observer) && events != nil {
 				finishHandshake(errHandshakeSession)
 				observeReconnectOutcome(observer, "rejected")
 				_ = connection.Close(websocket.StatusPolicyViolation, "session is no longer valid")
 				return
 			}
-			replay, replayReason, replayEpoch = loadReplay(writeContext, events, principal.AccountID, request.URL.Query().Get("after"))
+			replay, replayReason, replayEpoch = loadReplay(replayContext, events, principal.AccountID, request.URL.Query().Get("after"))
 			if replayReason == "" && !events.ContinuityAt(replayEpoch) {
 				replay, replayReason = nil, "replay_unavailable"
 			}
@@ -92,7 +93,7 @@ func NewHandlerWithRoster(authenticator sessionapi.Authenticator, revalidationIn
 		replayComplete := replayReason == ""
 		if replayReason == "" && len(replay) > 0 {
 			var connectionOpen bool
-			connectionOpen, replayComplete = writeAuthorizedReplay(writeContext, connection, authenticator, cookie, subscription, events, replayEpoch, replay, replayedIDs, newID, now, observer)
+			connectionOpen, replayComplete = writeAuthorizedReplay(writeContext, replayContext, connection, authenticator, cookie, subscription, events, replayEpoch, replay, replayedIDs, newID, now, observer)
 			if !connectionOpen {
 				return
 			}

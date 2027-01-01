@@ -16,7 +16,8 @@ class WriterPreflightTests(unittest.TestCase):
 
     def test_supported_writer_reaches_existing_guarded_rollout(self):
         with patch('tools.release.install.docker.docker', side_effect=[
-                json.dumps({'services': {'api': {'deploy': {'replicas': 1}}}}), 'one']), \
+                json.dumps({'services': {'api': {'deploy': {'replicas': 1},
+                                                 'image': 'voice-platform-api@sha256:' + 'a'*64}}}), 'one']), \
                 patch('tools.release.install.docker.subprocess.run') as rollout:
             deploy(Path('/retained'), {'components': {'api': {'index_digest': 'sha256:'+'a'*64}}})
             rollout.assert_called_once()

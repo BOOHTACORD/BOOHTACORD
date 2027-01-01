@@ -81,11 +81,15 @@ for (const density of ['compact', 'regular']) test('long navigation rows at doub
   await capture(page, info, 'short')
   await menu.press('Enter')
   await expect(page.getByTestId('result')).toContainText('menu:voice-0')
-  await page.evaluate(async () => {
+  const textTransitions = await page.evaluate(async () => {
     document.documentElement.style.fontSize = '200%'
+    const resizing = document.documentElement.getAnimations().some(
+      effect => effect instanceof CSSTransition && ['font-size', 'line-height'].includes(effect.transitionProperty))
     await document.fonts.ready
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    return resizing
   })
+  expect.soft(textTransitions).toBe(false)
   const nav = page.locator('.nav-content')
   await last.focus()
   await capture(page, info, 'end')

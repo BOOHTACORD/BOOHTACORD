@@ -25,7 +25,7 @@ type queued struct {
 	publication
 }
 
-func next(ctx context.Context, db *pgxpool.Pool) (queued, error) {
+func next(ctx context.Context, db *pgxpool.Pool, delayed []string) (queued, error) {
 	var job queued
 	err := db.QueryRow(ctx, `SELECT o.id::text,m.direct_message_id::text,m.author_id::text,o.body,o.notice_version
  FROM support_public_outbox o JOIN direct_message_messages m ON m.id=o.message_id
@@ -34,7 +34,8 @@ func next(ctx context.Context, db *pgxpool.Pool) (queued, error) {
  JOIN direct_messages dm ON dm.id=m.direct_message_id AND p.account_id IN(dm.participant_one_id,dm.participant_two_id)
  JOIN users u ON u.id=m.author_id AND u.blocked_at IS NULL
  WHERE o.delivered_at IS NULL AND o.cancelled_at IS NULL AND m.deleted_at IS NULL AND o.notice_version=p.notice_version
- ORDER BY o.created_at,o.id LIMIT 1`).Scan(&job.id, &job.dm, &job.UserID, &job.Body, &job.Consent)
+ AND NOT (m.direct_message_id = ANY($1::uuid[]))
+ ORDER BY o.created_at,o.id LIMIT 1`, delayed).Scan(&job.id, &job.dm, &job.UserID, &job.Body, &job.Consent)
 	if err != nil {
 		return queued{}, err
 	}

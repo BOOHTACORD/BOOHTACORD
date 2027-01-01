@@ -94,13 +94,20 @@ enable_maintenance_admission() {
 
 cleanup() {
   local status=$?
-  [[ -z "$temporary_env" ]] || rm -f "$temporary_env"
-  [[ -z "$temporary_compose" ]] || rm -f "$temporary_compose"
-  if [[ "$admission_enabled" -eq 1 ]] && ! disable_maintenance_admission; then
-    printf '%s\n' "Could not disable maintenance admission after a failed deployment." >&2
-    status=1
-  fi
   trap - EXIT
+  if [[ "$admission_enabled" -eq 1 ]]; then
+    printf 'Deployment failed (exit %d); restoring admission.\n' "$status" >&2
+    if disable_maintenance_admission; then
+      printf '%s\n' 'Maintenance admission disabled.' >&2
+    else
+      printf '%s\n' 'Could not disable maintenance admission after a failed deployment.' \
+        'Operator action required: check PostgreSQL and run maintenance-admission --disable.' >&2
+      if [[ "$status" -eq 0 ]]; then status=1; fi
+    fi
+  fi
+  # The disable command needs the same Compose files as the interrupted rollout.
+  [[ -z "$temporary_env" ]] || rm -f "$temporary_env" || status=1
+  [[ -z "$temporary_compose" ]] || rm -f "$temporary_compose" || status=1
   exit "$status"
 }
 trap cleanup EXIT

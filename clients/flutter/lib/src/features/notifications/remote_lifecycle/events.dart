@@ -9,53 +9,16 @@ extension RemoteNotificationEvents on RemoteNotificationController {
     );
     if (envelope == null) return;
     if (tap) {
+      if (handledTaps.contains(envelope.notificationRef) ||
+          _openingTap?.notificationRef == envelope.notificationRef) {
+        return;
+      }
       pendingTap = envelope;
       unawaited(openPending());
     } else if (foreground &&
         binding?['id'] == envelope.bindingRef &&
         binding?['generation'] == envelope.generation) {
       unawaited(foregroundNotice(envelope));
-    }
-  }
-
-  Future<void> openPending() async {
-    final envelope = pendingTap, port = api;
-    if (envelope == null || port == null || capability == null) return;
-    if (canNavigate?.call() == false) {
-      error = 'Завершите изменения в настройках и вернитесь к беседе, чтобы открыть уведомление.';
-      changed();
-      return;
-    }
-    if (binding?['id'] != envelope.bindingRef ||
-        binding?['generation'] != envelope.generation) {
-      error = 'Уведомление относится к другому профилю или больше недоступно. Войдите в нужный аккаунт и выберите сервер.';
-      changed();
-      return;
-    }
-    if (handledTaps.contains(envelope.notificationRef)) return;
-    pendingTap = null;
-    handledTaps.add(envelope.notificationRef);
-    if (handledTaps.length > 512) handledTaps.remove(handledTaps.first);
-    final version = epoch;
-    try {
-      final target = await port.checked(
-        'POST',
-        '/notification-references/resolve',
-        {'ref': envelope.notificationRef, 'generation': envelope.generation},
-      );
-      if (current(version)) {
-        if (canNavigate?.call() == false) {
-          handledTaps.remove(envelope.notificationRef);
-          pendingTap = envelope;
-          return;
-        }
-        await navigate?.call(target);
-      }
-    } catch (_) {
-      if (current(version)) {
-        error = 'Уведомление недоступно для текущего аккаунта.';
-        changed();
-      }
     }
   }
 

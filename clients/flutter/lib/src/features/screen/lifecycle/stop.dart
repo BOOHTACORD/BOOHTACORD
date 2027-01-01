@@ -43,7 +43,9 @@ extension ScreenShareStop on ScreenShareController {
     await release(stopSampling);
     changed();
     if (pending != null) await release(() => pending);
-    if (room != null && !wasIdle) await release(() => driver.stop(room));
+    if (room != null && !wasIdle && !retryBackgroundOnly) {
+      await release(() => driver.stop(room));
+    }
     if (track != null) {
       await release(() async {
         try {
@@ -54,7 +56,14 @@ extension ScreenShareStop on ScreenShareController {
         }
       });
     }
-    await release(driver.disableBackground);
+    try {
+      await driver.disableBackground();
+      backgroundStopPending = retryBackgroundOnly = false;
+    } catch (cause) {
+      backgroundStopPending = true;
+      retryBackgroundOnly = firstFailure == null;
+      firstFailure ??= cause;
+    }
     final cause = firstFailure;
     if (cause == null) {
       if (expected != revision) return;
@@ -68,7 +77,9 @@ extension ScreenShareStop on ScreenShareController {
       );
       if (expected != revision) return;
       phase = ScreenSharePhase.error;
-      error = 'Не удалось подтвердить остановку демонстрации. Проверьте состояние показа перед новым запуском.';
+      error = backgroundStopPending
+          ? backgroundStopMessage
+          : 'Не удалось подтвердить остановку демонстрации. Проверьте состояние показа перед новым запуском.';
     }
     changed();
   }

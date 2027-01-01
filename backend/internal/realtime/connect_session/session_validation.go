@@ -20,11 +20,11 @@ func isPrivateDirectMessageEvent(kind string) bool {
 	}
 }
 
-func privateEventSessionValid(authenticator sessionapi.Authenticator, cookie *http.Cookie, subscription *eventhub.Subscription, observers ...ConnectionObserver) bool {
+func privateEventSessionValid(parent context.Context, authenticator sessionapi.Authenticator, cookie *http.Cookie, subscription *eventhub.Subscription, observers ...ConnectionObserver) bool {
 	if authenticator == nil || cookie == nil || subscription == nil || subscription.AccountID() == "" {
 		return false
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	ctx, cancel := context.WithTimeout(parent, 5*time.Second)
 	defer cancel()
 	started := time.Now()
 	principal, err := authenticator.Authenticate(ctx, cookie.Value)

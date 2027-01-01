@@ -22,6 +22,7 @@ services:
     restart: "no"
 
   postgres:
+    restart: unless-stopped
     image: postgres:17.6-alpine
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-voice_platform}
@@ -38,6 +39,7 @@ services:
     logging: *json-log-rotation
 
   api:
+    restart: unless-stopped
     image: ${API_IMAGE:?set API_IMAGE to a pinned image reference in .env}
     deploy:
       replicas: 1
@@ -71,11 +73,13 @@ services:
     logging: *json-log-rotation
 
   web:
+    restart: unless-stopped
     image: ${WEB_IMAGE:?set WEB_IMAGE to a pinned image reference in .env}
     networks: [private]
     logging: *json-log-rotation
 
   proxy:
+    restart: unless-stopped
     image: caddy:2.10.0-alpine
     environment:
       PUBLIC_HOST: ${PUBLIC_HOST:?set PUBLIC_HOST in .env}

@@ -8,11 +8,12 @@ void MicrophoneControls::Initialize(int rate, int channels) {
 }
 void MicrophoneControls::Configure(float threshold, float percent, bool vad, bool agc, bool enabled) {
   threshold_.store(std::isfinite(threshold) ? std::clamp(threshold, -70.f, -20.f) : -50.f);
-  percent_.store(std::isfinite(percent) ? std::clamp(percent, 0.f, 200.f) : 100.f);
-  agc_.store(agc);
+  const float gain = agc || !std::isfinite(percent) ? 100.f : std::clamp(percent, 0.f, 200.f);
+  const bool was_silent = effective_percent_.exchange(gain) == 0;
+  const bool crossed_zero = was_silent != (gain == 0);
   const bool mode_changed = vad_.exchange(vad) != vad;
   const bool enable_changed = enabled_.exchange(enabled) != enabled;
-  if (mode_changed || enable_changed) Reset();
+  if (mode_changed || enable_changed || (vad && crossed_zero)) Reset();
 }
 void MicrophoneControls::Reset() {
   generation_.fetch_add(1); applied_.store(false);
@@ -48,8 +49,15 @@ void MicrophoneControls::Process(float* pcm, int frames, int capacity) {
   if (db >= threshold_.load() - (gate_ ? 6 : 0)) { gate_ = true; hold_ = rate / 5; }
   else { hold_ = std::max(0, hold_ - frames); if (!hold_) gate_ = false; }
   const bool vad = vad_.load();
-  const float target = agc_.load() ? 1 : percent_.load() / 100;
-  if (target == 0) gain_ = 0;
+  // Keep the input meter live, but never put a muted sample in the VAD pre-roll.
+  const float target = effective_percent_.load() / 100;
+  if (target == 0) {
+    gain_ = 0;
+    std::fill_n(pcm, frames, 0.f);
+    open_.store(false);
+    applied_.store(generation == generation_.load());
+    return;
+  }
   const float step = 100.f / rate;
 #if defined(_WIN32)
   const float gate_step = (gate_ ? 200.f : -20.f) / rate;
@@ -58,7 +66,10 @@ void MicrophoneControls::Process(float* pcm, int frames, int capacity) {
   bool clipped = false;
   for (int i = 0; i < frames; ++i) {
     const float sample = pcm[i], delayed = delay_[index_];
-    delay_[index_] = sample; index_ = (index_ + 1) % delay_length;
+    if (vad) {
+      delay_[index_] = sample;
+      index_ = (index_ + 1) % delay_length;
+    }
     gain_ += std::clamp(target - gain_, -step, step);
 #if defined(_WIN32)
     if (vad) gate_gain_ = std::clamp(gate_gain_ + gate_step, 0.f, 1.f);

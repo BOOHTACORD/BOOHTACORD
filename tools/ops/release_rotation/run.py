@@ -28,12 +28,15 @@ def containers():
     for item in items:item['mounts']=sorted(item['mounts'],key=lambda mount:json.dumps(mount,sort_keys=True))
     return sorted(items,key=lambda item:item['id'])
 
-def image_inventory():
+def image_inventory(rows):
+    expected = {ref for row in rows for ref in policy.references(row)}
     images={}
     for line in docker('image','ls','--digests','--no-trunc','--format','{{json .}}').splitlines():
         row=json.loads(line)
-        if row['Repository'] in ('voice-platform-api','voice-platform-web') and re.fullmatch('sha256:[a-f0-9]{64}',row['Digest']):
-            images[row['Repository']+'@'+row['Digest']]=row['ID']
+        ref = row['Repository'] + '@' + row['Digest']
+        if ref in expected:
+            require(ref not in images or images[ref] == row['ID'], 'Conflicting release image IDs')
+            images[ref] = row['ID']
     return images
 
 def linked_releases(items):
@@ -62,18 +65,16 @@ def locked_plan():
     require(mount.is_absolute() and mount.is_dir(),'Attachment volume is unavailable')
     docker_root=Path(docker('info','--format','{{.DockerRootDir}}'))
     require(os.stat(mount).st_dev==os.stat(RELEASE_ROOT).st_dev==os.stat(docker_root).st_dev,'Release, Docker and attachment filesystems differ')
-    before=containers();sources=[]
-    for service in ('api','web'):
-        active=[c for c in before if c['project']=='voice-platform' and c['service']==service and c['status']=='running']
-        require(len(active)==1 and re.fullmatch('[a-f0-9]{40}',active[0]['revision'] or ''),'One source-labelled running service is required')
-        sources.append(active[0]['revision'])
-    require(sources[0]==sources[1],'API and web sources differ')
-    current=sources[0];previous=catalog.previous(RELEASE_ROOT,current)
-    rows=catalog.inventory(RELEASE_ROOT,PUBLIC_KEY)
-    keep=policy.retained(rows,current,previous,linked_releases(before))
-    # Confirm every kept release still has both complete archives for reinstall/rollback.
-    require(all(len(r['archives'])==2 for r in rows if r['revision'] in keep),'A retained release archive is unavailable')
-    images=image_inventory()
+    before = containers()
+    current = policy.running_source(before, 'api')
+    previous = catalog.previous(RELEASE_ROOT, current)
+    rows = catalog.inventory(RELEASE_ROOT, PUBLIC_KEY)
+    keep = policy.retained(rows, current, previous, linked_releases(before))
+    active = next(row for row in rows if row['revision'] == current)
+    for service in active['manifest']['components']:
+        require(policy.running_source(before, service) == current, 'Running component sources differ')
+    images = image_inventory(rows)
+    policy.complete(rows, keep, images)
     candidates=policy.image_candidates(rows,keep,images,{c['image'] for c in before})
     obsolete=[r for r in rows if r['revision'] not in keep]
     receipt={'schema_version':1,'kind':'release-artifact-rotation','status':'PLAN','observed_at':datetime.now(timezone.utc).isoformat(),

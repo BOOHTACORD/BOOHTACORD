@@ -1,4 +1,5 @@
 import '../test/support/voice_attempt_fixture.dart';
+
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
@@ -105,9 +106,20 @@ void main() {
     // ADR-029: a fresh installation defaults to the product support peer.
     // Opening the chat cannot publish anything before explicit consent.
     await tester.tap(find.byTooltip('Помощь и обратная связь'));
-    for (var attempt = 0; attempt < 120 && state.supportOpening; attempt++) {
-      await tester.pump(const Duration(milliseconds: 250));
-    }
+    // The conversation can mount behind the drawer while openSupport awaits
+    // the server. Wait for the user action to be reachable before capture.
+    final consent = find
+        .widgetWithText(FilledButton, 'Согласен на публикацию')
+        .hitTestable();
+    final closeNavigation = find.byTooltip('Закрыть навигацию').hitTestable();
+    await waitFor(
+      tester,
+      () =>
+          !state.supportOpening &&
+          state.selectedDirectMessage != null &&
+          closeNavigation.evaluate().isEmpty &&
+          consent.evaluate().isNotEmpty,
+    );
     await tester.pumpAndSettle();
     expect(state.supportAvailable, isTrue);
     expect(state.supportContact.product, isTrue);
@@ -115,6 +127,8 @@ void main() {
     expect(find.text('Согласен на публикацию'), findsOneWidget);
     expect(state.selectedDirectMessage, isNotNull);
     expect(find.textContaining('общедоступны'), findsOneWidget);
+    expect(consent, findsOneWidget);
+    expect(tester.widget<FilledButton>(consent).onPressed, isNotNull);
     await binding.takeScreenshot('native-public-support-default');
     await tester.pumpAndSettle();
     expect(find.byTooltip('Закрыть навигацию').hitTestable(), findsNothing);

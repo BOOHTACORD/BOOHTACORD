@@ -17,7 +17,9 @@ import time
 import wave
 from pathlib import Path
 
-from tools.qa.critical_client_acceptance.stack import Stack
+from tools.qa.critical_client_acceptance.issue785_host import (
+    device_environment, docker_context, pair_stack, start_flutter_drive,
+)
 from tools.qa.local_features.native import verify_device
 
 
@@ -127,7 +129,7 @@ def main():
     root_out = root / '.out'
     root_out.mkdir(exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix='issue785-flutter-pair-', dir=root_out))
-    stack = Stack(root, work)
+    stack = pair_stack(root, work)
     created_reverse = []
     node = None
     flutter = None
@@ -140,7 +142,7 @@ def main():
     result_file = None
     try:
         os.environ.update({
-            'DOCKER_CONTEXT': 'colima-boohtacord-qa',
+            'DOCKER_CONTEXT': docker_context(),
             'BOOHTACORD_QA_EGRESS_PLATFORM': 'linux/amd64',
             'VITE_PUBLIC_ORIGIN': ORIGIN.removesuffix('/api/v1'),
             'QA_ORIGIN': ORIGIN.removesuffix('/api/v1'),
@@ -201,14 +203,7 @@ def main():
                 '-d', device, '--dart-define-from-file', str(defines),
             ]
             with flutter_log.open('w', encoding='utf8') as flutter_output:
-                flutter = subprocess.Popen(
-                    flutter_args,
-                    cwd=root / 'clients/flutter',
-                    env=flutter_env,
-                    stdout=flutter_output,
-                    stderr=subprocess.STDOUT,
-                    text=True,
-                )
+                flutter = start_flutter_drive(root, flutter_args, flutter_env, flutter_output)
                 ready_deadline = time.monotonic() + 1200
                 while time.monotonic() < ready_deadline:
                     command = control_json(device)
@@ -340,10 +335,7 @@ def main():
             'status': 'PASS_SCOPED',
             'issue': 785,
             'environment': {
-                'runtime': 'Android 15 / API 35 AOSP ARM64 emulator',
-                'avd': 'BOOHTACORD_QA_API35',
-                'device': device,
-                'physical_device': False,
+                **device_environment(adb, device),
                 'receiver': 'Flutter Android listener-only client',
                 'sender': 'Playwright Chromium with synthetic microphone input',
                 'server': 'Owned disposable API/PostgreSQL/LiveKit QA stack',

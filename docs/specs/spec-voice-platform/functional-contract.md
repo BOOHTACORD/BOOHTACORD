@@ -35,7 +35,8 @@ All public REST routes are under `/api/v1`; JSON errors use `{ error: { code, me
 2. Registration and login are accepted only while maintenance and bootstrap rules allow them. Login returns no token JSON; it sets a secure HTTP-only cookie.
 3. The client calls `GET /auth/session`, then reads the authorised topology and history. It cannot infer rights from stale client data.
 4. To send a message, the client creates one UUID `client_message_id` and reuses it only for an uncertain retry. To edit, it uses the latest message revision; `409` means refresh before a new explicit edit.
-5. To start a DM, the client selects a candidate then calls the canonical open-DM command. It advances a read cursor only for a visibly selected foreground message.
+5. To start a DM, the client selects a candidate then calls the canonical open-DM command. In Web, TEXT and DM open at the latest messages or a saved position. The reader scrolls back manually, without an unread banner or automatic jump. Unread counts stay in navigation.
+6. In Web, only the active conversation on a visible page can advance the caller's cursor. When `first_unread_message_id` is known, that row must intersect the viewport before advancing to the newest visible server message. Scrolling back never moves the cursor backwards. See [the owner's reading decision](../../requirements/amendments.md#решения-владельца-от-2027-01-01).
 
 ### Administrator
 
@@ -46,11 +47,11 @@ All public REST routes are under `/api/v1`; JSON errors use `{ error: { code, me
 
 ### Voice and screen participant
 
-1. On an explicit join action, the client acquires a voice lease. The browser presents a visible transfer decision for a second active lease. In the mobile Flutter client, tapping a specific voice channel also authorizes one automatic transfer attempt after `ACTIVE_VOICE_LEASE`, as defined by [ADR-012](../../adr/ADR-012-mobile-voice-direct-entry.md).
+1. In Web and mobile Flutter, explicitly choosing a voice channel to join authorizes one transfer attempt on conflict without a second prompt. Web shows transfer progress and preserves the selected listener or microphone mode. If the attempt fails, the client displays the error and waits for another user action. [ADR-012](../../adr/ADR-012-mobile-voice-direct-entry.md) defines the client-specific conflicts.
 2. The client obtains a credential immediately before LiveKit join and keeps token/url only in memory.
 3. Microphone and screen permissions are requested only from user actions. Permission denial can leave a listener connected where the SDK allows it.
 4. The viewer subscribes to only one chosen remote screen source; remote room voice remains separately attached. Deafen mutes local playout and local microphone without stopping a local screen share.
-5. Leave, kick/ban, revoke, channel closure, logout or account/session loss stop the lifecycle and automatic return. Unexpected transport exhaustion may recover the same channel intent through normal current-session admission with fresh credentials and transfer=false; cancellation/generation fences prevent stale return. Mute/deafen persist, released PTT stays released, and screen capture may require a new action. See [voice lifecycle](../../architecture/voice-media-realtime.md).
+5. Leave, kick/ban, revoke, channel closure, logout or account/session loss stop the lifecycle and automatic return. Unexpected transport exhaustion may recover the same channel intent through normal current-session admission with fresh credentials and `transfer: false`. Recovery cannot take another tab’s media controller or another device’s lease. Cancellation and generation checks prevent stale return. Mute/deafen persist, released PTT stays released, and screen capture may require a new action. See [voice lifecycle](../../architecture/voice-media-realtime.md).
 
 ## Compatibility, error and retry rules
 

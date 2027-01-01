@@ -1,17 +1,44 @@
 """Fail closed when the operator map loses a flow or its exact source baseline."""
+import json
+import re
 from pathlib import Path
 from .anchors import ANCHORS, FORBIDDEN
 
 DOCUMENT = "docs/operations/oncall-integrations.md"
 FLOWS = {"PostgreSQL", "RoomService", "LiveKit/TURN", "Caddy/admission", "OTLP/Tempo", "Attachments", "Realtime/WebSocket"}
 REQUIRED = (
-    "POC-03: BLOCKED", "Production outage matrix: NOT_RUN", "200 ready", "503 degraded",
+    "fsync без отдельного предела", "Production outage matrix: NOT_RUN", "200 ready", "503 degraded",
     "ADMINISTRATOR", "no-store", "liveness", "не доказывает", "не настроен", "ACL",
 )
 
 
-def validate_document(text):
-    errors, found = [], []
+def poc_results(text, root):
+    rows = [line for line in text.splitlines() if line.startswith("- POC-03")]
+    if len(rows) < 2:
+        return ["missing POC-03 history"]
+    errors = []
+    for row in rows:
+        match = re.fullmatch(
+            r"- POC-03 · (\d{4}-\d{2}-\d{2}) · ([A-Z_]+) · `([a-f0-9]{8,40})` · "
+            r"\[протокол\]\(\.\./\.\./(evidence/poc-03/[\w.-]+\.json)\) · (.{15,})", row)
+        if not match:
+            errors.append("missing POC-03 receipt, date, revision or scope")
+            continue
+        date, status, revision, path, scope = match.groups()
+        try:
+            receipt = json.loads((root / path).read_text(encoding="utf-8"))
+            observed = receipt.get("observed_at") or receipt.get("started_at", "")
+            source = receipt.get("source_commit") or receipt.get("source", "")
+            if (receipt.get("status") != status or date != observed[:10] or not source.startswith(revision)
+                    or (receipt.get("issue") == 59 and "два браузерных клиента" not in scope)):
+                errors.append("POC-03 result differs from receipt")
+        except (OSError, ValueError):
+            errors.append("unavailable POC-03 receipt")
+    return errors
+
+
+def validate_document(text, root=Path(__file__).resolve().parents[3]):
+    errors, found = poc_results(text, root), []
     rows = [line for line in text.splitlines() if line.startswith("| ")]
     for row in rows:
         cells = [cell.strip() for cell in row.strip("|").split("|")]
@@ -32,7 +59,7 @@ def validate_document(text):
 
 
 def validate(root):
-    errors = validate_document((root / DOCUMENT).read_text(encoding="utf-8"))
+    errors = validate_document((root / DOCUMENT).read_text(encoding="utf-8"), root)
     sources = {}
     for path in {*(path for path, _, _ in ANCHORS), *(path for path, _ in FORBIDDEN)}:
         try:
