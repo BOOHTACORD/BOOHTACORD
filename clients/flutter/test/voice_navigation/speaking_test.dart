@@ -14,7 +14,7 @@ void main() {
     ui.expectRings(t);
     ui.local.changes.value = true;
     await t.pump();
-    await ui.capture(t, 'self');
+    await ui.expectPaintedRing(t, self: true);
     ui.expectRings(t, self: true);
     expect(t.getCenter(find.text('Вы')), position);
     ui.peer.isSpeaking = true;
@@ -22,7 +22,7 @@ void main() {
     ui.expectRings(t, self: true, remote: true);
     ui.local.changes.value = false;
     await t.pump();
-    await ui.capture(t, 'remote');
+    await ui.expectPaintedRing(t, self: false);
     ui.expectRings(t, remote: true);
     ui.peer.mic.muted = true;
     await ui.show(t);
