@@ -17,7 +17,6 @@ import 'package:window_manager/window_manager.dart';
 import 'package:screen_retriever/screen_retriever.dart';
 import 'package:boohtacord_desktop/src/features/updates/restore/window_bounds.dart';
 
-import 'package:boohtacord_desktop/src/app.dart';
 import 'package:boohtacord_desktop/src/app_state.dart';
 import 'package:boohtacord_desktop/src/features/screen/setup/open_dialog/dialog.dart';
 import 'package:boohtacord_desktop/src/features/screen/setup/open_dialog/footer.dart';
@@ -28,6 +27,7 @@ import 'screen_setup_controls.dart';
 import 'screen_setup_launchers.dart';
 import 'desktop_updates/native_app.dart' as native;
 import 'desktop_updates/windows_app.dart' show Journey, until, require;
+import 'desktop_updates/workspace_mount.dart';
 
 // Capture the complete rendered view, including the modal overlay. The first
 // route's RepaintBoundary would omit a dialog displayed above that route.
@@ -152,9 +152,7 @@ Future<void> main() async {
     final qa = ScreenSetupJourney(output);
     journey = qa;
     await until(
-      () =>
-          find.byType(BoohtacordApp).evaluate().isNotEmpty &&
-          qa.state.phase == AppPhase.ready,
+      () => workspaceMounted && qa.state.phase == AppPhase.ready,
       'workspace_not_ready',
     );
     final displays = await screenRetriever.getAllDisplays();

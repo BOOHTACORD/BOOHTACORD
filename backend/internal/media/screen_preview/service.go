@@ -100,30 +100,6 @@ func (Service) Upload(context.Context, Principal, string, string, uint64, []byte
 	return ErrServerManaged
 }
 
-func (service Service) Invalidate(ctx context.Context, principal Principal, leaseID, generationID string) error {
-	if !validID(leaseID) || !validID(generationID) {
-		return ErrInvalidInput
-	}
-	if _, err := service.authority.AuthorizeUploader(ctx, principal, leaseID); err != nil {
-		return err
-	}
-	trackSID, err := service.store.Track(leaseID, generationID)
-	if err != nil {
-		return err
-	}
-	if err := service.store.Invalidate(leaseID, generationID); err != nil {
-		return err
-	}
-	stopErr := service.capturer.Stop(ctx, leaseID, generationID, trackSID)
-	if service.hints != nil {
-		service.hints.Invalidated(ctx, leaseID, generationID)
-	}
-	if stopErr != nil {
-		return ErrUnavailable
-	}
-	return nil
-}
-
 func validID(value string) bool { return uuid.Validate(value) == nil }
 
 func publicationError(err error) error {

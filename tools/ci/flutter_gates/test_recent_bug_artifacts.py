@@ -18,6 +18,7 @@ class RecentBugCaptureTests(unittest.TestCase):
             for phase in ('joining', 'listener', 'reconnecting')
         )
         required.update({
+            'android-stop-retry.png', 'startup-retry.png', 'notification-retry.png',
             'actions-tree.png', 'actions-card.png', 'actions-viewer.png',
             'actions-members.png', 'actions-large.png', 'closure.png',
             'volume-initial.png', 'volume-muted.png', 'volume-restored.png', 'volume-warning.png',

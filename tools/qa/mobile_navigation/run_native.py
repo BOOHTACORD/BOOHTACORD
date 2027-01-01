@@ -12,6 +12,7 @@ import time
 from pathlib import Path
 from .stack import Stack
 from tools.qa.local_features.native import verify_device
+from tools.qa.local_features.native_environment import colima_native_environment
 from tools.qa.local_features.process import run_owned
 
 
@@ -39,12 +40,10 @@ def remove_reverses(device, created):
     return errors
 
 
+@colima_native_environment()
 def execute(args, output):
     root=Path(__file__).resolve().parents[3]
     flutter=Path('/private/tmp/boohtacord-qa292-flutter')
-    sdk='/opt/homebrew/share/android-commandlinetools'
-    os.environ.update(ANDROID_HOME=sdk,ANDROID_SDK_ROOT=sdk,JAVA_HOME='/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home',DOCKER_CONTEXT='colima-boohtacord-qa')
-    os.environ['PATH']=sdk+'/platform-tools:/opt/homebrew/bin:'+os.environ.get('PATH','')
     device=args.device or ('emulator-5556' if args.platform=='android' else '82C26E13-0F1F-43F9-AF27-866DC22C2456')
     verify_device(args.platform,device)
     candidate=subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip()
