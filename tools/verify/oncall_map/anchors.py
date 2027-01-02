@@ -10,7 +10,7 @@ ANCHORS = (
     ("backend/internal/media/dispatch_voice_sfu_revocation/worker.go", "dispatchBatchLimit = 100", "batch 100"),
     ("backend/internal/media/dispatch_voice_sfu_revocation/repository.go", "interval '15 seconds'", "retry 15 s"),
     ("backend/internal/media/dispatch_voice_sfu_revocation/repository.go", "interval '30 seconds'", "claim 30 s"),
-    ("backend/internal/media/dispatch_voice_sfu_revocation/worker/worker.go", "periodic.Start(parent, 15*time.Second", "worker 15 s"),
+    ("backend/internal/media/dispatch_voice_sfu_revocation/worker/worker.go", "periodic.Start(parent, time.Second,", "worker 1 s"),
     ("backend/internal/observability/observe_dependencies/probe.go", "context.WithTimeout(parent, 3*time.Second)", "dependency probe 3 s"),
     ("backend/internal/observability/observe_dependencies/probe.go", "periodic.Start(ctx, 15*time.Second", "probe interval 15 s"),
     ("clients/web/src/voice/connection_deadline.ts", "mediaConnectionTimeoutMs = 20_000", "Web connect 20 s"),

@@ -18,7 +18,10 @@ type Observer interface {
 }
 
 func Start(parent context.Context, dispatcher dispatchvoicesfurevocation.Dispatcher, observer Observer) *periodic.Worker {
-	return periodic.Start(parent, 15*time.Second, func(ctx context.Context) { Attempt(ctx, dispatcher, observer) })
+	// A client without a realtime socket can still receive media until the
+	// SFU removes it. Poll fresh work promptly. The repository separately
+	// enforces next_attempt_at for removals that need a retry.
+	return periodic.Start(parent, time.Second, func(ctx context.Context) { Attempt(ctx, dispatcher, observer) })
 }
 
 func Attempt(context context.Context, dispatcher dispatchvoicesfurevocation.Dispatcher, observer Observer) {
