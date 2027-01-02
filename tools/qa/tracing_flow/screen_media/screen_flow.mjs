@@ -65,7 +65,7 @@ try {
     const responses = []
     joins.push(requests)
     exports.push(observeTerminals(page, page === admin
-      ? ['voice.join', 'screen.share.start', 'screen.share.stop'] : ['voice.join', 'screen.view', ...(recover ? ['voice.reconnect'] : []), ...(retryFirstFrame ? ['screen.view.timeout'] : [])]))
+      ? ['voice.join', 'screen.share.start', 'screen.share.stop'] : ['voice.join', 'screen.view', ...(recover ? ['voice.reconnect', 'screen.view.recovered'] : []), ...(retryFirstFrame ? ['screen.view.timeout'] : [])]))
     page.on('response', r => {
       const url = new URL(r.url())
       if (url.origin !== origin || r.request().method() !== 'POST') return
@@ -88,11 +88,18 @@ try {
 
   for (const page of [admin, member]) await expect.poll(() => connected(page), { timeout: 22000 }).toBe(true)
   stage = 'screen'
-  const result = await screenJourney(admin, member, value => { stage = value }, reconnect,
+  const recoverViewer = reconnect && (async mark => {
+    stage = 'initial-view-relay'
+    await exports[1].beginRecovery()
+    return reconnect(mark)
+  })
+  const result = await screenJourney(admin, member, value => { stage = value }, recoverViewer,
     retryFirstFrame ? () => exports[1].seen('screen.view.timeout') : undefined)
   stage = 'relay'
-  const terminals = await Promise.all(exports.map(read => read()))
+  if (Boolean(result.recovered) !== recover) throw new Error('unexpected recovery state')
+  await Promise.all(exports.map(read => read()))
   for (const page of [admin, member]) expect(await connected(page)).toBe(true)
+  const terminals = exports.map(read => read.snapshot())
   if (process.stdout.isTTY) throw new Error('private pipe required')
   process.stdout.write(JSON.stringify({ users: [actor, target], joins, terminals, ...result }))
 } catch {

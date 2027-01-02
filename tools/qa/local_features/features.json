@@ -5858,6 +5858,14 @@
       "test/updates/desktop/coordinator_test.dart"
     ],
     "acceptance": {
+      "issue61_export_pressure": {
+        "focused": [
+          "clients/web/src/telemetry/export_session/pressure.spec.ts",
+          "clients/web/src/telemetry/export_session/processor.spec.ts"
+        ],
+        "runtime": "tools/qa/tracing_flow/README.md",
+        "scope": "Web trace export under sustained activity. Drain up to four batches of 16 per tick on prompt first-try receipts. Suppress extra batches for a minute after HTTP 429. Verify account boundaries, rejection, retries, message delivery and screen switching. No UI, native client, protocol, quota or queue limit changes."
+      },
       "issue781_relay_redirect": {
         "focused": [
           "clients/flutter/test/client_telemetry_relay_test.dart"
@@ -6046,6 +6054,7 @@
       }
     ],
     "parity_review": {
+      "issue61_export_pressure": "Web-only scheduling of existing authenticated trace batches for D8. Keep the 128-span bound and the same per-request timeout, retry count, redaction and session checks. Native export cadence is unchanged. Record local relay and Tempo checks separately from release acceptance.",
       "audit_1043": "#1056 preserves the Flutter manual reconnect cause when a previous socket fails. Verify Android and iOS independently without message or session identifiers. Web reporting unchanged.",
       "issue1034_intervals": "Web and native clients distinguish profile, captured, encoded and sent FPS. Retain absent values when counters are unsupported and omit raw track identifiers.",
       "desktop_acceptance_20261228": "Flutter trace relay requires a current session and rejects redirects. Check native lifecycle expiry and isolated export. Web ingest schema and server authentication are unchanged.",

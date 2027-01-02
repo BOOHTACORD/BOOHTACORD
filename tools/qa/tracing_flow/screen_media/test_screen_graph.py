@@ -50,10 +50,11 @@ class ScreenGraph(unittest.TestCase):
     def test_graph(self):
         self.verify()
 
-    def test_reconnect(self):
+    def test_reconnect_requires_a_distinct_recovered_view(self):
         self.receipt['recovered'] = dict(frames=5)
         self.make_trace(1, RECONNECT)
-        self.verify()
+        with self.assertRaisesRegex(ValueError, 'missing-recovered-view'):
+            self.verify()
 
     def test_join_cannot_replace_reconnect(self):
         self.receipt['recovered'] = dict(frames=5)

@@ -14,9 +14,9 @@ const probe = (status = 'ready', reason?: string) => ({
 // The degraded body is a successful, useful answer: the SFU probe fails with a bounded reason
 // while the rest stays ready. The age offset lets a spec serve a stale first answer that the
 // monitor must re-read instead of trusting.
-export const readinessBody = (degraded = false, ageMs = 0): string => JSON.stringify({
+export const readinessBody = (degraded = false, ageMs = 0, now = Date.now()): string => JSON.stringify({
   status: degraded ? 'degraded' : 'ready',
-  checked_at: new Date(Date.now() - ageMs).toISOString(),
+  checked_at: new Date(now - ageMs).toISOString(),
   database: probe(), sfu: degraded ? probe('failed', 'sfu_unavailable') : probe(), storage: probe(),
 })
 
