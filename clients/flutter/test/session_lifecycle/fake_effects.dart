@@ -10,6 +10,8 @@ SessionEffects effects({
   Future<void> Function()? ready,
   void Function()? invalidate,
   Future<void> Function()? resume,
+  Future<void> Function()? beforeServerChange,
+  Future<void> Function()? clearServer,
 }) => SessionEffects(
   invalidateOperations: invalidate,
   resume: resume,
@@ -20,8 +22,8 @@ SessionEffects effects({
   closeRealtime: () async {},
   clearAccount: clear ?? () async {},
   expireAccount: () async {},
-  beforeServerChange: () {},
-  clearServer: () async {},
+  beforeServerChange: beforeServerChange ?? () {},
+  clearServer: clearServer ?? () async {},
   error: error ?? (_) {},
   message: (cause) => cause is ApiFailure ? cause.message : cause.toString(),
 );

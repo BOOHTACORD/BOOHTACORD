@@ -23,6 +23,9 @@
       "clients/flutter/lib/main.dart",
       "clients/flutter/lib/src/app/desktop_updates/bootstrap.dart",
       "clients/flutter/packages/flutter_webrtc/lib/src/native/utils.dart",
+      "clients/flutter/lib/src/app/session_access/session.dart",
+      "clients/flutter/test/session_lifecycle/fake_effects.dart",
+      "clients/flutter/test/session_lifecycle/server_address*.dart",
       "clients/flutter/test/session_lifecycle/native_startup_test.dart",
       "clients/flutter/lib/src/core/session/*",
       "backend/internal/identity/session/*",
@@ -56,6 +59,10 @@
       "test/auth_capacity_test.dart",
       "test/auth_screen_test.dart",
       "test/auth_rate_limit_test.dart",
+      "test/session_cookie_origin_test.dart",
+      "test/session_lifecycle/server_address_test.dart",
+      "test/session_lifecycle/server_address_boundary_test.dart",
+      "test/session_lifecycle/server_address_widget_test.dart",
       "test/session_lifecycle/authentication_failure_test.dart",
       "test/authentication_password_policy_test.dart",
       "test/reset_preflight_contract_test.dart",
@@ -107,6 +114,15 @@
       "issue689_banner_viewport": {
         "browser": "clients/web/tests/accessibility/composer_text_scale.browser.spec.ts",
         "scope": "The maintenance unknown banner leaves the authenticated composer inside the viewport at enlarged text; real backend failure acceptance remains separate."
+      },
+      "issue1071_server_address_save": {
+        "focused": [
+          "clients/flutter/test/session_cookie_origin_test.dart",
+          "clients/flutter/test/session_lifecycle/server_address_test.dart",
+          "clients/flutter/test/session_lifecycle/server_address_boundary_test.dart",
+          "clients/flutter/test/session_lifecycle/server_address_widget_test.dart"
+        ],
+        "scope": "Flutter sign-in server picker. Preserve invalid input for correction. Reject unconfirmed saves, reload the preference cache and retire the old account after storage faults. A manual retry must save the confirmed HTTPS address across restart. Physical storage, forced process termination and two-origin network isolation require separate evidence."
       },
       "issue689_failed_socket_handoff": {
         "focused": "clients/flutter/test/session_lifecycle/authentication_failure_test.dart",
@@ -263,6 +279,7 @@
       }
     ],
     "parity_review": {
+      "issue1071_server_address_save": "Flutter Android, iOS and desktop share the server picker. Verify refused or ambiguous persistence, validation, retained input, disabled actions while saving, retry, and cold readback. Confirm session isolation with two origins separately. Web has no native server picker or preference write and keeps its existing login flow.",
       "audit_1043": "#1049 Flutter Android/iOS startup bounds native setup at 15 seconds and offers retry. Verify session restoration separately. Web sign-in and session policy remain unchanged.",
       "desktop_946_20261231": "Login and registration retain masked input on network failure. Check confirmation and keyboard return on logout in Web and Windows. Recheck shared Flutter logout on mobile.",
       "desktop_acceptance_20261228": "Reject authenticated=false as well as HTTP 401 on Flutter. Check cookie removal and account switching across Android and iOS, preserving credentials on transport errors. Web DM navigation must ignore obsolete results.",
@@ -5666,6 +5683,7 @@
       }
     ],
     "parity_review": {
+      "issue1071_server_address_save": "On Flutter Android, iOS and desktop, verify the existing guild stays visible on failed save, the signed-out state follows partial credential cleanup, and a confirmed change refreshes the guild. Check focus return after dismissal. Web guild state and server routing are unchanged.",
       "issue1053_manual_leave": "Only the connected voice dock and room leave controls carry explicit intent. Logout, reload and navigation remain ordinary cleanup on both clients.",
       "audit_1043": "#1065 Web drops preview work at room boundaries. Web reduced motion keeps keyboard focus in view during text resizing by applying size changes immediately. Native motion settings are unchanged. Flutter Android/iOS #1049 startup retry and #1054 push retry preserve session boundaries. Check navigation and return to the intended workspace per platform.",
       "windows_voice_navigation_speaking": "Windows only. The local participant listens for LiveKit changes and active microphone gate samples. Speaker rings use the existing avatar and keep layout stable. Other platforms retain the previous presentation. Flutter sidebar tests cover VAD, push-to-talk, mute, publication loss and reconnect. Browser LiveKit checks used synthetic audio. Physical microphone acceptance remains open.",
