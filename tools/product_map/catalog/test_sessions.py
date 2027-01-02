@@ -28,3 +28,13 @@ class OwnSessionsCatalogTests(unittest.TestCase):
         impact = analyze([path], catalog)
         self.assertIn('auth.own_sessions', impact['direct_features'])
         self.assertIn('cmp.backend.revoke_own_sessions', impact['components'])
+
+    def test_server_address_paths_affect_session(self):
+        root = Path(__file__).resolve().parents[3]
+        registry = json.loads((root / 'tools/qa/local_features/features.json').read_text(encoding='utf-8'))
+        catalog = load_curated_catalog(root, registry)
+        for path in ('core/session/server_address.dart', 'screens/auth_server_dialog.dart'):
+            with self.subTest(path=path):
+                impact = analyze(['clients/flutter/lib/src/' + path], catalog)
+                self.assertIn('auth.session', impact['direct_features'])
+                self.assertIn('cmp.flutter.server_address', impact['components'])

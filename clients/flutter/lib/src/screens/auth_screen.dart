@@ -10,6 +10,7 @@ import '../features/guild/profile/name.dart';
 import '../services/password_generator.dart';
 import '../features/authentication/password_generation/controls.dart';
 import '../features/session/authentication/password_policy.dart';
+import 'auth_server_dialog.dart';
 
 class AuthScreen extends StatefulWidget {
   const AuthScreen({super.key, required this.state});
@@ -135,21 +136,18 @@ class _AuthScreenState extends State<AuthScreen> {
   }
 
   Future<void> _changeServer() async {
-    final value = await showDialog<String>(
+    await showDialog<void>(
       context: context,
       barrierDismissible: false,
       traversalEdgeBehavior: TraversalEdgeBehavior.closedLoop,
-      builder: (_) => _ServerAddressDialog(
+      builder: (_) => ServerAddressDialog(
+        save: widget.state.setServer,
         initialServerUrl: widget.state.serverUrl.replaceFirst(
           RegExp(r'/api/v1$'),
           '',
         ),
       ),
     );
-    if (value == null || value.isEmpty) return;
-    try {
-      await widget.state.setServer(value);
-    } catch (_) {}
   }
 
   @override
@@ -422,60 +420,6 @@ class _PasswordResetLinkDialogState extends State<_PasswordResetLinkDialog> {
         FilledButton(
           onPressed: () => Navigator.pop(context, _controller.text),
           child: const Text('Продолжить'),
-        ),
-      ],
-    ),
-  );
-}
-
-class _ServerAddressDialog extends StatefulWidget {
-  const _ServerAddressDialog({required this.initialServerUrl});
-
-  final String initialServerUrl;
-
-  @override
-  State<_ServerAddressDialog> createState() => _ServerAddressDialogState();
-}
-
-class _ServerAddressDialogState extends State<_ServerAddressDialog> {
-  late final TextEditingController _controller = TextEditingController(
-    text: widget.initialServerUrl,
-  );
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => CallbackShortcuts(
-    bindings: {
-      const SingleActivator(LogicalKeyboardKey.escape): () =>
-          Navigator.of(context).pop(),
-    },
-    child: AlertDialog(
-      backgroundColor: GcColors.surface,
-      title: const Text('Сервер гильдии'),
-      content: SizedBox(
-        width: 460,
-        child: TextField(
-          controller: _controller,
-          autofocus: true,
-          decoration: const InputDecoration(
-            labelText: 'HTTPS-адрес',
-            hintText: 'https://guild.example.com',
-          ),
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Отмена'),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.pop(context, _controller.text),
-          child: const Text('Сохранить'),
         ),
       ],
     ),

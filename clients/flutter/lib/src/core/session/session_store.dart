@@ -1,14 +1,12 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
-import '../http/api_failure.dart';
+import 'server_address.dart';
 import '../platform/session_storage.dart';
 import 'scope.dart';
 import '../../features/telemetry/action_scope/session.dart';
 
 class SessionStore {
   SessionStore() : _storage = sessionStorage();
-  static const _serverKey = 'server_url';
   static const _legacyCookieKey = 'boohtacord_session_cookie';
   static const _cookieKeyPrefix = 'boohtacord_session_cookie:';
   final FlutterSecureStorage _storage;
@@ -54,37 +52,30 @@ class SessionStore {
   }
 
   Future<void> initialize() async {
-    final prefs = await SharedPreferences.getInstance();
+    final saved = await readServerUrl();
     // The old key had no origin metadata, so its destination cannot be proven.
     // Discard it rather than attaching an ambiguous credential to a server.
     await _storage.delete(key: _legacyCookieKey);
-    baseUrl = prefs.getString(_serverKey) ?? baseUrl;
+    baseUrl = saved ?? baseUrl;
   }
 
   Future<void> setBaseUrl(String value) async {
-    var normalized = value.trim();
-    if (normalized.endsWith('/')) {
-      normalized = normalized.substring(0, normalized.length - 1);
-    }
-    if (!normalized.endsWith('/api/v1')) normalized = '$normalized/api/v1';
-    final uri = Uri.tryParse(normalized);
-    if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) {
-      throw const ApiFailure(
-        'Укажите HTTPS-адрес сервера, например https://guild.example.com.',
-      );
-    }
+    final normalized = normalizeServerUrl(value);
     final previousCookieKey = _cookieKeyFor(_baseUrl);
     final nextCookieKey = _cookieKeyFor(normalized);
-    await _cookieWrites;
-    // Invalidate both sides before persisting/publishing the new server. If a
-    // secure-storage operation fails, the caller remains unauthenticated.
-    await _storage.delete(key: previousCookieKey);
-    if (nextCookieKey != previousCookieKey) {
-      await _storage.delete(key: nextCookieKey);
+    try {
+      await _cookieWrites;
+      // Invalidate both sides before persisting/publishing the new server. If a
+      // secure-storage operation fails, the caller remains unauthenticated.
+      await _storage.delete(key: previousCookieKey);
+      if (nextCookieKey != previousCookieKey) {
+        await _storage.delete(key: nextCookieKey);
+      }
+      await _storage.delete(key: _legacyCookieKey);
+      await saveServerUrl(_baseUrl, normalized);
+    } catch (_) {
+      throw const ServerStorageFailure();
     }
-    await _storage.delete(key: _legacyCookieKey);
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_serverKey, normalized);
     baseUrl = normalized;
   }
 

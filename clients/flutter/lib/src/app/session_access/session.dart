@@ -30,9 +30,10 @@ mixin AppSessionAccess on AppOwners {
   }
 
   Future<void> setServer(String value) async {
-    guildProfile.reset();
     await session.setServer(value);
-    if (!disposed) unawaited(guildProfile.refresh());
+    if (disposed) return;
+    guildProfile.reset();
+    unawaited(guildProfile.refresh());
   }
 
   Future<void> authenticate(
