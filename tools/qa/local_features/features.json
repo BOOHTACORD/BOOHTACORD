@@ -4625,6 +4625,14 @@
         "native_entrypoint": "clients/flutter/lib/src/features/direct/follow_latest/controller.dart",
         "scope": "2026-10-30 (#609 explicit-action completion): an older-history viewport exposes К последним сообщениям without moving its visible SelectableText anchor, unsent draft or selection. Actual pointer/ShiftTab+Enter/Space actions at100/200% reach the incoming row and hide the action at latest. The viewport keeps its child identity on account changes and fences callbacks by account/pair/history; a tiny history area hides the action before it can cover composer/voice controls.16focused shared Flutter cases include Android/iOS short activevoice+IME preservation. Original d9 append counterexample1FAIL1PASS and c7c8 missing-action6FAIL are retained; all temporarily pinned files restored byte-exact. Component Before/After inspected separately from pending corrected signed Android acceptance. Custom609captures only;167standard producer names and all other platform decisions preserved."
       },
+      "issue1071_draft_receipts": {
+        "focused": [
+          "clients/web/src/conversation/draft_receipt.spec.ts",
+          "clients/web/src/conversation/use_scoped_send.spec.ts",
+          "clients/web/src/conversation/draft_memory.spec.ts"
+        ],
+        "scope": "Web TEXT and DM draft receipts (#1071, historical #69). Delay a successful send while returning to the original conversation or remounting its composer. Clear only the sent revision, including on retry. Preserve edited or recreated drafts, pending and prepared attachments, other conversations and accounts. In two tabs check upload cancellation, 507 retry, logout, account changes and reload."
+      },
       "issue141": {
         "issue": 141,
         "browser": "clients/web/tests/chat_rhythm/playwright.config.ts",
@@ -4741,6 +4749,7 @@
       }
     ],
     "parity_review": {
+      "issue1071_draft_receipts": "Web-only correction to in-memory TEXT and DM draft cleanup on acknowledgement. Existing shared chat, API, ACL, upload and storage contracts are unchanged. Flutter and native clients retain their independent composer behavior and test requirements.",
       "audit_1043": "#1068 adds a focusable Web voice region only while joining, outside chat and DM views. #1066 Web hides late deleted text and DM rows, including attachments and mentions. Keep Android/iOS context paging and anchor redaction in regression review. No protocol change.",
       "desktop_946_20261231": "Web and Flutter keep focus and the current draft. Verify message order on lookup-first retry including throttled receipts, selection and history scroll. Check shared outbox on mobile.",
       "desktop_acceptance_20261228": "Web direct-message selection and refresh respect the latest intent. Retain the active draft and prevent stale Flutter history on Android and iOS after revocation.",

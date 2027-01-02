@@ -23,8 +23,9 @@ export function useScopedSend<Reply extends { id: string }, Attachment extends {
     return { key, revision: draftRevision(key), snapshot: composer.snapshot(target) }
   }
   function clearSuccessful(target: string, saved: ReturnType<typeof capture>): void {
-    clearDraftIfRevision(saved.key, saved.revision)
-    if (conversationId() === target && composer.unchanged(saved.snapshot, target)) composer.clear()
+    if (saved.revision && !clearDraftIfRevision(saved.key, saved.revision)) return
+    if (conversationId() !== target || composer.attachmentPending.value) return
+    if (composer.unchanged(saved.snapshot, target)) composer.clear()
   }
   async function send(): Promise<void> {
     if (!canSend()) return
