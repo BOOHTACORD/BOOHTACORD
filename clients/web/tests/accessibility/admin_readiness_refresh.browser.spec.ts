@@ -14,14 +14,17 @@ import { mountReadinessShell, readinessAlert, readinessBody, readinessProbe, rea
 // monitor and the focus.
 
 test('the automatic initial read is truthfully busy and a stale first answer stays marked stale', async ({ page }) => {
-  await page.clock.install()
+  // Use one time origin for the response and the UI, even if the host stalls between assertions.
+  const now = Date.now()
+  await page.clock.install({ time: now - 1_000 })
+  await page.clock.pauseAt(now)
   let reads = 0
   let release!: () => void
   const held = new Promise<void>(resolve => { release = resolve })
   await page.route('**/api/v1/admin/readiness', async route => {
     reads++
-    if (reads === 1) { await held; await route.fulfill(readinessReply(readinessBody(false, 20_000))); return }
-    await route.fulfill(readinessReply(readinessBody()))
+    if (reads === 1) { await held; await route.fulfill(readinessReply(readinessBody(false, 20_000, now))); return }
+    await route.fulfill(readinessReply(readinessBody(false, 0, now + 1_000)))
   })
   await mountReadinessShell(page)
   const refresh = readinessRefreshOf(page)
