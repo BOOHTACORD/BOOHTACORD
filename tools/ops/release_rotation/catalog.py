@@ -1,4 +1,4 @@
-"""Read signed release metadata and remove only its two obsolete OCI archives."""
+"""Read signed release metadata and remove only its obsolete OCI archives."""
 import json
 import os
 import re
@@ -32,8 +32,8 @@ def inventory(root, public_key):
         manifest=json.loads(document.read_bytes());validate(manifest)
         require(manifest['source_revision']==directory.name,'Signed source differs from directory')
         archives=[]
-        for service in ('api','web'):
-            path=directory/(service+'.oci.tar')
+        for component in manifest['components'].values():
+            path = directory / component['archive']
             if not path.exists() and not path.is_symlink():continue  # Previously rotated; retain audit metadata.
             item=regular(path)
             require(item.st_size==manifest['files'][path.name]['bytes'],'OCI archive size differs')

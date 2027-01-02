@@ -24,6 +24,23 @@ async function settle() { await Promise.resolve(); await Promise.resolve() }
 describe('visible read unavailable retry', () => {
   afterEach(() => vi.useRealTimers())
 
+  it('keeps the cursor until manual scrolling reveals the first unread row', async () => {
+    let visible = 'latest'
+    const advance = vi.fn().mockResolvedValue(true)
+    const owner = useVisibleRead({
+      conversationId: () => 'chat', loadedConversationId: () => 'chat',
+      messages: () => [{ id: 'latest' }, { id: 'first-unread' }],
+      firstUnreadMessageId: () => 'first-unread', canRead: () => true,
+      advance, refreshCounters: vi.fn(),
+    })
+    owner.readRoot.value = visibleRoot(() => visible)
+    owner.queueVisibleRead(); await settle()
+    expect(advance).not.toHaveBeenCalled()
+    visible = 'first-unread'
+    owner.queueVisibleRead(); await settle()
+    expect(advance).toHaveBeenCalledExactlyOnceWith('chat', 'first-unread')
+  })
+
   it('bounds retries for the unavailable TEXT cursor without marking it read', async () => {
     vi.useFakeTimers(); vi.setSystemTime(0)
     const conversation = ref('channel-a'), message = ref('message-a')

@@ -9,6 +9,7 @@ extension RemoteNotificationClear on RemoteNotificationController {
     final key = scope;
     final port = api;
     binding = null;
+    clearTap();
     status = 'Отключено на этом устройстве';
     changed();
     if (key != null) {
@@ -94,7 +95,6 @@ extension RemoteNotificationClear on RemoteNotificationController {
     enrollment?.close();
     enrollment = null;
     handledTaps.clear();
-    pendingTap = null;
     await clearing;
     changed();
   }

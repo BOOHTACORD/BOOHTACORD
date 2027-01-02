@@ -15,9 +15,13 @@ func (g *Gate) fetch(ctx context.Context, f *flight, ids []string) {
 	}
 	f.err = err
 	g.observe("finished")
-	delete(g.pending, f.key)
+	g.active--
+	current := g.pending[f.key] == f
+	if current {
+		delete(g.pending, f.key)
+	}
 	// A short failure cooldown bounds retry multiplication, without stale data.
-	if f.generation == g.generation && !errors.Is(err, context.Canceled) {
+	if current && f.generation == g.generation && !errors.Is(err, context.Canceled) {
 		if len(g.cached) >= MaxCachedScopes {
 			for key := range g.cached {
 				delete(g.cached, key)

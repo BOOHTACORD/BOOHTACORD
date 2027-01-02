@@ -6,6 +6,7 @@ x-json-log-rotation: &json-log-rotation
 
 services:
   redis:
+    restart: unless-stopped
     image: redis:7.4.12-alpine
     command: ["redis-server", "--save", "", "--appendonly", "no", "--protected-mode", "no"]
     healthcheck:
@@ -17,6 +18,7 @@ services:
     logging: *json-log-rotation
 
   livekit:
+    restart: unless-stopped
     image: livekit/livekit-server:v1.13.7
     entrypoint: ["/bin/sh", "-ec"]
     command:

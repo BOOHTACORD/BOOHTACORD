@@ -8,6 +8,7 @@ import 'config.dart';
 import 'contracts.dart';
 import 'native_support.dart';
 part 'initialize.dart';
+part 'firebase_source.dart';
 part 'registration.dart';
 
 @pragma('vm:entry-point')
@@ -17,7 +18,11 @@ Future<void> remoteBackgroundMessage(RemoteMessage message) async {
 }
 
 class FirebasePushDriver implements MobilePushDriver {
-  FirebasePushDriver(this.configuration);
+  FirebasePushDriver(
+    this.configuration, {
+    this.source = const FirebasePushSource(),
+  });
+  final FirebasePushSource source;
   final PushBuildConfig configuration;
   final _messages = StreamController<Map<String, dynamic>>.broadcast();
   final _taps = StreamController<Map<String, dynamic>>.broadcast();
@@ -25,6 +30,7 @@ class FirebasePushDriver implements MobilePushDriver {
   final List<StreamSubscription<dynamic>> _subscriptions = [];
   bool _initialized = false, _initialConsumed = false, _disposed = false;
   int _generation = 0;
+  Future<void>? _initializing, _closing;
   @override
   bool get supported =>
       mobilePushPlatform &&
@@ -66,14 +72,18 @@ class FirebasePushDriver implements MobilePushDriver {
   }
 
   @override
-  Future<void> dispose() async {
+  Future<void> dispose() => _closing ??= _close();
+
+  Future<void> _close() async {
     _disposed = true;
     _generation++;
-    for (final sub in _subscriptions) {
-      await sub.cancel();
+    try {
+      await Future.wait([
+        for (final sub in _subscriptions) Future.sync(sub.cancel),
+      ]);
+    } finally {
+      _subscriptions.clear();
+      await Future.wait([_messages.close(), _taps.close(), _targets.close()]);
     }
-    await _messages.close();
-    await _taps.close();
-    await _targets.close();
   }
 }

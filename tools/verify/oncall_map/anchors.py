@@ -26,6 +26,14 @@ ANCHORS = (
     ("backend/internal/observability/ingest_client_traces/collector_destination/config.go", "Timeout: 3 * time.Second", "Relay 3 s"),
     ("docker/observability/collector.yaml", "max_elapsed_time: 30s", "collector retry 30 s"),
     ("docker/observability/collector.yaml", "queue_size: 128", "collector queue 128"),
+    *(("backend/internal/storage/upload_" + kind + "_attachment/api/http_handler.go", anchor, phrase)
+      for kind in ("text", "direct_message") for anchor, phrase in (
+          ("const uploadMaximumDuration = 15 * time.Minute", "общее чтение 900 с"),
+          ("const uploadIdleDuration = time.Minute", "простой 60 с"),
+          ("WithLimits(writer, request, uploadMaximumDuration, uploadIdleDuration)", "лимиты чтения тела"),
+      )),
+    ("backend/internal/storage/upload_request/lifecycle.go", "time.AfterFunc(maximum,", "общее чтение 900 с"),
+    ("backend/internal/storage/upload_request/lifecycle.go", "time.AfterFunc(idle,", "простой 60 с"),
     ("backend/internal/storage/write_upload/service.go", "MaxBytes int64 = 25_000_000", "25,000,000 bytes"),
     ("backend/internal/realtime/connect_session/connection_contract.go", "defaultSessionRevalidationInterval = 10 * time.Second", "session revalidation 10 s"),
     ("backend/internal/realtime/connect_session/event_writer.go", "context.WithTimeout(context.Background(), 5*time.Second)", "WS write 5 s"),

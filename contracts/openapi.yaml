@@ -3912,6 +3912,13 @@
           },
           {"name":"X-Voice-Recovery-Channel","in":"header","required":false,"description":"When present, leaseID names the recovery intent and this UUID names its voice channel.","schema":{"type":"string","format":"uuid"}},
           {
+            "name": "X-Voice-Leave-Participant",
+            "in": "header",
+            "required": false,
+            "description": "Only for an explicit user leave. Send the exact local LiveKit participant SID once, when available. Omit for automatic cleanup, recovery, transfers and logout. Cannot be combined with X-Voice-Recovery-Channel. Does not grant access or confirm media disconnection.",
+            "schema": {"type": "string", "pattern": "^PA_[A-Za-z0-9_-]{1,64}$"}
+          },
+          {
             "name": "Origin",
             "in": "header",
             "schema": {
@@ -3925,7 +3932,7 @@
           "204": { "description": "Matching lease released or recovery intent durably cancelled",
             "headers": {"X-Request-ID":{"$ref":"#/components/headers/RequestID"},"X-Voice-Recovery-Cancelled":{"description":"Present with value 1 after a recovery-intent cancellation is durably committed.","schema":{"type":"string","enum":["1"]}}} },
           "404": {"description":"Recovery intent channel is unavailable or does not match","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Error"}}},"headers":{"X-Request-ID":{"$ref":"#/components/headers/RequestID"}}},
-          "400": { "description": "Malformed lease identifier", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } },
+          "400": { "description": "Malformed lease identifier, invalid or repeated leave header, or conflicting recovery and leave headers", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } },
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}} },
           "401": { "description": "No valid active session", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } },
             "headers": {"X-Request-ID": {"$ref": "#/components/headers/RequestID"}} },

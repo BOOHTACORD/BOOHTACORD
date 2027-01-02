@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Частота захвата монитора · #1038</title>
+<style>
+  body { margin: 0; background: #101725; color: white; font: 18px system-ui; }
+  main { position: relative; margin: 5vh auto; width: min(90vw, 42em); padding: 1.5em; background: #101725ee; }
+  button { padding: .8em; font: inherit; margin-right: .5em; }
+  pre { font-size: .85em; white-space: pre-wrap; overflow-wrap: anywhere; }
+  aside { position: fixed; inset: -25%; background: repeating-linear-gradient(45deg, #27465a 0 2%, #347597 2% 4%);
+    animation: move 6s infinite alternate linear; }
+  @keyframes move { to { transform: translateX(12%) scale(1.25) } }
+</style>
+<aside aria-hidden="true"></aside>
+<main>
+<h1>Частота захвата монитора</h1>
+<p>Выберите весь экран с тестовой сценой. Держите вкладку видимой 5 минут 30 секунд.
+В браузере остаются только счётчики кадров. Аудио, запись и передача по сети отключены.</p>
+<button id="start">Начать замер</button><button id="stop" disabled>Остановить</button>
+<pre id="result" aria-live="polite"></pre>
+</main>
+<script type="module">
+  import { capture } from './probe.mjs'
+  const start = document.querySelector('#start'), stop = document.querySelector('#stop')
+  const result = document.querySelector('#result')
+  start.onclick = async () => {
+    const controller = new AbortController()
+    stop.onclick = () => controller.abort()
+    const leave = () => { if (document.hidden) controller.abort() }
+    document.addEventListener('visibilitychange', leave)
+    start.disabled = true
+    stop.disabled = false
+    result.textContent = 'Прогрев 30 секунд и 300 секунд измерений…'
+    try {
+      result.textContent = JSON.stringify(await capture(controller.signal), null, 2)
+    } catch (error) {
+      result.textContent = 'Нет результата. ' + error.message
+    } finally {
+      document.removeEventListener('visibilitychange', leave)
+      start.disabled = false
+      stop.disabled = true
+    }
+  }
+</script>
+</html>

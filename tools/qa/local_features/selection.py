@@ -2,9 +2,8 @@
 import re
 import os
 import shutil
+import subprocess
 import sys
-
-from .native import native_target
 
 
 def host_command(command, *, system=None, find=None, python=None):
@@ -16,6 +15,8 @@ def host_command(command, *, system=None, find=None, python=None):
 
 
 def native_targets(catalog, features, platform=None):
+    from .native import native_target
+
     default = 'integration_test/local_qa_test.dart'
     extra = {target for feature in features for target in catalog[feature].get('native_targets', [])}
     if platform:
@@ -23,6 +24,29 @@ def native_targets(catalog, features, platform=None):
     for target in extra:
         native_target(target)
     return [default, *sorted(extra - {default})]
+
+
+def capture_batches(tests, *, system=None):
+    name = 'flutter-component-captures'
+    prefix = ['flutter', 'test']
+    if (system or os.name) != 'nt':
+        yield name, [*prefix, *tests]
+        return
+
+    # Keep room for the SDK path and flutter.bat expansion below cmd's limit.
+    batch = []
+    size = len(subprocess.list2cmdline(prefix))
+    number = 1
+    for test in tests:
+        cost = 1 + len(subprocess.list2cmdline([test]).encode('utf-16-le')) // 2
+        if batch and size + cost > 6000:
+            yield f'{name}-{number}', [*prefix, *batch]
+            number += 1
+            batch = []
+            size = len(subprocess.list2cmdline(prefix))
+        batch.append(test)
+        size += cost
+    yield name if number == 1 else f'{name}-{number}', [*prefix, *batch]
 
 
 def stage_timeout(name):
@@ -59,13 +83,17 @@ def web_test_result(name, returncode, output):
     return ('PASS', 0) if passed else ('BLOCKED', None)
 
 
+def flutter_summary(name):
+    return name == 'flutter-unit' or bool(re.fullmatch(r'flutter-component-captures(-[0-9]+)?', name))
+
+
 def records_test_summary(name):
-    return (name in {'flutter-unit', 'flutter-component-captures', 'web-unit'} or
+    return (flutter_summary(name) or name == 'web-unit' or
             (name.startswith('web-') and name != 'web-build' and not name.startswith('web-real-stack-')))
 
 
 def flutter_stage_result(name, returncode, output):
-    if name in {'flutter-unit', 'flutter-component-captures'}:
+    if flutter_summary(name):
         return flutter_unit_result(returncode, output)
     if records_test_summary(name):
         return web_test_result(name, returncode, output)

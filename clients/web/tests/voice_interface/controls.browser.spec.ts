@@ -1,3 +1,4 @@
+import { checkMinimumVoiceKeyboard } from './minimum_voice_keyboard'
 import { expect, test, type Page } from '@playwright/test'
 import axe from 'axe-core'
 import {
@@ -261,8 +262,19 @@ test(`all voice states stay accessible at ${mainVoiceViewport.width}x${mainVoice
   }
 })
 
+for (const scale of [100, 200]) test(`joining 320x640 at ${scale}% keeps keyboard access through connection`, async ({ page }, info) => {
+  await open(page, 320, scale, '', 640)
+  for (const state of ['JOINING', 'CONNECTED']) {
+    await patch(page, { active: state === 'CONNECTED', state })
+    const label = `${state.toLowerCase()}-320x640-${scale}`
+    await expectVoiceStateFits(page, 320, label)
+    await checkMinimumVoiceKeyboard(page, state, scale)
+    await page.screenshot({ path: info.outputPath(`${label}.png`) })
+  }
+})
+
 const responsiveVoiceCases = [
-  // Keep the smallest required viewport at 100%; 200% text is covered at wider sizes and dedicated mobile/zoom cases.
+  // The keyboard regression above also exercises joining at 320x640 with 200% text.
   { viewport: ux2026RequiredViewports[0], scale: 100, states: ['connected', 'denied', 'reconnecting', 'sharing', 'joining', 'stopping'] },
   { viewport: ux2026RequiredViewports[1], scale: 200, states: ['connected', 'sharing', 'leaving'] },
   { viewport: ux2026RequiredViewports[2], scale: 200, states: ['connected', 'joining'] },
@@ -286,7 +298,7 @@ test('critical voice states stay usable at responsive and breakpoint samples', a
       }
       await expectVoiceStateFits(page, viewport.width, `${viewport.width}x${viewport.height} ${name}`)
       if (viewport.width === 320 && name === 'denied') {
-        await page.screenshot({ path: info.outputPath('denied-320x640-200.png'), fullPage: true })
+        await page.screenshot({ path: info.outputPath(`denied-${viewport.width}x${viewport.height}-${scale}.png`), fullPage: true })
       }
     }
   }

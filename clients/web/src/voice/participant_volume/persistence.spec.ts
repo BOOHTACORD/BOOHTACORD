@@ -1,3 +1,4 @@
+import './transfer.cases'
 import { afterEach, expect, it, vi } from 'vitest'
 import { VoiceVolumePreferences } from '../voice_volume_preferences'
 function storage() {

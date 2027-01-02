@@ -56,7 +56,7 @@ extension VoiceRoomRoomContentRenderer on WorkspaceVoiceRoomStateContext {
       if (channel.admissionClosed)
         WorkspaceVoiceAdmissionClosedNotice(
           error: state.voiceDisconnectNotice == null ? state.error : null,
-          onLeave: active ? state.leaveVoice : null,
+          onLeave: active ? state.leaveVoiceByUser : null,
         ),
       Expanded(
         child: active

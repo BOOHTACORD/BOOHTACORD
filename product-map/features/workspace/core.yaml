@@ -1,5 +1,19 @@
 {
   "components": [
+    {"id": "cmp.web.screen_preview_reader", "paths": [
+      "clients/web/src/voice/screen_preview/reader_polling.cases.ts",
+      "clients/web/src/voice/screen_preview/reader.ts",
+      "clients/web/src/voice/screen_preview/reader_visibility_control.ts"
+    ]},
+    {"id": "cmp.flutter.native_startup", "paths": [
+      "clients/flutter/lib/src/features/session/startup/native_startup.dart",
+      "clients/flutter/lib/main.dart"
+    ]},
+    {"id": "cmp.flutter.push_lifecycle", "paths": [
+      "clients/flutter/lib/src/features/notifications/mobile_driver/firebase_source.dart",
+      "clients/flutter/lib/src/features/notifications/remote_lifecycle/tap.dart",
+      "clients/flutter/lib/src/features/notifications/mobile_driver/initialize.dart"
+    ]},
     {"id": "cmp.web.dm_navigation_fixture", "paths": [
       "clients/web/src/workspace/workspace_dm_navigation.fixture.ts"
     ]},
@@ -57,7 +71,7 @@
     {"id":"cmp.flutter.session","source":{"parity_id":"auth.session","platform":"android"}},
     {"id":"cmp.flutter.conversation","source":{"parity_id":"chat.text-dm","platform":"android"}},
     {"id":"cmp.flutter.screen_viewer","source":{"parity_id":"screen.viewer.commands","platform":"android"}},
-    {"id":"cmp.backend.screen_preview_egress","paths":["backend/internal/media/screen_preview/livekit/egress.go","backend/internal/media/screen_preview/livekit/egress_ensure.go","backend/internal/media/screen_preview/livekit/egress_latest.go","backend/internal/media/screen_preview/livekit/egress_paths.go","backend/internal/media/screen_preview/livekit/egress_reconcile.go","backend/internal/media/screen_preview/livekit/egress_service.go","backend/internal/media/screen_preview/livekit/egress_stop.go","backend/internal/media/screen_preview/livekit/egress_reconcile_stop.go","deploy/screen-preview-storage-init.sh","backend/internal/media/screen_preview/capture_poll.go","backend/internal/media/screen_preview/capture_metrics.go"]},
+    {"id":"cmp.backend.screen_preview_egress","paths":["backend/internal/media/screen_preview/livekit/egress.go","backend/internal/media/screen_preview/livekit/egress_ensure.go","backend/internal/media/screen_preview/livekit/egress_latest.go","backend/internal/media/screen_preview/livekit/egress_paths.go","backend/internal/media/screen_preview/livekit/egress_reconcile.go","backend/internal/media/screen_preview/livekit/egress_service.go","backend/internal/media/screen_preview/livekit/egress_stop.go","backend/internal/media/screen_preview/livekit/egress_reconcile_stop.go","deploy/screen-preview-storage-init.sh","backend/internal/media/screen_preview/invalidate.go","backend/internal/media/screen_preview/capture_poll.go","backend/internal/media/screen_preview/capture_metrics.go"]},
     {"id":"cmp.web.screen_participants","source":{"parity_id":"screen.viewer.compact_participants","platform":"web"}},
     {"id":"cmp.flutter.screen_participants","source":{"parity_id":"screen.viewer.compact_participants","platform":"android"}},
     {"id":"cmp.flutter.native_notifications","source":{"parity_id":"notifications.foreground","platform":"android"}},
@@ -78,7 +92,7 @@
         "evidence_paths":["evidence/qa/issue661-auth-faults-2026-11-29.md"],
         "state_flow":["Login, session restore, logout and revoke share the serialized cookie sequencer operation.","A later login waits for the earlier response, and a queued session read canceled by its owner is never sent.","Stop media and suspend session recovery before revoking the current session.","If revocation fails, release this logout attempt's suspension.","After revocation, disconnect realtime, clear authenticated state and show the guest workspace."]
       },
-      "components":["cmp.web.workspace","cmp.web.workspace_logout","cmp.web.session_cookie","cmp.web.registration_client","cmp.backend.logout_account_guard","cmp.backend.session_cookie_policy","cmp.backend.login_boundary","cmp.backend.realtime_auth_response","cmp.backend.upload_commit_session","cmp.backend.session_dependency_failure","cmp.flutter.session"],
+      "components":["cmp.web.workspace","cmp.web.workspace_logout","cmp.web.session_cookie","cmp.web.registration_client","cmp.backend.logout_account_guard","cmp.backend.session_cookie_policy","cmp.backend.login_boundary","cmp.backend.realtime_auth_response","cmp.backend.upload_commit_session","cmp.backend.session_dependency_failure","cmp.flutter.session", "cmp.flutter.native_startup"],
       "platforms": {
         "web":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null},
         "windows":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null},
@@ -114,7 +128,7 @@
     {
       "id":"screen.viewer.compact_participants", "title":"Участники демонстрации", "domain":"screen", "target_revision":null,
       "behavior_revisions":[], "parity_ids":["screen.viewer.compact_participants"],
-      "components":["cmp.flutter.participant_presentation", "cmp.web.screen_preview_badges", "cmp.web.screen_participants","cmp.flutter.screen_participants","cmp.backend.screen_preview_egress","cmp.flutter.voice_roster"],
+      "components":["cmp.flutter.participant_presentation", "cmp.web.screen_preview_badges", "cmp.web.screen_participants","cmp.flutter.screen_participants","cmp.backend.screen_preview_egress","cmp.flutter.voice_roster", "cmp.web.screen_preview_reader"],
       "platforms": {
         "web":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null},
         "windows":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null},
@@ -138,7 +152,7 @@
     {
       "id":"notifications.addressed_background_v1", "title":"Фоновые адресные уведомления", "domain":"notifications", "target_revision":null,
       "behavior_revisions":[], "parity_ids":["notifications.addressed_background_v1"],
-      "components":["cmp.web.notification_settings","cmp.android.push_driver","cmp.ios.push_adapter","cmp.web.notification_preference_state","cmp.backend.notification_observation","cmp.observability.notification_dashboard"],
+      "components":["cmp.web.notification_settings","cmp.android.push_driver","cmp.ios.push_adapter","cmp.web.notification_preference_state","cmp.backend.notification_observation","cmp.observability.notification_dashboard", "cmp.flutter.push_lifecycle"],
       "platforms": {
         "web":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null},
         "windows":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null},

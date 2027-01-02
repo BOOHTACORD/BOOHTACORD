@@ -88,11 +88,7 @@ void main() {
     });
     await waitFor(
       tester,
-      () =>
-          api.completedTopologies > priorTopologies &&
-          app.conversation.messages.any(
-            (message) => message.body == 'Synthetic history fence',
-          ),
+      () => api.completedTopologies > priorTopologies && api.seedDelivered(app),
     );
     await tester.runAsync(() async {
       app.workspace.selectedChannel = null;
@@ -101,6 +97,8 @@ void main() {
       final pending = app.workspace.refreshTopology(strict: true);
       try {
         await api.held.future.timeout(const Duration(seconds: 10));
+        expect(app.conversation.loadingMessages, isTrue);
+        expect(app.conversation.messages, isEmpty);
         await app.realtime.close();
       } finally {
         if (!api.release.isCompleted) api.release.complete();

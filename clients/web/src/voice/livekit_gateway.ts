@@ -36,7 +36,8 @@ export type { ScreenProfile } from './screen_profile/policy'
 
 export interface VoiceRoom {
   connect(url: string, token: string, options?: { autoSubscribe?: boolean }): Promise<void>
-  disconnect(): Promise<void>
+  disconnect(beforeDisconnect?: () => void): Promise<void>
+  readConnectedParticipantSid?(): string | undefined
   bindScreenPreviewLease?(leaseId: string): Promise<void> | void
   publishScreenProfileMetadata?(profile: ScreenProfile, mode?: 'motion' | 'text'): Promise<void>
   clearScreenProfileMetadata?(): Promise<void>

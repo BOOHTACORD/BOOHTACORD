@@ -17,3 +17,6 @@ VISUALS += tuple(
 ) + tuple(
     f'volume-{state}.png' for state in ('initial', 'muted', 'restored', 'warning')
 ) + ('closure.png',)
+
+# Android screen-service stop, app startup and notification retry states.
+VISUALS += ('android-stop-retry.png', 'startup-retry.png', 'notification-retry.png')

@@ -55,5 +55,17 @@ class InstallerDiagnosticTests(unittest.TestCase):
             self.assertNotIn('private-canary', json.dumps(value))
 
 
+    def test_observation_failure_is_bound_to_switch_phase_and_count(self):
+        from .continuity.outcome import VoiceFailure
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / 'failure.json'
+            error = VoiceFailure('after_switch', 'missing', 2)
+            with patch.object(sys, 'argv', ['run.py', 'bundle', 'rev', 'digest', '--failure-receipt', str(path)]), \
+                    patch.object(run, 'install', side_effect=error), self.assertRaises(VoiceFailure):
+                run.main()
+            self.assertEqual(diagnostics.read_response(path),
+                             diagnostics.failure_response('voice_after_switch_missing', 2))
+
+
 if __name__ == '__main__':
     unittest.main()

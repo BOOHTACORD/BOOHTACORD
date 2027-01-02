@@ -8,3 +8,7 @@ tools/audio/runtime_assets/** -text
 
 # Immutable requirements provenance: preserve bytes and original Markdown hard breaks.
 docs/requirements/legacy/TZ_Voice_Platform_v1.0.md -text whitespace=-blank-at-eol
+
+# Both platform catalogs are generated as identical UTF-8 bytes.
+clients/web/src/conversation/emoji_full_catalog.json text eol=lf
+clients/flutter/assets/emoji/emoji_full_catalog.json text eol=lf

@@ -9,16 +9,22 @@ import (
 )
 
 func TestParseModeRequiresExactlyOneExplicitMode(t *testing.T) {
-	for _, arguments := range [][]string{nil, {"--enable", "--disable"}, {"--other"}} {
+	for _, arguments := range [][]string{nil, {"--enable", "--disable"}, {"--other"}, {"--if-open"}, {"--disable", "--if-open"}, {"--enable", "--if-open", "--if-open"}} {
 		if _, err := parseMode(arguments); err == nil {
 			t.Fatalf("parseMode(%q) accepted an invalid mode", arguments)
 		}
 	}
-	if enable, err := parseMode([]string{"--enable"}); err != nil || !enable {
-		t.Fatalf("parseMode(enable) = %v, %v", enable, err)
+	if mode, err := parseMode([]string{"--enable"}); err != nil || mode != enable {
+		t.Fatalf("parseMode(enable) = %v, %v", mode, err)
 	}
-	if enable, err := parseMode([]string{"--disable"}); err != nil || enable {
-		t.Fatalf("parseMode(disable) = %v, %v", enable, err)
+	if mode, err := parseMode([]string{"--disable"}); err != nil || mode != disable {
+		t.Fatalf("parseMode(disable) = %v, %v", mode, err)
+	}
+}
+
+func TestRolloutCanRequestConditionalEnable(t *testing.T) {
+	if mode, err := parseMode([]string{"--enable", "--if-open"}); err != nil || mode != enableIfOpen {
+		t.Fatalf("conditional enable rejected: %v", err)
 	}
 }
 

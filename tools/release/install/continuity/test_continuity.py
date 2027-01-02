@@ -69,3 +69,43 @@ class ContinuityTests(unittest.TestCase):
             corrupted['voice'].update(delta)
             with self.assertRaises(ValueError):
                 timings.validate(corrupted)
+
+    def test_confirmed_exit_is_accounted_for_without_ignoring_other_losses(self):
+        for phase in ('before_switch', 'after_switch'):
+            with self.subTest(phase=phase):
+                read = Mock(side_effect=[{'A', 'B'}, {'A', 'B', 'C'}, {'A', 'B'}, {'B'}])
+                watch = Watch(read, confirmed_exits=lambda: {'C'})
+                watch.phase = phase
+                for _ in range(3):
+                    watch.sample()
+                result = timings.continuous([1, 2, 3, 4], watch.receipt())
+                self.assertEqual(result['voice']['confirmed_exits'], {phase: 1})
+                self.assertEqual(result, timings.validate(result))
+                with self.assertRaisesRegex(ValueError, 'missing'):
+                    watch.sample()
+
+    def test_missing_session_and_probe_failure_never_imply_voluntary_exit(self):
+        for phase in ('before_switch', 'after_switch'):
+            for snapshot, code, count in [({'A', 'B'}, 'missing', 1), (TimeoutError(), 'unavailable', 3)]:
+                with self.subTest(phase=phase, code=code):
+                    watch = Watch(Mock(side_effect=[{'A','B'}, {'A','B','C'}, snapshot]))
+                    watch.phase = phase
+                    watch.sample()
+                    watch.sample()
+                    with self.assertRaises(ValueError) as caught:
+                        watch.sample()
+                    self.assertEqual(caught.exception.phase, 'voice_' + phase + '_' + code)
+                    self.assertEqual(caught.exception.affected, count)
+                    with self.assertRaises(ValueError):
+                        watch.receipt()
+
+    def test_client_initiated_disconnect_is_not_proof_of_voluntary_leave(self):
+        endpoint = Mock()
+        endpoint.rooms.return_value = [{'name':'voice:private', 'sid':'secret-room'}]
+        endpoint.people.side_effect = [[{'state':'ACTIVE', 'sid':'secret-id'}],
+            [{'state':'DISCONNECTED', 'sid':'secret-id', 'disconnectReason':'CLIENT_INITIATED'}]]
+        watch = Watch(lambda: participants(endpoint))
+        watch.sample()
+        with self.assertRaisesRegex(ValueError, 'client_disconnect') as caught:
+            watch.sample()
+        self.assertNotIn('secret', str(caught.exception))

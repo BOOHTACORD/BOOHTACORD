@@ -52,3 +52,57 @@ class ReceiptTests(unittest.TestCase):
         for rows in (original[:-1], original+[original[0]], list(reversed(original))):
             with self.assertRaises(AssertionError):
                 validate(rows)
+
+
+    def test_invalid_receipt_retains_only_an_owned_assertion_location(self):
+        import contextlib
+        import io
+        from .run import report_location
+
+        stream = io.StringIO()
+        try:
+            validate([])
+        except AssertionError as error:
+            with contextlib.redirect_stdout(stream):
+                report_location(error)
+        self.assertRegex(stream.getvalue(), r'\Aauth-frame=receipt\.py:[1-9][0-9]{0,3}\n\Z')
+
+
+class CapacityFixtureTests(unittest.TestCase):
+    def test_wait_for_all_twelve_lookups_and_reject_a_partial_wave(self):
+        from unittest.mock import Mock, patch
+        from .capacity import wait_for_lookups
+        stack = Mock()
+        stack.waiting.side_effect = [3, 11, 12]
+        with patch('time.sleep'):
+            wait_for_lookups(stack)
+        self.assertEqual(stack.waiting.call_count, 3)
+        stack.waiting.assert_called_with('users')
+        stack.waiting.side_effect = None
+        stack.waiting.return_value = 11
+        with patch('time.sleep'), patch('time.monotonic', side_effect=[0, 4]):
+            with self.assertRaises(AssertionError):
+                wait_for_lookups(stack)
+
+    def test_capacity_pool_is_opt_in_after_any_number_of_normal_starts(self):
+        from unittest.mock import patch
+        from .fixture import Stack, NativeContainers
+        from tools.qa.nat20_admission.fixture import Stack as NatStack
+        original = 'postgres://localhost/qa?sslmode=disable'
+        for cls in (Stack, NatStack):
+            stack = cls.__new__(cls)
+            stack.environment = {'DATABASE_URL': original}
+            stack.api = None
+            seen = []
+            def started():
+                seen.append(stack.environment['DATABASE_URL'])
+            with self.subTest(stack=cls), patch.object(NativeContainers, 'start_api', side_effect=started):
+                stack.start_api()
+                self.assertEqual(seen, [original])
+                stack.restart_for_capacity()
+                self.assertEqual(stack.environment['DATABASE_URL'], original)
+                stack.restart()
+                self.assertEqual(seen, [original, original+'&pool_max_conns=16', original])
+            with patch.object(stack, 'restart', side_effect=RuntimeError), self.assertRaises(RuntimeError):
+                stack.restart_for_capacity()
+            self.assertEqual(stack.environment['DATABASE_URL'], original)

@@ -35,7 +35,7 @@ class RolloutFailureTests(unittest.TestCase):
                 'maintenance_disabled 4\n', encoding='utf-8')
             raise subprocess.CalledProcessError(1, 'private-canary')
         with tempfile.TemporaryDirectory() as tmp:
-            with patch('tools.release.install.docker.docker', side_effect=[json.dumps({'services': {'api': {}}}), 'one']), \
+            with patch('tools.release.install.docker.docker', side_effect=[json.dumps({'services': {'api': {}}}), 'one', '']), \
                  patch('tools.release.install.docker.prepare_rollout', return_value=Path(tmp)/'script'), \
                  patch('tools.release.install.docker.subprocess.run', side_effect=failed_rollout):
                 with self.assertRaises(subprocess.CalledProcessError):

@@ -6,7 +6,19 @@ from tools.qa.login_privacy.client import Client
 from .observe import cookies, healthy, idle_kdf, record, require, unavailable
 
 
+def wait_for_lookups(stack):
+    # A client barrier alone does not align TLS, admission and account lookup.
+    deadline = time.monotonic() + 2.5
+    while stack.waiting('users') != 12:
+        require(time.monotonic() < deadline)
+        time.sleep(.025)
+
+
 def run(stack, client, rows):
+    print('stage=auth-healthy', flush=True)
+    stack.restart_for_capacity()
+    healthy(stack, client, 'healthy-login', rows)
+    print('stage=auth-capacity', flush=True)
     before, rejected = idle_kdf()
     sessions = stack.session_count()
     original = cookies(client)
@@ -17,7 +29,11 @@ def run(stack, client, rows):
         return candidate.login('qa_burst_'+str(index), 'synthetic-wrong-password')
     with stack.slow_cpu():
         with concurrent.futures.ThreadPoolExecutor(max_workers=12) as executor:
-            observed = list(executor.map(worker, range(12)))
+            with stack.lock('users'):
+                pending = [executor.submit(worker, index) for index in range(12)]
+                wait_for_lookups(stack)
+            # Release before joining workers, also on a failed rendezvous.
+            observed = [result.result() for result in pending]
     busy = 0
     for value in observed:
         require(value['status'] in (401, 503))
@@ -30,6 +46,8 @@ def run(stack, client, rows):
         require(value['milliseconds'] < 5000)
         record(rows, 'kdf-burst', value)
     after, denied = idle_kdf()
+    if busy == 0:
+        print('stage=auth-capacity-unsaturated', flush=True)
     require(0 < busy < 12 and after-before == 12-busy and denied-rejected == busy)
     require(stack.session_count() == sessions and cookies(client) == original)
     rows[-1].update(kdf_work=after-before, capacity_rejections=busy, active=0, waiting=0, capacity=4)

@@ -50,11 +50,14 @@ def main(project_dir, canonical_env, recovery_compose):
     compose_dir = project_dir / "deploy" if (project_dir / "deploy/compose.yaml").is_file() else project_dir
     compose = ["docker", "compose", "--project-directory", str(compose_dir), "--env-file",
                str(project_dir / ".env"), "-f", str(compose_dir / "compose.yaml")]
+    if os.environ.get("JOIN_SOUND_PROCESSOR_IMAGE"):
+        compose.extend(["-f", str(compose_dir / "join-sounds/compose.yaml")])
     configuration = load_compose_configuration(compose)
     project = configuration.get("name", "voice-platform")
     network_name = project + "_private"
     network = json.loads(output("docker", "network", "inspect", network_name, "--format", "{{json .IPAM.Config}}"))
-    subnet = next((item.get("Subnet", "") for item in network if ":" not in item.get("Subnet", "")), "")
+    active = next((item for item in network if item.get("Subnet") and ":" not in item["Subnet"]), {})
+    subnet = active.get("Subnet")
     if not subnet:
         raise RuntimeError("active private network has no IPv4 subnet")
     network_range = ipaddress.ip_network(subnet, strict=False)
@@ -65,12 +68,25 @@ def main(project_dir, canonical_env, recovery_compose):
     proxy_ip = endpoints.get(network_name, {}).get("IPAddress", "")
     if ipaddress.ip_address(proxy_ip) not in network_range:
         raise RuntimeError("proxy address is outside the active private subnet")
-    values = {"PRIVATE_NETWORK_SUBNET": subnet, "PRIVATE_PROXY_IP": proxy_ip,
+    pool = active.get("IPRange") or ""
+    if pool and not ipaddress.ip_network(pool).subnet_of(network_range):
+        raise RuntimeError("active allocation pool is outside the private subnet")
+    values = {"PRIVATE_NETWORK_SUBNET": subnet, "PRIVATE_NETWORK_IP_RANGE": pool, "PRIVATE_PROXY_IP": proxy_ip,
               "TRUSTED_PROXY_CIDRS": proxy_ip + "/32"}
     update_environment(project_dir / ".env", values)
     canonical_env = Path(canonical_env).resolve()
     if canonical_env != (project_dir / ".env").resolve():
         update_environment(canonical_env, values)
+    # Render again after changing the proxy address. Compose gives inherited
+    # variables precedence over --env-file, so align those in this helper too.
+    os.environ.update(values)
+    configuration = load_compose_configuration(compose)
+    if configuration.get("name", "voice-platform") != project:
+        raise RuntimeError("Compose project changed during network alignment")
+    for service in ("api", "web", "join-sound-processor"):
+        expected = os.environ.get(service.upper().replace("-", "_") + "_IMAGE")
+        if expected and configuration["services"].get(service, {}).get("image") != expected:
+            raise RuntimeError("Recovery image differs from verified release")
     ensure_postgres_connected(compose, project, network_name)
     write_external_network_config(configuration, recovery_compose, network_name)
     print("Recovery Compose configuration will reuse the active private network.")

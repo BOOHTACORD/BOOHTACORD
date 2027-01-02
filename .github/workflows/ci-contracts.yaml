@@ -48,6 +48,10 @@ jobs:
         run: node --test tools/network/restricted/measurement.test.mjs
       - name: Install pinned CI verification dependencies
         run: python -m pip install -r tools/requirements-ci.txt -r tools/verify/openapi_parity/requirements.txt
+      - name: Verify pinned Unicode emoji catalog and client parity offline
+        run: |
+          python clients/web/artifacts/design-v2/generate-emoji-catalog.py --check
+          python -m unittest tools.verify.emoji_catalog.test_catalog
       - name: Verify public support consent, tenant isolation and GitHub broker boundaries
         run: python -m unittest discover -s tests/support_gateway -p 'test_*.py'
       - name: Verify reviewed Actions pins, least privilege and source trust

@@ -14,7 +14,7 @@ func (database PoolDatabase) Query(context context.Context, statement string, ar
 	return database.pool.Query(context, statement, arguments...)
 }
 
-func (database PoolDatabase) Exec(context context.Context, statement string, arguments ...any) error {
-	_, err := database.pool.Exec(context, statement, arguments...)
-	return err
+func (database PoolDatabase) Exec(context context.Context, statement string, arguments ...any) (int64, error) {
+	tag, err := database.pool.Exec(context, statement, arguments...)
+	return tag.RowsAffected(), err
 }

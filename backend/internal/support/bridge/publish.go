@@ -16,17 +16,10 @@ func (w Worker) publish(ctx context.Context, job queued) error {
 	job.Conversation = w.client.opaque("conversation", job.dm)
 	for index := range job.Files {
 		item := &job.Files[index]
-		reader, err := w.files.Open(item.key, item.Size)
+		body, err := w.readFile(item)
 		if err != nil {
-			return ErrGateway
+			return err
 		}
-		body, err := io.ReadAll(io.LimitReader(reader, files.MaxAttachmentBytes+1))
-		reader.Close()
-		if err != nil || int64(len(body)) != item.Size {
-			return ErrGateway
-		}
-		digest := sha256.Sum256(body)
-		item.SHA256 = hex.EncodeToString(digest[:])
 		item.Name = strings.Map(func(r rune) rune {
 			if r == '/' || r == '\\' || r == '\n' || r == '\r' || r == 0 {
 				return '_'
@@ -57,4 +50,19 @@ func (w Worker) publish(ctx context.Context, job queued) error {
 		return ErrGateway
 	}
 	return nil
+}
+
+func (w Worker) readFile(item *file) ([]byte, error) {
+	reader, err := w.files.Open(item.key, item.Size)
+	if err != nil {
+		return nil, ErrGateway
+	}
+	body, err := io.ReadAll(io.LimitReader(reader, files.MaxAttachmentBytes+1))
+	reader.Close()
+	if err != nil || int64(len(body)) != item.Size {
+		return nil, ErrGateway
+	}
+	digest := sha256.Sum256(body)
+	item.SHA256 = hex.EncodeToString(digest[:])
+	return body, nil
 }

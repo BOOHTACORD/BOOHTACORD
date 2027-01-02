@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"path"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 )
 
@@ -19,7 +20,22 @@ type Executor interface {
 	Exec(context.Context, string, ...any) (pgconn.CommandTag, error)
 }
 
-func Run(context context.Context, executor Executor) error {
+type Database interface {
+	Begin(context.Context) (pgx.Tx, error)
+}
+
+// Hold one transaction-scoped lock through the complete ordered replay. In
+// particular, the temporary definition in 0056 must never commit without 0065.
+func Run(ctx context.Context, database Database) error {
+	return pgx.BeginFunc(ctx, database, func(tx pgx.Tx) error {
+		if _, err := tx.Exec(ctx, "SELECT pg_advisory_xact_lock(3360065)"); err != nil {
+			return fmt.Errorf("serialize migrations: %w", err)
+		}
+		return applyMigrations(ctx, tx)
+	})
+}
+
+func applyMigrations(context context.Context, executor Executor) error {
 	entries, err := files.ReadDir("migrations")
 	if err != nil {
 		return fmt.Errorf("list migrations: %w", err)

@@ -9,6 +9,9 @@
       "clients/web/src/voice/participant_volume/surface_actions.ts",
       "clients/web/src/voice/participant_volume/view.ts",
       "clients/web/src/voice/participant_volume/controls.ts",
+      "clients/web/src/voice/participant_volume/transfer.cases.ts",
+      "clients/web/src/voice/participant_volume/document.ts",
+      "clients/web/src/voice/participant_volume/preferences.ts",
       "clients/web/src/voice/participant_volume/types.ts"
     ]}
   ],

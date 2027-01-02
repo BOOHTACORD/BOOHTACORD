@@ -71,7 +71,7 @@ class FlutterBackground {
     if (_isInitialized) {
       final success =
           await _channel.invokeMethod<bool>('disableBackgroundExecution');
-      _isBackgroundExecutionEnabled = false;
+      if (success == true) _isBackgroundExecutionEnabled = false;
       return success == true;
     } else {
       throw Exception(

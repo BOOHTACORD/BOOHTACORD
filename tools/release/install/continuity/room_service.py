@@ -54,3 +54,31 @@ class RoomService:
 
     def people(self, room):
         return self._list('ListParticipants', 'participants', room)
+
+
+def participants(endpoint, on_active=None, before_people=None):
+    active, client_disconnects = set(), set()
+    for room in endpoint.rooms():
+        if not room['name'].startswith('voice:'):
+            continue
+        if before_people is not None:
+            before_people()
+        for person in endpoint.people(room['name']):
+            if person.get('state') in ('ACTIVE', 2):
+                pair = room['sid'], person['sid']
+                require(all(isinstance(x, str) and x for x in pair), 'Invalid voice session')
+                active.add(pair)
+                if on_active is not None:
+                    on_active(pair, room, person)
+            elif person.get('state') in ('DISCONNECTED', 3):
+                reason = person.get('disconnectReason', person.get('disconnect_reason'))
+                if reason == 'CLIENT_INITIATED' or (type(reason) is int and reason == 1):
+                    client_disconnects.add((room['sid'], person['sid']))
+    return active, client_disconnects
+
+
+def require_idle(endpoint):
+    for room in endpoint.rooms():
+        if room['name'].startswith('voice:'):
+            count = room.get('num_participants', room.get('numParticipants', 0))
+            require(not count and not endpoint.people(room['name']), 'Active voice blocks maintenance rollout')

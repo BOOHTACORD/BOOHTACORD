@@ -23,6 +23,11 @@ mixin VoiceLeasesFacade on ApiFacadeBase {
         allowClosed: true,
       );
 
+  Future<void> releaseVoiceByUser(String leaseId, String participantSid) =>
+      transport.run(
+        () => _voiceLeases.releaseVoice(leaseId, participantSid: participantSid),
+      );
+
   Future<void> releaseVoice(String leaseId) => transport.run(
     () => _voiceLeases.releaseVoice(leaseId),
     allowClosed: true,

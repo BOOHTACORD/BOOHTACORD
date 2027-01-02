@@ -101,9 +101,11 @@ export async function issueLiveKitCredential(leaseId: string, request: VoiceRequ
   return credential(await checked(response))
 }
 
-export async function releaseVoiceLease(leaseId: string, request: VoiceRequest = tracedFetch, intentChannel?: string): Promise<void> {
+export async function releaseVoiceLease(leaseId: string, request: VoiceRequest = tracedFetch, intentChannel?: string, participantSid?: string): Promise<void> {
   const init = mutation('DELETE')
   if (intentChannel) init.headers = { ...init.headers, 'X-Voice-Recovery-Channel': intentChannel }
+  else if (intentChannel === undefined && participantSid && /^PA_[A-Za-z0-9_-]{1,64}$/.test(participantSid))
+    init.headers = { ...init.headers, 'X-Voice-Leave-Participant': participantSid }
   const response = await request(`${apiBaseUrl}/voice/leases/${encodeURIComponent(leaseId)}`, init)
   await checked(response)
 }

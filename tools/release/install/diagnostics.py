@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import stat
 from .phase_catalog import INSTALL_PHASES
+from .continuity.outcome import VOICE_PHASES, valid_count, switch_result
 
 
 MAX_RESPONSE_BYTES = 1024
@@ -15,10 +16,16 @@ def success_response():
     return {'schema_version': 1, 'kind': 'install-result', 'status': 'PASS'}
 
 
-def failure_response(phase):
+def failure_response(phase, affected=None, switch_status=None):
     if not isinstance(phase, str) or phase not in INSTALL_PHASES:
         raise ValueError('Unknown installer failure phase')
-    return {'schema_version': 1, 'kind': 'install-result', 'status': 'FAIL', 'phase': phase}
+    response = {'schema_version': 1, 'kind': 'install-result', 'status': 'FAIL', 'phase': phase}
+    if phase in VOICE_PHASES or affected is not None or switch_status is not None:
+        if not valid_count(phase, affected):
+            raise ValueError('Invalid affected session count')
+        response['affected_sessions'] = affected
+        response['switch_status'] = switch_result(phase, switch_status)
+    return response
 
 
 class FailureReceipt:
@@ -31,11 +38,11 @@ class FailureReceipt:
             raise ValueError('Unknown installer failure phase')
         self.phase = phase
 
-    def write(self):
+    def write(self, affected=None, switch_status=None):
         if self.path is None:
             return False
         flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, 'O_NOFOLLOW', 0)
-        data = (json.dumps(failure_response(self.phase), separators=(',', ':'), sort_keys=True) + '\n').encode()
+        data = (json.dumps(failure_response(self.phase, affected, switch_status), separators=(',', ':'), sort_keys=True) + '\n').encode()
         try:
             descriptor = os.open(self.path, flags, 0o600)
             with os.fdopen(descriptor, 'wb') as target:
@@ -70,8 +77,8 @@ def validate_response(raw):
         if set(value) != BASE_RESPONSE:
             raise ValueError('Invalid installer success response')
     elif status == 'FAIL':
-        if (set(value) != BASE_RESPONSE | {'phase'} or not isinstance(value['phase'], str)
-                or value['phase'] not in INSTALL_PHASES):
+        expected = failure_response(value.get('phase'), value.get('affected_sessions'), value.get('switch_status'))
+        if value != expected:
             raise ValueError('Invalid installer failure response')
     else:
         raise ValueError('Invalid installer response status')

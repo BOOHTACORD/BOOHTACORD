@@ -73,10 +73,10 @@ func (database *fakeDatabase) Query(_ context.Context, statement string, _ ...an
 	return database.rows, nil
 }
 
-func (database *fakeDatabase) Exec(_ context.Context, statement string, args ...any) error {
+func (database *fakeDatabase) Exec(_ context.Context, statement string, args ...any) (int64, error) {
 	database.executions = append(database.executions, statement)
 	database.executionArguments = append(database.executionArguments, args)
-	return nil
+	return 1, nil
 }
 
 type fakeRows struct {

@@ -18,7 +18,7 @@ func writeHubEvent(connection *websocket.Conn, authenticator sessionapi.Authenti
 		delete(replayedIDs, key)
 		return true
 	}
-	if (isPrivateDirectMessageEvent(event.Kind) || event.Kind == "session.state_changed") && !privateEventSessionValid(authenticator, cookie, subscription, observer) {
+	if (isPrivateDirectMessageEvent(event.Kind) || event.Kind == "session.state_changed") && !privateEventSessionValid(context.Background(), authenticator, cookie, subscription, observer) {
 		_ = connection.Close(websocket.StatusPolicyViolation, "session is no longer valid")
 		return false
 	}

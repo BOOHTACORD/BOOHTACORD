@@ -2,7 +2,6 @@ package coalescepresencesnapshot
 
 import (
 	"context"
-
 	"time"
 )
 
@@ -21,13 +20,14 @@ func (g *Gate) SnapshotRooms(ctx context.Context, ids []string) (Snapshot, error
 	}
 	f := g.pending[key]
 	if f == nil {
-		if len(g.pending) >= MaxActiveScopes {
+		if g.active >= MaxActiveScopes {
 			g.mu.Unlock()
 			g.observe("overloaded")
 			return nil, ErrOverloaded
 		}
 		fetchCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 3*time.Second)
 		f = &flight{key: key, done: make(chan struct{}), cancel: cancel, generation: g.generation}
+		g.active++
 		g.pending[key] = f
 		g.observe("started")
 		go g.fetch(fetchCtx, f, requested)
@@ -63,6 +63,9 @@ func (g *Gate) release(f *flight) {
 	defer g.mu.Unlock()
 	f.waiters--
 	if f.waiters == 0 {
+		if g.pending[f.key] == f {
+			delete(g.pending, f.key)
+		}
 		f.cancel()
 	}
 }
@@ -73,4 +76,5 @@ func (g *Gate) Invalidate() {
 	defer g.mu.Unlock()
 	g.generation++
 	clear(g.cached)
+	clear(g.pending)
 }

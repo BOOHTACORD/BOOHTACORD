@@ -32,15 +32,20 @@ void configureNotifications(AppOwners app) {
   app.remoteNotifications.navigate = (target) async {
     if (app.session.phase != AppPhase.ready || target['version'] != 1) return;
     final version = app.remoteNotifications.epoch;
+    final tap = app.remoteNotifications.pendingTap;
+    if (tap == null) return;
     final message = await resolveNotificationMessage(app.api, target);
     if (message == null) throw StateError('Notification message unavailable');
-    if (app.remoteNotifications.current(version) &&
-        app.workspace.workspacePanel == WorkspacePanel.none) {
-      await app.workspace.openSearchContext(
-        message,
-        heading: 'Сообщение из уведомления',
-      );
+    if (!app.remoteNotifications.current(version) ||
+        !app.remoteNotifications.tapValid(tap) ||
+        app.session.phase != AppPhase.ready ||
+        app.workspace.workspacePanel != WorkspacePanel.none) {
+      throw const NotificationTapDeferred();
     }
+    await app.workspace.openSearchContext(
+      message,
+      heading: 'Сообщение из уведомления',
+    );
   };
   var lastCanNavigate = app.remoteNotifications.canNavigate!();
   app.addListener(() {

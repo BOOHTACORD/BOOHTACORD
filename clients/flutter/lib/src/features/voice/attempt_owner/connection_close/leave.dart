@@ -1,7 +1,41 @@
 part of '../controller.dart';
 
+typedef _UserDeparture = ({
+  Room room,
+  String lease,
+  String sid,
+  SessionTicket ticket,
+});
+
 extension VoiceConnectionCloseLeave on VoiceController {
-  Future<void> leaveVoice({bool explicit = true}) {
+  // "explicit" also covers navigation, updates and account teardown.
+  Future<void> leaveVoice({bool explicit = true}) => _leave(explicit);
+
+  Future<void> leaveVoiceByUser() => _leave(true, _userDeparture());
+
+  _UserDeparture? _userDeparture() {
+    final current = room;
+    final lease = leaseId;
+    final ticket = scope.capture();
+    if (disposed ||
+        !ticket.isActive ||
+        closing != null ||
+        pendingRoom != null ||
+        voiceAdmissionPending ||
+        voiceRecoveryActive ||
+        (voicePhase != VoicePhase.connected &&
+            voicePhase != VoicePhase.listener) ||
+        lease == null ||
+        current == null ||
+        current.connectionState != ConnectionState.connected) {
+      return null;
+    }
+    final sid = current.localParticipant?.sid;
+    if (sid == null || sid.isEmpty) return null;
+    return (room: current, lease: lease, sid: sid, ticket: ticket);
+  }
+
+  Future<void> _leave(bool explicit, [_UserDeparture? departure]) {
     sounds.silence();
     soundObserver?.pause();
     soundObserver = null;
@@ -36,8 +70,8 @@ extension VoiceConnectionCloseLeave on VoiceController {
     }
     final revision = ++_operationRevision;
     final operation = explicit
-        ? observeVoiceLeave(this, () => closeVoice(revision))
-        : closeVoice(revision);
+        ? observeVoiceLeave(this, () => _closeVoice(revision, departure))
+        : _closeVoice(revision, null);
     _closing = operation;
     return operation.whenComplete(() {
       if (identical(closing, operation)) _closing = null;

@@ -1,7 +1,7 @@
 import { readScreenPreview, ScreenPreviewMissing, type ScreenPreviewFrame, type ScreenPreviewHint } from './client'
 import type { ScreenPreviewRequest } from './client'
 import type { ScreenPreviewVisibilitySource } from './visibility'
-import { refreshScreenPreviewVisibility, scheduleScreenPreviewPoll, type ScreenPreviewReaderState } from './reader_visibility_control'
+import { cancelScreenPreviewPoll, refreshScreenPreviewVisibility, scheduleScreenPreviewPoll, type ScreenPreviewReaderState } from './reader_visibility_control'
 import { screenMediaRollout } from '../screen_rollout/policy'
 
 const legacyVisibility: ScreenPreviewVisibilitySource = { isVisible: () => true, subscribe: () => () => undefined }
@@ -35,10 +35,11 @@ export class LatestScreenPreviewReader {
     let state = this.states.get(hint.leaseId)
     if (state?.hint.generationId !== hint.generationId) {
       this.sink.clear(hint.leaseId)
-      if (state?.timer) clearTimeout(state.timer)
+      if (state) cancelScreenPreviewPoll(state)
       this.states.delete(hint.leaseId)
       state = undefined
     }
+    if (state && hint.revision <= Math.max(state.revision, state.hint.revision)) return
     if (!state) {
       if (this.states.size >= 16) this.evictOldest()
       state = { hint, revision: 0, pending: 0, running: false, poll: false, visible: this.visibility.isVisible(hint.leaseId), failures: 0, initialRetries: 0 }
@@ -52,14 +53,19 @@ export class LatestScreenPreviewReader {
   invalidate(leaseId: string, generationId: string): void {
     const state = this.states.get(leaseId)
     if (!state || state.hint.generationId !== generationId) return
-    if (state.timer) clearTimeout(state.timer)
+    cancelScreenPreviewPoll(state)
     this.states.delete(leaseId)
     this.sink.clear(leaseId)
   }
 
-  clear(): void {
-    this.states.forEach((state, leaseId) => { if (state.timer) clearTimeout(state.timer); this.sink.clear(leaseId) })
+  resetRoom(): void {
+    this.states.forEach(cancelScreenPreviewPoll)
     this.states.clear()
+  }
+
+  clear(): void {
+    this.states.forEach((_, leaseId) => this.sink.clear(leaseId))
+    this.resetRoom()
     this.stopWatching?.()
     this.stopWatching = null
   }
@@ -68,7 +74,7 @@ export class LatestScreenPreviewReader {
     const leaseId = this.states.keys().next().value
     if (!leaseId) return
     const state = this.states.get(leaseId)
-    if (state?.timer) clearTimeout(state.timer)
+    if (state) cancelScreenPreviewPoll(state)
     this.states.delete(leaseId)
     this.sink.clear(leaseId)
   }
@@ -78,7 +84,8 @@ export class LatestScreenPreviewReader {
   }
 
   private async pump(leaseId: string, state: State): Promise<void> {
-    if (this.states.get(leaseId) !== state || !this.visibility.isVisible(leaseId)) return
+    if (state.running || this.states.get(leaseId) !== state || !this.visibility.isVisible(leaseId)) return
+    cancelScreenPreviewPoll(state)
     state.visible = true
     state.running = true
     try {

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": "2026-12-02.1",
+  "revision": "2027-01-01.1",
   "current": "docs/requirements/current.md",
   "baseline": "docs/requirements/legacy/TZ_Voice_Platform_v1.0.md",
   "documents": [

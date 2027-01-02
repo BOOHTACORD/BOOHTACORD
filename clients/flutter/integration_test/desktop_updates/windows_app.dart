@@ -27,6 +27,7 @@ import 'package:boohtacord_desktop/src/features/updates/restore/window_bounds.da
 import 'native_app.dart' as native;
 import 'navigation_search.dart';
 import 'voice_diagnostics.dart';
+import 'workspace_mount.dart';
 
 Future<void> until(
   bool Function() predicate,
@@ -459,7 +460,7 @@ Future<void> main() async {
     statsObservation = Timer.periodic(const Duration(milliseconds: 500), (
       _,
     ) async {
-      if (readingStats || find.byType(BoohtacordApp).evaluate().isEmpty) return;
+      if (readingStats || !workspaceMounted) return;
       final voice = activeJourney.state.voice;
       final room = voice.pendingRoom ?? voice.room;
       if (room == null) return;
@@ -473,9 +474,7 @@ Future<void> main() async {
       }
     });
     await until(
-      () =>
-          find.byType(BoohtacordApp).evaluate().isNotEmpty &&
-          activeJourney.state.phase == AppPhase.ready,
+      () => workspaceMounted && activeJourney.state.phase == AppPhase.ready,
       'workspace_not_ready',
     );
     require(
@@ -503,8 +502,7 @@ Future<void> main() async {
         ? error.message
         : 'native_journey';
     try {
-      if (find.byType(BoohtacordApp).evaluate().isNotEmpty &&
-          Journey(output).state.phase == AppPhase.ready) {
+      if (workspaceMounted && Journey(output).state.phase == AppPhase.ready) {
         await Journey(output).capture('failure');
       }
     } catch (_) {
@@ -516,8 +514,7 @@ Future<void> main() async {
         'reason': reason,
         'step': journey?.step ?? 'startup',
         'installed_build': installedBuild,
-        if (journey != null &&
-            find.byType(BoohtacordApp).evaluate().isNotEmpty) ...{
+        if (journey != null && workspaceMounted) ...{
           'update_phase': journey.desktop.phase.name,
           'check_status': journey.app.updates.status.name,
           'check_result': journey.app.updates.result?.name,

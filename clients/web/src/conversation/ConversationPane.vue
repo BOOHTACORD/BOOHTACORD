@@ -81,7 +81,7 @@ const activeMiniPlayerTarget = computed(() => props.visible && inlineMiniPlayerT
 const microphoneActionLabel = computed(() => !props.microphoneAllowed ? 'Микрофон выключен в AFK-канале' : props.activationMode === 'PTT' ? 'Микрофон управляется push-to-talk' : props.selfMicrophoneUnavailable ? 'Повторить доступ к микрофону' : props.selfMicrophoneMuted || props.selfDeafened ? 'Включить микрофон' : 'Выключить микрофон')
 const microphoneActionDisabled = computed(() => !props.microphoneAllowed || props.activationMode === 'PTT' || props.selfDeafened || props.deafenChanging || props.voiceState === 'JOINING' || props.voiceState === 'RECONNECTING' || props.voiceState === 'LEAVING')
 const { pinned, togglePin, screenExpanded,
-  voiceChannel, miniVisible, keepVoiceRoom, selectedScreenName, screenViewerRef, watchScreen, canWatchScreen, dismissLocalPreview } = useConversationScreenState(props)
+  voiceChannel, voiceJoinRegion, miniVisible, keepVoiceRoom, selectedScreenName, screenViewerRef, watchScreen, canWatchScreen, dismissLocalPreview } = useConversationScreenState(props)
 function clearScreenPreview(): void {
   dismissLocalPreview()
   emit('clearScreenStream')
@@ -133,7 +133,7 @@ defineExpose({ watchScreen, canWatchScreen })
               :source-diagnostics="screenDiagnostics" @update:expanded="screenExpanded = $event"
             />
           </template>
-          <div v-if="(!voiceIsActive || voiceState === 'LEAVING' || !selectedScreenStreamId) && !miniVisible && !screenExpanded" class="room-wrap">
+          <div v-if="(!voiceIsActive || voiceState === 'LEAVING' || !selectedScreenStreamId) && !miniVisible && !screenExpanded" class="room-wrap" v-bind="voiceJoinRegion(voiceState)">
             <VoiceRoomConnected v-if="!voiceChannel.admissionClosed && activeVoiceChannel?.id === voiceChannel.id"
               :room-name="voiceChannel.name" :voice-state="voiceRecovering ? 'RECONNECTING' : voiceState" :activation-mode="activationMode"
               :screen-error="screenError" :screen-notice="screenNotice" :ended="screenViewerEnded"

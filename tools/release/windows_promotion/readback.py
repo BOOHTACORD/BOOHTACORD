@@ -7,6 +7,7 @@ import time
 from tools.ci.native.process import ROOT
 from . import intent, deployment, endpoint
 from .api import GitHub
+from .installation import EvidenceError
 from .ci_proof import validate
 from .prepare import git_bytes
 from .review import MARKER
@@ -29,8 +30,9 @@ def main():
         if noop is not None:
             trace.update(status='NOT_RUN',reason=noop['reason'],deployment=noop);return
         stage='deployment'
-        receipt=deployment.receipt(api,run);producer=api.read(f'/actions/runs/{receipt["producer"]["run_id"]}')
-        trace['deployment']=deployment.proof(run,jobs,receipt,producer)
+        receipt, install = deployment.receipt(api, run, jobs)
+        producer=api.read(f'/actions/runs/{receipt["producer"]["run_id"]}')
+        trace['deployment']=deployment.proof(run,[install],receipt,producer)
         source=trace['deployment']['source_revision']
         stage='source'
         catalog_raw=git_bytes('show',source+':'+intent.PATH);intent.require(len(catalog_raw)<=262144);catalog=json.loads(catalog_raw)
@@ -85,9 +87,10 @@ def main():
         current=api.read('/actions/runs/'+value)
         intent.require(current.get('run_attempt')==run['run_attempt'] and current.get('conclusion')=='success' and current.get('status')=='completed')
         trace['status']='PASS'
-    except Exception:
+    except Exception as error:
+        code = str(error) if isinstance(error, EvidenceError) else 'verification_failed'
         trace['failure_stage']=stage
-        trace[stage]={'status':'FAIL','failure_code':'verification_failed'}
+        trace[stage]={'status':'FAIL','failure_code':code}
         raise SystemExit('Windows promotion readback verification failed: '+stage) from None
     finally:
         output.write_text(json.dumps(trace,sort_keys=True,indent=2)+'\n',encoding='utf-8')

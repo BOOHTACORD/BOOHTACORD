@@ -13,7 +13,7 @@ class SourceTest(unittest.TestCase):
         native = source.routes()
         release = next(r for r in native if r['path'] == '/api/v1/voice/leases/{leaseID}')
         acquire = next(r for r in native if r['path'] == '/api/v1/voice/channels/{channelID}/leases')
-        self.assertEqual({'X-Voice-Recovery-Channel'}, source.request_parameters(release)[1])
+        self.assertEqual({'X-Voice-Recovery-Channel', 'X-Voice-Leave-Participant'}, source.request_parameters(release)[1])
         self.assertEqual({'X-Voice-Recovery-Intent'}, source.request_parameters(acquire)[1])
 
     def test_literal_handler_follows_serve_http(self):

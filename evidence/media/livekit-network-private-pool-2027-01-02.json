@@ -1,0 +1,15 @@
+{
+  "kind": "source-only-livekit-network-revalidation",
+  "observed_at": "2027-01-02",
+  "tested_base_commit": "69df4cc62abb174825790d318743744c76405daf",
+  "scope": "Issue #1052, private IPv4 allocation in the included deployment model.",
+  "static_review": "Only the optional ip_range line was added in deploy/compose.yaml. The new environment template restricts automatic allocation to 172.30.254.128/25 and retains the proxy at 172.30.254.2 with single-host trust. Existing installations without the variable keep their model. No changes to service membership, ICE, ports, metrics, images or credentials.",
+  "checks": {
+    "comparison": "Both base Compose files match the LF-normalized hashes in the restart-policy review. Removing only the new ip_range line reproduces the base configuration.",
+    "compose": "python3 -B -m tools.verify.compose_layout.check && python3 -B -m unittest tools.verify.compose_layout.test_restart tools.release.rollout.test_recovery_overlay"
+  },
+  "limitations": "Source review only. See evidence/qa/2027-01-02-issue1052-recovery.md for separate isolated VM checks. No production or physical device result.",
+  "repository_artifacts": {
+    "deploy/compose.yaml": "sha256:4774958a17371ef00f6e7aa0a115a3bdf89189f8485d2de4042cc6dc57f9369a"
+  }
+}

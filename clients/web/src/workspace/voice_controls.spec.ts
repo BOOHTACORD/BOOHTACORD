@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 
 const audioSettings = { loadInput: vi.fn().mockResolvedValue(undefined), loadProcessing: vi.fn().mockResolvedValue(undefined), select: vi.fn() }
-const voiceConnection = { active: null, join: vi.fn().mockResolvedValue(undefined), setInputDevice: vi.fn(), setAudioProcessing: vi.fn(), leave: vi.fn(), startScreen: vi.fn() }
+const voiceConnection = { active: null, join: vi.fn().mockResolvedValue(undefined), setInputDevice: vi.fn(), setAudioProcessing: vi.fn(), leave: vi.fn(), leaveByUser: vi.fn(), startScreen: vi.fn() }
 
 vi.mock('../channel/topology_store', () => ({ useTopologyStore: () => ({ topology: null }) }))
 vi.mock('../voice/audio_settings_store', () => ({ useAudioSettingsStore: () => audioSettings }))
@@ -12,6 +12,20 @@ vi.mock('../voice/navigation_store', () => ({ useVoiceNavigationStore: () => ({ 
 import { useWorkspaceVoiceControls } from './voice_controls'
 
 describe('workspace voice controls', () => {
+  it('distinguishes explicit leave from channel switch and logout', async () => {
+    const controls = useWorkspaceVoiceControls()
+    voiceConnection.leaveByUser.mockImplementationOnce(stop => stop())
+    await controls.leaveVoiceByUser()
+    expect(controls.voiceActivation.stop).toHaveBeenCalledWith(false)
+    expect(voiceConnection.leave).not.toHaveBeenCalled()
+    await controls.leaveVoice()
+    Object.assign(voiceConnection, { active: { channelId: 'prior' } })
+    voiceConnection.leave.mockImplementationOnce(() => { voiceConnection.active = null })
+    await controls.joinVoice('voice-2')
+    expect(voiceConnection.leave).toHaveBeenCalledTimes(2)
+    expect(voiceConnection.leaveByUser).toHaveBeenCalledTimes(1)
+  })
+
   it('loads account audio-processing settings before joining voice', async () => {
     const controls = useWorkspaceVoiceControls()
 

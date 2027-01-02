@@ -23,6 +23,47 @@ class HangingRelease extends http.BaseClient {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  test(
+    'only validated participant SIDs accompany a voluntary release',
+    () async {
+      FlutterSecureStorage.setMockInitialValues({});
+      final requests = <http.Request>[];
+      final client = MockClient((request) async {
+        requests.add(request);
+        return http.Response('', 204);
+      });
+      addTearDown(client.close);
+      final transport = ApiTransport(client: client);
+      transport.session.baseUrl = 'https://fixture.invalid/api/v1';
+      final api = VoiceLeasesApi(transport);
+      const header = 'X-Voice-Leave-Participant';
+      for (final sid in ['PA_a', 'PA_${'x' * 64}', 'PA_X8_-']) {
+        await api.releaseVoice('lease', participantSid: sid);
+        expect(requests.last.headers[header] == sid, isTrue);
+        expect(
+          requests.last.headers.containsKey('X-Voice-Recovery-Channel'),
+          isFalse,
+        );
+      }
+      for (final sid in [
+        null,
+        '',
+        'PA_',
+        'identity',
+        'PA_x\n',
+        'PA_${'a' * 65}',
+        'PA_x:y',
+      ]) {
+        await api.releaseVoice('lease', participantSid: sid);
+        expect(requests.last.headers.containsKey(header), isFalse);
+      }
+      expect(requests, hasLength(10));
+      expect(
+        requests.every((r) => r.method == 'DELETE' && r.body.isEmpty),
+        isTrue,
+      );
+    },
+  );
   test('successful and rejected releases preserve HTTP outcomes', () async {
     FlutterSecureStorage.setMockInitialValues({});
     var count = 0;

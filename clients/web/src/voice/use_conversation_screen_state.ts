@@ -1,4 +1,5 @@
 import { computed, nextTick, ref, shallowRef, watch } from 'vue'
+import type { VoiceConnectionState } from './connection_store'
 import type { TopologyChannel } from '../channel/topology_client'
 import { miniPlayerVisible, screenViewerMounted } from './mini_player_policy'
 import { screenCaptureSupported, screenCaptureUnavailableMessage } from './screen_capture_support'
@@ -22,6 +23,13 @@ export function useConversationScreenState(props: ConversationScreenProps) {
   const voiceChannel = computed(() => props.channel?.kind === 'VOICE' ? props.channel : props.activeVoiceChannel)
   const pinnedSource = ref<string | null>(null)
   const pinned = computed(() => Boolean(pinnedSource.value && pinnedSource.value === props.selectedScreenStreamId))
+  // During admission both join actions are disabled. Keep the scrolling
+  // room itself reachable until an interactive view takes its place.
+  function voiceJoinRegion(state: VoiceConnectionState) {
+    if (state !== 'JOINING' || !voiceVisible.value || voiceChannel.value?.admissionClosed ||
+        props.activeVoiceChannel?.id === voiceChannel.value?.id) return
+    return { role: 'region', 'aria-label': 'Подключение к голосовому каналу', tabindex: 0 }
+  }
   function togglePin() {
     const current = props.screenViewerCards.find(screen => screen.id === props.selectedScreenStreamId)
     if (!current || current.isLocal || props.screenViewerEnded) return
@@ -57,5 +65,5 @@ export function useConversationScreenState(props: ConversationScreenProps) {
   function canWatchScreen(): boolean { return screenViewerRef.value !== null }
   function dismissLocalPreview(): void { dismissedLocalPreviewId = localScreenId.value }
   return { pinned, togglePin, screenCaptureAvailable, captureUnavailableMessage, screenExpanded,
-    voiceChannel, miniVisible, keepVoiceRoom, selectedScreenName, screenViewerRef, watchScreen, canWatchScreen, dismissLocalPreview }
+    voiceChannel, voiceJoinRegion, miniVisible, keepVoiceRoom, selectedScreenName, screenViewerRef, watchScreen, canWatchScreen, dismissLocalPreview }
 }

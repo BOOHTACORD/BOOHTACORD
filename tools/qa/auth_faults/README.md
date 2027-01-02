@@ -6,6 +6,16 @@ controller uses the full production Caddyfile at fixed localhost TLS, with a
 private API and ephemeral PostgreSQL/Tempo. No production URL or credential
 arguments are accepted. KDF parameters and admission limits are unchanged.
 
+Both this controller and NAT20 restart the disposable API for the capacity
+probe with at most 16 PostgreSQL connections, including three reserved for
+session checks. All other starts use the default configuration. The host CPU
+count therefore cannot shrink the pool below the twelve pending lookups. The
+fixture holds the users table until PostgreSQL observes all twelve requests
+or the 2.5 s rendezvous budget expires. A partial wave fails. Time behind
+the lock counts toward the original five-second limit. The fault is released
+before collecting responses. The probe still requires both real verification
+and real AUTH_BUSY rejections. The healthy control and recovery share this same API instance.
+
 The 32 observations cover twelve simultaneous real Argon2 login requests at an
 owned temporary CPU quota, manual retry, maintenance/users/sessions locks,
 paused PostgreSQL, two real client disconnects and a partial HTTP1 request body,

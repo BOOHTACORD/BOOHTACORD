@@ -168,14 +168,7 @@ class FlutterBackgroundPlugin: FlutterPlugin, MethodCallHandler, ActivityAware {
         }
       }
       "disableBackgroundExecution" -> {
-        val intent = Intent(context!!, IsolateHolderService::class.java)
-        intent.action = IsolateHolderService.ACTION_SHUTDOWN
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-          context!!.startForegroundService(intent)
-        } else {
-          context!!.startService(intent)
-        }
-        result.success(true)
+        stopAndConfirmScreenService(context!!, result)
       }
       else -> {
         result.notImplemented()

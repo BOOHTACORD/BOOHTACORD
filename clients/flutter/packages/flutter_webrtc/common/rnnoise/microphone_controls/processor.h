@@ -17,8 +17,8 @@ class MicrophoneControls {
   bool clipping() const { return clipped_.load(); }
   bool gate_open() const { return open_.load(); }
  private:
-  std::atomic<float> threshold_{-50}, percent_{100}, level_{-90};
-  std::atomic<bool> vad_{true}, agc_{true}, enabled_{false};
+  std::atomic<float> threshold_{-50}, effective_percent_{100}, level_{-90};
+  std::atomic<bool> vad_{true}, enabled_{false};
   std::atomic<bool> supported_{false}, applied_{false}, clipped_{false}, open_{false};
   std::atomic<int> rate_{0}, channels_{0};
   std::atomic<uint64_t> generation_{1};

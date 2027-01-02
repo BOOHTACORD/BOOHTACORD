@@ -15,6 +15,7 @@ func (w Worker) receive(ctx context.Context) error {
 		return ErrGateway
 	}
 	var result struct {
+		Repair  *attachmentRepair `json:"repair"`
 		Replies []struct {
 			ID           int64  `json:"id"`
 			Conversation string `json:"conversation"`
@@ -45,6 +46,9 @@ func (w Worker) receive(ctx context.Context) error {
 			return ErrGateway
 		}
 		cursor = reply.ID
+	}
+	if result.Repair != nil {
+		return w.repairAttachment(ctx, *result.Repair, w.readFile)
 	}
 	return nil
 }

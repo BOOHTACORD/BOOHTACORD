@@ -18,7 +18,7 @@
 - [ ] **Веб-часть частично:** настройки обновляют перечень по `devicechange`, показывают исчезнувший выбранный device и защищены от поздней загрузки списка; live switch вызывается только при активном voice. Проверить Bluetooth/hotplug, sleep/wake, PTT blur, logout во время change, сохранение mute/deafen и звук у реального peer на Windows/macOS. Flutter/Android в этом пакете не менять; его физическая матрица остаётся QA-13.
 
 ### IMP-24 · P1 · L — явный transfer между вкладками
-- [ ] Показать текущую комнату, последствия «Перенести голос сюда» и владение media-контроллером в пределах origin отдельно от server session/lease. Проверить две вкладки с одной cookie, cancel без изменений, race leave/transfer, ровно один новый lease и запрет старому reconnect. **Зависимость:** QA-02/10 и Flutter reconnect; silent takeover не вводить.
+- [ ] В Web [ручной вход разрешает один перенос без второго подтверждения](../../docs/adr/ADR-012-mobile-voice-direct-entry.md). Проверить две вкладки с одной cookie, передачу медиаконтроллера, одновременные выход и перенос, один активный серверный lease и отказ старому подключению при восстановлении. Автовозврат не забирает звонок. Сохраняются зависимости QA-02/10 и Flutter reconnect.
 
 ### IMP-27 · P1 · M — честная матрица источников
 - [ ] Для Windows/macOS Chrome, Android Chrome, Android Flutter и desktop Flutter показать до picker подтверждённые возможности просмотра, screen video и screen audio; после выбора показать реально полученные tracks и действие при отсутствии audio. Сопоставить с QA-06/07/13 и DES-04; отмена picker не ошибка, unsupported capture не выключает voice/viewer. **Граница:** native share сейчас video-only; game audio — отдельный capability spike/контракт, не обещание кнопкой.

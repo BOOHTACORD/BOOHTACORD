@@ -20,7 +20,7 @@ func TestResolveRequiresCurrentOwnerScopeAndDoesNotRead(t *testing.T) {
 		t.Fatal(err)
 	}
 	msg := fixture.AddDirect(t, pool, nil)
-	now := time.Now().UTC().Add(6 * time.Second)
+	now := fixture.DatabaseNow(t, pool).Add(6 * time.Second)
 	planner := plan.New(pool)
 	intent, found, err := planner.Claim(ctx, now)
 	if err != nil || !found {

@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import re
 from tools.release.install.diagnostics import INSTALL_PHASES
+from tools.release.install.continuity.outcome import VOICE_PHASES, valid_count, switch_result
 from .commands import MAX_COMMAND_TIMEOUT_SECONDS
 from .phases import LIMITS
 from .readback_contract import validate as acknowledgement, unique
@@ -29,7 +30,16 @@ def checked(value):
     failed = False
     for index,row in enumerate(rows):
         name = tuple(LIMITS)[index]
-        if (not isinstance(row,dict) or set(row) != {'phase','limit_seconds','status','failure_code','exit_code','elapsed_seconds'}
+        if not isinstance(row, dict): raise ValueError
+        fields = {'phase','limit_seconds','status','failure_code','exit_code','elapsed_seconds'}
+        failure = row.get('failure_code')
+        if isinstance(failure, str) and failure.removeprefix('installer_') in VOICE_PHASES:
+            if not valid_count(failure.removeprefix('installer_'), row.get('affected_sessions')): raise ValueError
+            status = row.get('switch_status')
+            if status != switch_result(failure.removeprefix('installer_'), status):
+                raise ValueError
+            fields.update(('affected_sessions', 'switch_status'))
+        if (set(row) != fields
                 or row['phase'] != name or type(row['limit_seconds']) is not int or row['limit_seconds'] != LIMITS[name]
                 or failed or row['status'] not in ('PASS','FAIL')): raise ValueError
         elapsed=row['elapsed_seconds']

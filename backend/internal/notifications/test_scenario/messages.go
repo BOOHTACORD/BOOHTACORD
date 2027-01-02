@@ -70,3 +70,14 @@ func WaitAcceptedCount(t testing.TB, pool *pgxpool.Pool, expected int) {
 	}
 	t.Fatalf("expected %d independent provider acceptances", expected)
 }
+
+// DatabaseNow anchors claim tests to the same clock that sets notification_outbox.due_at.
+// The host and the disposable PostgreSQL VM may disagree by several seconds.
+func DatabaseNow(t testing.TB, pool *pgxpool.Pool) time.Time {
+	t.Helper()
+	var now time.Time
+	if err := pool.QueryRow(t.Context(), "SELECT clock_timestamp()").Scan(&now); err != nil {
+		t.Fatal(err)
+	}
+	return now.UTC()
+}

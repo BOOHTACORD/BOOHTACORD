@@ -23,7 +23,8 @@ export function createVoiceVolumeControls(
 ) {
   const error = ref<string | null>(null)
   const report = createVolumeReporter()
-  const stopStatus = preferences.onStatus(() => {
+  const stopStatus = preferences.onStatus(externalReset => {
+    if (externalReset) { syncRemote(); syncScreen() }
     error.value = preferences.status === 'fallback' ? 'Настройки громкости недоступны; изменения действуют до выхода.' : null
     report(preferences.status)
   })

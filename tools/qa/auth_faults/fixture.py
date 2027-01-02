@@ -8,6 +8,16 @@ from tools.qa.client_lifecycle.stack import Stack as NativeContainers
 
 
 class Stack(Base):
+    def restart_for_capacity(self):
+        # 16 total less 3 reserved leaves room for all 12 account lookups.
+        # Use the same probe after initial startup and after NAT20 restarts.
+        original = self.environment['DATABASE_URL']
+        try:
+            self.environment['DATABASE_URL'] = original+'&pool_max_conns=16'
+            self.restart()
+        finally:
+            self.environment['DATABASE_URL'] = original
+
     def container(self, role, image, *args, **options):
         if role == 'api':
             args = ('--network-alias', 'api', *args)

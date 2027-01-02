@@ -1,0 +1,35 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><title>Контроллер голоса</title>
+<button id="join">Войти</button>
+<script type="module">
+import { createPinia, setActivePinia } from 'pinia'
+import { useVoiceConnectionStore } from '../../src/voice/connection_store'
+import { VoiceSession } from '../../src/voice/voice_session'
+import { VoiceVolumePreferences } from '../../src/voice/participant_volume/preferences'
+
+// Keep the real Pinia admission, transfer, browser lock and persistence owners.
+// Only SFU/roster and the authenticated HTTP session (in the route) are synthetic.
+const events = []
+for (const name of ['bind', 'flush', 'unbind']) {
+  const original = VoiceVolumePreferences.prototype[name]
+  VoiceVolumePreferences.prototype[name] = function (...args) {
+    events.push(name)
+    return original.apply(this, args)
+  }
+}
+VoiceSession.prototype.join = async (channelId, transfer) => {
+  events.push(transfer ? 'transfer' : 'join')
+  return { channelId, room: {}, leaseId: crypto.randomUUID(), microphone: 'UNAVAILABLE', listenerOnly: true }
+}
+VoiceSession.prototype.revoke = async () => { events.push('revoke') }
+VoiceSession.prototype.participantCards = () => ({
+  cards: () => ['first', 'second'].map(id => ({
+    id, accountId: id, name: id, microphoneMuted: false, speaking: false, deafened: false,
+  })),
+  onChange: () => () => {},
+})
+setActivePinia(createPinia())
+const voice = useVoiceConnectionStore()
+await voice.bindControllerAccount('fixture')
+window.sessionFixture = { voice, events }
+document.querySelector('#join').onclick = () => voice.join('voice', false, 'listener')
+</script></html>

@@ -1,5 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io' show IOException;
+
+import 'package:http/http.dart' show ClientException;
+import '../../../core/http/api_failure.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
@@ -23,6 +27,7 @@ part 'enable.dart';
 part 'registration_guard.dart';
 part 'clear.dart';
 part 'events.dart';
+part 'tap.dart';
 part 'attention.dart';
 
 class RemoteNotificationController extends ChangeNotifier {
@@ -77,7 +82,9 @@ class RemoteNotificationController extends ChangeNotifier {
   bool Function()? canNavigate;
   String? lastAttention;
   DateTime? lastAttentionAt;
-  NotificationEnvelope? pendingTap;
+  NotificationEnvelope? pendingTap, _openingTap;
+  String? tapError;
+  bool retryTap = false;
   final Set<String> handledTaps = {};
   bool get activeDevice => local.remoteActive;
   bool get available =>

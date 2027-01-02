@@ -23,6 +23,10 @@ WITH revoked AS (
 ), audited AS (
     INSERT INTO audit_events (actor_user_id, event_type, metadata)
     SELECT $2, 'VOICE_LEASE_RELEASED', jsonb_build_object('lease_id', id::text, 'channel_id', channel_id::text)
+        || CASE WHEN $4::text = '' THEN '{}'::jsonb
+                ELSE jsonb_build_object('leave_proof', encode(sha256(convert_to(
+                    'v1:' || id::text || ':' || channel_id::text || ':' || $4::text, 'UTF8')), 'hex'))
+           END
     FROM revoked
 )
 SELECT COUNT(*) FROM revoked`
@@ -72,7 +76,7 @@ func (repository Repository) Release(context context.Context, input releasevoice
 		return nil
 	}
 	var released int64
-	if err := transaction.QueryRow(context, releaseLease, leaseID, input.ActorID, input.SessionDigest[:]).Scan(&released); err != nil {
+	if err := transaction.QueryRow(context, releaseLease, leaseID, input.ActorID, input.SessionDigest[:], input.LeaveParticipantSID).Scan(&released); err != nil {
 		return fmt.Errorf("release voice lease: %w", err)
 	}
 	if err := transaction.Commit(context); err != nil {

@@ -9,9 +9,9 @@ class RemoteNotificationNotice extends StatelessWidget {
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: controller,
     builder: (context, _) {
-      final text = controller.hint.isNotEmpty
-          ? controller.hint
-          : controller.error;
+      final text =
+          controller.tapError ??
+          (controller.hint.isNotEmpty ? controller.hint : controller.error);
       if (text == null || text.isEmpty) return const SizedBox.shrink();
       return Semantics(
         liveRegion: true,
@@ -22,11 +22,21 @@ class RemoteNotificationNotice extends StatelessWidget {
             child: Row(
               children: [
                 Expanded(child: Text(text)),
+                if (controller.retryTap)
+                  TextButton(
+                    onPressed: controller.openPending,
+                    child: const Text('Повторить'),
+                  ),
                 IconButton(
                   tooltip: 'Скрыть уведомление',
                   onPressed: () {
-                    controller.hint = '';
-                    controller.error = null;
+                    if (controller.tapError != null) {
+                      if (controller.retryTap) controller.clearTap();
+                      controller.tapError = null;
+                    } else {
+                      controller.hint = '';
+                      controller.error = null;
+                    }
                     controller.changed();
                   },
                   icon: const Icon(Icons.close),

@@ -18,8 +18,10 @@ def release():
 
 class SwitchTests(unittest.TestCase):
     def invoke(self, current):
-        config = json.dumps({'services': {'api': {}}})
-        with patch('tools.release.install.docker.docker', side_effect=[config, 'one']), \
+        config = json.dumps({'services': {
+            name: {'image': 'voice-platform-' + name + '@' + item['index_digest']}
+            for name, item in release()['components'].items()}})
+        with patch('tools.release.install.docker.docker', side_effect=[config, 'one', '']), \
                 patch('tools.release.install.docker.prepare_rollout') as cold:
             try:
                 return deploy(Path('/retained'), release(), current)
@@ -78,3 +80,33 @@ class SwitchTests(unittest.TestCase):
             self.assertNotIn('previous', content)
             self.assertIn('PUBLIC_HOST=localhost', content)
             self.assertIn('API_IMAGE=voice-platform-api@sha256:', content)
+
+    def test_first_up_uses_target_overlay_despite_previous_environment(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(switch, 'endpoint') as endpoint, \
+                patch.object(switch, 'preserved', return_value={}), \
+                patch.object(switch.proxy, 'ensure'), patch.object(switch.proxy, 'barrier'), \
+                patch('tools.release.install.observation.http_probe', return_value=True), \
+                patch.object(switch, 'healthy'), patch.object(switch.subprocess, 'run') as run, \
+                patch.object(switch.timings, 'continuous'):
+            endpoint.return_value.rooms.return_value = []
+            directory = Path(tmp)
+            overlay = directory / 'deploy/join-sounds/compose.yaml'
+            overlay.parent.mkdir(parents=True)
+            overlay.touch()
+            (directory / 'deploy/compose.yaml').touch()
+            (directory / '.env').write_text('API_IMAGE=previous\nPUBLIC_HOST=localhost\n')
+            target = release()
+            target['components']['join-sound-processor'] = {'index_digest': 'sha256:'+'c'*64}
+            switch.apply(directory, target, {}, Mock(), Mock())
+            up, = [call.args[0] for call in run.call_args_list if 'up' in call.args[0]]
+            self.assertIn(str(overlay), up)
+            self.assertIn('join-sound-processor', up)
+
+    def test_voice_read_failure_prevents_rollout_before_switch(self):
+        with patch.object(switch, 'preserved', return_value={}), patch.object(switch, 'endpoint') as endpoint, \
+                patch.object(switch, 'switch') as apply:
+            for probe in (endpoint.return_value.rooms, endpoint):
+                probe.side_effect = TimeoutError()
+                with self.assertRaisesRegex(ValueError, 'voice_before_switch_unavailable'):
+                    switch.apply(Path('/fixture'), release(), {}, Mock(), Mock())
+                apply.assert_not_called()

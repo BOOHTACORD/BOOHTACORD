@@ -1,5 +1,9 @@
 {
   "components": [
+    {"id": "cmp.web.search_context", "paths": [
+      "clients/web/src/search/context_timeline/late_delete.cases.ts",
+      "clients/web/src/search/search_context_controller.ts"
+    ]},
     {"id": "cmp.flutter.profile_entry", "paths": [
       "clients/flutter/lib/src/screens/workspace_ui/user_footer/build/profile_entry.dart"
     ]},
@@ -79,7 +83,7 @@
       "target_revision": null,
       "behavior_revisions": [],
       "parity_ids": ["navigation.search"],
-      "components": ["cmp.flutter.search_access", "cmp.web.workspace", "cmp.flutter.workspace", "cmp.flutter.search_tabs"],
+      "components": ["cmp.flutter.search_access", "cmp.web.workspace", "cmp.flutter.workspace", "cmp.flutter.search_tabs", "cmp.web.search_context"],
       "platforms": {
         "web": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},
         "windows": {"applicability": "UNKNOWN", "state": "UNKNOWN", "revision": null},

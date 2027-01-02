@@ -88,3 +88,24 @@ class DeliveryReceiptTests(unittest.TestCase):
         for field,change in [('private','private-canary'),('name','server-latest'),('run_id',True),('digest',None)]:
             invalid={**value,field:change}
             with self.subTest(field=field),self.assertRaises(ValueError): receipt.authority(invalid)
+
+    def test_voice_diagnostic_survives_private_receipt_and_delivery_validation(self):
+        from tools.release.install.diagnostics import failure_response
+        from .transfer import install_response
+        from .phases import Phases, PhaseFailed
+
+        stage = 'voice_after_switch_missing'
+        raw = json.dumps(failure_response(stage, 2)).encode()
+        phases = Phases(SHA, CONTROLLER)
+        for name in tuple(LIMITS)[:4]:
+            phases.run_operation(name, lambda timeout: None)
+        with self.assertRaises(PhaseFailed):
+            phases.run_operation('remote_install', lambda timeout: raw, validator=install_response)
+        value = phases.failure()
+        public = receipt.build(outcomes(), value)
+        self.assertEqual(public['status'], 'FAIL')
+        row = public['delivery']['phases'][-1]
+        self.assertEqual((row['failure_code'], row['affected_sessions']), ('installer_' + stage, 2))
+        for count in (True, -1, 0, 'private', 10001):
+            value['phases'][-1]['affected_sessions'] = count
+            self.assertNotIn('delivery', receipt.build(outcomes(), value))

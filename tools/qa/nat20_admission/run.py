@@ -7,9 +7,8 @@ import subprocess
 import tempfile
 import time
 from tools.qa.local_features.source_identity import source_identity
-from tools.qa.auth_faults.run import sources as auth_sources
+from tools.qa.auth_faults.run import report_location, sources as auth_sources
 from tools.qa.auth_faults import capacity
-from tools.qa.auth_faults.observe import healthy
 from tools.qa.login_privacy.client import Client as TLSClient
 from .fixture import Stack
 from .measure import finite
@@ -61,13 +60,12 @@ def main():
             guards.proxies(stack, report['cases'])
             finite(report['cases'])
             report['stage'] = 'kdf-guards'
-            stack.restart()
-            client = TLSClient()
-            healthy(stack, client, 'healthy-login', report['cases'])
-            capacity.run(stack, client, report['cases'])
+            capacity.run(stack, TLSClient(), report['cases'])
             validate(report['cases'])
             report.update(status='PASS', stage='complete')
         except BaseException as error:
+            if report.get('stage') == 'kdf-guards':
+                report_location(error)
             report['failure_type'] = type(error).__name__
         finally:
             try:

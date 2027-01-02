@@ -55,7 +55,7 @@ import '../volumes/telemetry.dart';
 import 'dart:async';
 import 'dart:collection';
 
-import 'package:flutter/widgets.dart';
+import 'package:flutter/widgets.dart' hide ConnectionState;
 import 'package:livekit_client/livekit_client.dart'
     hide ChatMessage, voiceReconnectAttemptLimit;
 import 'package:uuid/uuid.dart';

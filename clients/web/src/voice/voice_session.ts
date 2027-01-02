@@ -10,7 +10,7 @@ import { VoiceReconnectMonitor } from './voice_reconnect_monitor'
 import { VoiceDeafen } from './voice_deafen'
 import { VoiceAudioProcessing } from './voice_audio_processing'
 import { VoiceScreenSession } from './voice_screen_session'
-import type { ActiveVoiceSession, RoomJoiner, VoiceAdmission, VoiceConnectionObserver, VoiceJoinRetryOwner } from './voice_session_types'
+import type { ExplicitVoiceLeave, ActiveVoiceSession, RoomJoiner, VoiceAdmission, VoiceConnectionObserver, VoiceJoinRetryOwner } from './voice_session_types'
 import { BrowserVoiceSessionResume } from './browser_resume/session_binding'
 import type { AudioInputSelection } from './audio_input_selection'
 import { VoiceSessionControls } from './voice_session_controls'
@@ -82,8 +82,8 @@ export class VoiceSession {
       () => this.connectionObserver, () => this.admissionFlow.handleDisconnected(joined.room))
     return joined
   }
-  async leave(): Promise<void> {
-    try { await this.shutdown.leave() } finally {
+  async leave(explicit?: ExplicitVoiceLeave): Promise<void> {
+    try { await this.shutdown.leave(explicit) } finally {
       this.browserResume.clear()
       this.connectionObserver?.audioPlaybackChanged?.(false)
     }

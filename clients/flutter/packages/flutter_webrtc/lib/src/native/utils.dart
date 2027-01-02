@@ -30,10 +30,7 @@ class WebRTC {
       'logSeverity': NativeLogsListener.instance.severity,
     });
 
-    return _channel.invokeMethod<T>(
-      methodName,
-      param,
-    );
+    return _channel.invokeMethod<T>(methodName, param);
   }
 
   static bool initialized = false;
@@ -89,27 +86,34 @@ class WebRTC {
   ///                     for low latency scenarios on reliable networks. Like
   ///                     `enableWARP` it is a field trial, so it has to be set
   ///                     before the first peer connection is created.
-  static Future<void> initialize({Map<String, dynamic>? options}) {
+  static Future<void> initialize({
+    Map<String, dynamic>? options,
+    Duration? timeout,
+  }) {
     if (initialized) return Future<void>.value();
 
     final pending = _initialization;
     if (pending != null) return pending;
 
     late final Future<void> operation;
-    operation = _initialize(options ?? const <String, dynamic>{})
+    operation = _initialize(options ?? const <String, dynamic>{}, timeout)
         .whenComplete(() {
-      if (identical(_initialization, operation)) {
-        _initialization = null;
-      }
+      if (identical(_initialization, operation)) _initialization = null;
     });
     _initialization = operation;
     return operation;
   }
 
-  static Future<void> _initialize(Map<String, dynamic> options) async {
-    await _channel.invokeMethod<void>('initialize', <String, dynamic>{
+  static Future<void> _initialize(
+    Map<String, dynamic> options,
+    Duration? timeout,
+  ) async {
+    final request = _channel.invokeMethod<void>('initialize', <String, dynamic>{
       'options': options,
     });
+    // Retire only the Dart waiter. The Android channel is serialized and
+    // initialize() returns immediately for an existing native factory.
+    await (timeout == null ? request : request.timeout(timeout));
     initialized = true;
   }
 }

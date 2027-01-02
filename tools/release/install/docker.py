@@ -6,15 +6,16 @@ import tempfile
 from pathlib import Path
 from .timings import parse as rollout_timings
 from .guards import installed_digests, writer_topology
-from .paths import compose_arguments, rollout_script
+from .paths import compose_arguments, image_pins, rollout_script
 from .rollout_control import prepare as prepare_rollout
 from .rollout_failure import classify as rollout_failure
 from .continuity import plan, switch, watch
+from .retire_worker.transition import prepare as prepare_retirement, require_absent
 from tools.release.bundle.manifest import require
 
 
-def docker(*args):
-    return subprocess.check_output(["docker", *args], text=True).strip()
+def docker(*args, env=None):
+    return subprocess.check_output(["docker", *args], text=True, env=env).strip()
 
 
 def load_images(directory, manifest):
@@ -32,23 +33,34 @@ def load_images(directory, manifest):
         }, sort_keys=True) + "\n", encoding="utf-8")
 
 
-def deploy(directory, manifest, current=None, mark=None, legacy_upgrade=False):
+def deploy(directory, manifest, current=None, mark=None, legacy_upgrade=False, *, maintenance=False):
     mark = mark if mark is not None else lambda phase: None
-    arguments = compose_arguments(directory)
     mark('deployment_configuration')
-    configuration = json.loads(docker('compose', *arguments, 'config', '--format', 'json'))
+    arguments = compose_arguments(directory, manifest)
+    environment = {**os.environ, "VOICE_PLATFORM_DIR": str(directory)}
+    environment.pop('JOIN_SOUND_PROCESSOR_IMAGE', None)
+    pins = image_pins(manifest)
+    environment.update(pins)
+    configuration = json.loads(docker('compose', *arguments, 'config', '--format', 'json', env=environment))
+    for service in manifest['components']:
+        expected = pins[service.upper().replace('-', '_') + '_IMAGE']
+        actual = configuration.get('services', {}).get(service, {}).get('image')
+        require(actual == expected, service + ' image differs from the release manifest')
     mark('deployment_writer_topology')
-    writer_topology(configuration, docker('compose', *arguments, 'ps', '-q', 'api'))
+    writer_topology(configuration, docker('compose', *arguments, 'ps', '-q', 'api', env=environment))
+    retire = prepare_retirement(docker, configuration, current, manifest, mark)
+    if maintenance:
+        # Explicit rollback always uses its original guarded launcher and migrations.
+        current = None
     if current is not None or legacy_upgrade:
         mark('voice_preflight')
         if plan.compatible(current, manifest, directory):
-            return switch.apply(directory, manifest, configuration, docker, mark)
+            result = switch.apply(directory, manifest, configuration, docker, mark)
+            retire()
+            return result
         watch.require_idle(plan.endpoint(docker))
-    environment = {**os.environ, "VOICE_PLATFORM_DIR": str(directory)}
-    if current is not None or legacy_upgrade:
+    if maintenance or current is not None or legacy_upgrade:
         environment['VOICE_PLATFORM_CHECK_IDLE'] = '1'
-    for service, component in manifest["components"].items():
-        environment[service.upper().replace('-', '_') + "_IMAGE"] = f"voice-platform-{service}@{component['index_digest']}"
     with tempfile.TemporaryDirectory(prefix='voice-platform-rollout-') as temporary:
         phases = Path(temporary)/'phases.txt'
         phases.touch(mode=0o600)
@@ -67,14 +79,17 @@ def deploy(directory, manifest, current=None, mark=None, legacy_upgrade=False):
             raise
         mark('deployment_rollout_timings')
         with phases.open('r', encoding='utf-8') as stream:
-            return rollout_timings(stream.read(8193))
+            result = rollout_timings(stream.read(8193))
+        retire()
+        return result
 
 
 def verify_running(directory, manifest):
     for service, component in manifest["components"].items():
         digest = component["index_digest"]
-        container = docker("compose", *compose_arguments(directory), "ps", "-q", service)
+        container = docker("compose", *compose_arguments(directory, manifest), "ps", "-q", service)
         require(bool(container) and "\n" not in container, "Expected one running " + service)
         installed_digests(digest, docker("image", "inspect", "--format", "{{.Id}}", f"voice-platform-{service}@{digest}"),
                           docker("inspect", "--format", "{{.Image}}", container),
                           docker("inspect", "--format", "{{.Config.Image}}", container), service)
+    require_absent(docker, manifest)

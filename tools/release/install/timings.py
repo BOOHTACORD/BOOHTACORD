@@ -1,5 +1,6 @@
 """Validate observed coarse rollout intervals; never infer legacy maintenance time."""
 import re
+from .continuity.outcome import validate_exits
 
 ORDER = ('rollout_started','maintenance_requested','maintenance_enabled','migration_started','migration_completed',
          'services_started','health_started','health_passed','maintenance_disabled','rollout_completed')
@@ -38,7 +39,7 @@ LIVE_ORDER = ('rollout_started', 'services_started', 'health_started', 'rollout_
 def continuous(stamps, voice, http=None):
     if (len(stamps) != 4 or any(type(t) is not int or not 0 <= t < 10**10 for t in stamps)
             or stamps != sorted(stamps) or stamps[-1] - stamps[0] > 3600
-            or not isinstance(voice, dict) or set(voice) != {'status', 'samples', 'participants'}
+            or not isinstance(voice, dict) or set(voice) - {'confirmed_exits'} != {'status', 'samples', 'participants'}
             or type(voice['samples']) is not int or not 3 <= voice['samples'] <= 10000
             or type(voice['participants']) is not int or not 0 <= voice['participants'] <= 10000
             or voice['status'] != ('PASS' if voice['participants'] else 'IDLE')):
@@ -48,6 +49,8 @@ def continuous(stamps, voice, http=None):
             or http['status'] != 'PASS' or type(http['max_ms']) is not int or not 0 <= http['max_ms'] <= 16000
             or any(type(http[k]) is not int or not 3 <= http[k] <= 20000 for k in ('api_samples', 'web_samples'))):
         raise ValueError('Invalid HTTP receipt')
+    if 'confirmed_exits' in voice:
+        validate_exits(voice)
     return {'status': 'PASS', 'resolution_seconds': 1, 'voice': voice,
             **({'http': http} if http is not None else {}),
             'events': [{'phase': name, 'unix_seconds': stamp} for name, stamp in zip(LIVE_ORDER, stamps)],

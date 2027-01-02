@@ -101,7 +101,7 @@ extension RealtimeConnection on RealtimeController {
       final failure = error is TimeoutException
           ? (outcome: 'timeout', reason: 'upgrade_timeout')
           : failureOutcome(error);
-      recoveryTrigger = failure.reason;
+      if (active()) recoveryTrigger = failure.reason;
       flow.finish(failure.outcome, reason: failure.reason);
       failed = true;
     } finally {
