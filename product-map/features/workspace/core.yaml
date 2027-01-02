@@ -69,6 +69,7 @@
     {"id":"cmp.backend.realtime_auth_response","paths":["backend/internal/identity/authenticate_session/api/realtime_unavailable.go"]},
     {"id":"cmp.web.history_measurements","paths":["clients/web/src/conversation/history_window/use.ts","clients/web/src/conversation/history_window/measurement_delivery/frame.ts"]},
     {"id":"cmp.flutter.session","source":{"parity_id":"auth.session","platform":"android"}},
+    {"id":"cmp.flutter.server_address","paths":["clients/flutter/lib/src/core/session/server_address.dart","clients/flutter/lib/src/screens/auth_server_dialog.dart","clients/flutter/lib/src/core/session/session_store.dart","clients/flutter/lib/src/features/session/lifecycle/server.dart"]},
     {"id":"cmp.flutter.conversation","source":{"parity_id":"chat.text-dm","platform":"android"}},
     {"id":"cmp.flutter.screen_viewer","source":{"parity_id":"screen.viewer.commands","platform":"android"}},
     {"id":"cmp.backend.screen_preview_egress","paths":["backend/internal/media/screen_preview/livekit/egress.go","backend/internal/media/screen_preview/livekit/egress_ensure.go","backend/internal/media/screen_preview/livekit/egress_latest.go","backend/internal/media/screen_preview/livekit/egress_paths.go","backend/internal/media/screen_preview/livekit/egress_reconcile.go","backend/internal/media/screen_preview/livekit/egress_service.go","backend/internal/media/screen_preview/livekit/egress_stop.go","backend/internal/media/screen_preview/livekit/egress_reconcile_stop.go","deploy/screen-preview-storage-init.sh","backend/internal/media/screen_preview/invalidate.go","backend/internal/media/screen_preview/capture_poll.go","backend/internal/media/screen_preview/capture_metrics.go"]},
@@ -92,7 +93,7 @@
         "evidence_paths":["evidence/qa/issue661-auth-faults-2026-11-29.md"],
         "state_flow":["Login, session restore, logout and revoke share the serialized cookie sequencer operation.","A later login waits for the earlier response, and a queued session read canceled by its owner is never sent.","Stop media and suspend session recovery before revoking the current session.","If revocation fails, release this logout attempt's suspension.","After revocation, disconnect realtime, clear authenticated state and show the guest workspace."]
       },
-      "components":["cmp.web.workspace","cmp.web.workspace_logout","cmp.web.session_cookie","cmp.web.registration_client","cmp.backend.logout_account_guard","cmp.backend.session_cookie_policy","cmp.backend.login_boundary","cmp.backend.realtime_auth_response","cmp.backend.upload_commit_session","cmp.backend.session_dependency_failure","cmp.flutter.session", "cmp.flutter.native_startup"],
+      "components":["cmp.web.workspace","cmp.web.workspace_logout","cmp.web.session_cookie","cmp.web.registration_client","cmp.backend.logout_account_guard","cmp.backend.session_cookie_policy","cmp.backend.login_boundary","cmp.backend.realtime_auth_response","cmp.backend.upload_commit_session","cmp.backend.session_dependency_failure","cmp.flutter.session","cmp.flutter.server_address", "cmp.flutter.native_startup"],
       "platforms": {
         "web":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null},
         "windows":{"applicability":"UNKNOWN","state":"UNKNOWN","revision":null},
