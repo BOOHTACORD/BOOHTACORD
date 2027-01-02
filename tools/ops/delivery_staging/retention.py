@@ -56,7 +56,8 @@ def process(path, lock, owner, now, apply):
             # Our own unlinks refresh the directory timestamps. Check the full
             # age decision before the first unlink, then every remaining identity.
             remaining = entries.copy()
-            ordered = sorted(entries, key=lambda name: name.startswith('.'))  # Marker last.
+            # Installer first, release archive second, ownership marker last.
+            ordered = sorted(entries, key=lambda name: (name.startswith('.'), name))
             for index, name in enumerate(ordered):
                 decision, observed = snapshot(fd, owner, now)
                 if (observed != remaining or (index == 0 and decision != row)
