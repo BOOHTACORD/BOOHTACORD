@@ -4,10 +4,27 @@ VOICE_PHASES = {'voice_' + stage + '_' + reason for stage in STAGES
                 for reason in ('missing', 'unavailable', 'client_disconnect')}
 
 
+def switch_result(phase, status=None):
+    if phase not in VOICE_PHASES:
+        raise ValueError('Invalid voice phase')
+    if phase.startswith('voice_during_'):
+        allowed = ('unknown', 'completed')
+    elif phase.startswith('voice_before_'):
+        allowed = ('not_started',)
+    else:
+        allowed = ('completed',)
+    if status is None:
+        return allowed[0]
+    if status not in allowed:
+        raise ValueError('Invalid voice switch status')
+    return status
+
+
 class VoiceFailure(ValueError):
     def __init__(self, stage, reason, affected):
         self.phase = 'voice_' + stage + '_' + reason
         self.affected = affected
+        self.switch_status = switch_result(self.phase)
         super().__init__('Voice continuity: ' + self.phase)
 
 

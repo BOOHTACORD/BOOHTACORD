@@ -12,7 +12,13 @@ export interface VoiceJoinRetryOwner extends FlowRetryOwner {
 export interface VoiceAdmission {
   acquire(channelId: string, transfer: boolean, intentId?: string): Promise<VoiceLease>
   credential(leaseId: string): Promise<LiveKitCredential>
-  release(leaseId: string): Promise<void>
+  release(leaseId: string, participantSid?: string): Promise<void>
+}
+
+export interface ExplicitVoiceLeave {
+  target: ActiveVoiceSession
+  participantSid: string
+  current(): boolean
 }
 
 export interface ActiveVoiceSession extends JoinedVoiceRoom {

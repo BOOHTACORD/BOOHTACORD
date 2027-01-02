@@ -111,7 +111,7 @@ extension VoiceDockConnectedControlsRenderer on WorkspaceVoiceDockContext {
         icon: Icons.call_end,
         danger: true,
         enabled: state.voicePhase != VoicePhase.leaving,
-        onTap: state.leaveVoice,
+        onTap: state.leaveVoiceByUser,
       ),
     ];
     final buttons = <Widget>[

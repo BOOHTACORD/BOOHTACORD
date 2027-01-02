@@ -132,4 +132,6 @@ mixin AppVoiceControlsAccess on AppOwners {
   Future<void> toggleDeafen() => voice.toggleDeafen();
 
   Future<void> leaveVoice() => voice.leaveVoice();
+
+  Future<void> leaveVoiceByUser() => voice.leaveVoiceByUser();
 }

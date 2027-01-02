@@ -23,7 +23,7 @@ DRIVER_PATHS = ('tools/release/archive', 'tools/release/bundle', 'tools/release/
 def install_response(raw):
     response = validate_response(raw)
     if response['status'] == 'FAIL':
-        raise ReportedFailure(response['phase'], response.get('affected_sessions'))
+        raise ReportedFailure(response['phase'], response.get('affected_sessions'), response.get('switch_status'))
     return response
 
 

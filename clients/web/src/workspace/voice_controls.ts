@@ -99,6 +99,11 @@ export function useWorkspaceVoiceControls(accountId = '') {
 
   const joinVoice=createWorkspaceVoiceJoin(audioSettings,voiceActivation,voiceConnection,voiceNavigation,leaveVoice)
 
+  async function leaveVoiceByUser(): Promise<void> {
+    await voiceConnection.leaveByUser(() => voiceActivation.stop(false))
+    if (!voiceConnection.active) voiceNavigation.clearActiveVoice()
+  }
+
   async function leaveVoice(): Promise<void> {
     await voiceActivation.stop(false)
     await voiceConnection.leave()
@@ -114,5 +119,5 @@ export function useWorkspaceVoiceControls(accountId = '') {
     else await audioSettings.select(kind, deviceId, voiceConnection.switchAudioDevice)
   }
 
-  return { activeVoiceChannel, audioSettings, loadAudioDevices, joinVoice, leaveVoice, refreshPending: audioDeviceRefresh.pending, selectAudioDevice, selectedChannel, selectedChannelId, selectChannel, selectDirectMessage, startScreen, topologyStore, voiceActivation, voiceConnection }
+  return { activeVoiceChannel, audioSettings, loadAudioDevices, joinVoice, leaveVoice, leaveVoiceByUser, refreshPending: audioDeviceRefresh.pending, selectAudioDevice, selectedChannel, selectedChannelId, selectChannel, selectDirectMessage, startScreen, topologyStore, voiceActivation, voiceConnection }
 }

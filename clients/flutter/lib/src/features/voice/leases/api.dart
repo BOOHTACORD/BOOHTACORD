@@ -59,8 +59,11 @@ class VoiceLeasesApi {
     );
   }
 
+  static final _participantSid = RegExp(r'^PA_[A-Za-z0-9_-]{1,64}$');
+
   Future<void> releaseVoice(
     String leaseId, {
+    String? participantSid,
     Duration timeout = const Duration(seconds: 5),
   }) async {
     await voiceLeaseRequest(
@@ -68,6 +71,10 @@ class VoiceLeasesApi {
       'DELETE',
       '/voice/leases/$leaseId',
       timeout,
+      extraHeaders:
+          participantSid != null && _participantSid.hasMatch(participantSid)
+          ? {'X-Voice-Leave-Participant': participantSid}
+          : null,
     );
   }
 }

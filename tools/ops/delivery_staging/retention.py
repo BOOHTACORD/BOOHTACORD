@@ -34,6 +34,12 @@ def snapshot(fd, owner, now):
     return report, identities
 
 
+def same_directory(path, fd, owner):
+    current = os.fstat(fd)
+    return (current.st_uid == owner and stat.S_IMODE(current.st_mode) == 0o700
+            and os.path.samestat(path.lstat(), current))
+
+
 def process(path, lock, owner, now, apply):
     fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
     try:
@@ -47,14 +53,22 @@ def process(path, lock, owner, now, apply):
                 return dict(row, reason='installer_busy')
             if not apply:
                 return row
-            if (not os.path.samestat(path.lstat(), os.fstat(fd))
-                    or snapshot(fd, owner, now) != (row, entries)):
-                return dict(row, reason='changed')
-            # Keep the marker until both payloads are gone. Never recurse.
-            for name in sorted(entries, key=lambda value: value.startswith('.')):
+            # Our own unlinks refresh the directory timestamps. Check the full
+            # age decision before the first unlink, then every remaining identity.
+            remaining = entries.copy()
+            ordered = sorted(entries, key=lambda name: name.startswith('.'))  # Marker last.
+            for index, name in enumerate(ordered):
+                decision, observed = snapshot(fd, owner, now)
+                if (observed != remaining or (index == 0 and decision != row)
+                        or not same_directory(path, fd, owner)):
+                    return dict(row, reason='changed')
                 os.unlink(name, dir_fd=fd)
-            if os.path.samestat(path.lstat(), os.fstat(fd)):
-                path.rmdir()
+                del remaining[name]
+            if os.listdir(fd) or not same_directory(path, fd, owner):
+                return dict(row, reason='changed')
+            path.rmdir()
+            if os.fstat(fd).st_nlink or os.path.lexists(path):
+                return dict(row, reason='changed')
             return dict(row, reason='removed')
     finally:
         os.close(fd)

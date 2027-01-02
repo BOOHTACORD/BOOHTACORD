@@ -9,7 +9,8 @@ from .. import timings
 from ..paths import compose_arguments, image_pins, rollout_script
 from . import proxy, monitor
 from .plan import endpoint, preserved
-from .watch import Watch, participants, require_idle
+from .watch import require_idle
+from .departures import session_watch
 from .outcome import VoiceFailure
 
 
@@ -31,6 +32,16 @@ def switch(compose, worker):
                    env=inherited, check=True)
 
 
+def observed_switch(watch, compose, worker):
+    watch.begin_switch()
+    try:
+        switch(compose, worker)
+    except Exception:
+        watch.receipt()
+        raise
+    watch.finish_switch()
+
+
 def healthy(directory):
     from ..observation import health
     for attempt in range(10):
@@ -50,7 +61,7 @@ def apply(directory, manifest, config, docker, mark):
         service = endpoint(docker)
     except Exception:
         raise VoiceFailure('before_switch', 'unavailable', 0) from None
-    with Watch(lambda: participants(service)) as watch:
+    with session_watch(service) as watch:
         subprocess.run(['bash', str(helpers / 'assert-proxy-networks.sh'), str(directory)], check=True)
         probe = ['python3', str(helpers / 'livekit_private_path.py'), str(directory)]
         subprocess.run(probe, check=True)
@@ -68,10 +79,7 @@ def apply(directory, manifest, config, docker, mark):
                 mark('deployment_rollout')
                 switching = int(time.time())
                 initial_samples = watch.samples
-                watch.phase = 'during_switch'
-                switch(compose, 'join-sound-processor' in manifest['components'])
-                watch.phase = 'after_switch'
-                watch.check()
+                observed_switch(watch, compose, 'join-sound-processor' in manifest['components'])
                 mark('http_continuity')
                 checking = int(time.time())
                 healthy(directory)

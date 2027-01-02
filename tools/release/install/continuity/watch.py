@@ -2,32 +2,10 @@
 from threading import Event, Thread
 from time import monotonic
 
-from tools.release.bundle.manifest import require
 from .outcome import VoiceFailure
+from .room_service import participants, require_idle
 
-
-def participants(endpoint):
-    active, client_disconnects = set(), set()
-    for room in endpoint.rooms():
-        if not room['name'].startswith('voice:'):
-            continue
-        for person in endpoint.people(room['name']):
-            if person.get('state') in ('ACTIVE', 2):
-                pair = room['sid'], person['sid']
-                require(all(isinstance(x, str) and x for x in pair), 'Invalid voice session')
-                active.add(pair)
-            elif person.get('state') in ('DISCONNECTED', 3):
-                reason = person.get('disconnectReason', person.get('disconnect_reason'))
-                if reason == 'CLIENT_INITIATED' or (type(reason) is int and reason == 1):
-                    client_disconnects.add((room['sid'], person['sid']))
-    return active, client_disconnects
-
-
-def require_idle(endpoint):
-    for room in endpoint.rooms():
-        if room['name'].startswith('voice:'):
-            count = room.get('num_participants', room.get('numParticipants', 0))
-            require(not count and not endpoint.people(room['name']), 'Active voice blocks maintenance rollout')
+__all__ = ["Watch", "participants", "require_idle"]
 
 
 class Watch:
@@ -52,16 +30,28 @@ class Watch:
 
     def check(self):
         if self.failure:
-            raise self.failure
+            raise self.failure from None
         if self.failed.is_set():
             self.fail('unavailable', len(self.current))
 
     def sample(self):
         self.check()
+        started = monotonic()
         try:
             snapshot = self.read()
             active, disconnected = (snapshot, set()) if isinstance(snapshot, set) else snapshot
-            missing = self.current - active
+        except Exception:
+            self.fail('unavailable', len(self.current))
+        if monotonic() - started > 5:
+            self.fail('unavailable', len(self.current))
+        self.compare(active, disconnected)
+        self.seen.update(active)
+        self.current = active
+        self.samples += 1
+
+    def compare(self, active, disconnected):
+        missing = self.current - active
+        try:
             # Only a separate, authenticated intent source can clear a specific
             # departure. SFU CLIENT_INITIATED alone is not a user decision.
             confirmed = missing & self.confirmed_exits() if missing and self.confirmed_exits else set()
@@ -72,16 +62,11 @@ class Watch:
             self.fail('client_disconnect' if unknown <= disconnected else 'missing', len(unknown))
         if confirmed:
             self.exits[self.phase] = self.exits.get(self.phase, 0) + len(confirmed)
-        self.seen.update(active)
-        self.current = active
-        self.samples += 1
 
     def _observe(self):
         try:
             while not self.stop.is_set():
-                started = monotonic()
                 self.sample()
-                require(monotonic() - started <= 5, 'Voice probe exceeded observation budget')
                 self.stop.wait(self.interval)
         except Exception:
             self.failed.set()

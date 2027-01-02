@@ -125,7 +125,7 @@
 3. С возвращённым lease ID вызовите `POST /api/v1/voice/leases/{leaseID}/credential` непосредственно перед подключением к LiveKit.
 4. Используйте возвращённые `url`, short-lived `token` и `expires_at` только в in-memory LiveKit client. **LiveKit credential** нельзя логировать, сохранять, помещать в deep link или отправлять в analytics.
 5. Подключайтесь только к room, разрешённой этим credential. Backend, а не mobile client, владеет channel admission, проверками ban/logout, подписанием credential и SFU revocation.
-6. При явном выходе вызовите `DELETE /api/v1/voice/leases/{leaseID}`; операция idempotent. При kick, logout, session invalidation или terminal SDK disconnect остановите local media и получайте новый lease только после явного действия пользователя.
+6. При явном выходе вызовите `DELETE /api/v1/voice/leases/{leaseID}`. Операция идемпотентна. Если известен SID локального участника LiveKit, можно один раз передать его точное значение в заголовке `X-Voice-Leave-Participant`. Этот заголовок допустим только при ручном выходе. Не передавайте его при автоматической очистке, восстановлении, переносе звонка, выходе из аккаунта или вместе с `X-Voice-Recovery-Channel`. Ответ `204` не подтверждает разрыв медиасоединения. При kick, logout, session invalidation или terminal SDK disconnect остановите local media и получайте новый lease только после явного действия пользователя.
 
 Mobile client может публиковать microphone и screen-share media только если выданный credential это разрешает. Camera, recording, custom SFU, group DM, cross-guild voice и public LiveKit management не поддерживаются.
 

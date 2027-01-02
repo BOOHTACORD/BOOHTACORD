@@ -1,0 +1,23 @@
+{
+  "kind": "source-only-livekit-network-revalidation",
+  "observed_at": "2027-01-02",
+  "tested_base_commit": "7a1d337a77798c40479ea6389a9748460eb17b59",
+  "scope": "Issue #1053. Explicit departure from a connected voice session on Web and Flutter.",
+  "static_review": "Both clients capture the active connection before disconnect. Only a matching connected participant can signal manual leave. Cleanup, recovery and logout retain the ordinary release path. The optional header changes no SFU grants, network listeners, routes, ports, token claims or media handling.",
+  "checks": {
+    "comparison": "All eight LF-normalized client pins matched the base before this review. Their historical records are unchanged. The registry continues to use its original historical revision.",
+    "before": "The prior evidence check rejected clients/web/src/voice/attempt_owner/controller.ts after the client edits.",
+    "verification": "python3 -B -m unittest tools.verify.livekit_network_config.test_model tools.release.install.continuity.test_departures tools.release.delivery.test_voice_command"
+  },
+  "limitations": "Source-only revalidation. No installed version, physical device, availability or production release claim.",
+  "repository_artifacts": {
+    "clients/flutter/lib/src/app/media_access/voice_controls.dart": "sha256:e5192f043337e2d331aee63da28d8cc5282fb0e73b7c6b68f7dc94308065b77a",
+    "clients/flutter/lib/src/features/voice/attempt_owner/connection_close/cleanup.dart": "sha256:00a95339f85faabc8d32575714e943bea7046b86c9d8c0dbd9b69abd569fbd9f",
+    "clients/flutter/lib/src/features/voice/attempt_owner/connection_close/leave.dart": "sha256:ac170b805d2f722b6f3ab8dfe38c75b792d5d8c0c865b9cc51a7d1e8148f19ae",
+    "clients/flutter/lib/src/features/voice/attempt_owner/controller.dart": "sha256:b0a3896236f2a960567f5f2ccc0830931e781e9f5acac0fcea384337a274f9e1",
+    "clients/web/src/voice/attempt_owner/controller.ts": "sha256:024c2b2d080cd8b56d6b5728c16892f3e05860785f24e30c74050892ded405d8",
+    "clients/web/src/voice/voice_session.ts": "sha256:1355b4f96388775eed0b6640ffba479353716b09edf94d9d10c608d79cf49ef1",
+    "clients/web/src/voice/voice_session_shutdown.ts": "sha256:ac57409cac10333a484a6c812cf8cd6ceef431acaca1fc1f26d4fa71a1fc816b",
+    "clients/web/src/voice/voice_session_types.ts": "sha256:90dd750c68380939b268e78458983aed0719aa5e0adf2abb59f81d85a432c0f5"
+  }
+}

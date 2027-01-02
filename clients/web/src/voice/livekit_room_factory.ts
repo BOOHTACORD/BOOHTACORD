@@ -30,13 +30,16 @@ export function wireLiveKitRoom(
     viewer.subscribeMicrophones()
     viewer.refresh()
   }
-  room.disconnect = async () => {
+  room.disconnect = async beforeDisconnect => {
     viewer.resetVoiceParticipantSounds()
     await room.stopScreenPreview?.()
     await room.clearScreenProfileMetadata?.().catch(() => undefined)
     const microphoneCleanup = room.disposeMicrophone?.()
     viewer.clear()
-    try { await disconnect() } finally { await microphoneCleanup }
+    try {
+      if (typeof beforeDisconnect === 'function') beforeDisconnect()
+      await disconnect()
+    } finally { await microphoneCleanup }
   }
   return room
 }
@@ -94,6 +97,8 @@ export async function defaultLiveKitRoomFactory(): Promise<VoiceRoom> {
     diagnosticsTrack = undefined
   })
   const room = wireLiveKitRoom(liveKitRoom as unknown as VoiceRoom, viewer)
+  room.readConnectedParticipantSid = () => liveKitRoom.state === sdk.ConnectionState.Connected
+    ? liveKitRoom.localParticipant.sid : undefined
   room.readConnectionState = () => mediaStateForRoomResume(String(liveKitRoom.state))
   room.readAudioPlaybackAllowed = () => liveKitRoom.canPlaybackAudio
   room.startAudioPlayback = () => liveKitRoom.startAudio()
@@ -105,7 +110,7 @@ export async function defaultLiveKitRoomFactory(): Promise<VoiceRoom> {
   }
   const sounds = bindVoiceSounds(liveKitRoom), connect = room.connect.bind(room), disconnect = room.disconnect.bind(room)
   room.connect = async (...args) => { await connect(...args); sounds.seed() }
-  room.disconnect = async () => { sounds.pause(); await disconnect() }
+  room.disconnect = async (...args) => { sounds.pause(); await disconnect(...args) }
   room.stopScreenPreview = preview.stop
   room.applyScreenPreview = preview.apply
   room.clearScreenPreview = preview.clear

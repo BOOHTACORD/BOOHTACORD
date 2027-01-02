@@ -100,7 +100,7 @@ def main():
         install(args, diagnostics=diagnostics)
     except VoiceFailure as error:
         diagnostics.mark(error.phase)
-        diagnostics.write(error.affected)
+        diagnostics.write(error.affected, error.switch_status)
         raise
     except Exception:
         diagnostics.write()

@@ -752,6 +752,7 @@
       }
     ],
     "parity_review": {
+      "issue1053_manual_leave": "An SDK reconnect, lost connection or cancelled retry must not be interpreted as explicit user leave. Preserve late-response and stale-session protection on Web and Flutter.",
       "audit_1043": "#1056 Flutter Android/iOS must retain manual_reconnect across late errors from the previous socket. Web #1065 cancels obsolete preview work on room changes without changing chat or reconnect policy.",
       "issue1034_intervals": "Web and Flutter negotiate interval support per connection. Recheck reconnect and legacy recipients on Android and iOS. Connection status and retry policy stay unchanged.",
       "desktop_946_20261231": "Connection status and reconnect protocol unchanged. Verify shared form feedback and screen cancellation without voice teardown.",
@@ -1091,6 +1092,8 @@
       "test/voice_recovery_deafen_order_test.dart",
       "test/voice_recovery_intent_lifecycle_test.dart",
       "test/voice_acquire_deadline_test.dart",
+      "test/voice_scope/user_leave_test.dart",
+      "test/voice_scope/user_leave_widget_test.dart",
       "test/voice_release_deadline_test.dart",
       "test/voice_recovery_release_blackhole_test.dart",
       "test/voice_credential_cleanup_test.dart",
@@ -1112,6 +1115,19 @@
           "tools/qa/windows_microphone_probe/test_fixture.py"
         ],
         "scope": "Opt-in Windows Debug only. Confirm 100/0/100 manual gain against two independent remote microphones on the isolated three-client fixture. Require two distinct remote 440/660 Hz fixtures in stable order across the three gain windows. No captured audio is stored. The peers-only run uses disposable synthetic tones and does not attest Windows input."
+      },
+      "issue1053_manual_leave": {
+        "focused": [
+          "clients/web/src/voice/attempt_owner/explicit_leave.spec.ts",
+          "clients/web/src/voice/room_admission/intent_headers.spec.ts",
+          "clients/web/src/workspace/voice_controls.spec.ts",
+          "clients/flutter/test/voice_scope/user_leave_test.dart",
+          "clients/flutter/test/voice_scope/user_leave_widget_test.dart",
+          "clients/flutter/test/voice_release_deadline_test.dart",
+          "tools/release/install/continuity/test_departures.py",
+          "tools/release/delivery/test_voice_command.py"
+        ],
+        "scope": "Exercise explicit leave in the connected dock and room. Only the original connected participant can signal intent. Recovery, teardown, room changes and stale sessions keep ordinary release semantics. An unconfirmed loss must block continuity."
       },
       "issue648_cancel_queued_rejoin": {
         "focused": [
@@ -2052,6 +2068,7 @@
       }
     ],
     "parity_review": {
+      "issue1053_manual_leave": "Web and Flutter distinguish the two user leave controls from automated admission cleanup. No change to room membership rules or media transport. Device audio and production rollout remain separate.",
       "audit_1043": "#1065 Web bounds preview polling, #1067 exercises local volume handoff, #1068 gives the visible Web join region a keyboard stop while its buttons are disabled. Android/iOS #1055 clears stale audio on effective zero gain transitions. Check AGC, active conversation and listener state independently.",
       "issue1038_monitor": "Only the capped Windows Chrome video sender is replaced. Voice priority, microphone publication and bitrate budgets are unchanged. Recheck that stopping a share preserves an ongoing call on Web and native viewers.",
       "issue1034_intervals": "No changes to audio publication or routing. Check that selecting another share or leaving voice clears old video statistics on Web and native viewers.",
@@ -2840,6 +2857,7 @@
       }
     ],
     "parity_review": {
+      "issue1053_manual_leave": "Leaving voice still stops preview and screen capture. A screen stop alone must never attest leaving voice. Check disconnect forwarding through the Web screen profile.",
       "audit_1043": "#1068 preserves mini-player and expanded-screen focus order. #1065 Web coalesces preview hints and rejects stale room frames. Android #1048 requires confirmed foreground service stop and reports failures. Recheck iOS lifecycle separately. No capture quality claim.",
       "issue1038_monitor": "Windows Chromium sender only, when the full monitor supplies a native 4K texture behind a single capped 1080p60 layer. Preserve the original sender on I420, windows, tabs, unsupported browsers and other profiles. Flutter capture and shared contracts are unchanged. Recheck selected-track diagnostics and decoded dimensions on Android and iOS receivers. Independent Windows viewer verified locally.",
       "issue1034_intervals": "Chrome and Flutter report separate capture and send rates. Recheck publication replacement, unavailable source counters and a zero interval delta on mobile receivers.",
@@ -3077,6 +3095,7 @@
       }
     ],
     "parity_review": {
+      "issue1053_manual_leave": "Web reads the connected participant SID only for manual leave. Preserve screen track identity, stats correlation and sample windows. No SID enters metrics on any client.",
       "issue1038_monitor": "Use the published track for outbound report identity and original delivered frames for capture. Recheck stale or missing measurements on native viewers. No telemetry schema or mobile sender changes.",
       "issue1034_intervals": "Web and Flutter display requested and measured frame rates separately for the selected share. Recheck stale samples, zero values and a legacy sender on mobile.",
       "desktop_acceptance_20261228": "Flutter viewer rows show fresh sender measurements only for the selected share. Recheck missing data and expiry on both mobile runtimes. Web sender stage sampling is for QA only.",
@@ -5647,6 +5666,7 @@
       }
     ],
     "parity_review": {
+      "issue1053_manual_leave": "Only the connected voice dock and room leave controls carry explicit intent. Logout, reload and navigation remain ordinary cleanup on both clients.",
       "audit_1043": "#1065 Web drops preview work at room boundaries. Web reduced motion keeps keyboard focus in view during text resizing by applying size changes immediately. Native motion settings are unchanged. Flutter Android/iOS #1049 startup retry and #1054 push retry preserve session boundaries. Check navigation and return to the intended workspace per platform.",
       "windows_voice_navigation_speaking": "Windows only. The local participant listens for LiveKit changes and active microphone gate samples. Speaker rings use the existing avatar and keep layout stable. Other platforms retain the previous presentation. Flutter sidebar tests cover VAD, push-to-talk, mute, publication loss and reconnect. Browser LiveKit checks used synthetic audio. Physical microphone acceptance remains open.",
       "issue1034_intervals": "Web statistics styles are scoped to stream panels. Check narrow layouts for overflow, preserving surrounding navigation. Flutter shell is unchanged.",
@@ -6207,6 +6227,7 @@
       }
     ],
     "parity_review": {
+      "issue1053_manual_leave": "Workspace binding changes only for the two voice leave commands. Navigating into support and opening a conversation must not emit a manual leave marker.",
       "desktop_acceptance_20261228": "Late Web opens must not override a newer panel. Respect the existing native support exceptions and check Flutter navigation invalidation after account changes.",
       "remaining_client_gates_20261227": "Web support opens respect later selections. Flutter keeps the disclosure inset on narrow and wide layouts. Consent and contact permissions remain unchanged.",
       "settings_media_20261227": "Check access to the existing support DM from the shared shell. No change to server ACL or mobile DM ownership.",
@@ -6481,6 +6502,7 @@
       }
     },
     "parity_review": {
+      "issue1053_manual_leave": "Leave classification does not reset idle clocks. Automatic AFK handling, moves and teardown must not send a manual leave signal.",
       "audit_1043": "#1065–1068 Web polling, voice volume persistence and a keyboard stop during voice admission must not synthesize activity. Flutter Android/iOS #1056 socket retries must not reset idle counters. Keep status and AFK transfer rules unchanged.",
       "issue1038_monitor": "Scaling frames and retrying an inactive sender must not count as interaction. Idle timing, channel membership and foreground rules on Web and mobile stay unchanged.",
       "issue1034_intervals": "Interval capability negotiation and diagnostic refresh must not count as user input. Preserve idle timing in Web and Flutter on foreground and resume.",

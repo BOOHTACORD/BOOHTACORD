@@ -111,3 +111,10 @@ and resolved image ID against the previous signed manifest. Escalate any
 mismatch or replacement. Do not remove orphans as a group. After the owner
 has reconciled the worker, rerun the signed installer and fresh readback.
 Matching API and Web revisions alone cannot prove that the processor stopped.
+
+For voice continuity, check the failure phase, affected session count and
+`switch_status` before retrying. A completed switch can still lose a session.
+Only a fresh, matching authenticated leave from a supported client counts
+as a voluntary exit. Older clients, cleanup and SFU disconnect reasons alone
+cannot establish intent. If observation fails, inspect private RoomService
+and database availability without exporting room or participant identifiers.

@@ -8,6 +8,6 @@ export const defaultAdmission: VoiceAdmission = {
     (url, init) => tracedFetch(url, { ...init, signal }), intentId)),
   credential: leaseId => withRequestDeadline(signal => issueLiveKitCredential(leaseId,
     (url, init) => tracedFetch(url, { ...init, signal }))),
-  release: leaseId => withRequestDeadline(signal => releaseVoiceLease(leaseId,
-    (url, init) => tracedFetch(url, { ...init, signal }))),
+  release: (leaseId, participantSid) => withRequestDeadline(signal => releaseVoiceLease(leaseId,
+    (url, init) => tracedFetch(url, { ...init, signal }), undefined, participantSid)),
 }

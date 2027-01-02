@@ -6,7 +6,7 @@ import { computed, onScopeDispose, ref, shallowRef, shallowReadonly, watch, type
 import { createVoiceDisconnectState, type VoiceDisconnectState } from '../disconnect_notice/state';
 import type { RevocationContext } from '../disconnect_notice/revocation_context';
 import { VoiceSession, type ActiveVoiceSession } from '../voice_session';
-import type { VoiceJoinRetryOwner, VoiceJoinTrigger } from '../voice_session_types';
+import type { ExplicitVoiceLeave, VoiceJoinRetryOwner, VoiceJoinTrigger } from '../voice_session_types';
 import { createProcessingState } from '../connection_state/processing';
 import { createConnectionStats } from '../connection_state/stats';
 import { createVoiceMediaState } from '../connection_state/media';
@@ -181,7 +181,21 @@ export function createVoiceConnectionOwner() {
     }
     await joinInternal(channelId, transfer, joinMode, true, false, undefined, trigger);
   }
-  async function leaveInternal(cancelReason: RecoveryReason): Promise<void> {
+  async function leaveByUser(stopActivation: () => Promise<void>): Promise<void> {
+    const target = active.value, generation = terminal.generation;
+    const leaseId = target?.leaseId, room = target?.room;
+    const connected = () => !recovery.active && !terminal.notice.value &&
+      (state.value === 'CONNECTED' || state.value === 'LISTENER');
+    const participantSid = connected() ? room?.readConnectedParticipantSid?.() : undefined;
+    const current = () => !disposed && generation === terminal.generation && active.value === target &&
+      target?.leaseId === leaseId && target?.room === room && !revocation.joinCancelled(leaseId ?? '');
+    await stopActivation();
+    if (!current()) return;
+    const explicit = target && participantSid && connected() && room?.readConnectedParticipantSid?.() === participantSid
+      ? { target, participantSid, current } : undefined;
+    await leaveInternal('user', explicit);
+  }
+  async function leaveInternal(cancelReason: RecoveryReason, explicit?: ExplicitVoiceLeave): Promise<void> {
     const wasRecovering = recovery.active;
     recovery.cancel(cancelReason);
     if (wasRecovering && !active.value && state.value !== 'JOINING') {
@@ -202,7 +216,7 @@ export function createVoiceConnectionOwner() {
       return;
     }
     await leaveVoiceConnection({
-
+      explicit,
       terminal,
       session,
       active,
@@ -301,6 +315,7 @@ export function createVoiceConnectionOwner() {
     error,
     join,
     leave,
+    leaveByUser,
     microphoneMuted,
     microphonePermissionDenied,
     pingMs,
@@ -528,6 +543,7 @@ export function installVoiceConnectionLifecycle(session: Pick<VoiceSession, 'set
   });
 }
 interface LeaveContext {
+  explicit?: ExplicitVoiceLeave;
   session: Pick<VoiceSession, 'leave' | 'active'>;
   active: Ref<ActiveVoiceSession | null>;
   state: Ref<VoiceConnectionState>;
@@ -557,7 +573,7 @@ export async function leaveVoiceConnection(context: LeaveContext): Promise<void>
   try {
     screenViewer.stop();
     volume.stop();
-    await session.leave();
+    await session.leave(context.explicit);
     if (active.value && active.value !== leaving)
       return;
     active.value = null;

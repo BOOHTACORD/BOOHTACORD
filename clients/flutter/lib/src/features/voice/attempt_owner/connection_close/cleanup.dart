@@ -1,7 +1,7 @@
 part of '../controller.dart';
 
 extension VoiceConnectionCleanup on VoiceController {
-  Future<void> closeVoice(int revision) async {
+  Future<void> _closeVoice(int revision, _UserDeparture? departure) async {
     unawaited(flushVoiceVolumes());
     final ticket = scope.capture();
     final connected = room;
@@ -32,6 +32,14 @@ extension VoiceConnectionCleanup on VoiceController {
     await stopScreen;
     await stopMicrophoneService;
     await stopPlaybackService;
+    // A reconnect may have replaced the participant during local teardown.
+    // LiveKit clears localParticipant on disconnect, so validate before it.
+    final sameParticipant =
+        departure != null &&
+        identical(departure.room, connected) &&
+        departure.lease == lease &&
+        departure.room.connectionState == ConnectionState.connected &&
+        departure.room.localParticipant?.sid == departure.sid;
     for (final target in {connected, pending}) {
       try {
         await target?.disconnect();
@@ -44,7 +52,10 @@ extension VoiceConnectionCleanup on VoiceController {
     await disposeVoiceEvents();
     if (lease != null && ticket.isCurrent) {
       try {
-        await api.releaseVoice(lease).timeout(const Duration(seconds: 5));
+        final release = sameParticipant && departure.ticket.isActive
+            ? api.releaseVoiceByUser(lease, departure.sid)
+            : api.releaseVoice(lease);
+        await release.timeout(const Duration(seconds: 5));
       } catch (_) {
         ActionScope.current?.finish('failed', reason: 'dependency');
         if (ticket.isCurrent && revision == operationRevision) {

@@ -13,11 +13,12 @@ class PhaseFailed(RuntimeError):
 
 class ReportedFailure(Exception):
     """A remote command returned a validated, finite failure phase."""
-    def __init__(self, phase, affected=None):
+    def __init__(self, phase, affected=None, switch_status=None):
         if not isinstance(phase, str) or not re.fullmatch('[a-z][a-z0-9_]{0,63}', phase):
             raise ValueError('Invalid reported delivery phase')
         self.phase = phase
         self.affected = affected
+        self.switch_status = switch_status
         super().__init__('Remote delivery stage failed')
 
 
@@ -59,6 +60,7 @@ class Phases:
             row['failure_code'] = 'installer_' + error.phase
             if error.affected is not None:
                 row['affected_sessions'] = error.affected
+                row['switch_status'] = error.switch_status
             raise PhaseFailed('Delivery stage failed: ' + name) from None
         except ExecutionFailed as error:
             row['failure_code'], row['exit_code'] = error.code, error.returncode
