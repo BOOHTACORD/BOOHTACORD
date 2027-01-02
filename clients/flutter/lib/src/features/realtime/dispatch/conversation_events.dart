@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import '../../conversation/lifecycle/controller.dart';
+import '../../notifications/message_events/unread.dart';
 import '../../workspace/lifecycle/controller.dart';
 import '../lifecycle/event.dart';
 import '../../telemetry/realtime/process.dart';
@@ -11,10 +12,12 @@ Future<bool> dispatchConversationEvent(
   RealtimeEvent event,
   WorkspaceController workspace,
   ConversationController conversation,
-  void Function(RealtimeEvent) notifyMessage,
+  void Function(RealtimeEvent, int? previousUnread) notifyMessage,
   bool Function() current,
 ) async {
   final payload = event.payload;
+  // Read before history and navigation refreshes can replace the old counts.
+  final previousUnread = addressedUnreadCount(workspace, event.kind, payload);
   switch (event.kind) {
     case 'message.created':
     case 'message.updated':
@@ -36,7 +39,9 @@ Future<bool> dispatchConversationEvent(
       }
       if (!current()) return true;
       await workspace.refreshTopology(strict: true);
-      if (current() && event.kind == 'message.created') notifyMessage(event);
+      if (current() && event.kind == 'message.created') {
+        notifyMessage(event, previousUnread);
+      }
       return true;
     case 'direct_message.message_created':
     case 'direct_message.message_updated':
@@ -60,7 +65,8 @@ Future<bool> dispatchConversationEvent(
       if (!current()) return true;
       await workspace.refreshDirectMessages(strict: true);
       if (current() && event.kind == 'direct_message.message_created') {
-        notifyMessage(event);
+        // A newly opened conversation may be absent from the previous list.
+        notifyMessage(event, previousUnread ?? 0);
       }
       return true;
     default:

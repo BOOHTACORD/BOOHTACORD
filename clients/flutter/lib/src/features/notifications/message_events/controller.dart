@@ -19,29 +19,22 @@ class MessageNotificationDispatch {
   final NotificationController notifications;
   final bool Function() hasUser;
   final Future<bool> Function(RealtimeEvent)? isWelcome;
-  void call(RealtimeEvent event) {
-    final unread =
-        addressedUnreadCount(workspace, event.kind, event.payload) ??
-        (event.kind == 'direct_message.message_created' ? 0 : null);
-    unawaited(deliver(event, unread));
+  void call(RealtimeEvent event, int? previousUnread) {
+    unawaited(deliver(event, previousUnread));
   }
 
   Future<void> deliver(RealtimeEvent event, int? previousUnread) async {
     final ticket = scope.capture();
     if (!ticket.isActive || !hasUser() || event.kind == null) return;
     try {
-      if (event.kind == 'message.created') {
-        await workspace.refreshTopology();
-      } else if (event.kind == 'direct_message.message_created') {
-        await workspace.refreshDirectMessages();
-      }
-      if (!ticket.isActive) return;
       var body = notificationBodyForUnreadIncrease(
         kind: event.kind!,
         previousUnread: previousUnread,
-        currentUnread:
-            addressedUnreadCount(workspace, event.kind, event.payload) ??
-            (event.kind == 'direct_message.message_created' ? 0 : null),
+        currentUnread: addressedUnreadCount(
+          workspace,
+          event.kind,
+          event.payload,
+        ),
       );
       if (body == null) return;
       if (event.kind == 'message.created' &&

@@ -30,7 +30,7 @@ class WorkspaceRealtimeDispatch {
   });
   final WorkspaceController workspace;
   final ConversationController conversation;
-  final void Function(RealtimeEvent) notifyMessage;
+  final void Function(RealtimeEvent, int? previousUnread) notifyMessage;
   final FutureOr<void> Function(String?, Map<String, dynamic>)?
   notificationHint;
   final bool Function(RealtimeEvent)? rosterEvent;
