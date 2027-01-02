@@ -71,12 +71,15 @@ class TransitionTests(Fixture, unittest.TestCase):
     def test_only_three_to_two_stops_after_success(self):
         for old, new in [(False, False), (False, True), (True, True), (True, False)]:
             self.events.clear()
+            self.cid = CID if old else ''
             deploy(self.root, release(new), release(old))
             if old and not new:
                 self.assertEqual(self.events, ['ps','container','image','switch','ps','container','ps'])
                 self.assertEqual(self.cid, '')
-            else:
+            elif new:
                 self.assertEqual(self.events, ['switch'])
+            else:
+                self.assertEqual(self.events, ['ps', 'switch', 'ps'])
 
     def test_ownership_or_digest_mismatch_blocks_before_switch(self):
         for field in ('project','service','oneoff'):

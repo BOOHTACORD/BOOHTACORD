@@ -21,7 +21,7 @@ class SwitchTests(unittest.TestCase):
         config = json.dumps({'services': {
             name: {'image': 'voice-platform-' + name + '@' + item['index_digest']}
             for name, item in release()['components'].items()}})
-        with patch('tools.release.install.docker.docker', side_effect=[config, 'one']), \
+        with patch('tools.release.install.docker.docker', side_effect=[config, 'one', '']), \
                 patch('tools.release.install.docker.prepare_rollout') as cold:
             try:
                 return deploy(Path('/retained'), release(), current)

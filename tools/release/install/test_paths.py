@@ -38,8 +38,9 @@ class RetainedPathTests(unittest.TestCase):
                         components = {name: {'index_digest': digest} for name in names}
                         services = {name: {'image': f'voice-platform-{name}@{digest}'} for name in names}
                         config = json.dumps({'services': services})
+                        responses = [config, 'one'] + ([] if worker else ['', ''])
                         with patch.dict(os.environ, JOIN_SOUND_PROCESSOR_IMAGE='stale'), \
-                             patch('tools.release.install.docker.docker', side_effect=[config, 'one']) as docker, \
+                             patch('tools.release.install.docker.docker', side_effect=responses) as docker, \
                              patch('tools.release.install.docker.subprocess.run') as rollout:
                             deploy(root, {'components': components})
                         self.assertEqual(worker, str(overlay) in docker.call_args_list[0].args)

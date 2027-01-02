@@ -10,7 +10,7 @@ from .paths import compose_arguments, image_pins, rollout_script
 from .rollout_control import prepare as prepare_rollout
 from .rollout_failure import classify as rollout_failure
 from .continuity import plan, switch, watch
-from .retire_worker.transition import prepare as prepare_retirement
+from .retire_worker.transition import prepare as prepare_retirement, require_absent
 from tools.release.bundle.manifest import require
 
 
@@ -87,8 +87,9 @@ def deploy(directory, manifest, current=None, mark=None, legacy_upgrade=False, *
 def verify_running(directory, manifest):
     for service, component in manifest["components"].items():
         digest = component["index_digest"]
-        container = docker("compose", *compose_arguments(directory), "ps", "-q", service)
+        container = docker("compose", *compose_arguments(directory, manifest), "ps", "-q", service)
         require(bool(container) and "\n" not in container, "Expected one running " + service)
         installed_digests(digest, docker("image", "inspect", "--format", "{{.Id}}", f"voice-platform-{service}@{digest}"),
                           docker("inspect", "--format", "{{.Image}}", container),
                           docker("inspect", "--format", "{{.Config.Image}}", container), service)
+    require_absent(docker, manifest)

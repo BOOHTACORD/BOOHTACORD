@@ -11,10 +11,25 @@ def running(docker):
                   '--filter', 'label=com.docker.compose.service=' + WORKER)
 
 
+def require_absent(docker, target):
+    if WORKER not in target['components']:
+        require(not running(docker), 'Unexpected active worker for two-component release')
+
+
 def prepare(docker, configuration, current, target, mark):
     previous = (current or {}).get('components', {}).get(WORKER)
-    if not previous or WORKER in target['components']:
+    if WORKER in target['components']:
         return lambda: None
+    if not previous:
+        # A retry may see the new API/Web revision even if retirement failed.
+        # Without the previous signed worker pin we can only refuse the rollout.
+        require_absent(docker, target)
+
+        def verify():
+            mark('runtime_verification')
+            require_absent(docker, target)
+
+        return verify
 
     require(configuration.get('name') == PROJECT and WORKER not in configuration['services'],
             'Unexpected Compose topology for worker retirement')

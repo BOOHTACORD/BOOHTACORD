@@ -9,6 +9,9 @@ from tools.release.install.runtime import prepare_environment
 from .identity import identities
 
 
+ADMISSION_NOT_ACQUIRED = 76
+
+
 class SwitchRefused(RuntimeError):
     """The workload was never switched, so restoring it would cause downtime."""
 
@@ -33,6 +36,9 @@ def apply(directory, manifest, environment, source):
     except Exception as error:
         if 'deployment_rollout' not in phases:
             raise SwitchRefused('Rollback preparation failed before switch') from error
+        if (isinstance(error, subprocess.CalledProcessError) and error.returncode == ADMISSION_NOT_ACQUIRED
+                and phases[-1] == 'rollout_after_maintenance_requested'):
+            raise SwitchRefused('Maintenance admission was not acquired; original services unchanged') from error
         if (isinstance(error, subprocess.CalledProcessError) and error.returncode == IDLE_REFUSED
                 and phases[-1] == 'rollout_after_maintenance_enabled'):
             raise SwitchRefused('Late voice check refused rollback; verify admission cleanup') from error

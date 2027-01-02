@@ -82,3 +82,20 @@ a measured recovery guarantee.
 Compose settings with synthetic exits, host startup, health delays and manual
 stops. A dedicated host reboot and individual process faults still require
 separate runtime evidence before claiming measured recovery.
+
+## Refused maintenance and incomplete worker retirement
+
+Exit 76 at `rollout_after_maintenance_requested` means the installer could
+not acquire admission with `maintenance-admission --enable --if-open`.
+Leave the restriction in place. Check its owner and the admission row
+before scheduling another attempt. The operator's existing `--enable`
+and `--disable` commands remain available for intentional maintenance.
+Older retained launchers may lack the conditional acquisition check.
+
+If the API and Web have switched to a two-component release but a join sound
+processor is still active, the installer refuses to report success. Compare
+the container's Compose project, service and one-off labels, image reference
+and resolved image ID against the previous signed manifest. Escalate any
+mismatch or replacement. Do not remove orphans as a group. After the owner
+has reconciled the worker, rerun the signed installer and fresh readback.
+Matching API and Web revisions alone cannot prove that the processor stopped.

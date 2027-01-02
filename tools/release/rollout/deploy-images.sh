@@ -78,15 +78,25 @@ disable_maintenance_admission() {
   delivery_phase maintenance_disabled
 }
 
+acquire_maintenance_admission() {
+  local status=0
+  "${compose[@]}" --profile operator run --rm --no-deps maintenance-admission --enable --if-open || status=$?
+  if [[ "$status" -eq 76 ]]; then
+    printf '%s\n' 'Maintenance admission was not acquired. Existing restriction preserved. Check with the operator.' >&2
+    exit 76
+  fi
+  return "$status"
+}
+
 enable_maintenance_admission() {
   delivery_phase maintenance_requested
-  if ! "${compose[@]}" --profile operator run --rm --no-deps maintenance-admission --enable; then
+  if ! acquire_maintenance_admission; then
     if [[ -n "$temporary_compose" ]]; then
       python3 "$script_dir/reconcile-postgres-credential.py" "$project_dir" "$temporary_compose"
     else
       python3 "$script_dir/reconcile-postgres-credential.py" "$project_dir"
     fi
-    "${compose[@]}" --profile operator run --rm --no-deps maintenance-admission --enable
+    acquire_maintenance_admission
   fi
   admission_enabled=1
   delivery_phase maintenance_enabled

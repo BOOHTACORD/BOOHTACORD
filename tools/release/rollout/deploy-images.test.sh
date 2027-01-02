@@ -35,6 +35,9 @@ if [[ "$1" == compose ]]; then
   case " $* " in
     *" maintenance-admission --enable "*)
       [[ "${FAKE_ENABLE_MODE:-allowed}" != fail ]] || exit 1
+      if [[ " $* " == *" maintenance-admission --enable --if-open "* ]] && grep -Fxqs blocked "$FAKE_ADMISSION"; then
+        exit 76
+      fi
       echo blocked > "$FAKE_ADMISSION"
       ;;
     *" maintenance-admission --disable "*)
@@ -122,7 +125,7 @@ run_deploy() {
   VOICE_PLATFORM_DELIVERY_PHASES="$temporary_root/phases-$network_mode.txt" \
   API_IMAGE="ghcr.io/example/voice-platform-api@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" \
   WEB_IMAGE="ghcr.io/example/voice-platform-web@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" \
-  bash "$script" > "$output" 2>&1 || { cat "$output" >&2; return 1; }
+  bash "$script" > "$output" 2>&1 || { local status=$?; cat "$output" >&2; return "$status"; }
 }
 
 line_number() { grep -n -F "$1" "$2" | head -n 1 | cut -d: -f1; }
@@ -250,6 +253,21 @@ grep -Fq 'maintenance-admission --disable' "$output"
 grep -Fxq blocked "$temporary_root/admission-double-failure"
 if grep -q '^maintenance_disabled ' "$temporary_root/phases-double-failure.txt"; then exit 1; fi
 if compgen -G "$project_dir/.compose.recovery.*" >/dev/null; then exit 1; fi
+
+for network in allowed detached; do
+  scenario="already-active-$network"
+  echo blocked > "$temporary_root/admission-$scenario"
+  status=0
+  run_deploy "$scenario" "$temporary_root/$scenario.out" allowed allowed "$network" || status=$?
+  [[ "$status" == 76 ]]
+  log="$temporary_root/commands-$scenario.log"
+  grep -Fxq blocked "$temporary_root/admission-$scenario"
+  grep -Fq 'admission was not acquired' "$temporary_root/$scenario.out"
+  [[ "$(grep -Fc 'maintenance-admission --enable --if-open' "$log")" == 1 ]]
+  if grep -Eq 'maintenance-admission --disable|reconcile-postgres-credential|up -d --wait livekit' "$log"; then exit 1; fi
+  if grep -q '^maintenance_enabled ' "$temporary_root/phases-$scenario.txt"; then exit 1; fi
+  if compgen -G "$project_dir/.compose.recovery.*" >/dev/null; then exit 1; fi
+done
 
 echo blocked > "$temporary_root/admission-not-owned"
 ! FAKE_ENABLE_MODE=fail run_deploy not-owned "$temporary_root/not-owned.out" || exit 1

@@ -3,6 +3,7 @@ import subprocess
 import unittest
 from unittest.mock import patch
 from .rollout import transition
+from .test_admission import AdmissionCases, docker_without_worker
 
 
 class RollbackTransitionTests(unittest.TestCase):
@@ -43,7 +44,7 @@ class RollbackTransitionTests(unittest.TestCase):
             self.assertEqual(apply.call_count, 2)
 
 
-class VoiceGuardTests(unittest.TestCase):
+class VoiceGuardTests(AdmissionCases, unittest.TestCase):
     def setUp(self):
         self.events = []
         self.endpoint = self.mock('tools.release.install.continuity.plan.endpoint').return_value
@@ -54,8 +55,7 @@ class VoiceGuardTests(unittest.TestCase):
                   side_effect=lambda path, env: self.events.append(('prepare', path)))
         self.mock('tools.release.rollback.rollout.load_images')
         self.verify = self.mock('tools.release.rollback.rollout.verify_running')
-        self.mock('tools.release.install.docker.docker',
-                  side_effect=['{"services":{"api":{}}}', 'one'] * 2)
+        self.mock('tools.release.install.docker.docker', side_effect=docker_without_worker)
         self.run = self.mock('tools.release.install.docker.subprocess.run', side_effect=self.rollout)
 
     def mock(self, name, **options):

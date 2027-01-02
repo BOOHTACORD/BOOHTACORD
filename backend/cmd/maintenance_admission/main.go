@@ -15,10 +15,21 @@ import (
 	maintenancepostgres "voice-platform/backend/internal/maintenance/admission/postgres"
 )
 
+type admissionMode int
+
+const (
+	enable admissionMode = iota
+	disable
+	enableIfOpen
+)
+
+// Paired with deploy-images.sh and the rollback controller's pre-switch refusal.
+const admissionNotAcquired = 76
+
 func main() {
-	enable, err := parseMode(os.Args[1:])
+	mode, err := parseMode(os.Args[1:])
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "usage: maintenance-admission --enable|--disable")
+		fmt.Fprintln(os.Stderr, "usage: maintenance-admission --enable [--if-open] | --disable")
 		os.Exit(2)
 	}
 	openContext, cancelOpen := context.WithTimeout(context.Background(), 30*time.Second)
@@ -29,12 +40,22 @@ func main() {
 		os.Exit(1)
 	}
 	defer database.Close()
-	service := maintenanceadmission.New(maintenancepostgres.New(maintenancepostgres.NewPoolDatabase(database)))
-	if err := service.Set(context.Background(), enable); err != nil {
+	repository := maintenancepostgres.New(maintenancepostgres.NewPoolDatabase(database))
+	if mode == enableIfOpen {
+		var acquired bool
+		acquired, err = repository.TryEnable(context.Background())
+		if err == nil && !acquired {
+			fmt.Fprintln(os.Stderr, "Maintenance admission was not acquired. Check the existing gate before retrying.")
+			os.Exit(admissionNotAcquired)
+		}
+	} else {
+		err = maintenanceadmission.New(repository).Set(context.Background(), mode == enable)
+	}
+	if err != nil {
 		fmt.Fprintln(os.Stderr, "could not change maintenance admission")
 		os.Exit(1)
 	}
-	if enable {
+	if mode != disable {
 		fmt.Println("Maintenance admission enabled.")
 		return
 	}
@@ -82,16 +103,17 @@ func databaseOpenErrorClass(err error) string {
 	}
 }
 
-func parseMode(arguments []string) (bool, error) {
-	if len(arguments) != 1 {
-		return false, errors.New("exactly one maintenance mode is required")
+func parseMode(arguments []string) (admissionMode, error) {
+	if len(arguments) == 2 && arguments[0] == "--enable" && arguments[1] == "--if-open" {
+		return enableIfOpen, nil
 	}
-	switch arguments[0] {
-	case "--enable":
-		return true, nil
-	case "--disable":
-		return false, nil
-	default:
-		return false, errors.New("unknown maintenance mode")
+	if len(arguments) == 1 {
+		switch arguments[0] {
+		case "--enable":
+			return enable, nil
+		case "--disable":
+			return disable, nil
+		}
 	}
+	return 0, errors.New("invalid maintenance mode")
 }
