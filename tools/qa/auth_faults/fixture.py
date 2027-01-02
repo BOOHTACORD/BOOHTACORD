@@ -8,6 +8,21 @@ from tools.qa.client_lifecycle.stack import Stack as NativeContainers
 
 
 class Stack(Base):
+    capacity_start = True
+
+    def start_api(self):
+        if not self.capacity_start:
+            return super().start_api()
+        # 16 total less 3 reserved leaves room for all 12 account lookups.
+        # Only the initial API runs the burst. Later database faults use defaults.
+        original = self.environment['DATABASE_URL']
+        try:
+            self.environment['DATABASE_URL'] = original+'&pool_max_conns=16'
+            super().start_api()
+            self.capacity_start = False
+        finally:
+            self.environment['DATABASE_URL'] = original
+
     def container(self, role, image, *args, **options):
         if role == 'api':
             args = ('--network-alias', 'api', *args)

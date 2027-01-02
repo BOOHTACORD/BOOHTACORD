@@ -66,3 +66,35 @@ class ReceiptTests(unittest.TestCase):
             with contextlib.redirect_stdout(stream):
                 report_location(error)
         self.assertRegex(stream.getvalue(), r'\Aauth-frame=receipt\.py:[1-9][0-9]{0,3}\n\Z')
+
+
+class CapacityFixtureTests(unittest.TestCase):
+    def test_wait_for_all_twelve_lookups_and_reject_a_partial_wave(self):
+        from unittest.mock import Mock, patch
+        from .capacity import wait_for_lookups
+        stack = Mock()
+        stack.waiting.side_effect = [3, 11, 12]
+        with patch('time.sleep'):
+            wait_for_lookups(stack)
+        self.assertEqual(stack.waiting.call_count, 3)
+        stack.waiting.assert_called_with('users')
+        stack.waiting.side_effect = None
+        stack.waiting.return_value = 11
+        with patch('time.sleep'), patch('time.monotonic', side_effect=[0, 4]):
+            with self.assertRaises(AssertionError):
+                wait_for_lookups(stack)
+
+    def test_only_the_capacity_api_uses_the_explicit_pool(self):
+        from unittest.mock import patch
+        from .fixture import Stack, NativeContainers
+        stack = Stack.__new__(Stack)
+        original = 'postgres://localhost/qa?sslmode=disable'
+        stack.environment = {'DATABASE_URL': original}
+        seen = []
+        def started():
+            seen.append(stack.environment['DATABASE_URL'])
+        with patch.object(NativeContainers, 'start_api', side_effect=started):
+            stack.start_api()
+            self.assertEqual(stack.environment['DATABASE_URL'], original)
+            stack.start_api()
+        self.assertEqual(seen, [original+'&pool_max_conns=16', original])

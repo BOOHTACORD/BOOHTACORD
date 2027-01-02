@@ -6,6 +6,14 @@ from tools.qa.login_privacy.client import Client
 from .observe import cookies, healthy, idle_kdf, record, require, unavailable
 
 
+def wait_for_lookups(stack):
+    # A client barrier alone does not align TLS, admission and account lookup.
+    deadline = time.monotonic() + 2.5
+    while stack.waiting('users') != 12:
+        require(time.monotonic() < deadline)
+        time.sleep(.025)
+
+
 def run(stack, client, rows):
     before, rejected = idle_kdf()
     sessions = stack.session_count()
@@ -17,7 +25,11 @@ def run(stack, client, rows):
         return candidate.login('qa_burst_'+str(index), 'synthetic-wrong-password')
     with stack.slow_cpu():
         with concurrent.futures.ThreadPoolExecutor(max_workers=12) as executor:
-            observed = list(executor.map(worker, range(12)))
+            with stack.lock('users'):
+                pending = [executor.submit(worker, index) for index in range(12)]
+                wait_for_lookups(stack)
+            # Release before joining workers, also on a failed rendezvous.
+            observed = [result.result() for result in pending]
     busy = 0
     for value in observed:
         require(value['status'] in (401, 503))
