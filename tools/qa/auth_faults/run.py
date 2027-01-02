@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import subprocess
 import tempfile
+import traceback
 from tools.qa.local_features.source_identity import source_identity
 from tools.qa.login_privacy.client import Client
 from tools.qa.login_privacy.run import sources as login_sources
@@ -27,6 +28,17 @@ def sources(root):
     return dict(sorted(values.items()))
 
 
+def report_location(error):
+    # Only emit locations from this controller, never exceptions or request data.
+    location = None
+    for frame, line in traceback.walk_tb(error.__traceback__):
+        path = Path(frame.f_code.co_filename)
+        if path.parent == Path(__file__).parent and frame.f_code.co_name != 'require':
+            location = (path.name, line)
+    if location:
+        print('auth-frame=%s:%d' % location, flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--output', default='.out/auth-faults')
@@ -44,24 +56,31 @@ def main():
     with tempfile.TemporaryDirectory(prefix='qa-auth-faults-', dir=root/'.out') as temporary:
         stack = Stack(root, Path(temporary))
         try:
+            print('stage=auth-fixture', flush=True)
             stack.start()
+            print('stage=auth-healthy', flush=True)
             client = Client()
             healthy(stack, client, 'healthy-login', report['cases'])
+            print('stage=auth-capacity', flush=True)
             capacity.run(stack, client, report['cases'])
             print('stage=auth-capacity-complete', flush=True)
             database.run(stack, client, report['cases'])
+            print('stage=auth-receipt', flush=True)
             validate(report['cases'])
             report['status'] = 'PASS'
         except BaseException as error:
+            report_location(error)
             report['failure_type'] = type(error).__name__
         finally:
             try:
                 stack.close()
                 report['owned_resources_removed'] = True
             except BaseException:
+                print('stage=auth-cleanup', flush=True)
                 report.update(status='FAIL', failure_type='OwnedCleanupFailed')
     report['source_stability'] = 'PASS' if source_identity(root) == before and sources(root) == bound else 'FAIL'
     if report['source_stability'] != 'PASS':
+        print('stage=auth-stability', flush=True)
         report['status'] = 'FAIL'
     (destination/'report.json').write_text(json.dumps(report, sort_keys=True, indent=2)+'\n')
     print('Auth faults '+report['status'], flush=True)

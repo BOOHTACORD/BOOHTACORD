@@ -21,6 +21,7 @@ def execute(profile,baseline):
     public.mkdir(parents=True,exist_ok=False)
     report={'schema_version':1,'status':'FAIL','scope':'automatic-PR-real-runtime','profile':profile,
             'physical_acceptance':'NOT_RUN','release_acceptance':'NOT_RUN','owned_resources_removed':False,'operations':[]}
+    offset = 0
     child=None;owner=None;lease=None;log=None;old_signal=None;started=time.monotonic()
     try:
         session.hosted()
@@ -37,6 +38,7 @@ def execute(profile,baseline):
         with log.open('xb') as stream:
             log.chmod(0o600)
             for index,command in enumerate(catalog.OPERATIONS[profile]):
+                offset = stream.tell()
                 args=[baseline if arg=='BASELINE' else arg for arg in command]
                 operation_started=time.monotonic();report['operation']=index
                 child=subprocess.Popen(args,cwd=ROOT,env=env,stdout=stream,stderr=subprocess.STDOUT,start_new_session=True)
@@ -51,13 +53,13 @@ def execute(profile,baseline):
         report.update(collect(ROOT,profile,source,public),status='PASS')
     except BaseException as error:
         report.update(status='BLOCKED' if owner is None else 'FAIL',failure_type=type(error).__name__)
-        stage=last_failure_stage(log)
+        stage=last_failure_stage(log, offset)
         if stage:report['failure_stage']=stage
-        frame=last_failure_frame(log)
+        frame=last_failure_frame(log, offset)
         if frame:report['failure_frame']=frame
         if stage in {'screen-share-short-height', 'screen-short-geometry-ok', 'screen-short-frames-ok',
                      'screen-preview-card-ok', 'screen-preview-decoded-ok', 'screen-preview-refresh-ok'}:
-            geometry=last_short_stage_geometry(log)
+            geometry=last_short_stage_geometry(log, offset)
             if geometry:report['failure_geometry']=geometry
         if owner:
             try:

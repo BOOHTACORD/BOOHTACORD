@@ -30,6 +30,8 @@ def run(stack, client, rows):
         require(value['milliseconds'] < 5000)
         record(rows, 'kdf-burst', value)
     after, denied = idle_kdf()
+    if busy == 0:
+        print('stage=auth-capacity-unsaturated', flush=True)
     require(0 < busy < 12 and after-before == 12-busy and denied-rejected == busy)
     require(stack.session_count() == sessions and cookies(client) == original)
     rows[-1].update(kdf_work=after-before, capacity_rejections=busy, active=0, waiting=0, capacity=4)

@@ -56,28 +56,30 @@ STAGES = frozenset({
     'voice-interface-dock-controls-tested', 'voice-interface-resize-tested',
     'voice-interface-returned-to-room',
     'two-admin-clients-authenticated',
+    'auth-fixture', 'auth-healthy', 'auth-capacity', 'auth-capacity-unsaturated',
+    'auth-capacity-complete', 'auth-receipt', 'auth-cleanup', 'auth-stability',
 })
 MARKER = re.compile(r'(?:^|\s)stage=([a-z][a-z0-9-]{0,80})(?=[:\s]|$)')
 
 
-def last_failure_stage(log):
-    if log is None:
-        return None
+def operation_text(log, offset):
+    if log is None: return ''
     try:
-        text = Path(log).read_text(encoding='utf-8', errors='replace')
+        with Path(log).open('rb') as stream:
+            stream.seek(offset)
+            return stream.read().decode('utf-8', errors='replace')
     except OSError:
-        return None
+        return ''
+
+
+def last_failure_stage(log, offset=0):
+    text = operation_text(log, offset)
     stages = [match.group(1) for match in MARKER.finditer(text) if match.group(1) in STAGES]
     return stages[-1] if stages else None
 
 
-def last_short_stage_geometry(log):
-    if log is None:
-        return None
-    try:
-        lines = Path(log).read_text(encoding='utf-8', errors='replace').splitlines()
-    except OSError:
-        return None
+def last_short_stage_geometry(log, offset=0):
+    lines = operation_text(log, offset).splitlines()
     geometry = None
     marker = 'stage=screen-share-short-height:'
     for line in lines:
@@ -99,14 +101,14 @@ def last_short_stage_geometry(log):
     return geometry
 
 
-def last_failure_frame(log):
-    if log is None: return None
-    try:
-        text = Path(log).read_text(encoding='utf-8', errors='replace').replace('\\', '/')
-    except OSError:
-        return None
+def last_failure_frame(log, offset=0):
+    text = operation_text(log, offset).replace('\\', '/')
     stages = [m for m in MARKER.finditer(text) if m.group(1) in STAGES]
     if not stages: return None
+    if stages[-1].group(1).startswith('auth-'):
+        frame = r'^auth-frame=((?:run|fixture|observe|capacity|database|receipt|wire)\.py):([1-9][0-9]{0,3})\r?$'
+        match = re.search(frame, text[stages[-1].end():], re.MULTILINE)
+        return {'file': match.group(1), 'line': int(match.group(2))} if match else None
     owned = (r'critical_client_acceptance/(?:roster_outage|media|voice_interface|teardown)'
              r'|client_lifecycle/(?:journey/scenario|request|settings_hierarchy)')
     pattern = r'(?:^|[/ (])tools/qa/('+owned+r')\.mjs:([1-9][0-9]{0,3}):[1-9][0-9]{0,3}(?=[)\s]|$)'

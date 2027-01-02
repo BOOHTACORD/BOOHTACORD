@@ -52,3 +52,17 @@ class ReceiptTests(unittest.TestCase):
         for rows in (original[:-1], original+[original[0]], list(reversed(original))):
             with self.assertRaises(AssertionError):
                 validate(rows)
+
+
+    def test_invalid_receipt_retains_only_an_owned_assertion_location(self):
+        import contextlib
+        import io
+        from .run import report_location
+
+        stream = io.StringIO()
+        try:
+            validate([])
+        except AssertionError as error:
+            with contextlib.redirect_stdout(stream):
+                report_location(error)
+        self.assertRegex(stream.getvalue(), r'\Aauth-frame=receipt\.py:[1-9][0-9]{0,3}\n\Z')
