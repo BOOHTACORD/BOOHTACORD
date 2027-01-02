@@ -8,18 +8,13 @@ from tools.qa.client_lifecycle.stack import Stack as NativeContainers
 
 
 class Stack(Base):
-    capacity_start = True
-
-    def start_api(self):
-        if not self.capacity_start:
-            return super().start_api()
+    def restart_for_capacity(self):
         # 16 total less 3 reserved leaves room for all 12 account lookups.
-        # Only the initial API runs the burst. Later database faults use defaults.
+        # Use the same probe after initial startup and after NAT20 restarts.
         original = self.environment['DATABASE_URL']
         try:
             self.environment['DATABASE_URL'] = original+'&pool_max_conns=16'
-            super().start_api()
-            self.capacity_start = False
+            self.restart()
         finally:
             self.environment['DATABASE_URL'] = original
 

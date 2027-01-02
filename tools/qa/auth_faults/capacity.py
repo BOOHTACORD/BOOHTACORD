@@ -15,6 +15,10 @@ def wait_for_lookups(stack):
 
 
 def run(stack, client, rows):
+    print('stage=auth-healthy', flush=True)
+    stack.restart_for_capacity()
+    healthy(stack, client, 'healthy-login', rows)
+    print('stage=auth-capacity', flush=True)
     before, rejected = idle_kdf()
     sessions = stack.session_count()
     original = cookies(client)

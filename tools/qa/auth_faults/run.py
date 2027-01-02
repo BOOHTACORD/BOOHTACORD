@@ -10,7 +10,6 @@ from tools.qa.local_features.source_identity import source_identity
 from tools.qa.login_privacy.client import Client
 from tools.qa.login_privacy.run import sources as login_sources
 from .fixture import Stack
-from .observe import healthy
 from . import capacity, database
 from .receipt import validate
 
@@ -58,10 +57,7 @@ def main():
         try:
             print('stage=auth-fixture', flush=True)
             stack.start()
-            print('stage=auth-healthy', flush=True)
             client = Client()
-            healthy(stack, client, 'healthy-login', report['cases'])
-            print('stage=auth-capacity', flush=True)
             capacity.run(stack, client, report['cases'])
             print('stage=auth-capacity-complete', flush=True)
             database.run(stack, client, report['cases'])

@@ -84,17 +84,25 @@ class CapacityFixtureTests(unittest.TestCase):
             with self.assertRaises(AssertionError):
                 wait_for_lookups(stack)
 
-    def test_only_the_capacity_api_uses_the_explicit_pool(self):
+    def test_capacity_pool_is_opt_in_after_any_number_of_normal_starts(self):
         from unittest.mock import patch
         from .fixture import Stack, NativeContainers
-        stack = Stack.__new__(Stack)
+        from tools.qa.nat20_admission.fixture import Stack as NatStack
         original = 'postgres://localhost/qa?sslmode=disable'
-        stack.environment = {'DATABASE_URL': original}
-        seen = []
-        def started():
-            seen.append(stack.environment['DATABASE_URL'])
-        with patch.object(NativeContainers, 'start_api', side_effect=started):
-            stack.start_api()
+        for cls in (Stack, NatStack):
+            stack = cls.__new__(cls)
+            stack.environment = {'DATABASE_URL': original}
+            stack.api = None
+            seen = []
+            def started():
+                seen.append(stack.environment['DATABASE_URL'])
+            with self.subTest(stack=cls), patch.object(NativeContainers, 'start_api', side_effect=started):
+                stack.start_api()
+                self.assertEqual(seen, [original])
+                stack.restart_for_capacity()
+                self.assertEqual(stack.environment['DATABASE_URL'], original)
+                stack.restart()
+                self.assertEqual(seen, [original, original+'&pool_max_conns=16', original])
+            with patch.object(stack, 'restart', side_effect=RuntimeError), self.assertRaises(RuntimeError):
+                stack.restart_for_capacity()
             self.assertEqual(stack.environment['DATABASE_URL'], original)
-            stack.start_api()
-        self.assertEqual(seen, [original+'&pool_max_conns=16', original])
