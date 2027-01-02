@@ -84,6 +84,20 @@ class RegistryTests(unittest.TestCase):
                 for target in native_targets(self.catalog, [feature], platform):
                     self.assertTrue('clients/flutter/' + target in self.sources, (feature, target))
 
+    def test_notification_sources_select_unread_dispatch_regression(self):
+        for path in (
+            'clients/flutter/lib/src/app/composition/realtime.dart',
+            'clients/flutter/lib/src/features/realtime/dispatch/conversation_events.dart',
+            'clients/flutter/lib/src/features/realtime/dispatch/workspace.dart',
+            'clients/flutter/lib/src/features/notifications/message_events/controller.dart',
+        ):
+            with self.subTest(path=path):
+                selected = covered_features([path], self.catalog)
+                self.assertIn('notifications', selected)
+                with self.assertRaises(ValueError):
+                    validate_selection([path], self.catalog, selected - {'notifications'})
+        self.assertIn('test/notifications/unread_dispatch_test.dart', self.catalog['notifications']['flutter'])
+
     def test_renamed_or_new_source_requires_a_matching_scenario(self):
         for source, expected in [('clients/web/src/authorization/permission_client.ts', 'admin'),
                                  ('clients/flutter/lib/src/screens/admin_screen.dart', 'admin')]:
