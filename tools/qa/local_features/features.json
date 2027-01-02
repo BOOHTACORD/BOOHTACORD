@@ -769,6 +769,7 @@
       }
     ],
     "parity_review": {
+      "issue781_unread": "#781 CF-01: Keep socket validity checks after history and navigation refresh. Use the resulting unread counts for local notifications without a second fetch. Recovery and reconnect policy are unchanged.",
       "issue1053_manual_leave": "An SDK reconnect, lost connection or cancelled retry must not be interpreted as explicit user leave. Preserve late-response and stale-session protection on Web and Flutter.",
       "audit_1043": "#1056 Flutter Android/iOS must retain manual_reconnect across late errors from the previous socket. Web #1065 cancels obsolete preview work on room changes without changing chat or reconnect policy.",
       "issue1034_intervals": "Web and Flutter negotiate interval support per connection. Recheck reconnect and legacy recipients on Android and iOS. Connection status and retry policy stay unchanged.",
@@ -6286,6 +6287,9 @@
       "clients/web/public/manifest.webmanifest",
       "clients/web/tests/remote_notifications/*",
       "clients/flutter/lib/src/features/notifications/*",
+      "clients/flutter/lib/src/app/composition/realtime.dart",
+      "clients/flutter/lib/src/features/realtime/dispatch/conversation_events.dart",
+      "clients/flutter/lib/src/features/realtime/dispatch/workspace.dart",
       "clients/flutter/lib/src/app/notification_access/*",
       "clients/flutter/lib/src/app/notification_settings/*",
       "clients/flutter/test/notifications/*",
@@ -6302,9 +6306,16 @@
       "test/notifications/settings_visual_test.dart",
       "test/notifications/mobile_enrollment_test.dart",
       "test/notifications/tap_retry_test.dart",
-      "test/notifications/firebase_lifecycle_test.dart"
+      "test/notifications/firebase_lifecycle_test.dart",
+      "test/notifications/unread_dispatch_test.dart"
     ],
     "acceptance": {
+      "unread_after_sign_in": {
+        "focused": [
+          "clients/flutter/test/notifications/unread_dispatch_test.dart"
+        ],
+        "scope": "#781 CF-01: Compare addressed unread before and after the existing navigation refresh. A first DM starts at zero. Preserve account, foreground, permission and duplicate suppression. No change to push or Web. OS delivery remains unverified."
+      },
       "notification_tap_and_disposal": {
         "focused": [
           "clients/flutter/test/notifications/tap_retry_test.dart",
@@ -6324,6 +6335,7 @@
       }
     },
     "parity_review": {
+      "issue781_unread": "#781 CF-01: Compare addressed unread before and after the existing navigation refresh. A first DM starts at zero. Preserve account, foreground, permission and duplicate suppression. No change to push or Web. OS delivery remains unverified.",
       "audit_1043": "#1054 and #1057 Flutter Android/iOS retry a failed push open only after binding checks and prevent subscriptions after disposal. Web permission and routing unchanged. Actual device delivery remains unverified.",
       "settings_media_20261227": "Web notification icon uses the new mark. Native notification assets, consent and routing are unchanged.",
       "issue": 676,
@@ -6520,6 +6532,7 @@
       }
     },
     "parity_review": {
+      "issue781_unread": "#781 CF-01: The shared Flutter realtime dispatch change only captures pre-refresh unread counts. Activity, idle timers and AFK moves are unchanged.",
       "issue1053_manual_leave": "Leave classification does not reset idle clocks. Automatic AFK handling, moves and teardown must not send a manual leave signal.",
       "audit_1043": "#1065–1068 Web polling, voice volume persistence and a keyboard stop during voice admission must not synthesize activity. Flutter Android/iOS #1056 socket retries must not reset idle counters. Keep status and AFK transfer rules unchanged.",
       "issue1038_monitor": "Scaling frames and retrying an inactive sender must not count as interaction. Idle timing, channel membership and foreground rules on Web and mobile stay unchanged.",
