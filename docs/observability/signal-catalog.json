@@ -16325,8 +16325,8 @@
       "producer": [
         {
           "path": "backend/internal/media/dispatch_voice_sfu_revocation/worker/worker.go",
-          "line": 25,
-          "sha256": "0314caca3380b3333ee6313e940940dd00aefffb3efe31d1a2aaf9e09a3560b4"
+          "line": 28,
+          "sha256": "8e3d01d37afd535e36d6539ec718e2d48e4fcbb5fed534fa0f7c6e9962b594fd"
         }
       ],
       "source_name": "voice.sfu_revocation.dispatch",
