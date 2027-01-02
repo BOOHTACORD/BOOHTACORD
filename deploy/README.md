@@ -5,12 +5,24 @@ LiveKit configuration and contains no build instructions. `compose.dev.yaml`
 adds the API/web source build for development. The root Compose file forwards
 to this configuration during migration.
 
-The API trusts forwarded client addresses only from `TRUSTED_PROXY_CIDRS`.
-Production Compose gives Caddy the fixed `PRIVATE_PROXY_IP` on the private
-network and defaults trust to that single address. If the private subnet or
-proxy address conflicts with the host network, change `PRIVATE_NETWORK_SUBNET`,
-`PRIVATE_PROXY_IP`, and `TRUSTED_PROXY_CIDRS` together. Keep the API attached
-only to the internal network; do not publish its port.
+For a new private network, copy the settings from `.env.example` into the
+host environment before the first start. Docker assigns dynamic addresses
+from `PRIVATE_NETWORK_IP_RANGE` (`172.30.254.128/25`). Caddy keeps the fixed
+`PRIVATE_PROXY_IP` (`172.30.254.2`). The API trusts forwarded addresses from
+that host alone via `TRUSTED_PROXY_CIDRS=172.30.254.2/32`. If you change
+`PRIVATE_NETWORK_SUBNET`, keep the automatic pool inside the subnet, Caddy
+inside the subnet but outside the pool, and the trusted /32 equal to Caddy.
+Keep the API port private.
+
+For an existing deployment, preserve the current IP allocation. Check
+`docker network inspect voice-platform_private --format '{{json .IPAM.Config}}'`
+and compare the proxy's private IP with the API's trusted /32. If the
+network has no IP range, leave `PRIVATE_NETWORK_IP_RANGE` unset or empty.
+The signed installer copies the host environment. Adding a pool to a live
+network can force network replacement. If an address is already in use,
+stop the rollout and reconcile the settings in a maintenance window.
+Network recovery copies the active IPv4 pool into both environment files
+and clears a stale pool if Docker reports none.
 
 From the repository root, validate without contacting a Docker daemon:
 

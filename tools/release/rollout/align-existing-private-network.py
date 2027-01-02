@@ -56,7 +56,8 @@ def main(project_dir, canonical_env, recovery_compose):
     project = configuration.get("name", "voice-platform")
     network_name = project + "_private"
     network = json.loads(output("docker", "network", "inspect", network_name, "--format", "{{json .IPAM.Config}}"))
-    subnet = next((item.get("Subnet", "") for item in network if ":" not in item.get("Subnet", "")), "")
+    active = next((item for item in network if item.get("Subnet") and ":" not in item["Subnet"]), {})
+    subnet = active.get("Subnet")
     if not subnet:
         raise RuntimeError("active private network has no IPv4 subnet")
     network_range = ipaddress.ip_network(subnet, strict=False)
@@ -67,7 +68,10 @@ def main(project_dir, canonical_env, recovery_compose):
     proxy_ip = endpoints.get(network_name, {}).get("IPAddress", "")
     if ipaddress.ip_address(proxy_ip) not in network_range:
         raise RuntimeError("proxy address is outside the active private subnet")
-    values = {"PRIVATE_NETWORK_SUBNET": subnet, "PRIVATE_PROXY_IP": proxy_ip,
+    pool = active.get("IPRange") or ""
+    if pool and not ipaddress.ip_network(pool).subnet_of(network_range):
+        raise RuntimeError("active allocation pool is outside the private subnet")
+    values = {"PRIVATE_NETWORK_SUBNET": subnet, "PRIVATE_NETWORK_IP_RANGE": pool, "PRIVATE_PROXY_IP": proxy_ip,
               "TRUSTED_PROXY_CIDRS": proxy_ip + "/32"}
     update_environment(project_dir / ".env", values)
     canonical_env = Path(canonical_env).resolve()

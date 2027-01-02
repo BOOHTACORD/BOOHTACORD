@@ -109,6 +109,7 @@ def main():
         "evidence/media/livekit-network-web-settings-rejoin-2026-12-27.json",
         "evidence/media/livekit-network-flutter-admission-2026-12-28.json",
         "evidence/media/livekit-network-restart-policy-2027-01-01.json",
+        "evidence/media/livekit-network-private-pool-2027-01-02.json",
     ):
         expected_artifacts |= read(root, supplement)["repository_artifacts"]
     for path, expected in expected_artifacts.items():

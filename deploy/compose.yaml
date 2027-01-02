@@ -105,6 +105,7 @@ networks:
     ipam:
       config:
         - subnet: ${PRIVATE_NETWORK_SUBNET:-172.30.254.0/24}
+          ip_range: "${PRIVATE_NETWORK_IP_RANGE:-}"
   livekit-metrics:
     internal: true
   # LiveKit alone joins this routable bridge for its published ICE ports.
